@@ -5375,6 +5375,25 @@ function renderVocabularyStage(){
     }
   }
   const allMistakes=[...mistakeMap.values()];
+  const matchesVocabTriage = (t, mode) => {
+    if (!t || mode === 'all') return true;
+    if (mode === 'core') return Boolean(t.isReviewMistake || t.batchGroup === 'core' || t.priorityTier === 'T0' || t.priorityTier === 'T1');
+    if (mode === 'leech') return Boolean(t.priorityTier === 'T0' || (t.lapses || 0) >= 2 || t.isReviewMistake);
+    return true;
+  };
+  const findNextTriageIndex = (startFrom) => {
+    if (vocabTriageFilter === 'all') return startFrom;
+    for (let i = startFrom; i < tasks.length; i++) {
+      if (!findAttempt(tasks[i]?.id) && matchesVocabTriage(tasks[i], vocabTriageFilter)) return i;
+    }
+    for (let i = 0; i < startFrom; i++) {
+      if (!findAttempt(tasks[i]?.id) && matchesVocabTriage(tasks[i], vocabTriageFilter)) return i;
+    }
+    // All matching items in this triage tier are answered! Fall back to 'all'
+    vocabTriageFilter = 'all';
+    notify('✅ 当前分流档位已全部清完，已自动切回「全部待练」完成剩余词条。');
+    return findNextUnansweredVocabIndex(tasks, j, data.vocabularyAttempts);
+  };
   const ret85 = (data.settings?.backlogRetentionMode || '85') === '85';
   const coreTasksCount = tasks.filter(t => t.isReviewMistake || t.batchGroup === 'core' || t.priorityTier === 'T0' || t.priorityTier === 'T1').length;
   const leechTasksCount = tasks.filter(t => t.priorityTier === 'T0' || (t.lapses || 0) >= 2).length;
@@ -5593,7 +5612,7 @@ function renderVocabularyStage(){
       return;
     }
     if(vocabBatchTargetCount&&j.vocabularyIndex+1>=vocabBatchTargetCount&&j.vocabularyIndex+1<tasks.length){
-      j.vocabularyIndex++;
+      j.vocabularyIndex=findNextTriageIndex(j.vocabularyIndex+1);
       if(save()){
         notify(`✅ 本段 15 题完成（总进度 ${j.vocabularyIndex}/${tasks.length}），进度已保存。`);
         vocabBatchTargetCount=Math.min(tasks.length,j.vocabularyIndex+15);
@@ -5601,7 +5620,7 @@ function renderVocabularyStage(){
       }
       return;
     }
-    j.vocabularyIndex++;
+    j.vocabularyIndex=findNextTriageIndex(j.vocabularyIndex+1);
     if(save())render();
   };
 
@@ -7270,7 +7289,7 @@ function renderReading(){
   app.append(
     el('div','英语阅读 · READING','eyebrow'),
     h('h1','阅读英语材料'),
-    p(cov?`当前篇目已知词覆盖率 ${cov.coveragePct}%（${cov.status==='optimal'?'✅ 处于 95%–98% i+1 黄金区':'⚠️ 生词偏密，建议开逐句聚焦+伴读'}）· 双击英文词可标词查词。`:'双击或长按英文词即可标词或 AI 查词。','lead'),
+    p(cov?`当前篇目已知词覆盖率 ${cov.coveragePct}%（${cov.status==='optimal'?'✅ 处于 95%–98% i+1 黄金区':'⚠️ 生词偏密，建议开逐句聚焦+伴读'}）· 🎯 阅读 7.0 转化提示：读得懂 ≠ 说得出，双击标出文中可以直接借去口语/写作的地道动词搭配！`:'双击或长按英文词即可标词或 AI 查词。','lead'),
     lines(
       btn('打开阅读生词本',()=>setPage('readingVocabulary'),'btn secondary'),
       btn(readingPureBookMode?'📖 纯净纸书：开':'📖 纯净纸书',()=>{readingPureBookMode=!readingPureBookMode;document.body.classList.toggle('pure-book-mode',readingPureBookMode);notify(readingPureBookMode?'📖 已开启纯净纸书模式（隐藏干扰面板，切换纸质排版）':'📖 已退出纯净纸书模式');render();},readingPureBookMode?'btn primary small-btn':'btn ghost small-btn'),
@@ -7573,7 +7592,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 }
 
 
-// ===== v20.5.0 Adaptive Paper-Companion Lab =====
+// ===== v20.5.1 Adaptive Paper-Companion Lab =====
 function ensureCompanionState() {
   if (!data.companionState || typeof data.companionState !== 'object') {
     data.companionState = { activeModuleId: '', customModules: [], progress: {} };
