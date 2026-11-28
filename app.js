@@ -50,7 +50,7 @@ import {CULTIVATION_REALMS,computeCultivationRealm,getAdversityQuote,computeGrit
 import {AI_PROVIDERS,GEMINI_TTS_VOICES,GEMINI_TTS_DEFAULT_MODEL,GEMINI_TTS_FALLBACK_MODEL,SILICONFLOW_TTS_VOICES,SILICONFLOW_TTS_DEFAULT_VOICE,loadAiConfig,saveAiConfig,clearAiConfig,isAiTutorReady,isGeminiTtsReady,isSiliconFlowTtsReady,isCloudTtsReady,synthesizeGeminiSpeech,synthesizeCloudSpeech,makeTtsCacheKey,readPersistentTtsAudio,writePersistentTtsAudio,deletePersistentTtsAudio,hasPersistentTtsAudio,countPersistentTtsAudio,clearPersistentTtsAudio,saveAudioBookmark,loadAudioBookmark,clearAudioBookmark,recordTtsApiCall,getDailyTtsUsage,askAiCritiqueOutput,askAiExplainSentence,askAiContrastWords,askAiDictionary,askAiFreeTutor,askAiCheckGrammar,askAiSpeakingDemoCoach,testAiTutorConnection} from './ai-tutor.mjs';
 import {replayFsrsShadowHistory} from './core.mjs';
 import {COMPLEX_FRAME_TYPES,COMPLEX_STAGE_META,COMPLEX_IMITATION_TOPICS,extractLearnedVocabPool,buildLinkedComplexDrill,buildAiComplexSentencePrompt,parseAiComplexSentenceResponse,listDrillsByFrame,buildComplexSwapCritiquePrompt} from './complex-imitation.mjs';
-import {HARVEST_TRIAGE_TIERS,buildHarvestCard,summarizeHarvestProgress,filterMarksForTomorrowPack,splitSentenceWithHighlight,buildHarvestQuizOptions,buildHarvestAiGlossPrompt,parseHarvestAiGlossResponse} from './reading-harvest.mjs';
+import {HARVEST_TRIAGE_TIERS,buildHarvestCard,summarizeHarvestProgress,filterMarksForTomorrowPack,splitSentenceWithHighlight,buildHarvestQuizOptions,buildHarvestUsageQuiz,buildHarvestAiGlossPrompt,parseHarvestAiGlossResponse} from './reading-harvest.mjs';
 import {SESSION_PACING_MODES,LISTENING_DECODE_STEPS,selectTodayMissionWords,detectActivatedMissionWords,buildOpeningWarmupQueue,buildClosingExitTicket,clampShadowRepCount} from './pipeline-mastery.mjs';
 
 const STORE='central-english-mastery.v2';
@@ -7061,7 +7061,7 @@ function renderReadingWordHarvestBridge(reading, marks) {
   const stageCard = div('harvest-active-card');
   const posIdx = marks.findIndex(m => m.id === activeMark.id) + 1;
   const isEncodeStep = readingHarvestStep !== 'check';
-  stageCard.append(el('div', `第 ${posIdx} / ${marks.length} 词 · ${isEncodeStep ? '第 1 步：先看懂再测' : '第 2 步：原句小测与分流'}`, 'tiny subtle'));
+  stageCard.append(el('div', `第 ${posIdx} / ${marks.length} 词 · ${isEncodeStep ? '第 1 步：先看懂再测' : '第 2 步：搭配/语境真测与分流'}`, 'tiny subtle'));
 
   if (isEncodeStep) {
     // STEP 1: Encode First — Target Word + 1-Tap Audio + Highlighted Context Sentence + Bilingual/Offline Meaning
@@ -7093,9 +7093,22 @@ function renderReadingWordHarvestBridge(reading, marks) {
     const cfg = loadAiConfig();
     const aiReady = isAiTutorReady(cfg);
 
-    if (hasStructuredGloss && (sg.en || sg.chunk)) {
+    if (hasStructuredGloss && (sg.en || sg.chunk || (Array.isArray(sg.phrases) && sg.phrases.length))) {
       if (sg.en) meaningBox.append(el('div', `English: ${sg.en}`, 'harvest-gloss-zh'));
-      if (sg.chunk) meaningBox.append(el('div', `Collocation: ${sg.chunk}`, 'badge harvest-chunk-badge'));
+      const phraseList = Array.isArray(sg.phrases) && sg.phrases.length ? sg.phrases : (sg.chunk ? [sg.chunk] : []);
+      if (phraseList.length) {
+        const pWrap = div('harvest-phrases-wrap');
+        pWrap.append(el('div', `常用搭配 · PHRASES（点按朗读，共 ${phraseList.length} 条）`, 'tiny subtle'));
+        const chipRow = div('harvest-phrase-chips');
+        phraseList.forEach(ph => {
+          chipRow.append(btn(`🔊 ${ph}`, () => speakEnglish(ph), 'badge harvest-chunk-badge harvest-phrase-btn'));
+        });
+        pWrap.append(chipRow);
+        meaningBox.append(pWrap);
+      }
+      if (aiReady && phraseList.length < 3 && readingHarvestAiBusyId !== activeMark.id) {
+        meaningBox.append(btn('✨ 扩充 3–4 条地道搭配', () => { void fetchHarvestInlineGloss(activeMark, card); }, 'btn ghost small-btn'));
+      }
     } else if (hasStringGloss) {
       meaningBox.append(el('div', `Note: ${sg.trim()}`, 'harvest-gloss-zh'));
     } else if (card.senseEn) {
@@ -7127,7 +7140,7 @@ function renderReadingWordHarvestBridge(reading, marks) {
     stageCard.append(meaningBox);
 
     stageCard.append(lines(
-      btn('下一步：原句小测 →', () => {
+      btn('下一步：搭配/语境真测 →', () => {
         readingHarvestStep = 'check';
         readingHarvestRevealed = false;
         readingHarvestChoicePicked = null;
@@ -7143,55 +7156,98 @@ function renderReadingWordHarvestBridge(reading, marks) {
     ));
   } else {
     // STEP 2: Post-Encoding Contextual Quick Check (3-Option Blitz or Self-Check) + Self-Explanatory 3-Tier Triage Cards
+    const usageQuiz = buildHarvestUsageQuiz(card, {
+      marks,
+      archive: data.dailyPack?.originalWordArchive || [],
+      vocabPractice: data.dailyPack?.vocabularyPractice || []
+    });
     const backRow = div('journey-flow-top');
     backRow.append(
-      el('span', '看原句把刚学过的词填回去：', 'tiny'),
-      btn('← 回看释义', () => {
+      el('span', usageQuiz ? usageQuiz.prompt : '看原句把刚学过的词填回去：', 'tiny'),
+      btn('← 回看释义与搭配', () => {
         readingHarvestStep = 'encode';
         readingHarvestChoicePicked = null;
         render();
       }, 'btn ghost small-btn')
     );
     stageCard.append(backRow);
-    stageCard.append(p(card.clozedSentence, 'harvest-cloze-sentence'));
 
-    const options = buildHarvestQuizOptions(card.word, {
-      marks,
-      archive: data.dailyPack?.originalWordArchive || [],
-      vocabPractice: data.dailyPack?.vocabularyPractice || []
-    });
-
-    if (options.length >= 3) {
-      const choiceRow = div('harvest-choice-row');
-      for (const opt of options) {
+    if (usageQuiz) {
+      if (card.originalSentence) {
+        const sentP = el('p', '', 'harvest-context-sentence');
+        for (const seg of splitSentenceWithHighlight(card.originalSentence, card.word)) {
+          if (seg.highlight) sentP.append(el('mark', seg.text, 'harvest-word-highlight'));
+          else sentP.append(document.createTextNode(seg.text));
+        }
+        stageCard.append(sentP);
+      }
+      const choiceCol = div('harvest-usage-choice-col');
+      for (const opt of usageQuiz.options) {
         const picked = readingHarvestChoicePicked !== null;
-        const isCorrect = opt.toLowerCase() === card.word.toLowerCase();
-        const isPicked = picked && readingHarvestChoicePicked.toLowerCase() === opt.toLowerCase();
-        let cls = 'btn secondary small-btn harvest-choice-btn';
+        const isCorrect = Boolean(opt.correct);
+        const isPicked = picked && readingHarvestChoicePicked === opt.text;
+        let cls = 'btn secondary small-btn harvest-usage-btn';
         if (picked && isCorrect) cls += ' is-correct';
         else if (isPicked && !isCorrect) cls += ' is-wrong';
-        const optBtn = btn(opt, () => {
+        const optBtn = btn(opt.text, () => {
           if (readingHarvestChoicePicked !== null) return;
-          readingHarvestChoicePicked = opt;
+          readingHarvestChoicePicked = opt.text;
           readingHarvestRevealed = true;
           activeMark.harvestRecalled = isCorrect;
           save();
-          speakHarvestWordAndSentence(card.word, card.originalSentence);
+          speakEnglish(usageQuiz.mode === 'collocation' ? usageQuiz.correctText : card.word);
           render();
         }, cls);
-        choiceRow.append(optBtn);
+        choiceCol.append(optBtn);
       }
-      stageCard.append(choiceRow);
+      stageCard.append(choiceCol);
       if (readingHarvestChoicePicked !== null) {
-        const ok = readingHarvestChoicePicked.toLowerCase() === card.word.toLowerCase();
+        const ok = readingHarvestChoicePicked === usageQuiz.correctText;
         stageCard.append(p(
           ok
-            ? `✓ 语境选对了（${card.word}）！下面选一下明天怎么安排这个词：`
-            : `💡 正确答案是「${card.word}」——刚认识还不牢，建议点「🔥 明日必考」明天再练一遍：`,
+            ? `✓ 真测答对！地道${usageQuiz.mode === 'collocation' ? '搭配' : '释义'}：${usageQuiz.correctText}。下面选一下明天怎么安排这个词：`
+            : `💡 正确答案是「${usageQuiz.correctText}」——建议点「🔥 明日必考」明天再练一遍：`,
           ok ? 'tiny harvest-feedback-ok' : 'tiny harvest-feedback-miss'
         ));
       }
-    } else if (!readingHarvestRevealed) {
+    } else {
+      stageCard.append(p(card.clozedSentence, 'harvest-cloze-sentence'));
+      const options = buildHarvestQuizOptions(card.word, {
+        marks,
+        archive: data.dailyPack?.originalWordArchive || [],
+        vocabPractice: data.dailyPack?.vocabularyPractice || []
+      });
+      if (options.length >= 3) {
+        const choiceRow = div('harvest-choice-row');
+        for (const opt of options) {
+          const picked = readingHarvestChoicePicked !== null;
+          const isCorrect = opt.toLowerCase() === card.word.toLowerCase();
+          const isPicked = picked && readingHarvestChoicePicked.toLowerCase() === opt.toLowerCase();
+          let cls = 'btn secondary small-btn harvest-choice-btn';
+          if (picked && isCorrect) cls += ' is-correct';
+          else if (isPicked && !isCorrect) cls += ' is-wrong';
+          const optBtn = btn(opt, () => {
+            if (readingHarvestChoicePicked !== null) return;
+            readingHarvestChoicePicked = opt;
+            readingHarvestRevealed = true;
+            activeMark.harvestRecalled = isCorrect;
+            save();
+            speakHarvestWordAndSentence(card.word, card.originalSentence);
+            render();
+          }, cls);
+          choiceRow.append(optBtn);
+        }
+        stageCard.append(choiceRow);
+        if (readingHarvestChoicePicked !== null) {
+          const ok = readingHarvestChoicePicked.toLowerCase() === card.word.toLowerCase();
+          stageCard.append(p(
+            ok
+              ? `✓ 语境选对了（${card.word}）！下面选一下明天怎么安排这个词：`
+              : `💡 正确答案是「${card.word}」——刚认识还不牢，建议点「🔥 明日必考」明天再练一遍：`,
+            ok ? 'tiny harvest-feedback-ok' : 'tiny harvest-feedback-miss'
+          ));
+        }
+      } else if (!readingHarvestRevealed) {
       stageCard.append(lines(
         btn('👁️ 核对原词与读音', () => {
           readingHarvestRevealed = true;
@@ -7215,6 +7271,7 @@ function renderReadingWordHarvestBridge(reading, marks) {
         }, activeMark.harvestRecalled === false ? 'btn secondary small-btn' : 'btn ghost small-btn')
       );
       stageCard.append(recallRow);
+      }
     }
 
     // Self-explanatory 3-Tier Triage Cards (always visible label + 1-line consequence on mobile, zero hidden tooltips)
@@ -7592,7 +7649,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 }
 
 
-// ===== v20.5.1 Adaptive Paper-Companion Lab =====
+// ===== v20.5.2 Adaptive Paper-Companion Lab =====
 function ensureCompanionState() {
   if (!data.companionState || typeof data.companionState !== 'object') {
     data.companionState = { activeModuleId: '', customModules: [], progress: {} };

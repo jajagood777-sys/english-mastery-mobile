@@ -10,7 +10,7 @@ const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v20.5.1 P0: Two-speed vocab triage, 85% retention toggle, and Criterion=1 badge exist in app.js', () => {
+test('v20.5.2 P0: Two-speed vocab triage, 85% retention toggle, and Criterion=1 badge exist in app.js', () => {
   assert.match(appJs, /let vocabTriageFilter = 'all'/);
   assert.match(appJs, /单轮答对 1 次即出栈 · 双速分流/);
   assert.match(appJs, /backlogRetentionMode/);
@@ -18,7 +18,7 @@ test('v20.5.1 P0: Two-speed vocab triage, 85% retention toggle, and Criterion=1 
   assert.match(appJs, /顽固急救/);
 });
 
-test('v20.5.1 P1: Stage-level 30-60s conceptual micro-summary and 15s quiet buffer exist and guard short CI journeys', () => {
+test('v20.5.2 P1: Stage-level 30-60s conceptual micro-summary and 15s quiet buffer exist and guard short CI journeys', () => {
   assert.match(appJs, /function shouldShowStageConsolidationGate\(/);
   assert.match(appJs, /j\.steps\.length < 3/);
   assert.match(appJs, /if\(page==='stageSummary'\)return renderStageSummary\(\);/);
@@ -27,21 +27,21 @@ test('v20.5.1 P1: Stage-level 30-60s conceptual micro-summary and 15s quiet buff
   assert.match(appJs, /查看刚才真实练过的锚点（解释反馈）/);
 });
 
-test('v20.5.1 P2: Pre-sentences Phonics warm-up bridge and ComplexLab grammar interleaving toggle exist', () => {
+test('v20.5.2 P2: Pre-sentences Phonics warm-up bridge and ComplexLab grammar interleaving toggle exist', () => {
   assert.match(appJs, /P2 句前口腔热身/);
   assert.match(appJs, /打开伴学拼读\/HVPT/);
   assert.match(appJs, /let complexInterleaveMode = false/);
   assert.match(appJs, /语法交错:/);
 });
 
-test('v20.5.1 CSS & SW: New flow styles and 20.5.1 cache version are present', () => {
+test('v20.5.2 CSS & SW: New flow styles and 20.5.2 cache version are present', () => {
   assert.match(stylesCss, /\.vocab-triage-bar/);
   assert.match(stylesCss, /\.stage-consolidation-card/);
   assert.match(stylesCss, /\.p2-phonics-bridge-banner/);
   assert.match(swJs, /20\.5\.[0-9]+/);
 });
 
-test('v20.5.1 Nightly Audit: Continuous triage jump (findNextTriageIndex) and Band 7.0 reading-to-output collocation cue exist', () => {
+test('v20.5.2 Nightly Audit: Continuous triage jump (findNextTriageIndex) and Band 7.0 reading-to-output collocation cue exist', () => {
   assert.match(appJs, /const matchesVocabTriage =/);
   assert.match(appJs, /const findNextTriageIndex =/);
   assert.match(appJs, /阅读 7\.0 转化提示：读得懂 ≠ 说得出/);
