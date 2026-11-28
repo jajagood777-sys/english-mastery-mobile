@@ -204,21 +204,26 @@ export function buildHarvestQuizOptions(targetWord, { marks = [], archive = [], 
 }
 
 /**
- * Build a compact bilingual prompt for AI in-context word glossing (L1 + concise L2 + collocation chunk).
+ * Build an English-only Band 7.0+ prompt returning meaning, 3-4 natural collocation phrases,
+ * and 2 plausible wrong-collocation traps for a real anti-spoiler Step 2 usage quiz.
  */
 export function buildHarvestAiGlossPrompt(word, sentence) {
+  const w = String(word || '').trim();
   return [
-    `Explain the English word "${String(word || '').trim()}" strictly in the context of this sentence:`,
+    `Explain the English word "${w}" strictly in the context of this sentence:`,
     `"${String(sentence || '').trim()}"`,
-    'Reply in EXACTLY 3 short lines (no markdown bullets, no extra prose):',
-    'ZH: <简明中文核心意思，不超过16个字>',
-    'EN: <concise plain-English meaning in this sentence, max 12 words>',
-    'CHUNK: <2-4 word natural collocation or phrase from/for this context>'
+    'Reply in EXACTLY 5 short lines (no markdown bullets, no extra prose):',
+    'ZH: <简明中文核心意思，不超过14字>',
+    'EN: <concise plain-English meaning in this sentence, max 14 words>',
+    'PHRASES: <3 to 4 natural high-frequency collocations/phrases using this word, separated by " | ">',
+    'TRAP1: <1 plausible but unnatural/wrong collocation using this word (e.g. wrong verb/noun partner)>',
+    'TRAP2: <1 second plausible but unnatural/wrong collocation using this word>'
   ].join('\n');
 }
 
 /**
- * Parse AI bilingual gloss response into { zh, en, chunk }.
+ * Parse AI gloss response into { zh, en, chunk, phrases, traps }.
+ * Preserves zh/en/chunk keys for full backward compatibility with v20.4.x tests.
  */
 export function parseHarvestAiGlossResponse(raw) {
   const txt = String(raw || '').trim();
@@ -229,8 +234,93 @@ export function parseHarvestAiGlossResponse(raw) {
   };
   const zh = pick('ZH');
   const en = pick('EN');
-  const chunk = pick('CHUNK');
-  if (zh || en) return { zh, en, chunk };
+  const rawPhrases = pick('PHRASES');
+  const legacyChunk = pick('CHUNK');
+  const phrases = rawPhrases
+    ? rawPhrases.split(/\s*[|｜;；]\s*/).map(s => s.replace(/^["'`*•\-\d.]+\s*/, '').trim()).filter(Boolean).slice(0, 4)
+    : (legacyChunk ? [legacyChunk] : []);
+  const chunk = legacyChunk || phrases[0] || '';
+  const traps = [pick('TRAP1'), pick('TRAP2')].filter(Boolean);
+  if (zh || en || phrases.length) {
+    const res = { zh, en, chunk };
+    if (rawPhrases || traps.length) { res.phrases = phrases; res.traps = traps; }
+    return res;
+  }
   const firstLine = txt.split(/\r?\n/).map(s => s.trim()).filter(Boolean)[0] || '';
   return firstLine ? { zh: firstLine.slice(0, 80), en: '', chunk: '' } : null;
+}
+
+/**
+ * Build a REAL anti-spoiler Step-2 usage quiz (never blanks out the target word you just read!).
+ * Mode 1 ('collocation'): Pick the only natural collocation using the target word vs 2 traps.
+ * Mode 2 ('paraphrase'): Pick the true contextual English meaning vs 2 real distractor definitions.
+ * Returns null only if neither phrases+traps nor >=2 distractor definitions exist.
+ */
+export function buildHarvestUsageQuiz(card, { marks = [], archive = [], vocabPractice = [] } = {}) {
+  if (!card || !card.word) return null;
+  const target = String(card.word).trim();
+  const lowerTarget = target.toLowerCase();
+  const sg = card.savedGloss && typeof card.savedGloss === 'object' ? card.savedGloss : {};
+  const phrases = Array.isArray(sg.phrases) ? sg.phrases.filter(Boolean) : (sg.chunk ? [sg.chunk] : []);
+  const traps = Array.isArray(sg.traps) ? sg.traps.filter(Boolean) : [];
+
+  let seed = 0;
+  for (let i = 0; i < lowerTarget.length; i++) seed = (seed * 31 + lowerTarget.charCodeAt(i)) >>> 0;
+
+  // Priority 1: Natural Collocation Discrimination (prefer a NEW phrase from phrases[1] if available!)
+  if (phrases.length >= 1 && traps.length >= 2) {
+    const correctPhrase = phrases.length >= 2 ? phrases[1] : phrases[0];
+    const trio = [
+      { text: correctPhrase, correct: true },
+      { text: traps[0], correct: false },
+      { text: traps[1], correct: false }
+    ];
+    const shift = seed % 3;
+    return {
+      mode: 'collocation',
+      prompt: `搭配真测：哪一个短语对「${target}」的搭配最地道自然？（不考原词拼写，只考真用法）`,
+      correctText: correctPhrase,
+      options: [trio[shift], trio[(shift + 1) % 3], trio[(shift + 2) % 3]]
+    };
+  }
+
+  // Priority 2: Offline Contextual Paraphrase Discrimination (works 100% offline!)
+  const correctMeaning = String(sg.en || card.senseEn || '').trim();
+  if (correctMeaning) {
+    const distractors = [];
+    const pushDef = (w, def) => {
+      const cleanW = String(w || '').trim().toLowerCase();
+      const cleanD = String(def || '').trim();
+      if (!cleanD || cleanW === lowerTarget) return;
+      if (cleanD.toLowerCase() === correctMeaning.toLowerCase()) return;
+      if (!distractors.some(x => x.toLowerCase() === cleanD.toLowerCase())) distractors.push(cleanD);
+    };
+    for (const m of (Array.isArray(marks) ? marks : [])) {
+      pushDef(m?.wordText || m?.word, m?.savedGloss?.en);
+    }
+    for (const v of (Array.isArray(vocabPractice) ? vocabPractice : [])) {
+      pushDef(v?.target || v?.word, v?.targetSense || v?.target_sense || v?.cue);
+    }
+    for (const a of (Array.isArray(archive) ? archive : [])) {
+      pushDef(a?.expression || a?.word || a?.target, a?.senseEn || a?.sense_en || a?.definitionEn || a?.gloss);
+    }
+    if (distractors.length >= 2) {
+      const d1 = distractors[seed % distractors.length];
+      const rest = distractors.filter(x => x.toLowerCase() !== d1.toLowerCase());
+      const d2 = rest[(seed + 5) % rest.length];
+      const trio = [
+        { text: correctMeaning, correct: true },
+        { text: d1, correct: false },
+        { text: d2, correct: false }
+      ];
+      const shift = seed % 3;
+      return {
+        mode: 'paraphrase',
+        prompt: `语境同义真测：在本句中，「${target}」最准确的英文释义是哪一项？`,
+        correctText: correctMeaning,
+        options: [trio[shift], trio[(shift + 1) % 3], trio[(shift + 2) % 3]]
+      };
+    }
+  }
+  return null;
 }
