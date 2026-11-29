@@ -4591,7 +4591,7 @@ if(s.journeyStage==='sentences'&&s.index===0){
   const phBridge=div('p2-phonics-bridge-banner');
   phBridge.append(
     el('span','🔤 P2 句前口腔热身（推荐每 3–7 天 1 次，10–15 分钟）：先练音标锚点与多音色辨音，再做句子模仿效果翻倍。','tiny'),
-    btn('打开伴学拼读/HVPT →',()=>{companionMainTab='review';companionReviewTab='hvpt';setPage('companion');},'btn ghost small-btn')
+    btn('打开伴学拼读/HVPT →',()=>{companionLabMode='review';companionReviewTab='hvpt';setPage('companion');},'btn ghost small-btn')
   );
   outer.append(phBridge);
 }
@@ -7674,7 +7674,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 }
 
 
-// ===== v20.5.4 Adaptive Paper-Companion Lab =====
+// ===== v20.5.5 Adaptive Paper-Companion Lab =====
 function ensureCompanionState() {
   if (!data.companionState || typeof data.companionState !== 'object') {
     data.companionState = { activeModuleId: '', customModules: [], progress: {} };
