@@ -5394,7 +5394,7 @@ function renderVocabularyStage(){
     notify('✅ 当前分流档位已全部清完，已自动切回「全部待练」完成剩余词条。');
     return findNextUnansweredVocabIndex(tasks, j, data.vocabularyAttempts);
   };
-  const ret85 = (data.settings?.backlogRetentionMode || '85') === '85';
+  const ret85 = clampDesiredRetention(data.settings?.desiredRetention ?? (data.settings?.backlogRetentionMode === '90' ? 0.90 : 0.85)) <= 0.85;
   const coreTasksCount = tasks.filter(t => t.isReviewMistake || t.batchGroup === 'core' || t.priorityTier === 'T0' || t.priorityTier === 'T1').length;
   const leechTasksCount = tasks.filter(t => t.priorityTier === 'T0' || (t.lapses || 0) >= 2).length;
   const triageBar = div('vocab-triage-bar');
@@ -5415,9 +5415,11 @@ function renderVocabularyStage(){
         render();
       }, vocabTriageFilter === 'leech' ? 'btn primary small-btn' : 'btn ghost small-btn') : el('span', ''),
       btn(ret85 ? '⚙️ 保留率 85%（清积压省时）' : '⚙️ 保留率 90%（标准稳固）', () => {
+        data.settings = data.settings || {};
+        data.settings.desiredRetention = ret85 ? 0.90 : 0.85;
         data.settings.backlogRetentionMode = ret85 ? '90' : '85';
         save();
-        notify(data.settings.backlogRetentionMode === '85' ? '已切至 85% 抗积压模式：优先保住核心高频词净留存。' : '已切回 90% 标准稳固模式。');
+        notify(data.settings.desiredRetention <= 0.85 ? '已切至 85% 抗积压模式（已同步 FSRS 调度引擎）。' : '已切回 90% 标准稳固模式（已同步 FSRS 调度引擎）。');
         render();
       }, ret85 ? 'btn secondary small-btn' : 'btn ghost small-btn')
     )
@@ -6291,8 +6293,31 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   const frameFilteredDrills = listDrillsByFrame(complexFrameFilter, complexTopicId);
   let activeTopicId = complexTopicId;
   let activeDrillIdx = complexDrillIdx;
-  if (complexFrameFilter !== 'all' && frameFilteredDrills.length && !complexCustomDrill) {
-    const picked = frameFilteredDrills[complexDrillIdx % frameFilteredDrills.length];
+  const buildInterleavedComplexDrills = () => {
+    const byFrame = new Map();
+    for (const topic of COMPLEX_IMITATION_TOPICS) {
+      for (const d of (topic.drills || [])) {
+        const fk = d.frameType || d.frame || 'other';
+        if (!byFrame.has(fk)) byFrame.set(fk, []);
+        byFrame.get(fk).push({ ...d, topicId: topic.id });
+      }
+    }
+    const buckets = [...byFrame.values()];
+    const out = [];
+    let round = 0;
+    while (true) {
+      let added = false;
+      for (const b of buckets) {
+        if (round < b.length) { out.push(b[round]); added = true; }
+      }
+      if (!added) break;
+      round++;
+    }
+    return out;
+  };
+  const activeDrillPool = complexInterleaveMode ? buildInterleavedComplexDrills() : (complexFrameFilter !== 'all' ? frameFilteredDrills : []);
+  if (activeDrillPool.length && !complexCustomDrill) {
+    const picked = activeDrillPool[complexDrillIdx % activeDrillPool.length];
     activeTopicId = picked.topicId;
     const topicObj = COMPLEX_IMITATION_TOPICS.find(t => t.id === picked.topicId);
     const localIdx = topicObj ? topicObj.drills.findIndex(d => d.id === picked.id) : 0;
@@ -7649,7 +7674,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 }
 
 
-// ===== v20.5.3 Adaptive Paper-Companion Lab =====
+// ===== v20.5.4 Adaptive Paper-Companion Lab =====
 function ensureCompanionState() {
   if (!data.companionState || typeof data.companionState !== 'object') {
     data.companionState = { activeModuleId: '', customModules: [], progress: {} };
