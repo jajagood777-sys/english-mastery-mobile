@@ -5,7 +5,7 @@ import {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics} from './discour
 import {summarizeRadioExposure} from './radio.mjs';
 export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessionRehearsalQueue, buildInterferenceRadar};
 export const VERSION = 4.3;
-export const APP_VERSION = '20.5.3';
+export const APP_VERSION = '20.5.4';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -662,6 +662,9 @@ export function mergeBackupState(current={}, restored={}) {
         deferredSpeaking:uniqueBy([...(current.deferredSpeaking||[]),...(restored.deferredSpeaking||[])],'id'),
         radioQueue:uniqueBy([...(current.radioQueue||[]),...(restored.radioQueue||[])],'id'),
         radioBookmarksV2:{...(restored.radioBookmarksV2||{}),...(current.radioBookmarksV2||{})},
+        fsrsState:{...(restored.fsrsState||{}),...(current.fsrsState||{})},
+        masteredVocabWords:[...new Set([...(Array.isArray(restored.masteredVocabWords)?restored.masteredVocabWords:[]),...(Array.isArray(current.masteredVocabWords)?current.masteredVocabWords:[])])],
+        companionState:(()=>{const a=restored.companionState||{},b=current.companionState||{};const ap=a.progress||{},bp=b.progress||{};const progress={...ap};for(const [k,v] of Object.entries(bp)){const prev=progress[k]||{};progress[k]={...prev,...v,doneIds:[...new Set([...(prev.doneIds||[]),...(v?.doneIds||[])])],recordingIds:[...new Set([...(prev.recordingIds||[]),...(v?.recordingIds||[])])]};}return (a.activeModuleId||b.activeModuleId||Object.keys(progress).length)?{activeModuleId:b.activeModuleId||a.activeModuleId||'phonics-d01',progress}:null;})(),
         v19:{disputes:uniqueBy([...(current.v19?.disputes||[]),...(restored.v19?.disputes||[])],'dispute_id'),confidenceLogs:uniqueBy([...(current.v19?.confidenceLogs||[]),...(restored.v19?.confidenceLogs||[])],'attemptId'),lifeTasks:uniqueBy([...(current.v19?.lifeTasks||[]),...(restored.v19?.lifeTasks||[])],'taskId'),exactResume:current.v19?.exactResume||restored.v19?.exactResume||null,stopCheckpoint:current.v19?.stopCheckpoint||restored.v19?.stopCheckpoint||null,prefs:{largeText:false,oneHandMode:false,aiOutboundPreview:true,...(restored.v19?.prefs||{}),...(current.v19?.prefs||{})},speechRecallMode:current.v19?.speechRecallMode||restored.v19?.speechRecallMode||'full_text'},
     dailyPack:current.dailyPack || restored.dailyPack || null,
     packHistory,
