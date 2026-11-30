@@ -5359,6 +5359,7 @@ function renderVocabularyStage(){
   );
   topBar.lastChild.append(
     h('h1',`触控词汇 ${j.vocabularyIndex+1} / ${tasks.length}`),
+    task.batchGroup?el('span',`🏷️ ${task.batchGroup}`,'chip'):el('span',''),
     task.isReviewMistake?el('span','🔁 历史错题回炉','chip'):el('span',''),
     isVocabMastered(task.target)?el('span','✓ 已斩熟词','chip'):el('span',''),
     el('span',`正向计时 ${fmtTime(journeyElapsedMs())}`,'chip')
@@ -5375,10 +5376,14 @@ function renderVocabularyStage(){
     }
   }
   const allMistakes=[...mistakeMap.values()];
+  const isCoreTriageTask = (t) => Boolean(t && (t.isReviewMistake || t.batchGroup === 'core' || /错题|新错|唤醒/i.test(String(t.batchGroup || '')) || t.priorityTier === 'T0' || t.priorityTier === 'T1'));
+  const isLeechTriageTask = (t) => Boolean(t && (t.priorityTier === 'T0' || (t.lapses || 0) >= 2 || t.isReviewMistake || /错题|回炉/i.test(String(t.batchGroup || ''))));
+  const isWakeupTriageTask = (t) => Boolean(t && /唤醒|wakeup/i.test(String(t.batchGroup || '')));
   const matchesVocabTriage = (t, mode) => {
     if (!t || mode === 'all') return true;
-    if (mode === 'core') return Boolean(t.isReviewMistake || t.batchGroup === 'core' || t.priorityTier === 'T0' || t.priorityTier === 'T1');
-    if (mode === 'leech') return Boolean(t.priorityTier === 'T0' || (t.lapses || 0) >= 2 || t.isReviewMistake);
+    if (mode === 'core') return isCoreTriageTask(t);
+    if (mode === 'leech') return isLeechTriageTask(t);
+    if (mode === 'wakeup') return isWakeupTriageTask(t);
     return true;
   };
   const findNextTriageIndex = (startFrom) => {
@@ -5395,8 +5400,9 @@ function renderVocabularyStage(){
     return findNextUnansweredVocabIndex(tasks, j, data.vocabularyAttempts);
   };
   const ret85 = clampDesiredRetention(data.settings?.desiredRetention ?? (data.settings?.backlogRetentionMode === '90' ? 0.90 : 0.85)) <= 0.85;
-  const coreTasksCount = tasks.filter(t => t.isReviewMistake || t.batchGroup === 'core' || t.priorityTier === 'T0' || t.priorityTier === 'T1').length;
-  const leechTasksCount = tasks.filter(t => t.priorityTier === 'T0' || (t.lapses || 0) >= 2).length;
+  const coreTasksCount = tasks.filter(isCoreTriageTask).length;
+  const leechTasksCount = tasks.filter(isLeechTriageTask).length;
+  const wakeupTasksCount = tasks.filter(isWakeupTriageTask).length;
   const triageBar = div('vocab-triage-bar');
   triageBar.append(
     el('span', '✓ 单轮答对 1 次即出栈 · 双速分流', 'badge'),
@@ -5404,16 +5410,22 @@ function renderVocabularyStage(){
       btn(`全部待练 (${tasks.length})`, () => { vocabTriageFilter = 'all'; render(); }, vocabTriageFilter === 'all' ? 'btn primary small-btn' : 'btn ghost small-btn'),
       coreTasksCount ? btn(`🌅 核心抢救 (${coreTasksCount})`, () => {
         vocabTriageFilter = 'core';
-        const idxCore = tasks.findIndex((t, i) => i >= j.vocabularyIndex && (t.isReviewMistake || t.batchGroup === 'core' || t.priorityTier === 'T0' || t.priorityTier === 'T1'));
+        const idxCore = findNextTriageIndex(j.vocabularyIndex);
         if (idxCore !== -1) j.vocabularyIndex = idxCore;
         render();
       }, vocabTriageFilter === 'core' ? 'btn primary small-btn' : 'btn ghost small-btn') : el('span', ''),
       leechTasksCount ? btn(`🚑 顽固急救 (${leechTasksCount})`, () => {
         vocabTriageFilter = 'leech';
-        const idxLeech = tasks.findIndex((t, i) => i >= j.vocabularyIndex && (t.priorityTier === 'T0' || (t.lapses || 0) >= 2));
+        const idxLeech = findNextTriageIndex(j.vocabularyIndex);
         if (idxLeech !== -1) j.vocabularyIndex = idxLeech;
         render();
       }, vocabTriageFilter === 'leech' ? 'btn primary small-btn' : 'btn ghost small-btn') : el('span', ''),
+      wakeupTasksCount ? btn(`🔔 18词唤醒 (${wakeupTasksCount})`, () => {
+        vocabTriageFilter = 'wakeup';
+        const idxWake = findNextTriageIndex(j.vocabularyIndex);
+        if (idxWake !== -1) j.vocabularyIndex = idxWake;
+        render();
+      }, vocabTriageFilter === 'wakeup' ? 'btn primary small-btn' : 'btn ghost small-btn') : el('span', ''),
       btn(ret85 ? '⚙️ 保留率 85%（清积压省时）' : '⚙️ 保留率 90%（标准稳固）', () => {
         data.settings = data.settings || {};
         data.settings.desiredRetention = ret85 ? 0.90 : 0.85;
@@ -7674,7 +7686,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 }
 
 
-// ===== v20.5.6 Adaptive Paper-Companion Lab =====
+// ===== v20.5.7 Adaptive Paper-Companion Lab =====
 function ensureCompanionState() {
   if (!data.companionState || typeof data.companionState !== 'object') {
     data.companionState = { activeModuleId: '', customModules: [], progress: {} };

@@ -131,6 +131,8 @@ export function validateVocabularyTask(raw, index = 0) {
       archivedExample: cleanVocab(raw.archived_example || raw.archivedExample || ''),
       commuteMode: cleanVocab(raw.commute_mode || raw.commuteMode || ''),
       batchGroup: cleanVocab(raw.batch_group || raw.batchGroup || ''),
+      priorityTier: cleanVocab(raw.priority_tier || raw.priorityTier || ''),
+      lapses: Number.isFinite(Number(raw.lapses)) ? Math.max(0, Number(raw.lapses)) : 0,
       isReviewMistake: Boolean(raw.is_review_mistake || raw.isReviewMistake || /错题|回炉|review_mistake/i.test(String(raw.batch_group || raw.batchGroup || ''))),
       priorMistakeNote: cleanVocab(raw.prior_mistake_note || raw.priorMistakeNote || ''),
       lookalikes: Array.isArray(raw.lookalikes)
