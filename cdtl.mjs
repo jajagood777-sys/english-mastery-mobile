@@ -18,6 +18,13 @@ export function extractExampleFromExplanation(explanationEn = '') {
       example: cleanCdtl(match[2] || '')
     };
   }
+  const origMatch = raw.match(/Original example:\s*(.+?)(?:\.\s*This is recognition evidence.*)?$/i);
+  if (origMatch) {
+    return {
+      meaning: cleanCdtl(raw.slice(0, origMatch.index).replace(/\.\s*$/, '')),
+      example: cleanCdtl(origMatch[1] || '')
+    };
+  }
   return { meaning: raw, example: '' };
 }
 
@@ -55,8 +62,8 @@ export function buildCdtlCard(task = {}, chosenOptionId = '', archiveWords = [])
   const correctDetail = {
     optionId: correctOption?.id || '',
     expression: correctOption?.text || targetWord,
-    senseEn: cleanCdtl(task.targetSense || targetArchive?.definition_en || targetArchive?.definitionEn || parsed.meaning),
-    exampleEn: cleanCdtl(task.archivedExample || targetArchive?.example || parsed.example),
+    senseEn: cleanCdtl(task.targetSense || targetArchive?.definition_en || targetArchive?.definitionEn || targetArchive?.target_sense || targetArchive?.targetSense || parsed.meaning),
+    exampleEn: cleanCdtl(task.archivedExample || targetArchive?.example || targetArchive?.example_en || targetArchive?.exampleEn || parsed.example),
     additionalContexts: Array.isArray(task.archivedAdditionalContexts) && task.archivedAdditionalContexts.length
       ? task.archivedAdditionalContexts
       : Array.isArray(targetArchive?.additional_contexts)
@@ -70,8 +77,8 @@ export function buildCdtlCard(task = {}, chosenOptionId = '', archiveWords = [])
     distractorDetail = {
       optionId: chosenOption.id,
       expression: chosenOption.text,
-      senseEn: cleanCdtl(distractorArchive?.definition_en || distractorArchive?.definitionEn || '与当前语境或核心语义不匹配的干扰项。'),
-      exampleEn: cleanCdtl(distractorArchive?.example || '')
+      senseEn: cleanCdtl(distractorArchive?.definition_en || distractorArchive?.definitionEn || distractorArchive?.target_sense || distractorArchive?.targetSense || '与当前语境或核心语义不匹配的干扰项。'),
+      exampleEn: cleanCdtl(distractorArchive?.example || distractorArchive?.example_en || distractorArchive?.exampleEn || '')
     };
   }
 

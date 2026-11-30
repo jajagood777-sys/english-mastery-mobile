@@ -9,7 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 
-test('v20.5.9: normalizeVocabularyPractice preserves batchGroup, priorityTier, and lapses cleanly', () => {
+test('v20.5.10: normalizeVocabularyPractice preserves batchGroup, priorityTier, and lapses cleanly', () => {
   const res = normalizeVocabularyPractice([
     {
       id: 'vp-1',
@@ -39,7 +39,7 @@ test('v20.5.9: normalizeVocabularyPractice preserves batchGroup, priorityTier, a
   assert.equal(res.tasks[0].lapses, 3);
 });
 
-test('v20.5.9: app.js renders visible batchGroup chip and supports 4-part Chinese batchGroup triage including 18词唤醒', () => {
+test('v20.5.10: app.js renders visible batchGroup chip and supports 4-part Chinese batchGroup triage including 18词唤醒', () => {
   assert.match(appJs, /task\.batchGroup\?el\('span',`🏷️ \$\{task\.batchGroup\}`,'chip'\)/);
   assert.match(appJs, /const isCoreTriageTask =/);
   assert.match(appJs, /const isLeechTriageTask =/);
