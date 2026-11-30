@@ -5,7 +5,7 @@ import {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics} from './discour
 import {summarizeRadioExposure} from './radio.mjs';
 export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessionRehearsalQueue, buildInterferenceRadar};
 export const VERSION = 4.3;
-export const APP_VERSION = '20.5.7';
+export const APP_VERSION = '20.5.8';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1651,5 +1651,70 @@ export function replayFsrsShadowHistory(attempts = [], asOf = new Date()) {
     avgStabilityDays,
     highRiskCount,
     cards: states
+  };
+}
+
+
+export function slimPackHistoryEntry(pack = null) {
+  if (!pack || typeof pack !== 'object') return null;
+  const slimTransfers = Array.isArray(pack.transferTasks)
+    ? pack.transferTasks.slice(0, 12).map(t => ({
+        id: t?.id || '',
+        prompt: String(t?.prompt || '').slice(0, 400),
+        referenceAnswer: String(t?.referenceAnswer || '').slice(0, 600),
+        taskType: t?.taskType || 'speaking',
+        responseMode: t?.responseMode || null
+      })).filter(t => t.prompt)
+    : [];
+  return {
+    packId: clean(pack.packId || pack.pack_id || ''),
+    title: clean(pack.title || ''),
+    createdAt: pack.createdAt || null,
+    source: clean(pack.source || ''),
+    language: clean(pack.language || 'en'),
+    recommendedMinutes: pack.recommendedMinutes ?? null,
+    readingIds: Array.isArray(pack.readingIds) ? pack.readingIds.slice(0, 20) : [],
+    speechIds: Array.isArray(pack.speechIds) ? pack.speechIds.slice(0, 20) : [],
+    listeningIds: Array.isArray(pack.listeningIds) ? pack.listeningIds.slice(0, 50) : [],
+    itemIds: Array.isArray(pack.itemIds) ? pack.itemIds.slice(0, 100) : [],
+    transferTasks: slimTransfers,
+    schemaVersion: clean(pack.schemaVersion || '1')
+  };
+}
+
+export function compactStateForStorage(state = {}, { aggressive = false } = {}) {
+  if (!state || typeof state !== 'object') return state;
+  const maxHistory = aggressive ? 3 : 10;
+  const maxReports = aggressive ? 3 : 10;
+  const slimHistory = (Array.isArray(state.packHistory) ? state.packHistory : [])
+    .filter(Boolean)
+    .slice(-maxHistory)
+    .map(slimPackHistoryEntry)
+    .filter(p => p && p.packId);
+  const slimReports = (Array.isArray(state.reports) ? state.reports : [])
+    .filter(Boolean)
+    .slice(-maxReports)
+    .map(r => ({
+      schema_version: r.schema_version,
+      report_id: r.report_id,
+      session_id: r.session_id,
+      created_at: r.created_at,
+      app_version: r.app_version,
+      active_seconds: r.active_seconds,
+      mode: r.mode,
+      pack_id: r.pack_id,
+      total_rated_attempts: r.total_rated_attempts,
+      ratings_summary: r.ratings_summary,
+      sync_status: r.sync_status
+    }));
+  let dailyPack = state.dailyPack;
+  if (dailyPack && typeof dailyPack === 'object' && dailyPack.sourcePack) {
+    dailyPack = { ...dailyPack, sourcePack: null };
+  }
+  return {
+    ...state,
+    dailyPack,
+    packHistory: slimHistory,
+    reports: slimReports
   };
 }
