@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, '..');
 const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v20.5.7 AI gloss prompt requests 3-4 phrases + 2 traps in English only, and parser keeps backward compatibility', () => {
+test('v20.5.8 AI gloss prompt requests 3-4 phrases + 2 traps in English only, and parser keeps backward compatibility', () => {
   const prompt = buildHarvestAiGlossPrompt('dispatch', 'Before signing the dispatch sheet, Marco knelt beside the crate.');
   assert.match(prompt, /PHRASES:/);
   assert.match(prompt, /TRAP1:/);
@@ -33,7 +33,7 @@ test('v20.5.7 AI gloss prompt requests 3-4 phrases + 2 traps in English only, an
   assert.deepEqual(parsed.traps, ['dispatch a heavy headache', 'eat the dispatch sheet']);
 });
 
-test('v20.5.7 buildHarvestUsageQuiz builds anti-spoiler collocation test when phrases + traps exist', () => {
+test('v20.5.8 buildHarvestUsageQuiz builds anti-spoiler collocation test when phrases + traps exist', () => {
   const card = buildHarvestCard({
     id: 'm1',
     wordText: 'dispatch',
@@ -51,7 +51,7 @@ test('v20.5.7 buildHarvestUsageQuiz builds anti-spoiler collocation test when ph
   assert.equal(quiz.options.filter(o => o.correct).length, 1);
 });
 
-test('v20.5.7 buildHarvestUsageQuiz falls back to offline contextual paraphrase test (never blanks out target word)', () => {
+test('v20.5.8 buildHarvestUsageQuiz falls back to offline contextual paraphrase test (never blanks out target word)', () => {
   const card = buildHarvestCard({
     id: 'm2',
     wordText: 'glowed',
@@ -70,9 +70,9 @@ test('v20.5.7 buildHarvestUsageQuiz falls back to offline contextual paraphrase 
   assert.equal(quiz.options.filter(o => o.correct).length, 1);
 });
 
-test('v20.5.7 app.js renders clickable multi-phrase chips and wires buildHarvestUsageQuiz with 20.5.7 cache', () => {
+test('v20.5.8 app.js renders clickable multi-phrase chips and wires buildHarvestUsageQuiz with 20.5.8 cache', () => {
   assert.match(appJs, /常用搭配 · PHRASES（点按朗读/);
   assert.match(appJs, /buildHarvestUsageQuiz\(card/);
   assert.match(appJs, /扩充 3–4 条地道搭配/);
-  assert.match(swJs, /20\.5\.7/);
+  assert.match(swJs, /20\.5\.8/);
 });
