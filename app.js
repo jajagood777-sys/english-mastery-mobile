@@ -5341,7 +5341,7 @@ function renderVocabularyStage(){
     return;
   }
 
-  const dueDelayedIdx=j.vocabularyDelayedQueue.findIndex(item=>item&&!item.done&&j.vocabularyIndex>=Number(item.showAtIndex||0));
+  const dueDelayedIdx=vocabTriageFilter==='all'?j.vocabularyDelayedQueue.findIndex(item=>item&&!item.done&&j.vocabularyIndex>=Number(item.showAtIndex||0)):-1;
   const activeDelayedItem=dueDelayedIdx>=0?j.vocabularyDelayedQueue[dueDelayedIdx]:null;
   const task=activeDelayedItem?activeDelayedItem.task:tasks[j.vocabularyIndex];
   const prior=findAttempt(task.id);
@@ -5407,22 +5407,27 @@ function renderVocabularyStage(){
   triageBar.append(
     el('span', '✓ 单轮答对 1 次即出栈 · 双速分流', 'badge'),
     lines(
-      btn(`全部待练 (${tasks.length})`, () => { vocabTriageFilter = 'all'; render(); }, vocabTriageFilter === 'all' ? 'btn primary small-btn' : 'btn ghost small-btn'),
+      btn(`全部待练 (${tasks.length})`, () => {
+        vocabTriageFilter = 'all';
+        const idxAll = findNextUnansweredVocabIndex(tasks, j, data.vocabularyAttempts);
+        if (idxAll >= 0 && idxAll < tasks.length) j.vocabularyIndex = idxAll;
+        render();
+      }, vocabTriageFilter === 'all' ? 'btn primary small-btn' : 'btn ghost small-btn'),
       coreTasksCount ? btn(`🌅 核心抢救 (${coreTasksCount})`, () => {
         vocabTriageFilter = 'core';
-        const idxCore = findNextTriageIndex(j.vocabularyIndex);
+        const idxCore = findNextTriageIndex(0);
         if (idxCore !== -1) j.vocabularyIndex = idxCore;
         render();
       }, vocabTriageFilter === 'core' ? 'btn primary small-btn' : 'btn ghost small-btn') : el('span', ''),
       leechTasksCount ? btn(`🚑 顽固急救 (${leechTasksCount})`, () => {
         vocabTriageFilter = 'leech';
-        const idxLeech = findNextTriageIndex(j.vocabularyIndex);
+        const idxLeech = findNextTriageIndex(0);
         if (idxLeech !== -1) j.vocabularyIndex = idxLeech;
         render();
       }, vocabTriageFilter === 'leech' ? 'btn primary small-btn' : 'btn ghost small-btn') : el('span', ''),
       wakeupTasksCount ? btn(`🔔 18词唤醒 (${wakeupTasksCount})`, () => {
         vocabTriageFilter = 'wakeup';
-        const idxWake = findNextTriageIndex(j.vocabularyIndex);
+        const idxWake = findNextTriageIndex(0);
         if (idxWake !== -1) j.vocabularyIndex = idxWake;
         render();
       }, vocabTriageFilter === 'wakeup' ? 'btn primary small-btn' : 'btn ghost small-btn') : el('span', ''),
@@ -5652,23 +5657,13 @@ function renderVocabularyStage(){
     const nextLabel=j.vocabularyIndex+1>=tasks.length?'完成词汇，进入下一模块 →':'继续下一题 →';
     const speakFeedback=async()=>{
       const ex=String(cdtl?.correct?.exampleEn||task.archivedExample||'').trim();
-      const sense=String(cdtl?.correct?.senseEn||task.targetSense||'').trim();
       const targetWord=String(task.target||cdtl?.correct?.expression||'').trim();
-      if(ex && typeof getSpeechClip==='function'){
-        try{
-          const blob=await getSpeechClip(ex,'af_heart');
-          if(blob && blob.size>0){
-            const url=URL.createObjectURL(blob);
-            const audio=new Audio(url);
-            activeLocalAudio=audio;
-            audio.onended=()=>{try{URL.revokeObjectURL(url);}catch{}};
-            await audio.play();
-            return;
-          }
-        }catch{}
+      const segs=[targetWord,ex].filter(Boolean);
+      if(segs.length){
+        await speakNaturalOrDevice(segs[0],segs);
+        return;
       }
-      const line=[targetWord,sense,ex].filter(Boolean).join('. ')||task.explanationEn;
-      speakEnglish(line);
+      speakNaturalOrDevice(task.explanationEn||targetWord);
     };
     const topFbBar=div('vocab-feedback-top-bar');
     const titleWord=String(task.target||'').trim();
@@ -7686,7 +7681,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 }
 
 
-// ===== v20.5.8 Adaptive Paper-Companion Lab =====
+// ===== v20.5.9 Adaptive Paper-Companion Lab =====
 function ensureCompanionState() {
   if (!data.companionState || typeof data.companionState !== 'object') {
     data.companionState = { activeModuleId: '', customModules: [], progress: {} };
