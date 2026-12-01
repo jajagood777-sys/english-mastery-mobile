@@ -419,6 +419,51 @@ export function base64ToBytes(b64) {
 /**
  * Wraps raw signed 16-bit little-endian PCM bytes in a standard 44-byte RIFF/WAVE header.
  */
+
+/**
+ * Detects sustained white-noise / static-hiss corruption in 16-bit PCM WAV buffers.
+ * Real human speech exhibits dynamic pauses and moderate zero-crossing rates (~0.03-0.13),
+ * whereas corrupted cloud TTS static shows sustained high ZCR (>=0.16) and flat high RMS across all windows.
+ */
+export function isLikelyStaticNoiseWav(bytes) {
+  const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || 0);
+  if (buf.byteLength < 44 + 8000) return false;
+  if (!hasRiffWavHeader(buf)) return false;
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const bitsPerSample = view.getUint16(34, true);
+  if (bitsPerSample !== 16) return false;
+  const sampleRate = view.getUint32(24, true) || 24000;
+  const dataOffset = 44;
+  const totalSamples = Math.floor((buf.byteLength - dataOffset) / 2);
+  const winSamples = Math.max(1000, Math.floor(sampleRate * 0.25));
+  const maxWindows = Math.min(16, Math.floor(totalSamples / winSamples));
+  if (maxWindows < 4) return false;
+  let highZcrWindows = 0;
+  const rmsList = [];
+  for (let w = 0; w < maxWindows; w++) {
+    const start = dataOffset + w * winSamples * 2;
+    let sumSq = 0;
+    let zc = 0;
+    let prev = view.getInt16(start, true);
+    for (let i = 1; i < winSamples; i++) {
+      const cur = view.getInt16(start + i * 2, true);
+      sumSq += cur * cur;
+      if ((cur >= 0) !== (prev >= 0)) zc++;
+      prev = cur;
+    }
+    const rms = Math.sqrt(sumSq / winSamples);
+    const zcr = zc / winSamples;
+    rmsList.push(rms);
+    if (zcr >= 0.16 && rms >= 600) highZcrWindows++;
+  }
+  if (highZcrWindows < Math.ceil(maxWindows * 0.75)) return false;
+  const meanRms = rmsList.reduce((a, b) => a + b, 0) / rmsList.length;
+  if (meanRms < 600) return false;
+  const variance = rmsList.reduce((a, b) => a + (b - meanRms) ** 2, 0) / rmsList.length;
+  const cv = Math.sqrt(variance) / meanRms;
+  return cv < 0.22;
+}
+
 export function pcm16ToWavBytes(pcmBytes, sampleRate = 24000, channels = 1) {
   const pcm = pcmBytes instanceof Uint8Array ? pcmBytes : new Uint8Array(pcmBytes || 0);
   const bitsPerSample = 16;
@@ -571,6 +616,11 @@ export async function synthesizeGeminiSpeech(text, config = null, fetchImpl = ty
       finalMime = 'audio/wav';
     } else if (hasRiffWavHeader(rawBytes)) {
       finalMime = 'audio/wav';
+    }
+    if (finalMime === 'audio/wav' && isLikelyStaticNoiseWav(finalBytes)) {
+      lastError = Error('检测到云端语音输出异常噪音（已拦截，不写入缓存）');
+      if (i + 1 < modelsToTry.length) continue;
+      throw lastError;
     }
     return {
       bytes: finalBytes,

@@ -54,15 +54,28 @@ export function englishSpellingCue(task={}){
       : {prompt:'Sentence clue unavailable. Skip this item if needed.',audioLabel:'',audioText:'',hasEnglishClue:false};
   }
   const gloss=clean(task.cueEn||task.cue_en||task.definitionEn||task.definition_en)||contextualGloss(target,task.packId||task.pack_id);
+  const maskedExample=maskSpellingTarget(task.example,target);
   if(gloss) {
     // Never accidentally expose an exact answer as a visible meaning clue.
-    const masked=maskSpellingTarget(gloss,target);
-    return {prompt:masked||gloss,audioLabel:'▶ Listen to the English clue',audioText:'Spell the word that means: '+(masked||gloss),hasEnglishClue:true};
+    const masked=maskSpellingTarget(gloss,target)||gloss;
+    const parts=splitSpellingCueParts(masked,maskedExample);
+    return {prompt:masked,meaningClue:parts.meaningClue,sentenceCloze:parts.sentenceCloze,audioLabel:'▶ Listen to the English clue',audioText:'Spell the word that means: '+masked,hasEnglishClue:true};
   }
-  const context=maskSpellingTarget(task.example,target);
-  return context
-    ? {prompt:'Context clue: '+context,audioLabel:'▶ Listen to the context clue',audioText:'Complete the missing word in this sentence: '+context.replaceAll('_____','blank'),hasEnglishClue:true}
-    : {prompt:'English clue unavailable for this pack. You may skip this question without a test result.',audioLabel:'',audioText:'',hasEnglishClue:false};
+  return maskedExample
+    ? {prompt:'Context clue: '+maskedExample,meaningClue:'',sentenceCloze:maskedExample,audioLabel:'▶ Listen to the context clue',audioText:'Complete the missing word in this sentence: '+maskedExample.replaceAll('_____','blank'),hasEnglishClue:true}
+    : {prompt:'English clue unavailable for this pack. You may skip this question without a test result.',meaningClue:'',sentenceCloze:'',audioLabel:'',audioText:'',hasEnglishClue:false};
+}
+
+export function splitSpellingCueParts(maskedGloss='',maskedExample=''){
+  const g=clean(maskedGloss);
+  const ex=clean(maskedExample);
+  if(g && /_{3,}/.test(g)){
+    // Split combined "meaning clue. Sentence with _____." into distinct definition vs cloze sentence
+    const m=g.match(/^(.+?[.!?])\s+([^.!?]*_{3,}.*)$/);
+    if(m) return {meaningClue:clean(m[1]),sentenceCloze:clean(m[2])};
+    return {meaningClue:'',sentenceCloze:g};
+  }
+  return {meaningClue:g,sentenceCloze:ex && /_{3,}/.test(ex)?ex:''};
 }
 
 /** English-only hint with source-backed English definition or masked example. */
