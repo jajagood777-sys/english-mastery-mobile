@@ -1707,6 +1707,8 @@ export function buildRadioPlaylist({
   readings = [],
   transferTasks = [],
   readingMarks = [],
+  masteredVocabWords = [],
+  originalWordArchive = [],
   customYoutubeTracks = [],
   customNotebookTracks = []
 } = {}) {
@@ -1839,6 +1841,39 @@ export function buildRadioPlaylist({
       subtext: cleanRad(mk.sourceTitle || mk.source_title || '阅读标注生词'),
       priority: 2
     });
+  }
+
+  // 1c. Whitelisted mastered words passive refresher (today_full only, up to 8 tracks with example audio)
+  if (channel === 'today_full' && Array.isArray(masteredVocabWords) && masteredVocabWords.length > 0) {
+    const archMap = new Map();
+    for (const a of (Array.isArray(originalWordArchive) ? originalWordArchive : [])) {
+      const k = cleanRad(a?.target || a?.word).toLowerCase();
+      if (k && !archMap.has(k)) archMap.set(k, a);
+    }
+    for (const v of (Array.isArray(vocabularyPractice) ? vocabularyPractice : [])) {
+      const k = cleanRad(v?.target).toLowerCase();
+      if (k && !archMap.has(k)) archMap.set(k, { target: v.target, example: v.archivedExample || v.postAnswerExample || '', definition_en: v.targetSense || '' });
+    }
+    let addedMastered = 0;
+    for (const mw of masteredVocabWords) {
+      if (addedMastered >= 8) break;
+      const head = cleanRad(mw);
+      if (!head) continue;
+      const hit = archMap.get(head.toLowerCase()) || null;
+      const ex = cleanRad(hit?.example || hit?.example_en || hit?.exampleEn || '');
+      const segments = [head, ex].filter(Boolean);
+      pushTrack({
+        id: `radio:mastered:${head.toLowerCase()}`,
+        kind: 'mastered_recycle',
+        badge: '✨ 白名单保鲜',
+        title: head,
+        text: segments.join(' — '),
+        segments,
+        subtext: cleanRad(hit?.definition_en || hit?.target_sense || '已斩白名单熟词 · 听觉保鲜复现'),
+        priority: 6
+      });
+      addedMastered++;
+    }
   }
 
   // 2. Card items (words, sentences, listening)

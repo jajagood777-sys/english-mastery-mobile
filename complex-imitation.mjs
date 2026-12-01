@@ -330,11 +330,11 @@ export function extractLearnedVocabPool(data = {}, maxCount = 24) {
     }
   }
 
-  // 4. Mastered vocab words
+  // 4. Mastered / Whitelist vocab words (reserve up to 4 priority slots so whitelisted words stay active in sentence building)
   if (Array.isArray(data?.masteredVocabWords)) {
-    for (const w of data.masteredVocabWords) {
-      pushWord(w, '', '已掌握词', 2);
-    }
+    const masteredList = data.masteredVocabWords.filter(Boolean);
+    masteredList.slice(-4).forEach((w) => pushWord(w, '', '白名单复现', 0.5));
+    masteredList.slice(0, -4).forEach((w) => pushWord(w, '', '白名单复现', 2));
   }
 
   // 5. FSRS state keys (skip non-word IDs with colons/underscores)

@@ -83,7 +83,7 @@ export function collectCrossModuleLexicon(data = {}) {
     ? data.masteredVocabWords
     : Object.keys(data?.masteredVocabWords || {});
   for (const w of mastered) {
-    upsert(w, { badge: '已学复用', source: 'learned_pool', gloss: '', priority: 40 });
+    upsert(w, { badge: '✨ 白名单复现', source: 'mastered_whitelist', gloss: '', priority: 65 });
   }
   for (const w of Object.keys(data?.fsrsState || {})) {
     upsert(w, { badge: '已学复用', source: 'fsrs_pool', gloss: '', priority: 45 });
