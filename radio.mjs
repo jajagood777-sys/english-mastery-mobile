@@ -1804,7 +1804,7 @@ export function buildRadioPlaylist({
       const isMissed = missedVocabIds.has(cleanRad(v?.id));
       if ((channel === 'weak_sniper' || channel === 'sentences_listening') && !isMissed) continue;
       const head = cleanRad(v?.target);
-      const ex = cleanRad(v?.archivedExample);
+      const ex = cleanRad(v?.archivedExample || v?.postAnswerExample);
       const segments = [head, ex].filter(Boolean);
       if (segments.length) {
         pushTrack({

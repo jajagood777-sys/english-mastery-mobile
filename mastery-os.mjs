@@ -147,9 +147,9 @@ export function lookupOfflineLexicon(query = '', { items = [], vocabularyPractic
   };
 
   for (const w of (Array.isArray(originalWordArchive) ? originalWordArchive : [])) {
-    const hw = cleanOs(w?.target);
-    const def = cleanOs(w?.definition_en || w?.definitionEn);
-    const ex = cleanOs(w?.example);
+    const hw = cleanOs(w?.target || w?.word);
+    const def = cleanOs(w?.definition_en || w?.definitionEn || w?.target_sense || w?.targetSense);
+    const ex = cleanOs(w?.example || w?.example_en || w?.exampleEn);
     if (normOs(`${hw} ${def} ${ex}`).includes(needle)) {
       pushEntry({ headword: hw, senseEn: def, meaningZh: cleanOs(w?.meaning_zh || w?.cue), example: ex, source: '学习包词库归档', status: 'ARCHIVE' });
     }
@@ -158,7 +158,7 @@ export function lookupOfflineLexicon(query = '', { items = [], vocabularyPractic
   for (const v of (Array.isArray(vocabularyPractice) ? vocabularyPractice : [])) {
     const hw = cleanOs(v?.target);
     const def = cleanOs(v?.targetSense);
-    const ex = cleanOs(v?.archivedExample || v?.prompt);
+    const ex = cleanOs(v?.archivedExample || v?.postAnswerExample || v?.prompt);
     if (hw && normOs(`${hw} ${def} ${ex}`).includes(needle)) {
       pushEntry({ headword: hw, senseEn: def, meaningZh: '', example: ex, source: '今日触控词包', status: 'PACK' });
     }

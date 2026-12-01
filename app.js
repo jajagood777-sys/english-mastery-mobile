@@ -5376,8 +5376,8 @@ function renderVocabularyStage(){
     }
   }
   const allMistakes=[...mistakeMap.values()];
-  const isCoreTriageTask = (t) => Boolean(t && (t.isReviewMistake || t.batchGroup === 'core' || /错题|新错|唤醒/i.test(String(t.batchGroup || '')) || t.priorityTier === 'T0' || t.priorityTier === 'T1'));
-  const isLeechTriageTask = (t) => Boolean(t && (t.priorityTier === 'T0' || (t.lapses || 0) >= 2 || t.isReviewMistake || /错题|回炉/i.test(String(t.batchGroup || ''))));
+  const isCoreTriageTask = (t) => Boolean(t && (t.isReviewMistake || t.batchGroup === 'core' || /错题|新错|唤醒|急迫/i.test(String(t.batchGroup || '')) || /^T[01]/i.test(String(t.priorityTier || ''))));
+  const isLeechTriageTask = (t) => Boolean(t && (/^T0/i.test(String(t.priorityTier || '')) || (t.lapses || 0) >= 2 || t.isReviewMistake || /错题|回炉|急迫/i.test(String(t.batchGroup || ''))));
   const isWakeupTriageTask = (t) => Boolean(t && /唤醒|wakeup/i.test(String(t.batchGroup || '')));
   const matchesVocabTriage = (t, mode) => {
     if (!t || mode === 'all') return true;
@@ -7681,7 +7681,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 }
 
 
-// ===== v20.5.10 Adaptive Paper-Companion Lab =====
+// ===== v20.5.11 Adaptive Paper-Companion Lab =====
 function ensureCompanionState() {
   if (!data.companionState || typeof data.companionState !== 'object') {
     data.companionState = { activeModuleId: '', customModules: [], progress: {} };

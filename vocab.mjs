@@ -162,10 +162,13 @@ export function normalizeVocabularyPractice(rawList = [], archiveWords = [], pac
   const list = Array.isArray(rawList) ? rawList : [];
   const archive = Array.isArray(archiveWords) ? archiveWords : [];
   const archiveBySourceId = new Map();
+  const archiveByTarget = new Map();
   for (const row of archive) {
     if (!row || typeof row !== 'object') continue;
     const sid = cleanVocab(row.id || row.source_item_id || row.sourceItemId);
     if (sid) archiveBySourceId.set(sid, row);
+    const tgt = normVocab(row.target || row.word || '');
+    if (tgt && !archiveByTarget.has(tgt)) archiveByTarget.set(tgt, row);
   }
 
   const tasks = [];
@@ -185,11 +188,12 @@ export function normalizeVocabularyPractice(rawList = [], archiveWords = [], pac
     }
     seenIds.add(task.id);
 
-    const archivedWord = archiveBySourceId.get(task.sourceItemId) || null;
+    const archivedWord = archiveBySourceId.get(task.sourceItemId) || archiveByTarget.get(normVocab(task.target)) || null;
     if (archivedWord) {
-      if (!task.target) task.target = cleanVocab(archivedWord.target);
-      if (!task.targetSense) task.targetSense = cleanVocab(archivedWord.definition_en || archivedWord.definitionEn);
-      task.archivedExample = cleanVocab(archivedWord.example || '');
+      if (!task.target) task.target = cleanVocab(archivedWord.target || archivedWord.word);
+      if (!task.targetSense) task.targetSense = cleanVocab(archivedWord.definition_en || archivedWord.definitionEn || archivedWord.target_sense || archivedWord.targetSense);
+      if (!task.archivedExample) task.archivedExample = cleanVocab(archivedWord.example || '');
+      task.postAnswerExample = cleanVocab(task.archivedExample || archivedWord.example_en || archivedWord.exampleEn || '');
       task.archivedAdditionalContexts = Array.isArray(archivedWord.additional_contexts)
         ? archivedWord.additional_contexts.map(cleanVocab).filter(Boolean)
         : [];
@@ -715,7 +719,7 @@ export function resolveOptionMicroGloss(opt, task, archiveWords = []) {
   const hit = arch.find((row) => normVocab(row?.target || row?.word || '') === key);
   if (hit) {
     if (cleanVocab(hit.gloss_en || hit.gloss || '')) return cleanVocab(hit.gloss_en || hit.gloss);
-    const compressed = compressEnglishGloss(hit.definition_en || hit.definitionEn || '');
+    const compressed = compressEnglishGloss(hit.definition_en || hit.definitionEn || hit.target_sense || hit.targetSense || '');
     if (compressed) return compressed;
   }
   if (task && normVocab(task.target || '') === key && cleanVocab(task.targetSense || '')) {
@@ -786,7 +790,7 @@ export function findLookAlikeWords(task, archiveWords = []) {
     if ((sim >= 0.5 && (sameStart || sameEnd)) || sim >= 0.62) {
       scored.push({
         word: w,
-        gloss: cleanVocab(row.gloss_en || row.gloss || '') || compressEnglishGloss(row.definition_en || row.definitionEn || ''),
+        gloss: cleanVocab(row.gloss_en || row.gloss || '') || compressEnglishGloss(row.definition_en || row.definitionEn || row.target_sense || row.targetSense || ''),
         sim
       });
     }
