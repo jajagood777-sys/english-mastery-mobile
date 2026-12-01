@@ -109,8 +109,28 @@ export function selectTodayMissionWords(data = {}, maxCount = 4) {
     }
   }
 
+  // 5. Whitelisted mastered words recycle (keep 1 slot when maxCount >= 3 so mastered words get active output reinforcement)
+  const limit = Math.max(1, Number(maxCount) || 4);
+  const masteredList = Array.isArray(data?.masteredVocabWords) ? data.masteredVocabWords.filter(Boolean) : [];
+  let masteredPick = null;
+  if (limit >= 3 && masteredList.length > 0) {
+    const daySeed = new Date().getDate();
+    for (let offset = 0; offset < masteredList.length; offset++) {
+      const cand = String(masteredList[(daySeed + offset) % masteredList.length] || '').trim();
+      if (cand && !seen.has(cand.toLowerCase())) {
+        masteredPick = { id: cand.toLowerCase(), word: cand, source: '白名单复现', cue: '', sentence: '', priority: 1 };
+        seen.add(cand.toLowerCase());
+        break;
+      }
+    }
+  }
+
   list.sort((a, b) => a.priority - b.priority);
-  return list.slice(0, Math.max(1, Number(maxCount) || 4));
+  if (masteredPick) {
+    const primary = list.slice(0, Math.max(0, limit - 1));
+    return [...primary, masteredPick];
+  }
+  return list.slice(0, limit);
 }
 
 /**
