@@ -221,15 +221,24 @@ export function analyzeDiscourseAndChunks(userText = '', {
   const sentenceCount = sentences.length;
   const avgSentenceWords = sentenceCount > 0 ? Number((wordCount / sentenceCount).toFixed(1)) : 0;
   const lexicalDiversity = wordCount > 0 ? Number((uniqueWords.size / wordCount).toFixed(2)) : 0;
+  const sentenceBreaks = (raw.match(/[.!?]+/g) || []).length;
+  const runOnDetected = wordCount >= 35 && (sentenceBreaks === 0 || avgSentenceWords > 35);
+  const runOnSplitHint = runOnDetected
+    ? '⚠️ 检出无句号长连写（Run-on）：建议每 15–22 词用句号（.）或因果/转折词断开，避免一口气到底。'
+    : '';
 
   return {
     wordCount,
     sentenceCount,
+    sentenceBreaks,
     avgSentenceWords,
+    runOnDetected,
+    runOnSplitHint,
     uniqueWordCount: uniqueWords.size,
     lexicalDiversity,
     targetHits,
     targetMissed,
+    focusedUpgradeTargets: targetMissed.slice(0, 3),
     packHits: packHits.slice(0, 8),
     cohesionUsed: [...new Set(cohesionUsed)],
     cohesionCategoryCount: Object.values(cohesionByCategory).filter(c => c.found.length > 0).length,
@@ -271,5 +280,37 @@ export function analyzeReadingPassageMetrics(articleText = '', activeReadingMs =
     observedWpm,
     matchedPackWords: matchedPackWords.slice(0, 12),
     matchedPackCount: matchedPackWords.length
+  };
+}
+
+
+export const WEAK_FORM_FUNCTION_WORDS = new Set([
+  'against', 'during', 'through', 'without', 'between', 'behind', 'beyond',
+  'under', 'across', 'toward', 'towards', 'within', 'into', 'onto', 'upon',
+  'from', 'with', 'about', 'after', 'before', 'to', 'for', 'of', 'at', 'by', 'in', 'on'
+]);
+
+/**
+ * Generates a deterministic weak-form preposition/function-word cloze micro-drill
+ * when a sentence or listening item is self-rated 'V' (Vague).
+ */
+export function buildWeakFormPrepositionCloze(sentenceText = '') {
+  const raw = cleanDiscourse(sentenceText);
+  if (!raw) return { original: '', clozeText: '', maskedWords: [], hasCloze: false };
+  const tokens = raw.split(/\s+/);
+  const maskedWords = [];
+  const clozeTokens = tokens.map(tok => {
+    const cleanTok = tok.replace(/[^A-Za-z]/g, '').toLowerCase();
+    if (cleanTok && WEAK_FORM_FUNCTION_WORDS.has(cleanTok) && maskedWords.length < 3) {
+      maskedWords.push(cleanTok);
+      return tok.replace(/[A-Za-z]+/, '[___]');
+    }
+    return tok;
+  });
+  return {
+    original: raw,
+    clozeText: clozeTokens.join(' '),
+    maskedWords,
+    hasCloze: maskedWords.length > 0
   };
 }
