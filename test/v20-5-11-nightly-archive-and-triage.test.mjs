@@ -5,7 +5,7 @@ import { extractAudioTasks } from '../audio-tasks.mjs';
 import { lookupOfflineLexicon } from '../mastery-os.mjs';
 import { buildRadioPlaylist } from '../radio.mjs';
 
-test('v20.6.3: normalizeVocabularyPractice & extractAudioTasks natively populate archivedExample and vocab_examples from example_en/target_sense', () => {
+test('v20.6.4: normalizeVocabularyPractice & extractAudioTasks natively populate archivedExample and vocab_examples from example_en/target_sense', () => {
   const rawPack = {
     schema_version: '2.0',
     pack_id: 'TEST-R144-50',
