@@ -1,4 +1,4 @@
-// v20.7.0: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.7.1: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {
   computeQuestionContentHash,
@@ -8832,6 +8832,7 @@ function renderCompanionLab() {
 }
 
 
+function getTransferThreeAnchorCue(task){return buildThreeAnchorSpeakingCue(task||{});}
 function formatTransferStarterFrame(task){
   const sf=String(task?.starter_frame||task?.starterFrame||'').trim();
   return sf;

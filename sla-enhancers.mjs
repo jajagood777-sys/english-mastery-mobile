@@ -222,3 +222,49 @@ export function buildConfusePairDuel(wordA, wordB, sentencesA = [], sentencesB =
   }
   return { pair: [wordA, wordB], rounds: items };
 }
+
+// v20.7.1: 3-Anchor Speaking Keyword Card (<=9 words total) + Post-Recording Deferred Self-Check Strip
+export function buildThreeAnchorSpeakingCue(task = {}) {
+  const rawPool = [];
+  if (Array.isArray(task?.anchors)) rawPool.push(...task.anchors);
+  if (Array.isArray(task?.target_words)) rawPool.push(...task.target_words);
+  if (Array.isArray(task?.targetWords)) rawPool.push(...task.targetWords);
+  if (Array.isArray(task?.keywords)) rawPool.push(...task.keywords);
+  if (!rawPool.length && task?.starter_frame) {
+    rawPool.push(...String(task.starter_frame).split(/[,;—–]+/).map(s => s.trim()).filter(Boolean));
+  }
+  if (!rawPool.length && task?.prompt) {
+    const words = String(task.prompt).replace(/[^a-zA-Z0-9'\s-]/g, ' ').split(/\s+/).filter(w => w.length >= 4);
+    rawPool.push(...words.slice(0, 3));
+  }
+  const anchors = [];
+  let totalWords = 0;
+  for (const item of rawPool) {
+    if (anchors.length >= 3) break;
+    const cleaned = String(item || '').trim().replace(/\s+/g, ' ');
+    if (!cleaned) continue;
+    const words = cleaned.split(' ').slice(0, 3);
+    if (totalWords + words.length > 9) {
+      const remain = 9 - totalWords;
+      if (remain <= 0) break;
+      anchors.push(words.slice(0, remain).join(' '));
+      totalWords += remain;
+      break;
+    }
+    anchors.push(words.join(' '));
+    totalWords += words.length;
+  }
+  if (!anchors.length) {
+    anchors.push('clear stance', 'one reason', 'real example');
+    totalWords = 6;
+  }
+  return {
+    anchors,
+    totalWords,
+    recoveryMove: 'What I mean is...',
+    deferredChecks: [
+      { id: 'used_target_chunk', label: '✓ 本轮用上目标词块' },
+      { id: 'pron_target_clean', label: '✓ 本轮读准盯防发音词' }
+    ]
+  };
+}

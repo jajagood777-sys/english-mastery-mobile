@@ -646,7 +646,7 @@ export function companionBattleReportMarkdown(report) {
   return lines.join('\n') + '\n';
 }
 
-// v20.7.0 (Tracks 30, 35, 36): Zero-Text Native A/B Calibration & 14-Day Anti-Bloat ROI Pruning
+// v20.7.1 (Tracks 30, 35, 36): Zero-Text Native A/B Calibration & 14-Day Anti-Bloat ROI Pruning
 export function buildNativeCalibrationChecklist(watchWords = []) {
   return (watchWords || []).map((w) => ({
     word: String(w || '').trim(),
