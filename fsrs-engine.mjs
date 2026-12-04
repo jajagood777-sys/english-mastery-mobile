@@ -269,3 +269,25 @@ export function computeStabilityDistribution(fsrsMap = {}) {
   }
   return dist;
 }
+
+// v20.7.0 (Tracks 01 & 03): Multi-Skill FSRS Presets & RT Pseudo-Mastery Downgrade Guard
+export const FSRS_SKILL_PRESETS = Object.freeze({
+  vocab: { desiredRetention: 0.88, maxIntervalDays: 365, shortStepsMin: [1, 10] },
+  grammar: { desiredRetention: 0.92, maxIntervalDays: 180, minErrorFreeSpacedSessions: 2 },
+  speaking_phonetics: { desiredRetention: 0.92, maxIntervalDays: 180, targetSpacingDays: 3 },
+});
+
+export function applyRtPseudoMasteryGuard({
+  correct = false,
+  rtMs = 2000,
+  fluentBaselineMs = 1500,
+  slowCapMs = 2500,
+  lapseMs = 8000,
+} = {}) {
+  if (!correct) return { rating: 1, pseudoMastery: false, reason: 'incorrect_lapse' };
+  const rt = Number(rtMs) || 0;
+  if (rt > lapseMs) return { rating: 1, pseudoMastery: true, reason: 'extreme_hesitation_lapse' };
+  if (rt > slowCapMs) return { rating: 2, pseudoMastery: true, reason: 'hesitant_downgrade_hard' };
+  if (rt > 0 && rt <= fluentBaselineMs) return { rating: 4, pseudoMastery: false, reason: 'fluent_automatic' };
+  return { rating: 3, pseudoMastery: false, reason: 'normal_good' };
+}

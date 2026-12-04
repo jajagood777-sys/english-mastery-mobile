@@ -196,8 +196,20 @@ export function buildSocraticMediationPrompt(level = 1, { learnerText = '', focu
   return `Act as an IELTS Band 7.5 coach (Level 3 Dual-Option Reveal). Provide 2 concise upgrades for "${learnerText}": (1) Natural Flow preserving the learner's voice; (2) Band 7.5 Upgrade embedding 1-2 natural collocations. No sycophantic praise.`;
 }
 
-export function buildAntiSycophancyDebatePrompt(userTurn = '', round = 1) {
-  return `You are a concise, respectful but sharp IELTS Part 3 examiner (Debate Round ${round}/3). Never use empty praise ("Great point!"). Challenge one assumption or ask a pointed counter-example to: "${userTurn}" in 1-2 sentences so the learner must use concession/contrast markers (however, even though, on the flip side).`;
+export function buildAntiSycophancyDebatePrompt(userTurn = '', round = 1, { forceClarificationTrap = false } = {}) {
+  const trap = forceClarificationTrap
+    ? ' Include ONE slightly underspecified abstract term so the candidate must initiate clarification ("Could you clarify what you mean by...?").'
+    : '';
+  return `You are a concise, respectful, zero-sycophancy IELTS Part 3 examiner (Debate Round ${round}/3). Rules: (1) Never use empty praise ("Great point!"), validate, or finish the candidate's sentences. (2) Challenge one assumption or pivot from personal anecdotes to societal level after 35s with a sharp counter-example to: "${userTurn}" so the learner must use concession/contrast markers (however, even though, on the flip side). (3) Flag sweeping Mandarin-L1 modals ("we should/must/will") and require hedged restatement ("would/might/tend to/arguably").${trap}`;
+}
+
+export function buildThreeWayRegisterGuard(fantasyPhrase = '') {
+  const p = String(fantasyPhrase || '').trim();
+  return {
+    source_webnovel_phrase: p,
+    speaking_band75_prompt: `Rewrite "${p}" into natural, conversational IELTS Band 7.5+ Speaking (light verbs, everyday collocations, zero archaic drama).`,
+    writing_band75_prompt: `Rewrite "${p}" into neutral, nominalized IELTS Band 7.5+ Academic Writing (precise collocations, objective stance).`,
+  };
 }
 
 export function buildConfusePairDuel(wordA, wordB, sentencesA = [], sentencesB = []) {

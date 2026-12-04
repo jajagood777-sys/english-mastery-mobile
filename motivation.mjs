@@ -115,3 +115,41 @@ export function computeGritBadges({ items = [], sessions = [], vocabularyAttempt
     { id: 'output_forge', icon: '✍️', title: '笔锋初现', desc: '完成至少 3 次独立英文迁移产出', unlocked: writtenTransfers >= 3 }
   ];
 }
+
+// v20.7.0 (Track 24): Anti-Burnout Flexible Streak with 2 Weekly Emergency Reserves & 48h Repair
+export function computeFlexibleStreakState(sessionDates = [], { todayStr = null, weeklyReserves = 2, repairWindowHours = 48 } = {}) {
+  const uniq = [...new Set((sessionDates || []).map(d => String(d || '').slice(0, 10)).filter(Boolean))].sort();
+  const refDate = todayStr ? new Date(`${todayStr}T00:00:00Z`) : new Date();
+  const dayMs = 86400000;
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const set = new Set(uniq);
+
+  // Rolling 30-day consistency
+  let active30 = 0;
+  for (let i = 0; i < 30; i++) {
+    if (set.has(iso(new Date(refDate.getTime() - i * dayMs)))) active30++;
+  }
+
+  // Last 7 days misses vs weekly emergency reserves
+  let misses7 = 0;
+  for (let i = 0; i < 7; i++) {
+    if (!set.has(iso(new Date(refDate.getTime() - i * dayMs)))) misses7++;
+  }
+  const reservesUsed = Math.min(misses7, weeklyReserves);
+  const reservesLeft = Math.max(0, weeklyReserves - reservesUsed);
+  const todayDone = set.has(iso(refDate));
+  const yesterdayDone = set.has(iso(new Date(refDate.getTime() - dayMs)));
+  const twoDaysAgoDone = set.has(iso(new Date(refDate.getTime() - 2 * dayMs)));
+  const repairEligible = !todayDone && !yesterdayDone && twoDaysAgoDone && repairWindowHours >= 48;
+
+  return {
+    activeDays30: active30,
+    consistencyPct30: Math.round((active30 / 30) * 100),
+    weeklyReservesTotal: weeklyReserves,
+    weeklyReservesLeft: reservesLeft,
+    repairEligible,
+    showBrokenRedX: false, // Track 24: Never flash punishing broken-streak red-X alerts
+    mvdFloorMinutes: 5,
+    targetTslwMinutes: 20,
+  };
+}

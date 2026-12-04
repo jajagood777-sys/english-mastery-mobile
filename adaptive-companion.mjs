@@ -645,3 +645,29 @@ export function companionBattleReportMarkdown(report) {
 
   return lines.join('\n') + '\n';
 }
+
+// v20.7.0 (Tracks 30, 35, 36): Zero-Text Native A/B Calibration & 14-Day Anti-Bloat ROI Pruning
+export function buildNativeCalibrationChecklist(watchWords = []) {
+  return (watchWords || []).map((w) => ({
+    word: String(w || '').trim(),
+    step1_zero_text_blind: 'Listen 4x audio-only before revealing spelling (prevents orthographic lock-in).',
+    step2_kokoro_vs_native_ab: 'Compare Kokoro baseline (A) vs YouGlish/Podcast/IELTS clip (B) for weak forms & falling Wh-intonation.',
+    step3_pronunciation_text_off: 'Keep captions/text strictly OFF during accent/shadowing drills.',
+  }));
+}
+
+export function evaluate14DayModuleRoi(moduleStats = []) {
+  return (moduleStats || []).map((m) => {
+    const active = Number(m.activeDays14d || 0);
+    const netNew = Number(m.netNewMastered14d || 0);
+    const unassisted = Number(m.unassistedPassRate || 0);
+    const friction = Number(m.frictionRatio || 0);
+    if (active === 0 || (netNew === 0 && unassisted < 0.5 && friction > 0.35)) {
+      return { module: m.module, disposition: 'SUNSET', reason: '14-day inactivity or zero unassisted transfer' };
+    }
+    if (friction > 0.3 || (netNew === 0 && active >= 10)) {
+      return { module: m.module, disposition: 'DEESCALATE', reason: 'High overhead or plateau: reduce frequency/fields' };
+    }
+    return { module: m.module, disposition: 'KEEP', reason: 'Positive unassisted transfer & lean friction' };
+  });
+}
