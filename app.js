@@ -1,4 +1,4 @@
-// v20.6.4: iOS PWA storage persistence + raw spelling input + starter_frame + HVPT 7-session rotation
+// v20.6.5: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {
   computeQuestionContentHash,
@@ -35,7 +35,7 @@ import {VISUAL_ASSETS,VISUAL_ASSET_NOTICE,visualAsset} from './visuals.mjs';
 import {unpackSpeechZip,importSpeechClips,createClipPlayer,splitSpeechSegments,getSpeechClip,getSpeechClipRecord,hasLocalSpeechClip,deleteSpeechClip,putRawAudioBlob,getRawAudioBlob,getRawAudioRecord,updateRawAudioSegments,deleteRawAudioBlob,hasRawAudioBlob,speechTextHash,pruneOldPackSpeechClips} from './speech-clips.mjs';
 import {insertDictationAtCursor,buildWordDiffHighlight,buildHomeResumeBanner,buildEndOfDayContinuationCue,buildWeeklyThreePairHighlights,shouldHideVocabTargetHeader} from './ux-100.mjs';
 import {collectCrossModuleLexicon,matchCrossModuleWordsInText} from './cross-link.mjs';
-import { listCompanionModules, resolveActiveCompanionModule, normalizeCompanionModule, summarizeCompanionEvidence, buildCompanionBattleReport, companionBattleReportMarkdown, companionRecordingExt, upsertCompanionErrorBank, recordCompanionErrorPass, collectCompanionErrorBank } from './adaptive-companion.mjs';
+import { listCompanionModules, resolveActiveCompanionModule, normalizeCompanionModule, summarizeCompanionEvidence, buildCompanionBattleReport, companionBattleReportMarkdown, companionRecordingExt, upsertCompanionErrorBank, recordCompanionErrorPass, collectCompanionErrorBank, PERSONAL_PRONUNCIATION_RESCUE_CARDS, listPronunciationRescueCards } from './adaptive-companion.mjs';
 import {RADIO_SOURCE_LABELS,resolveRadioSourceLabel,episodeBookmarkKey,resolveVersionedBookmark,findSentenceStartForTime,searchEpisodeSegments,createRadioMoment,mergeRadioQueue,createEpisodeCoverageTracker,shouldTriggerCloudPreload,planRawAudioImport,reorderMyAudioTrack,renameMyAudioTrack,formatDurationZh,formatBytesHuman,formatRadioImportSummary,parseSubtitleText,findActiveSegmentIndex,shouldAutoPauseAfterQuestion,pairAudioAndSubtitleFiles,evaluateRadioPlaybackPolicy,resolveEpisodeByIdentity,naturalSortTracks,createUnclearMark,buildUnclearReplayQueue,computeScrubberUndoTarget,computeInterruptionResumeAction,computeCommuteReadiness} from './radio-offline.mjs';
 import {splitStudioSegments,isExtendedListening} from './studio.mjs';
 import {zipStore,handoverEntries,readZipStore,sha256Hex,describeHandoverRecordings,isSupportedSourcePackSchema} from './handover.mjs';
@@ -50,7 +50,7 @@ import {RADIO_CHANNELS,RADIO_SPEED_PRESETS,RADIO_PLAYBACK_MODES,normalizeRadioPl
 import {CULTIVATION_REALMS,computeCultivationRealm,getAdversityQuote,computeGritBadges} from './motivation.mjs';
 import {AI_PROVIDERS,GEMINI_TTS_VOICES,GEMINI_TTS_DEFAULT_MODEL,GEMINI_TTS_FALLBACK_MODEL,SILICONFLOW_TTS_VOICES,SILICONFLOW_TTS_DEFAULT_VOICE,loadAiConfig,saveAiConfig,clearAiConfig,isAiTutorReady,isGeminiTtsReady,isSiliconFlowTtsReady,isCloudTtsReady,synthesizeGeminiSpeech,synthesizeCloudSpeech,makeTtsCacheKey,readPersistentTtsAudio,writePersistentTtsAudio,deletePersistentTtsAudio,hasPersistentTtsAudio,countPersistentTtsAudio,clearPersistentTtsAudio,saveAudioBookmark,loadAudioBookmark,clearAudioBookmark,recordTtsApiCall,getDailyTtsUsage,askAiCritiqueOutput,askAiExplainSentence,askAiContrastWords,askAiDictionary,askAiFreeTutor,askAiCheckGrammar,askAiSpeakingDemoCoach,testAiTutorConnection} from './ai-tutor.mjs';
 import {replayFsrsShadowHistory} from './core.mjs';
-import {COMPLEX_FRAME_TYPES,COMPLEX_STAGE_META,COMPLEX_IMITATION_TOPICS,extractLearnedVocabPool,buildLinkedComplexDrill,buildAiComplexSentencePrompt,parseAiComplexSentenceResponse,listDrillsByFrame,buildComplexSwapCritiquePrompt} from './complex-imitation.mjs';
+import {COMPLEX_FRAME_TYPES,COMPLEX_STAGE_META,COMPLEX_IMITATION_TOPICS,extractLearnedVocabPool,buildLinkedComplexDrill,buildComplexStage3Starter,buildAiComplexSentencePrompt,parseAiComplexSentenceResponse,listDrillsByFrame,buildComplexSwapCritiquePrompt} from './complex-imitation.mjs';
 import {HARVEST_TRIAGE_TIERS,buildHarvestCard,summarizeHarvestProgress,filterMarksForTomorrowPack,splitSentenceWithHighlight,buildHarvestQuizOptions,buildHarvestUsageQuiz,buildHarvestAiGlossPrompt,parseHarvestAiGlossResponse} from './reading-harvest.mjs';
 import {SESSION_PACING_MODES,LISTENING_DECODE_STEPS,selectTodayMissionWords,detectActivatedMissionWords,buildOpeningWarmupQueue,buildClosingExitTicket,clampShadowRepCount} from './pipeline-mastery.mjs';
 
@@ -6553,6 +6553,18 @@ function renderComplexImitationLab({ standalone = false } = {}) {
       el('div', drill.swapTemplate || frame.pattern, 'complex-swap-template')
     );
     const swapBox = div('complex-swap-builder');
+    const stage3StarterText = linked.stage3Starter || buildComplexStage3Starter(drill, frame, linkedWords);
+    const starterBar = div('transfer-starter-bar complex-stage3-starter-bar');
+    const starterBtn = btn(`💡 一键填入骨架起步句：${stage3StarterText.trim()}…`, () => {
+      complexSwapDraft = stage3StarterText;
+      render();
+      setTimeout(() => {
+        const ta = document.querySelector('.complex-swap-input');
+        if (ta) { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch {} }
+      }, 20);
+    }, 'btn ghost small-btn complex-stage3-starter-btn');
+    starterBar.append(starterBtn);
+    swapBox.append(starterBar);
     const swapInput = el('textarea', '', 'textarea complex-swap-input');
     swapInput.rows = 2;
     swapInput.placeholder = '照着上面骨架，把上方已学词换进去，写一句你自己的口语表达…';
@@ -7780,6 +7792,7 @@ function getCompanionProgress(modId) {
   if (!Array.isArray(p.flashDoneIds)) p.flashDoneIds = [];
   if (!Array.isArray(p.chainDoneIds)) p.chainDoneIds = [];
   if (!Array.isArray(p.microDemoDoneIds)) p.microDemoDoneIds = [];
+  if (!Array.isArray(p.pronRescueDoneIds)) p.pronRescueDoneIds = [];
   return p;
 }
 
@@ -7906,6 +7919,7 @@ let companionFlashRevealed = false;
 let companionFlashAuditDraft = '';
 let companionHvptIdx = 0;
 let companionMicroDemoIdx = 0;
+let companionPronIdx = 0;
 let companionMicroTimerLeft = 60;
 let companionMicroTimerRunning = false;
 let companionMicroTimerId = null;
@@ -7920,12 +7934,14 @@ function renderCompanionReviewSuite(active, prog, markStudied) {
   }
   const bank = collectCompanionErrorBank(prog);
   const tabBar = div('companion-block-nav');
+  const pronCards = listPronunciationRescueCards(data);
   const tabs = [
     ['gpc_flash', '⚡ 双向快闪'],
     ['word_chain', '🔗 词链变音'],
     ['hvpt', '🎧 多音色辨音'],
     ['error_bank', `🎯 错题池(${bank.open.length})`],
-    ['micro_demo', '🎙 60秒脱稿试讲']
+    ['micro_demo', '🎙 60秒脱稿试讲'],
+    ['pron_rescue', `🗣️ 石化纠音卡(${prog.pronRescueDoneIds.length}/${pronCards.length})`]
   ];
   for (const [tid, tlabel] of tabs) {
     tabBar.append(btn(tlabel, () => {
@@ -8281,6 +8297,100 @@ function renderCompanionReviewSuite(active, prog, markStudied) {
     card.append(recWrap);
   }
 
+
+  if (companionReviewTab === 'pron_rescue') {
+    const cards = listPronunciationRescueCards(data);
+    const cur = cards[companionPronIdx % Math.max(1, cards.length)] || cards[0];
+    card.append(
+      el('div', 'REVIEW MODE 6 · PERSONAL FOSSILIZED PRONUNCIATION RESCUE', 'eyebrow'),
+      h('h2', `🗣️ 个人石化发音纠音卡（${prog.pronRescueDoneIds.length}/${cards.length} 已读准）`),
+      p('针对真实录音检出的高频石化发音词：先看熟词押韵锚点 → 点按听单词与 6–8 词微句示范 → 录音做 A/B 对比。', 'tiny subtle')
+    );
+    const pillRow = div('companion-block-nav pron-rescue-pills');
+    cards.forEach((item, idx) => {
+      const isDone = prog.pronRescueDoneIds.includes(item.id);
+      const isCur = (companionPronIdx % cards.length) === idx;
+      pillRow.append(btn(
+        `${isDone ? '✓ ' : ''}${item.word}`,
+        () => { companionPronIdx = idx; render(); },
+        isCur ? 'btn primary small-btn' : (isDone ? 'btn secondary small-btn' : 'btn ghost small-btn')
+      ));
+    });
+    card.append(pillRow);
+
+    if (cur) {
+      const isCurDone = prog.pronRescueDoneIds.includes(cur.id);
+      const box = div('companion-flash-card pron-rescue-card');
+      box.append(
+        el('div', `纠音卡 #${(companionPronIdx % cards.length) + 1} / ${cards.length}`, 'tiny subtle'),
+        h('h3', `${cur.word}  ${cur.ipa}`),
+        el('div', `🎯 熟词押韵锚点：${cur.rhymeAnchor}`, 'dictation-answer'),
+        p(`🗣️ 6–8 词日常微句：${cur.microSentence}`, 'lead')
+      );
+      box.append(lines(
+        btn('🔊 听单词示范', () => { speakCompanionAudio(cur.word, 0.92, ''); markStudied(); }, 'btn primary small-btn'),
+        btn('🔊 听微句示范', () => { speakCompanionAudio(cur.microSentence, 0.95, ''); markStudied(); }, 'btn secondary small-btn'),
+        btn('🐢 慢速微句 0.8×', () => { speakCompanionAudio(cur.microSentence, 0.8, ''); markStudied(); }, 'btn ghost small-btn'),
+        btn(isCurDone ? '✓ 已标读准' : '✓ 今日读准（下一词）', () => {
+          if (!prog.pronRescueDoneIds.includes(cur.id)) prog.pronRescueDoneIds.push(cur.id);
+          recordCompanionErrorPass(prog, cur.id, 2);
+          companionPronIdx = (companionPronIdx + 1) % cards.length;
+          markStudied();
+          render();
+        }, isCurDone ? 'btn secondary small-btn' : 'btn primary small-btn'),
+        btn('✗ 仍易滑音 → 进错题池', () => {
+          upsertCompanionErrorBank(prog, {
+            id: cur.id,
+            label: `${cur.word} ${cur.ipa}`,
+            ipa: cur.rhymeAnchor,
+            audioUrl: '',
+            source: '石化发音纠音卡'
+          });
+          companionPronIdx = (companionPronIdx + 1) % cards.length;
+          markStudied();
+          render();
+        }, 'btn ghost small-btn')
+      ));
+      card.append(box);
+
+      const recTaskId = `pron-rescue-${cur.word}`;
+      const recWrap = div('companion-record-wrap');
+      recWrap.append(
+        el('div', `🎙 朗读录音与 A/B 对比（先读 "${cur.word}" 两遍，再读微句 "${cur.microSentence}"）`, 'eyebrow'),
+        lines(
+          btn('🔁 A/B 对比（示范→我的录音）', async () => {
+            try {
+              const rows = await listRecordings({ weaknessId: `companion:${active.id}`, taskId: recTaskId });
+              const latest = rows.at(-1);
+              if (!latest) {
+                notify('先点下方「开始录音」读一遍单词+微句，即可一键 A/B 对比！');
+                return;
+              }
+              notify('🎧 A/B 对比：先播标准微句 → 停 0.45 秒 → 播你的录音…');
+              await speakCompanionAudio(cur.microSentence, 0.95, '');
+              await new Promise(r => setTimeout(r, 450));
+              await playLocalRecording(latest.id);
+            } catch (err) {
+              notify(`A/B 对比暂不可用：${String(err?.message || err).slice(0, 40)}`);
+            }
+          }, 'btn secondary small-btn')
+        ),
+        renderRecordingControls({
+          weaknessId: `companion:${active.id}`,
+          taskId: recTaskId,
+          attemptId: `companion:${active.id}:${recTaskId}:orig`,
+          role: 'original',
+          text: `${cur.word}. ${cur.microSentence}`,
+          onSaved: row => {
+            prog.recordingIds[recTaskId] = [...new Set([...(prog.recordingIds[recTaskId] || []), row.id])];
+            markStudied();
+          }
+        })
+      );
+      card.append(recWrap);
+    }
+  }
+
   const foot = lines(
     btn('← 回到新学伴学', () => { companionLabMode = 'study'; render(); }, 'btn secondary small-btn'),
     btn('📦 导出伴学战报 ZIP（含录音）', () => exportCompanionBattleReport(active, prog), 'btn primary small-btn')
@@ -8370,7 +8480,8 @@ function renderCompanionLab() {
   const modeSwitch = div('companion-mode-switch');
   modeSwitch.append(
     btn('📖 新学伴学', () => { companionLabMode = 'study'; render(); }, companionLabMode === 'study' ? 'btn primary small-btn' : 'btn secondary small-btn'),
-    btn(`🔁 全能复习（5 模式）${openErrCount ? ` · 错题 ${openErrCount}` : ''}`, () => { companionLabMode = 'review'; render(); }, companionLabMode === 'review' ? 'btn primary small-btn' : 'btn secondary small-btn')
+    btn(`🔁 全能复习（6 模式）${openErrCount ? ` · 错题 ${openErrCount}` : ''}`, () => { companionLabMode = 'review'; render(); }, (companionLabMode === 'review' && companionReviewTab !== 'pron_rescue') ? 'btn primary small-btn' : 'btn secondary small-btn'),
+    btn(`🗣️ 个人石化发音纠音卡 (${prog.pronRescueDoneIds.length}/${listPronunciationRescueCards(data).length})`, () => { companionLabMode = 'review'; companionReviewTab = 'pron_rescue'; render(); }, (companionLabMode === 'review' && companionReviewTab === 'pron_rescue') ? 'btn primary small-btn' : 'btn ghost small-btn')
   );
   top.append(modeSwitch);
   app.append(top);
