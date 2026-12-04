@@ -1,0 +1,124 @@
+name: Auto Deploy From Drive
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: auto-deploy-from-drive
+  cancel-in-progress: false
+
+jobs:
+  auto-deploy:
+    runs-on: ubuntu-latest
+    env:
+      POINTER_URL: https://docs.google.com/document/d/1WXaxp2xt2WrOnWy3OeMqXnj9i8JnJ8oY7eFOT3BwPic/export?format=txt
+      GH_TOKEN: ${{ secrets.RELEASE_PAT }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_PAT }}
+
+      - name: Check release pointer
+        id: pointer
+        run: |
+          curl -fsSL -L "$POINTER_URL" | sed '1s/^\xEF\xBB\xBF//' | tr -d '\r' > /tmp/pointer.txt
+          VERSION=$(grep '^VERSION=' /tmp/pointer.txt | head -n1 | cut -d'=' -f2-)
+          ZIP_URL=$(grep '^ZIP_URL=' /tmp/pointer.txt | head -n1 | cut -d'=' -f2-)
+          SHA256=$(grep '^SHA256=' /tmp/pointer.txt | head -n1 | cut -d'=' -f2-)
+          PR_TITLE=$(grep '^PR_TITLE=' /tmp/pointer.txt | head -n1 | cut -d'=' -f2-)
+          CURRENT=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' sw.js | head -n1 || true)
+
+          echo "Pointer version: $VERSION | Current main sw.js: $CURRENT"
+          if [ -z "$VERSION" ] || [ -z "$ZIP_URL" ] || [ "$VERSION" = "$CURRENT" ]; then
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "zip_url=$ZIP_URL" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "pr_title=${PR_TITLE:-release: $VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        if: steps.pointer.outputs.should_deploy == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Download, verify, unpack and run tests
+        if: steps.pointer.outputs.should_deploy == 'true'
+        run: |
+          curl -fsSL -L -o /tmp/release.zip "${{ steps.pointer.outputs.zip_url }}"
+          if [ -n "${{ steps.pointer.outputs.sha256 }}" ]; then
+            echo "${{ steps.pointer.outputs.sha256 }}  /tmp/release.zip" | sha256sum -c -
+          fi
+
+          rm -rf /tmp/unzipped && mkdir -p /tmp/unzipped
+          unzip -q /tmp/release.zip -d /tmp/unzipped
+          SRC_DIR="/tmp/unzipped"
+          TOP_COUNT=$(find /tmp/unzipped -mindepth 1 -maxdepth 1 | wc -l)
+          if [ "$TOP_COUNT" -eq 1 ] && [ -d "$(find /tmp/unzipped -mindepth 1 -maxdepth 1)" ]; then
+            SRC_DIR="$(find /tmp/unzipped -mindepth 1 -maxdepth 1)"
+          fi
+
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='release-safety.mjs' \
+            --exclude='test/v19-1-1-audit-hardened.test.mjs' \
+            "$SRC_DIR/" ./
+
+          grep -q "english-cultivation-static-${{ steps.pointer.outputs.version }}" sw.js
+          npm test
+
+      - name: Push branch, open PR, wait for CI and merge
+        if: steps.pointer.outputs.should_deploy == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B auto/release-from-zip
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "${{ steps.pointer.outputs.pr_title }}"
+          git push --force origin HEAD:auto/release-from-zip
+
+          PR_NUM=$(gh pr list --head auto/release-from-zip --base main --state open --json number -q '.[0].number')
+          if [ -z "$PR_NUM" ]; then
+            PR_URL=$(gh pr create --base main --head auto/release-from-zip \
+              --title "${{ steps.pointer.outputs.pr_title }}" \
+              --body "Auto-deployed ${{ steps.pointer.outputs.version }} from YanDao_Release_Pointer.")
+            PR_NUM=$(echo "$PR_URL" | grep -oE '[0-9]+$')
+          fi
+          echo "Monitoring PR #$PR_NUM..."
+
+          sleep 15
+          for i in $(seq 1 30); do
+            ROLLUP=$(gh pr view "$PR_NUM" --json statusCheckRollup)
+            TEST_ST=$(echo "$ROLLUP" | jq -r '[.statusCheckRollup[] | select((.name // "") | test("^test$"; "i"))] | .[0] | "\(.status // ""):\(.conclusion // "")"')
+            REAL_ST=$(echo "$ROLLUP" | jq -r '[.statusCheckRollup[] | select((.name // "") | test("real-app|Web Speech"; "i"))] | .[0] | "\(.status // ""):\(.conclusion // "")"')
+            echo "Poll $i -> test=$TEST_ST | real-app=$REAL_ST"
+
+            if echo "$TEST_ST $REAL_ST" | grep -qE 'FAILURE|TIMED_OUT|CANCELLED|ACTION_REQUIRED'; then
+              echo "Required CI failed! Refusing to merge PR #$PR_NUM."
+              exit 1
+            fi
+            if [ "$TEST_ST" = "COMPLETED:SUCCESS" ] && [ "$REAL_ST" = "COMPLETED:SUCCESS" ]; then
+              echo "Both required checks passed. Merging PR #$PR_NUM..."
+              gh pr merge "$PR_NUM" --merge
+              exit 0
+            fi
+            sleep 15
+          done
+
+          echo "Timed out waiting for required CI checks. Refusing to merge."
+          exit 1
