@@ -361,6 +361,42 @@ export function getComplexTopicById(topicId) {
  * Build a linked complex sentence drill combining the chosen topic, model sentence,
  * grammar frame metadata, and 2-3 of the user's real learned words.
  */
+/**
+ * Build a ready-to-complete half-sentence starter (3-18 English words) for Stage 3 slot-swap,
+ * pre-filling the complex sentence trigger and the first learned vocabulary word to eliminate blank-box avoidance.
+ */
+export function buildComplexStage3Starter(drill = {}, frame = null, linkedWords = []) {
+  const resolvedFrame = frame && frame.id ? frame : getComplexFrameById(drill?.frameId || 'wh_cleft');
+  const rawWords = Array.isArray(linkedWords) && linkedWords.length
+    ? linkedWords
+    : (Array.isArray(drill?.defaultWords) ? drill.defaultWords : []);
+  const firstWordObj = rawWords[0];
+  const firstWord = cleanWordToken(typeof firstWordObj === 'string' ? firstWordObj : firstWordObj?.word) || 'focus';
+
+  switch (resolvedFrame.id) {
+    case 'wh_cleft':
+      return `What really matters is using ${firstWord} when `;
+    case 'conditional':
+      return `If you pay attention to ${firstWord}, you'll end up `;
+    case 'concession':
+      return `Even though ${firstWord} takes extra effort, `;
+    case 'contrast':
+      return `While ${firstWord} takes daily practice, `;
+    case 'cause_result':
+      return `Since ${firstWord} plays a key role, `;
+    case 'frame_relative':
+      return `One of the things I've noticed about ${firstWord} is that `;
+    case 'which_comment':
+      return `I practice ${firstWord} every morning, which makes it easier to `;
+    case 'cognitive_comp':
+      return `I tend to think that ${firstWord} helps us `;
+    default: {
+      const trig = (Array.isArray(resolvedFrame.triggers) && resolvedFrame.triggers[0]) || 'What really matters is';
+      return `${trig.replace(/^,\s*/, 'I use ' + firstWord + ', ')} ${trig.startsWith(',') ? '' : firstWord + ' '}to `.replace(/\s+/g, ' ');
+    }
+  }
+}
+
 export function buildLinkedComplexDrill({ topicId = 'work_routine', drillIndex = 0, learnedWords = [], customDrill = null } = {}) {
   const topic = getComplexTopicById(topicId);
   const safeIdx = topic.drills.length ? ((Number(drillIndex) % topic.drills.length) + topic.drills.length) % topic.drills.length : 0;
@@ -404,6 +440,7 @@ export function buildLinkedComplexDrill({ topicId = 'work_routine', drillIndex =
     ? `保留「${frame.label}」骨架（${frame.pattern}），把 ${swapWords.map(w => `「${w}」`).join(' + ')} 换进你关于「${topic.label}」的真实句子里并录音。`
     : `保留「${frame.label}」骨架（${frame.pattern}），围绕「${topic.label}」自己造一句口语复杂句并录音。`;
 
+  const stage3Starter = buildComplexStage3Starter(drill, frame, linkedWords);
   return {
     topic,
     drill,
@@ -412,7 +449,8 @@ export function buildLinkedComplexDrill({ topicId = 'work_routine', drillIndex =
     totalInTopic: topic.drills.length,
     linkedWords,
     matchedInSentence,
-    stage3Prompt
+    stage3Prompt,
+    stage3Starter
   };
 }
 

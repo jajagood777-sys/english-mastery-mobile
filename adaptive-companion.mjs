@@ -287,6 +287,49 @@ export const PHONICS_DAY_01_MODULE = {
 };
 
 export const BUILTIN_COMPANION_MODULES = [PHONICS_DAY_01_MODULE];
+/**
+ * Personal Fossilized Pronunciation Rescue Cards (14 words captured from Caleb's real voice recordings).
+ * Combines US IPA, familiar rhyme contrast anchor, and a 6-8 word daily micro-sentence for 1-3 day spaced oral retrieval.
+ */
+export const PERSONAL_PRONUNCIATION_RESCUE_CARDS = [
+  { id: 'pron-gauge', word: 'gauge', ipa: '/ɡeɪdʒ/', rhymeAnchor: 'page / cage (GAYJ, not goog)', microSentence: 'Check the pressure gauge on the page.' },
+  { id: 'pron-scarce', word: 'scarce', ipa: '/skers/', rhymeAnchor: 'stairs / cares (keep /k/, not seers)', microSentence: 'Clean water is scarce near the stairs.' },
+  { id: 'pron-pivotal', word: 'pivotal', ipa: '/ˈpɪv.ə.təl/', rhymeAnchor: 'PIV-uh-tul (no extra "r")', microSentence: 'This is a pivotal moment for the team.' },
+  { id: 'pron-oasis', word: 'oasis', ipa: '/oʊˈeɪ.sɪs/', rhymeAnchor: 'oh-AY-sis (stress 2nd syllable)', microSentence: 'We found a quiet oasis in the desert.' },
+  { id: 'pron-repatriate', word: 'repatriate', ipa: '/ˌriːˈpeɪ.tri.eɪt/', rhymeAnchor: 'ree-PAY-tree-ate (/eɪ/, not /iː/)', microSentence: 'They helped repatriate stranded travelers.' },
+  { id: 'pron-beacon', word: 'beacon', ipa: '/ˈbiː.kən/', rhymeAnchor: 'BEE-kun (long /iː/, not bison)', microSentence: 'The bright beacon guided the boats home.' },
+  { id: 'pron-world', word: 'world', ipa: '/wɜːrld/', rhymeAnchor: 'curl /r/ + dark /l/ (world ≠ word)', microSentence: 'One kind word can change the whole world.' },
+  { id: 'pron-ruins', word: 'ruins', ipa: '/ˈruː.ɪnz/', rhymeAnchor: 'ROO-inz (2 syllables, not rins)', microSentence: 'Tourists walked through the ancient stone ruins.' },
+  { id: 'pron-river', word: 'river', ipa: '/ˈrɪv.ər/', rhymeAnchor: 'RIV-er (short /ɪ/, not raver)', microSentence: 'Smooth pebbles lined the shallow river.' },
+  { id: 'pron-strolled', word: 'strolled', ipa: '/stroʊld/', rhymeAnchor: 'STROHLD (keep /tr/, not scored)', microSentence: 'Families strolled along the wooden pier.' },
+  { id: 'pron-embarrassed', word: 'embarrassed', ipa: '/ɪmˈbær.əst/', rhymeAnchor: 'im-BAIR-ust (stress 2nd syllable, crisp -st)', microSentence: 'He felt embarrassed about the tiny mistake.' },
+  { id: 'pron-beside', word: 'beside', ipa: '/bɪˈsaɪd/', rhymeAnchor: 'bi-SIDE (long /aɪ/ like side, not besad)', microSentence: 'She sat beside the quiet river bank.' },
+  { id: 'pron-enormous', word: 'enormous', ipa: '/ɪˈnɔːr.məs/', rhymeAnchor: 'ih-NOR-mus (stress on NOR, not E-normous)', microSentence: 'The ancient tower cast an enormous shadow.' },
+  { id: 'pron-vowel', word: 'vowel', ipa: '/ˈvaʊ.əl/', rhymeAnchor: 'VOW-ul (rhymes with towel, not vohl)', microSentence: 'Keep every short vowel crisp and clear.' }
+];
+
+export function listPronunciationRescueCards(data = {}) {
+  const custom = Array.isArray(data?.dailyPack?.pronunciation_fsrs_drills)
+    ? data.dailyPack.pronunciation_fsrs_drills
+    : [];
+  const byWord = new Map();
+  for (const c of PERSONAL_PRONUNCIATION_RESCUE_CARDS) {
+    byWord.set(c.word.toLowerCase(), { ...c });
+  }
+  for (const item of custom) {
+    const w = String(item?.word || '').trim().toLowerCase();
+    if (!w) continue;
+    const prev = byWord.get(w) || { id: `pron-${w}`, word: w };
+    byWord.set(w, {
+      id: prev.id || `pron-${w}`,
+      word: w,
+      ipa: String(item?.ipa || prev.ipa || ''),
+      rhymeAnchor: String(item?.rhyme_anchor || item?.rhymeAnchor || prev.rhymeAnchor || ''),
+      microSentence: String(item?.micro_sentence || item?.microSentence || prev.microSentence || '')
+    });
+  }
+  return [...byWord.values()];
+}
 
 /**
  * Normalize any user/pack-provided companion module JSON into a safe structure.
@@ -416,6 +459,7 @@ export function summarizeCompanionEvidence(data = {}) {
     const flashDone = Array.isArray(p?.flashDoneIds) ? [...new Set(p.flashDoneIds)].length : 0;
     const chainDone = Array.isArray(p?.chainDoneIds) ? [...new Set(p.chainDoneIds)].length : 0;
     const microDemoDone = Array.isArray(p?.microDemoDoneIds) ? [...new Set(p.microDemoDoneIds)].length : 0;
+    const pronRescueDone = Array.isArray(p?.pronRescueDoneIds) ? [...new Set(p.pronRescueDoneIds)].length : 0;
     const bank = collectCompanionErrorBank(p);
     return {
       module_id: modId,
@@ -429,6 +473,7 @@ export function summarizeCompanionEvidence(data = {}) {
       flash_done: flashDone,
       chain_done: chainDone,
       micro_demo_done: microDemoDone,
+      pron_rescue_done: pronRescueDone,
       error_bank_open: bank.open.length,
       error_bank_cleared: bank.cleared.length,
       recording_count: recCount,
@@ -474,6 +519,7 @@ export function buildCompanionBattleReport({
   const flashDoneIds = Array.isArray(progress?.flashDoneIds) ? [...new Set(progress.flashDoneIds)] : [];
   const chainDoneIds = Array.isArray(progress?.chainDoneIds) ? [...new Set(progress.chainDoneIds)] : [];
   const microDemoDoneIds = Array.isArray(progress?.microDemoDoneIds) ? [...new Set(progress.microDemoDoneIds)] : [];
+  const pronRescueDoneIds = Array.isArray(progress?.pronRescueDoneIds) ? [...new Set(progress.pronRescueDoneIds)] : [];
   const bank = collectCompanionErrorBank(progress);
 
   const unseenClean = Object.values(unseenMarks).filter(v => v === 'clean').length;
@@ -525,6 +571,7 @@ export function buildCompanionBattleReport({
       flash_done: flashDoneIds.length,
       chain_done: chainDoneIds.length,
       micro_demo_done: microDemoDoneIds.length,
+      pron_rescue_done: pronRescueDoneIds.length,
       error_bank_open: bank.open.length,
       error_bank_cleared: bank.cleared.length,
       recording_count: recList.length
@@ -533,6 +580,7 @@ export function buildCompanionBattleReport({
     unseen_marks: unseenMarks,
     dictation_results: dictationResults,
     checklist_ids: checklistIds,
+    pron_rescue_done_ids: pronRescueDoneIds,
     hvpt_results: hvptResults,
     error_bank_open: bank.open,
     error_bank_cleared: bank.cleared,
@@ -555,7 +603,7 @@ export function companionBattleReportMarkdown(report) {
     `- 假词解码：读准 ${s.unseen_clean ?? 0} · 需复练 ${s.unseen_review ?? 0}`,
     `- 盲听听写：已核对 ${s.dictation_checked ?? 0} · 拼对 ${s.dictation_correct ?? 0}`,
     `- 多音色 HVPT 辨音：${s.hvpt_correct ?? 0} / ${s.hvpt_total ?? 0}`,
-    `- 双向快闪完成：${s.flash_done ?? 0} · 词链变音完成：${s.chain_done ?? 0} · 60秒试讲：${s.micro_demo_done ?? 0}`,
+    `- 双向快闪完成：${s.flash_done ?? 0} · 词链变音完成：${s.chain_done ?? 0} · 60秒试讲：${s.micro_demo_done ?? 0} · 石化发音纠音：${s.pron_rescue_done ?? 0}`,
     `- 错题池状态：待清零 ${s.error_bank_open ?? 0} · 已清零 ${s.error_bank_cleared ?? 0}`,
     `- 随包录音文件：${s.recording_count ?? 0} 条`,
     '',

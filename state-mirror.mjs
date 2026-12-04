@@ -25,7 +25,7 @@ export function computeStateProgressScore(state = null) {
   const fsrsCount = state.fsrsState && typeof state.fsrsState === 'object' && !Array.isArray(state.fsrsState) ? Object.keys(state.fsrsState).length : 0;
   const masteredCount = Array.isArray(state.masteredVocabWords) ? state.masteredVocabWords.length : 0;
   const complexCount = Array.isArray(state.complexLabProgress?.doneIds) ? state.complexLabProgress.doneIds.length : 0;
-  const companionProg = state.companionState?.progress && typeof state.companionState.progress === 'object' ? Object.values(state.companionState.progress).reduce((a, p) => a + (Array.isArray(p?.recordingIds) ? p.recordingIds.length * 2 : 0) + (Array.isArray(p?.doneIds) ? p.doneIds.length : 0), 0) : 0;
+  const companionProg = state.companionState?.progress && typeof state.companionState.progress === 'object' ? Object.values(state.companionState.progress).reduce((a, p) => a + (Array.isArray(p?.recordingIds) ? p.recordingIds.length * 2 : 0) + (Array.isArray(p?.doneIds) ? p.doneIds.length : 0) + (Array.isArray(p?.pronRescueDoneIds) ? p.pronRescueDoneIds.length : 0), 0) : 0;
   return attempts + vocab + retell * 3 + transfer * 2 + sessions * 5 + speechTop + readingChecks + fsrsCount + masteredCount + complexCount + companionProg + jScore;
 }
 
