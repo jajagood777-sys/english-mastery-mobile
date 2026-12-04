@@ -1,3 +1,4 @@
+import { PERSONAL_PRONUNCIATION_RESCUE_CARDS } from './adaptive-companion.mjs';
 /**
  * Pocket Immersion Radio Engine (15.3.0)
  * Turns built-in YouTube motivational speeches, NotebookLM spoken phrases & dialogues,
@@ -15,6 +16,16 @@
  * Passive radio listening is tracked strictly as audio exposure (`exposureOnly: true`)
  * and NEVER counts as K or independent retrieval mastery.
  */
+
+
+export function computeRetrievalPauseMs(item = {}) {
+  const kind = String(item?.kind || '').toLowerCase();
+  if (kind === 'pron_rescue' || kind === 'word') return 3000;
+  const raw = String(item?.text || (Array.isArray(item?.segments) ? item.segments[0] : '') || '').trim();
+  const wordCount = raw ? raw.split(/\s+/).filter(Boolean).length : 0;
+  if (!wordCount) return 3000;
+  return Math.min(6000, Math.max(2500, wordCount * 350));
+}
 
 const cleanRad = value => String(value ?? '').replace(/\r/g, '').trim();
 
@@ -1710,7 +1721,8 @@ export function buildRadioPlaylist({
   masteredVocabWords = [],
   originalWordArchive = [],
   customYoutubeTracks = [],
-  customNotebookTracks = []
+  customNotebookTracks = [],
+  includePronRescue = false
 } = {}) {
   const tracks = [];
   const seenText = new Set();
@@ -1734,9 +1746,28 @@ export function buildRadioPlaylist({
       audioUrl: cleanRad(track.audioUrl || ''),
       sourceUrl: cleanRad(track.sourceUrl || ''),
       priority: Number(track.priority || 10),
+      retrievalPauseMs: Number(track.retrievalPauseMs || computeRetrievalPauseMs(track)),
       exposureOnly: true
     });
   };
+
+
+  // v20.7.1: Built-in 14-word Fossilized Pronunciation Rescue Micro-Sentences with 3s Retrieval Pause
+  if (channel === 'pron_rescue' || (channel === 'weak_sniper' && includePronRescue)) {
+    PERSONAL_PRONUNCIATION_RESCUE_CARDS.forEach((card, idx) => {
+      pushTrack({
+        id: `radio:pron_rescue:${card.id || idx + 1}`,
+        kind: 'pron_rescue',
+        badge: '🗣️ 14词石化发音微句',
+        title: `${card.word} ${card.ipa}`,
+        text: card.microSentence,
+        segments: [card.word, card.microSentence],
+        subtext: `${card.anchor} · 听前 3 秒先开口提取`,
+        priority: 95,
+        retrievalPauseMs: 3000
+      });
+    });
+  }
 
   // Channel: YouTube Motivational Speeches (built-in + optional custom/imported speeches)
   if (channel === 'youtube_speeches') {
