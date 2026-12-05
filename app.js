@@ -1,8 +1,9 @@
-// v20.8.6: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.11: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
 import {PRON_RESCUE_CHANNEL,resolveRetrievalPauseMs,startRetrievalPauseCountdown,clearRetrievalPauseCountdown,createHandoverChecklistPanel,createStorageQuotaPanel,formatBytesCompact} from './p0-radio-storage-handover.mjs';
+import {syncScreenWakeLock,playFeedbackTone,applyFontScale,createErgonomicsSettingsPanel,createContrastFlashcardWidget} from './p1-mobile-ergonomics.mjs';
 import {
   computeQuestionContentHash,
   snapshotQuestionVersion,
@@ -4198,7 +4199,7 @@ function renderHome(){
   const difficult=el('button','','mode-card feature-card');difficult.append(el('div','!','mode-icon'),h('strong','困难词专项'),el('span','Weak Items','mode-english'),el('span','集中处理多次模糊或答错的卡片。'));difficult.addEventListener('click',()=>startSession('words',{scope:'difficult'}));modes.append(difficult);modeDrawer.append(modes);app.append(modeDrawer);
   const backupCheck=evaluateBackupFreshness(data.settings||{},(data.items||[]).length,(data.attempts||[]).length,new Date());if(backupCheck.needsReminder){const bk=section('backup-freshness-strip');bk.append(el('span',`🛡️ ${backupCheck.message}`,'tiny'),btn('立即导出备份',exportBackup,'btn secondary small-btn'));app.append(bk);}
   const p0BridgePanel=createDualChannelBridgePanel(data,{onImportJson:payload=>{if(payload?.__parseError){notify(`双端 JSON 解析失败：${payload.__parseError}`);return;}try{const res=importDualChannelBridgePayload(data,payload);if(save()){notify(`双端联动已同步：新增 ${res.added} 条，更新 ${res.updated} 条（共 ${res.total} 条，纸网互不压制）。`);render();}}catch(err){notify(`双端 JSON 校验失败：${err.message}`);}},onCopyStreamA:async()=>{const md=formatStreamAQueueMarkdown(data);try{await navigator.clipboard.writeText(md);notify('今晚 Stream A 清单已复制。');}catch{showHandoffCopyFallback(md);}},onExportStreamA:()=>{const payload={exported_at:new Date().toISOString(),stream_a_queue:getStreamAQueue(data)};download(`yandao-stream-a-queue-${shanghaiDateStamp()}.json`,JSON.stringify(payload,null,2),'application/json');notify('已导出 Stream A 队列 JSON。');},onClearStreamA:()=>{clearStreamAQueue(data);if(save()){notify('已清空今晚 Stream A 队列。');render();}}});
-  if(p0BridgePanel)app.append(p0BridgePanel);
+  if(p0BridgePanel){const p1Contrast=createContrastFlashcardWidget(data,{onSpeak:txt=>speakEnglish(txt)});if(p1Contrast)p0BridgePanel.append(p1Contrast);app.append(p0BridgePanel);}
   const progress=section('progress-strip');progress.append(h('h3','最近进度'),p(s.due?`有 ${s.due} 张卡片到期，建议先完成复习。`:s.newItems?`还有 ${s.newItems} 张新卡片等待学习。`:'今天暂时没有到期任务。','subtle'),lines(btn('查看详细进度',()=>setPage('progress'),'btn ghost'),btn('打开战报',()=>setPage('reports'),'btn ghost')));app.append(progress);
   if(data.dailyPack){const pack=todayPackItems();const panel=section('daily-pack-panel compact-pack');panel.append(el('div','今日学习包','eyebrow'),h('h2',data.dailyPack.title||'今日学习包'),p(`${pack.filter(x=>x.kind==='word').length} 个词汇 · ${pack.filter(x=>x.kind==='sentence'&&x.module!=='listening').length} 个句子 · ${data.dailyPack.source||'中央仙窍英语资料库'}`,'subtle'),lines(btn('单独练习词句卡片',()=>startSession('mixed',{scope:'today'}),'btn secondary'),btn('管理学习包',()=>setPage('library'),'btn ghost')));app.append(panel);}
   if(data.dailyPack?.storyPractice){const storyEntry=renderPaperStoryEntry();if(storyEntry)app.append(storyEntry);}
@@ -5967,7 +5968,7 @@ function renderSpellingForge(){
       if(passed)j.spellingIndex++;
       if(save()){
         render();
-        notify(passed?'首次拼写已保存，进入下一题。':'首次答案已保存，请查看纠错并重试。');
+        playFeedbackTone(passed?'correct':'wrong',{enabled:data?.settings?.soundFeedback!==false});notify(passed?'首次拼写已保存，进入下一题。':'首次答案已保存，请查看纠错并重试。');
       }
     };
     box.append(btn(spellingTouchMode?'切换键盘输入':'切换触控字母输入',
@@ -7713,7 +7714,7 @@ function voiceSettingsPanel(){
   );
   return box;
 }
-function renderSettings(){const entryNotice=section('runtime-entry-notice');entryNotice.append(el('div',`当前入口：${runtimeEntryMode()}`,'eyebrow'),p('本机学习记录、录音和缓存彼此隔离，请固定使用同一入口学习并定期导出备份。','subtle'));app.append(el('div','设置 · SETTINGS','eyebrow'),h('h1','学习设置'),p('语音、主题、学习参数与本机备份。','lead'),entryNotice,aiTutorSettingsPanel(),voiceSettingsPanel(),buildSettingsPanel(),dataSafetyPanel(),createStorageQuotaPanel({listRecordingsFn:()=>listRecordings(),deleteRecordingFn:id=>deleteRecording(id),onPruned:res=>notify(res.deletedCount?`已清理 ${res.deletedCount} 条 14 天前旧录音，释放 ${formatBytesCompact(res.freedBytes)}。`:'没有需要清理的旧录音。')}));}
+function renderSettings(){const entryNotice=section('runtime-entry-notice');entryNotice.append(el('div',`当前入口：${runtimeEntryMode()}`,'eyebrow'),p('本机学习记录、录音和缓存彼此隔离，请固定使用同一入口学习并定期导出备份。','subtle'));app.append(el('div','设置 · SETTINGS','eyebrow'),h('h1','学习设置'),p('语音、主题、学习参数与本机备份。','lead'),entryNotice,aiTutorSettingsPanel(),voiceSettingsPanel(),buildSettingsPanel(),dataSafetyPanel(),createStorageQuotaPanel({listRecordingsFn:()=>listRecordings(),deleteRecordingFn:id=>deleteRecording(id),onPruned:res=>notify(res.deletedCount?`已清理 ${res.deletedCount} 条 14 天前旧录音，释放 ${formatBytesCompact(res.freedBytes)}。`:'没有需要清理的旧录音。')}),createErgonomicsSettingsPanel(data.settings||{},{onUpdate:patch=>{data.settings={...(data.settings||{}),...patch};if(save())render();}}));}
 function renderMasteryAnalytics(){const analytics=buildMasteryAnalytics({items:data.items,attempts:data.attempts,sessions:data.sessions,transferAttempts:data.transferAttempts,now:new Date()});const box=section('mastery-evidence-panel');box.append(h('h2','真实掌握证据'),p('这些指标只来自本机真实作答、提示、重答和延迟复测；阅读、看答案和自评不会自动变成掌握。','subtle'));const grid=div('grid-3');const labels=[['UNTESTED','尚未测试'],['exposed','已接触并留下记录'],['independentCorrect','首次无提示答对'],['promptedCorrect','使用提示后答对'],['correctedAfterError','错误后完成修正'],['delayedReviewSuccess','延迟复测成功']];for(const [key,label] of labels)grid.append(statistic(label,analytics.evidence[key]||0));box.append(grid);const windows=section('panel soft');windows.append(h('h3','实际学习窗口'),p(`近 7 天：${analytics.windows.days7.activeSeconds} 秒 · ${analytics.windows.days7.tasks} 项任务 · ${analytics.windows.days7.rated} 项评级作答`,'tiny'),p(`近 30 天：${analytics.windows.days30.activeSeconds} 秒 · ${analytics.windows.days30.tasks} 项任务 · ${analytics.windows.days30.rated} 项评级作答`,'tiny'));if(analytics.errors.length)windows.append(h('h3','最常见的已记录问题'),p(analytics.errors.slice(0,5).map(row=>`${row.type} · ${row.count} 次`).join(' ｜ '),'tiny'));if(analytics.unmeasured.length)windows.append(p(`尚未获得可解释评级的卡片：${analytics.unmeasured.length} 张。`,'hint'));
   const shadow=replayFsrsShadowHistory(data.attempts||[],new Date());
   const shadowBox=section('panel soft fsrs-shadow-panel');
@@ -8929,7 +8930,7 @@ function getHvptRotationNotice(sessionCount,recentAccuracies=[]){
   return '';
 }
 
-function enhanceP0Batch1Overlays(){
+function enhanceP0Batch1Overlays(){try{syncScreenWakeLock({page,radioOpen,recordingActive:Boolean(recordingController)});applyFontScale(data?.settings?.fontScale||'normal');}catch{}
   try{
     if(page==='vocabulary'||page==='practice'){
       const errBlock=app.querySelector('.feedback-wrong,.vocab-feedback-wrong,.answer-wrong');
