@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.1 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.2 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -3574,4 +3574,31 @@ input[type="text"], input[type="search"], textarea, select { font-size: max(16px
     --bg: #0B1210; --surface: #131E1A; --card: #131E1A; --paper: #0B1210;
     --ink: #E8F0EC; --text: #E8F0EC; --muted: #9CB2A7; --border: #243830; --accent: #3FB984;
   }
+}
+
+/* v20.8.2: Ironclad iOS Safari zero horizontal page overflow */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+.site-wrap, #app, #app > *, .panel, .vocab-panel, .journey-flow-ribbon, .journey-flow-ribbon.compact-cockpit-ribbon {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-top,
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-controls,
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-pills {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  box-sizing: border-box !important;
+}
+.vocab-prompt, .vocab-sentence, .vocab-meaning, .vocab-option, .vocab-options {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
