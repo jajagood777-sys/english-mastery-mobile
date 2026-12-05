@@ -1,4 +1,4 @@
-// v20.8.0: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.1: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {
   computeQuestionContentHash,
@@ -3709,6 +3709,7 @@ if(page==='complexLab')return renderComplexImitationPage();
   finally{
     if(lexiconDrawerOpen){const d=renderOfflineLexiconDrawer();if(d&&d.tagName!=='SPAN')app.append(d);}
     if(radioOpen){const r=renderPocketRadioDrawer();if(r&&r.tagName!=='SPAN'){app.append(r);const np=r.querySelector('.pocket-radio-panel');if(np){const md=np.querySelector('.radio-more-details');if(md&&prevRadioMoreOpen)md.open=true;if(prevRadioScroll)np.scrollTop=prevRadioScroll;}}}
+    if(app&&app.children.length===0){page='home';try{renderHome();}catch(e){renderError(e);}}
     previouslyRenderedPage=page;
     if(viewport)restoreStableViewport(app,viewport,window);
     app.style.minHeight=previousMinHeight;
@@ -5859,7 +5860,7 @@ function renderVocabularyStage(){
 }
 function renderSpellingForge(){
   const j=data.dailyJourney,tasks=Array.isArray(data.dailyPack?.spellingTasks)?data.dailyPack.spellingTasks:[];
-  if(!j||journeyStage()!=='spelling')return;
+  if(!j||journeyStage()!=='spelling'){setPage('home');return;}
   j.spellingIndex=Number.isInteger(j.spellingIndex)?j.spellingIndex:0;
   j.spellingAttempts=Array.isArray(j.spellingAttempts)?j.spellingAttempts:[];
   if(j.spellingIndex>=tasks.length){
@@ -6058,7 +6059,7 @@ function renderTransferRecovery(message){
   box.append(lines(btn('返回学习总览',()=>{page='home';render();},'btn primary'),btn('恢复当前学习',recoverCurrentJourney,'btn secondary')));app.append(box);
 }
 function renderTransferChallenge(){
-  const j=data.dailyJourney,tasks=transferTasks(),task=transferTask();if(!j||journeyStage()!=='transfer')return;
+  const j=data.dailyJourney,tasks=transferTasks(),task=transferTask();if(!j||journeyStage()!=='transfer'){setPage('home');return;}
   if(!task){if(transferIndexValue(j,tasks)>=tasks.length){advanceTransferTask({action:'boundary'});return;}return renderTransferRecovery('当前迁移题目不存在，未执行任何完成记录。');}
   j.transferDraft=String(j.transferDraft||'');const taskType=task.taskType||'general_transfer';const inputMode=resolveTaskInputMode(task);j.transferLastTick=j.transferLastTick||Date.now();const box=section('transfer-challenge');
   box.append(renderJourneyFlowRibbon('transfer'),renderGritQuoteBanner('transfer',Number(j.transferIndex)||0),el('div','今日综合学习 · 综合输出','eyebrow'),h('h1',taskType==='exit_ticket'?'Exit Ticket｜课末独立验收':taskType==='writing'?'Writing Practice':taskType==='grammar'?'Grammar Transformation':taskType==='speaking'||taskType==='reading_to_speaking'?'IELTS Speaking Practice':'把表达带到新情境'),p(`第 ${Number(j.transferIndex)+1} / ${transferTasks().length} 题 · 正向累计 ${fmtTime(journeyElapsedMs())}`,'tiny'));
