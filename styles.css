@@ -859,9 +859,9 @@ html[data-theme="night"] .mode-card span { color: var(--theme-muted); }
 }
 .story-target-word:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .reading-toolbar {
-  position: sticky;
-  bottom: calc(10px + env(safe-area-inset-bottom));
-  z-index: 6;
+  position: static;
+  margin: 12px 0;
+  z-index: 2;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -1124,7 +1124,7 @@ html[data-theme="night"] .mode-card span { color: var(--theme-muted); }
   .feature-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
   .feature-card { min-height: 118px; padding: 14px; }
   .reading-toolbar { bottom: calc(74px + env(safe-area-inset-bottom)); }
-  .notice { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
+  .notice { top: calc(64px + env(safe-area-inset-top)); bottom: auto; }
   .actions > .btn { flex: 1 1 138px; min-width: min(138px, 100%); white-space: normal; }
   .recording-panel .actions > .btn { flex: 0 1 auto; min-width: 112px; }
 }
@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.0 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.1 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -3566,5 +3566,12 @@ input[type="text"], input[type="search"], textarea, select { font-size: max(16px
   }
   .btn, button.choice-btn, .option-btn {
     min-height: 42px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1210; --surface: #131E1A; --card: #131E1A; --paper: #0B1210;
+    --ink: #E8F0EC; --text: #E8F0EC; --muted: #9CB2A7; --border: #243830; --accent: #3FB984;
   }
 }
