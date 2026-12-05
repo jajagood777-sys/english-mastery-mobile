@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.2 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.3 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -3576,7 +3576,7 @@ input[type="text"], input[type="search"], textarea, select { font-size: max(16px
   }
 }
 
-/* v20.8.2: Ironclad iOS Safari zero horizontal page overflow */
+/* v20.8.3: Ironclad iOS Safari zero horizontal page overflow */
 html, body {
   max-width: 100%;
   overflow-x: hidden;

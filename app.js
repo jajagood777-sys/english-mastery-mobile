@@ -1,4 +1,4 @@
-// v20.8.2: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.3: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {
   computeQuestionContentHash,
@@ -3490,9 +3490,13 @@ function renderJourneyFlowRibbon(activeStage = "") {
     const pill = btn(
       `${isDone ? "✓ " : `${idx + 1}. `}${JOURNEY_LABELS[step] || step}`,
       () => {
-        if (j.index !== idx) {
+        if (j.index !== idx || step !== activeStage) {
+          if (data.activeSession && data.activeSession.journeyId === j.id) {
+            pauseSession();
+            data.activeSession = null;
+          }
           j.index = idx;
-          if (save()) render();
+          if (save()) beginJourneyStage();
         }
       },
       `journey-flow-pill${isCurrent ? " is-active" : isDone ? " is-done" : ""}`
@@ -4146,7 +4150,15 @@ function renderHome(){
     weekStrip.append(cell);
   }
   const weekWrap=div('home-week-wrap');
-  weekWrap.append(el('span',`近 7 天真实打卡 ${activeDays7}/7 天`,'tiny'),weekStrip);
+  const _allDays=new Set();
+  for(const s of (data.sessions||[])){const ts=s.endedAt||s.startedAt;if(ts&&Number(s.activeSeconds||0)>0)_allDays.add(dateKeyInTimeZone(new Date(ts)));}
+  for(const a of (data.attempts||[])){if(a.at||a.timestamp)_allDays.add(dateKeyInTimeZone(new Date(a.at||a.timestamp)));}
+  for(const v of (data.vocabularyAttempts||[])){if(v.at||v.timestamp)_allDays.add(dateKeyInTimeZone(new Date(v.at||v.timestamp)));}
+  for(const r of (data.reports||[])){if(r.generatedAt||r.createdAt)_allDays.add(dateKeyInTimeZone(new Date(r.generatedAt||r.createdAt)));}
+  const _totalDays=Math.max(activeDays7,_allDays.size);
+  let _streak=0;
+  for(let k=0;k<3650;k++){const dk=dateKeyInTimeZone(new Date(todayBase.getTime()-k*86400000));if(_allDays.has(dk))_streak++;else if(k>0)break;}
+  weekWrap.append(el('span',`累计真实打卡 ${_totalDays} 天 · 连续 ${_streak} 天 · 近 7 天 ${activeDays7}/7`,'tiny'),weekStrip);
   hero.append(heroVisual,heroCopy,summary,weekWrap,heroActions);
   if(homeUx.draftPreview)hero.append(p(homeUx.draftPreview,'tiny subtle'));
   if(homeUx.lastLeaveReceipt)hero.append(p(`🧾 ${homeUx.lastLeaveReceipt}`,'tiny'));
@@ -6694,6 +6706,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
 }
 
 function renderSpeechChamber(){
+  app.append(renderJourneyFlowRibbon('speech'));
   const spBar=div('v20-commute-bar');
   const secList=speechTimerMode==='432'?MINI_432_SECONDS:STEADY_REFINE_SECONDS;
   const curSec=secList[speechRoundIdx%secList.length];
