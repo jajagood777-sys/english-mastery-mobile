@@ -1,9 +1,10 @@
-// v20.8.11: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.12: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
 import {PRON_RESCUE_CHANNEL,resolveRetrievalPauseMs,startRetrievalPauseCountdown,clearRetrievalPauseCountdown,createHandoverChecklistPanel,createStorageQuotaPanel,formatBytesCompact} from './p0-radio-storage-handover.mjs';
 import {syncScreenWakeLock,playFeedbackTone,applyFontScale,createErgonomicsSettingsPanel,createContrastFlashcardWidget} from './p1-mobile-ergonomics.mjs';
+import {createSpellingHintLadderBar,createWordFamilyCard,createFluency432Widget,createAntiSycophancyCard} from './p1-spelling-fluency.mjs';
 import {
   computeQuestionContentHash,
   snapshotQuestionVersion,
@@ -5955,7 +5956,15 @@ function renderSpellingForge(){
     j.spellingIndex++;
     if(save()){render();if(message)notify(message);}
   };
+  const audioOnlyOn=Boolean(data.settings?.spellingAudioOnly);
+  if(clue.audioText){
+    const blindToggle=btn(audioOnlyOn?'🎧 纯听音盲拼：开（点击显示文本提示）':'🎧 开启纯听音盲拼（隐藏释义）',()=>{data.settings={...(data.settings||{}),spellingAudioOnly:!audioOnlyOn};if(save())render();},audioOnlyOn?'btn primary small-btn':'btn ghost small-btn');
+    box.append(lines(blindToggle));
+    if(audioOnlyOn){box.querySelectorAll('.spelling-clue-box,.spelling-sentence-card').forEach(node=>{node.classList.add('p1-blind-hidden');});}
+  }
   if(!prior){
+    const _hintLadder=createSpellingHintLadderBar(task.target,{onSpeak:w=>speakEnglish(w)});
+    if(_hintLadder)box.append(_hintLadder);
     const input=textInput('','独立输入英文拼写');
     input.autocomplete='off';input.autocorrect='off';input.autocapitalize='none';input.spellcheck=false;
     input.classList.add('answer-input');focusForMobile(input);
@@ -5987,6 +5996,7 @@ function renderSpellingForge(){
       p(`你的首次拼写：${prior.firstAnswer}`,'small-block'),
       p(`参考答案：${task.target}`,'small-block'));
     if(!spellingPassed(prior.firstCheck)){const _diffPanel=createSpellingDiffPanel(prior.firstAnswer,task.target);if(_diffPanel)box.append(_diffPanel);}
+    const _famCard=createWordFamilyCard(task.target);if(_famCard)box.append(_famCard);
     if(!spellingPassed(prior.firstCheck)&&!prior.retrySubmittedAt){
       const input=textInput(prior.retryAnswer||'','不看答案再拼一次');
       input.autocomplete='off';input.autocorrect='off';input.autocapitalize='none';input.spellcheck=false;
@@ -6145,6 +6155,8 @@ function renderTransferChallenge(){
       recReceipt.append(playRow);
       prompt.append(recReceipt);
       const _defBar=createDeferredSelfCheckBar({taskId:task.id,existing:data.deferredSpeakingChecks?.[task.id]||null,onSave:(tid,chk)=>{saveDeferredSpeakingSelfCheck(tid,chk);notify('录后 2 项延时自检已自动保存。');}});if(_defBar)prompt.append(_defBar);
+      const _fluency=createFluency432Widget();if(_fluency)prompt.append(_fluency);
+      const _pressure=createAntiSycophancyCard({onSpeak:txt=>speakEnglish(txt)});if(_pressure)prompt.append(_pressure);
     }else if(inputMode==='speaking'||inputMode==='both'){
       const recReceipt=div('submitted-recording-receipt is-text-only');
       recReceipt.append(p('📝 本次仅提交了文字笔记（未附带口语录音）','tiny'));

@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.11 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.12 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -3576,7 +3576,7 @@ input[type="text"], input[type="search"], textarea, select { font-size: max(16px
   }
 }
 
-/* v20.8.11: Ironclad iOS Safari zero horizontal page overflow */
+/* v20.8.12: Ironclad iOS Safari zero horizontal page overflow */
 html, body {
   max-width: 100%;
   overflow-x: hidden;
@@ -3603,7 +3603,7 @@ html, body {
   word-break: break-word;
 }
 
-/* v20.8.11 P0 Batch 1: Triplet Card, Spelling Diff, Live Grammar Scanner, 3-Anchor Cue & Self-Check */
+/* v20.8.12 P0 Batch 1: Triplet Card, Spelling Diff, Live Grammar Scanner, 3-Anchor Cue & Self-Check */
 .yd-triplet-card { margin: 12px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(194,65,12,0.3); background: rgba(194,65,12,0.06); }
 .yd-triplet-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
 .yd-triplet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
@@ -3628,7 +3628,7 @@ html, body {
 .yd-deferred-check-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .yd-deferred-check-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 36px; cursor: pointer; }
 
-/* === P0 Batch 2: Dual-Channel Bridge, Non-Suppressive Badge, Stream A & Carryover (v20.8.11) === */
+/* === P0 Batch 2: Dual-Channel Bridge, Non-Suppressive Badge, Stream A & Carryover (v20.8.12) === */
 .p0-carryover-banner{border-left:4px solid #d97706;background:rgba(217,119,6,0.08);max-width:100%;min-width:0}
 .p0-bridge-panel{max-width:100%;min-width:0}
 .p0-bridge-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -3650,7 +3650,7 @@ html, body {
   .p0-stream-a-btn.is-queued{border-color:#34d399;color:#6ee7b7;background:rgba(16,185,129,0.2)}
 }
 
-/* === P0 Batch 3: Radio Pause Bar, Handover Checklist & Storage Quota Pruner (v20.8.11) === */
+/* === P0 Batch 3: Radio Pause Bar, Handover Checklist & Storage Quota Pruner (v20.8.12) === */
 .p0-radio-pause-host{margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(15,118,110,0.1);border:1px solid rgba(15,118,110,0.28);max-width:100%;min-width:0}
 .p0-pause-label{font-weight:600;color:#0f766e;margin-bottom:6px}
 .p0-pause-track{height:6px;border-radius:999px;background:rgba(127,127,127,0.18);overflow:hidden}
@@ -3679,7 +3679,7 @@ html, body {
   .p0-check-item.is-info{color:#94a3b8}
 }
 
-/* === v20.8.11: 3-Tier Font Scale (#008) & Wrong-vs-Upgraded Contrast Flashcards (#016) === */
+/* === v20.8.12: 3-Tier Font Scale (#008) & Wrong-vs-Upgraded Contrast Flashcards (#016) === */
 :root{--p1-font-scale:1}
 html[data-font-scale="large"] body{font-size:calc(16px * 1.12)}
 html[data-font-scale="xlarge"] body{font-size:calc(16px * 1.24)}
@@ -3693,4 +3693,30 @@ html[data-font-scale="xlarge"] .reading-body,html[data-font-scale="xlarge"] .que
   .p1-contrast-flashcard{background:rgba(45,212,191,0.08);border-color:rgba(255,255,255,0.14)}
   .p1-contrast-wrong{background:rgba(239,68,68,0.18);color:#fca5a5}
   .p1-contrast-right{background:rgba(16,185,129,0.2);color:#6ee7b7}
+}
+
+/* === v20.8.12: P1 Batch 2 Spelling Ladder, Blind Toggle, Word Family & 4/3/2 Fluency === */
+.p1-blind-hidden{filter:blur(7px);opacity:0.45;transition:filter 0.2s ease,opacity 0.2s ease;cursor:pointer}
+.p1-blind-hidden:active,.p1-blind-hidden:hover{filter:none;opacity:1}
+.p1-hint-ladder{margin:6px 0 10px;display:flex;flex-direction:column;gap:6px;max-width:100%}
+.p1-hint-output{padding:7px 10px;border-radius:8px;background:rgba(217,119,6,0.1);color:#92400e;font-weight:600}
+.p1-word-family-card{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(0,0,0,0.12));background:rgba(15,118,110,0.06);display:flex;flex-direction:column;gap:6px;max-width:100%}
+.p1-family-pills{display:flex;flex-wrap:wrap;gap:6px}
+.p1-family-pill{padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(15,118,110,0.12);color:#0f766e}
+.p1-fluency-432{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(0,0,0,0.12));background:rgba(14,116,144,0.06);display:flex;flex-direction:column;gap:8px;max-width:100%}
+.p1-fluency-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.p1-fluency-clock{font-size:18px;font-variant-numeric:tabular-nums;color:#0e7490}
+.p1-fluency-track{height:6px;border-radius:999px;background:rgba(127,127,127,0.18);overflow:hidden}
+.p1-fluency-fill{height:100%;border-radius:999px;background:#0e7490;transition:width 0.3s linear}
+.p1-pressure-card{margin-top:10px;padding:10px 12px;border-radius:12px;border-left:4px solid #b45309;background:rgba(217,119,6,0.07);display:flex;flex-direction:column;gap:6px;max-width:100%}
+.p1-pressure-en{margin:0;font-weight:700;color:var(--ink,#0f172a)}
+@media (prefers-color-scheme: dark){
+  .p1-hint-output{background:rgba(245,158,11,0.16);color:#fcd34d}
+  .p1-word-family-card{background:rgba(45,212,191,0.08);border-color:rgba(255,255,255,0.14)}
+  .p1-family-pill{background:rgba(45,212,191,0.18);color:#5eead4}
+  .p1-fluency-432{background:rgba(56,189,248,0.09);border-color:rgba(255,255,255,0.14)}
+  .p1-fluency-clock{color:#7dd3fc}
+  .p1-fluency-fill{background:#38bdf8}
+  .p1-pressure-card{background:rgba(245,158,11,0.12);border-left-color:#f59e0b}
+  .p1-pressure-en{color:#f8fafc}
 }
