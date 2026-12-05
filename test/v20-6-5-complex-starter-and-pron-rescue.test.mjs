@@ -5,13 +5,13 @@ import { APP_VERSION, migrateBackupPayload, mergeBackupState } from '../core.mjs
 import { COMPLEX_FRAME_TYPES, buildComplexStage3Starter, buildLinkedComplexDrill } from '../complex-imitation.mjs';
 import { PERSONAL_PRONUNCIATION_RESCUE_CARDS, listPronunciationRescueCards, buildCompanionBattleReport, summarizeCompanionEvidence } from '../adaptive-companion.mjs';
 
-test('v20.8.2 bumps APP_VERSION and sw.js cache to 20.8.2', () => {
-  assert.equal(APP_VERSION, '20.8.2');
+test('v20.8.3 bumps APP_VERSION and sw.js cache to 20.8.3', () => {
+  assert.equal(APP_VERSION, '20.8.3');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /english-cultivation-static-v20\.8\.2/);
+  assert.match(sw, /english-cultivation-static-v20\.8\.3/);
 });
 
-test('v20.8.2 buildComplexStage3Starter generates valid 3-18 word half-sentence starters with trigger and target word across all 8 complex frames', () => {
+test('v20.8.3 buildComplexStage3Starter generates valid 3-18 word half-sentence starters with trigger and target word across all 8 complex frames', () => {
   assert.equal(COMPLEX_FRAME_TYPES.length, 8);
   for (const frame of COMPLEX_FRAME_TYPES) {
     const starter = buildComplexStage3Starter({ frameId: frame.id }, frame, [{ word: 'resilient' }]);
@@ -25,7 +25,7 @@ test('v20.8.2 buildComplexStage3Starter generates valid 3-18 word half-sentence 
   assert.ok(linked.stage3Starter && linked.stage3Starter.includes('momentum'));
 });
 
-test('v20.8.2 Companion Lab includes 14 Personal Fossilized Pronunciation Rescue Cards and persists pronRescueDoneIds end-to-end', () => {
+test('v20.8.3 Companion Lab includes 14 Personal Fossilized Pronunciation Rescue Cards and persists pronRescueDoneIds end-to-end', () => {
   assert.equal(PERSONAL_PRONUNCIATION_RESCUE_CARDS.length, 14);
   const cards = listPronunciationRescueCards({});
   assert.equal(cards.length, 14);
@@ -41,7 +41,7 @@ test('v20.8.2 Companion Lab includes 14 Personal Fossilized Pronunciation Rescue
   }
 
   const prog = { doneIds: ['s-a'], pronRescueDoneIds: ['pron-gauge', 'pron-beacon'], recordingIds: { 'pron-rescue-gauge': ['rec-g1'] } };
-  const rep = buildCompanionBattleReport({ progress: prog, appVersion: '20.8.2' });
+  const rep = buildCompanionBattleReport({ progress: prog, appVersion: '20.8.3' });
   assert.equal(rep.summary.pron_rescue_done, 2);
   assert.deepEqual(rep.pron_rescue_done_ids, ['pron-gauge', 'pron-beacon']);
 
