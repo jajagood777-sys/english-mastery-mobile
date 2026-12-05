@@ -1767,6 +1767,7 @@ export function buildRadioPlaylist({
         retrievalPauseMs: 3000
       });
     });
+    if (channel === 'pron_rescue') return tracks;
   }
 
   // Channel: YouTube Motivational Speeches (built-in + optional custom/imported speeches)

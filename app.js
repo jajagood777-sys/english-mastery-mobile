@@ -1,7 +1,8 @@
-// v20.8.5: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.6: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
+import {PRON_RESCUE_CHANNEL,resolveRetrievalPauseMs,startRetrievalPauseCountdown,clearRetrievalPauseCountdown,createHandoverChecklistPanel,createStorageQuotaPanel,formatBytesCompact} from './p0-radio-storage-handover.mjs';
 import {
   computeQuestionContentHash,
   snapshotQuestionVersion,
@@ -30,7 +31,7 @@ import {
 } from './continuity-os.mjs';
 import {captureStableViewport,restoreStableViewport} from './scroll-stability.mjs';
 import {VERSION,APP_VERSION,revealedReadingRecall,composeReadingRetellingSubmission,recordsFromCSV,sentencesFromText,recordsFromLearningPack,mergeItems,wordPrompt,sentenceCloze,sentenceClozeParts,autoSentenceClozeParts,buildSentenceChunks,dateKeyInTimeZone,addActiveInterval,summarizeSessionTime,readingQuestionProgress,transferTaskProgressState,compareAnswer,compareWordAnswer,scheduleReview,nextDue,isDue,buildQueue,migrateBackupPayload,buildBattleReport,battleReportMarkdown,makeCSV,normalized,homeSummary,persistState,mergeBackupState,readingSelectionContext,readingCardId,readingMarkId,mergeReadingMarks,collectSavedReadingWords,readingVocabularyHandoff,centralLearningHandoff,buildCentralLearningFeedback,mergeDailyPackItems,isFullBackup,safeSourceUrl,safeAudioUrl,isValidAudioLoop,clampSpeechSeek,normalizeSourceMeta,makeWeakness,mergeWeaknesses,mergeTransferAttempts,normalizeTransferAttempt,buildTransferAnalytics,transferEvidenceStatus,buildMasteryAnalytics,resolveTaskInputMode,compareReadingChoice,compareSpellingAnswer,buildSpellingSummary,findExistingSpellingAttempt,createSpellingFirstAttempt,spellingPassed,slimPackHistoryEntry,compactStateForStorage, recordDeferredSpeakingCheck, importDualChannelBridgePayload } from './core.mjs';
-import {recordingCapability,recordingMetadata,putRecording,listRecordings,getRecording} from './recordings.mjs';
+import {recordingCapability,recordingMetadata,putRecording,listRecordings,getRecording,deleteRecording} from './recordings.mjs';
 import {mirrorStateToIdb,readStateMirrorFromIdb,pickNewerStateSnapshot} from './state-mirror.mjs';
 import {englishDefinitionFor,englishSpellingCue,maskSpellingTarget,englishWordHint} from './english-first.mjs';
 import {VISUAL_ASSETS,VISUAL_ASSET_NOTICE,visualAsset} from './visuals.mjs';
@@ -587,6 +588,7 @@ function stopRadioAudioElement() {
 
 function stopAllRadioPlayback() {
   if (radioTimer) { clearTimeout(radioTimer); radioTimer = null; }
+  clearRetrievalPauseCountdown();
   stopRadioAudioElement();
   if (activeLocalAudio && activeLocalAudio !== radioAudioEl) {
     try {
@@ -2010,12 +2012,15 @@ async function playRadioTrackAt(idx, { fromAutoAdvance = false } = {}) {
   }
   const nextTrackIdx = pickNextRadioIndex({ currentIndex: radioIndex, total: radioTracks.length, mode: radioPlaybackMode });
   if (nextTrackIdx < 0) return;
-  if (radioShadowPause) {
-    const pauseMs = computeShadowPauseMs(track.text, { enabled: true });
+  const pauseMs = resolveRetrievalPauseMs(track, { shadowEnabled: Boolean(radioShadowPause), fallbackMs: radioShadowPause ? computeShadowPauseMs(track.text, { enabled: true }) : 0 });
+  if (pauseMs > 0) {
+    startRetrievalPauseCountdown(pauseMs);
     radioTimer = setTimeout(() => {
+      clearRetrievalPauseCountdown();
       if (radioPlaying === myPlayToken) playRadioTrackAt(nextTrackIdx, { fromAutoAdvance: true });
     }, pauseMs);
   } else if (radioPlaying === myPlayToken) {
+    clearRetrievalPauseCountdown();
     playRadioTrackAt(nextTrackIdx, { fromAutoAdvance: true });
   }
 }
@@ -2289,6 +2294,7 @@ function renderPocketRadioDrawer() {
   const chRow = div("radio-channel-grid");
   const allChannels = [
     ...RADIO_CHANNELS,
+    PRON_RESCUE_CHANNEL,
     { id: "my_audio", label: "🎵 我的音频" },
     ...(Array.isArray(data.customRadioPacks) && data.customRadioPacks.length ? [{ id: "custom_offline", label: "📦 我的离线电台" }] : [])
   ];
@@ -2323,6 +2329,7 @@ function renderPocketRadioDrawer() {
   panel.append(chRow);
 
   const nowCard = section("radio-now-playing");
+  const p0PauseHost = div("p0-radio-pause-host"); p0PauseHost.id = "p0-radio-pause-host"; p0PauseHost.hidden = true; nowCard.append(p0PauseHost);
   if (isPodcast && episode) {
     const badgeRow = div("radio-card-meta");
     badgeRow.append(
@@ -5111,6 +5118,8 @@ const primary=lines(
   btn('下载完整交接包 ZIP',()=>exportCentralHandover(true),'btn primary'),
   btn('返回首页',()=>setPage('home'),'btn ghost'));
 primary.classList.add('report-primary-actions');
+const p0Checklist=createHandoverChecklistPanel({report:x,data,expectedRecordingIds:reportRecordingIds(x),listRecordingsFn:()=>listRecordings()});
+if(p0Checklist)handoff.append(p0Checklist);
 handoff.append(primary);
 if(lastHandoverExportStatus&&(!lastHandoverExportStatus.reportId||lastHandoverExportStatus.reportId===x.report_id)){
   handoff.append(p(`最近导出结果（${lastHandoverExportStatus.fileCount} 个文件）：${lastHandoverExportStatus.summaryText}${lastHandoverExportStatus.complete?'':' · 已有材料已保存'}`,lastHandoverExportStatus.complete?'success tiny':'error tiny'));
@@ -7704,7 +7713,7 @@ function voiceSettingsPanel(){
   );
   return box;
 }
-function renderSettings(){const entryNotice=section('runtime-entry-notice');entryNotice.append(el('div',`当前入口：${runtimeEntryMode()}`,'eyebrow'),p('本机学习记录、录音和缓存彼此隔离，请固定使用同一入口学习并定期导出备份。','subtle'));app.append(el('div','设置 · SETTINGS','eyebrow'),h('h1','学习设置'),p('语音、主题、学习参数与本机备份。','lead'),entryNotice,aiTutorSettingsPanel(),voiceSettingsPanel(),buildSettingsPanel(),dataSafetyPanel());}
+function renderSettings(){const entryNotice=section('runtime-entry-notice');entryNotice.append(el('div',`当前入口：${runtimeEntryMode()}`,'eyebrow'),p('本机学习记录、录音和缓存彼此隔离，请固定使用同一入口学习并定期导出备份。','subtle'));app.append(el('div','设置 · SETTINGS','eyebrow'),h('h1','学习设置'),p('语音、主题、学习参数与本机备份。','lead'),entryNotice,aiTutorSettingsPanel(),voiceSettingsPanel(),buildSettingsPanel(),dataSafetyPanel(),createStorageQuotaPanel({listRecordingsFn:()=>listRecordings(),deleteRecordingFn:id=>deleteRecording(id),onPruned:res=>notify(res.deletedCount?`已清理 ${res.deletedCount} 条 14 天前旧录音，释放 ${formatBytesCompact(res.freedBytes)}。`:'没有需要清理的旧录音。')}));}
 function renderMasteryAnalytics(){const analytics=buildMasteryAnalytics({items:data.items,attempts:data.attempts,sessions:data.sessions,transferAttempts:data.transferAttempts,now:new Date()});const box=section('mastery-evidence-panel');box.append(h('h2','真实掌握证据'),p('这些指标只来自本机真实作答、提示、重答和延迟复测；阅读、看答案和自评不会自动变成掌握。','subtle'));const grid=div('grid-3');const labels=[['UNTESTED','尚未测试'],['exposed','已接触并留下记录'],['independentCorrect','首次无提示答对'],['promptedCorrect','使用提示后答对'],['correctedAfterError','错误后完成修正'],['delayedReviewSuccess','延迟复测成功']];for(const [key,label] of labels)grid.append(statistic(label,analytics.evidence[key]||0));box.append(grid);const windows=section('panel soft');windows.append(h('h3','实际学习窗口'),p(`近 7 天：${analytics.windows.days7.activeSeconds} 秒 · ${analytics.windows.days7.tasks} 项任务 · ${analytics.windows.days7.rated} 项评级作答`,'tiny'),p(`近 30 天：${analytics.windows.days30.activeSeconds} 秒 · ${analytics.windows.days30.tasks} 项任务 · ${analytics.windows.days30.rated} 项评级作答`,'tiny'));if(analytics.errors.length)windows.append(h('h3','最常见的已记录问题'),p(analytics.errors.slice(0,5).map(row=>`${row.type} · ${row.count} 次`).join(' ｜ '),'tiny'));if(analytics.unmeasured.length)windows.append(p(`尚未获得可解释评级的卡片：${analytics.unmeasured.length} 张。`,'hint'));
   const shadow=replayFsrsShadowHistory(data.attempts||[],new Date());
   const shadowBox=section('panel soft fsrs-shadow-panel');
