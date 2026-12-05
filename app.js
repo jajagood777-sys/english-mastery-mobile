@@ -1,5 +1,6 @@
-// v20.8.3: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.4: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
+import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {
   computeQuestionContentHash,
   snapshotQuestionVersion,
@@ -3714,6 +3715,7 @@ if(page==='complexLab')return renderComplexImitationPage();
     if(lexiconDrawerOpen){const d=renderOfflineLexiconDrawer();if(d&&d.tagName!=='SPAN')app.append(d);}
     if(radioOpen){const r=renderPocketRadioDrawer();if(r&&r.tagName!=='SPAN'){app.append(r);const np=r.querySelector('.pocket-radio-panel');if(np){const md=np.querySelector('.radio-more-details');if(md&&prevRadioMoreOpen)md.open=true;if(prevRadioScroll)np.scrollTop=prevRadioScroll;}}}
     if(app&&app.children.length===0){page='home';try{renderHome();}catch(e){renderError(e);}}
+    enhanceP0Batch1Overlays();
     previouslyRenderedPage=page;
     if(viewport)restoreStableViewport(app,viewport,window);
     app.style.minHeight=previousMinHeight;
@@ -5958,6 +5960,7 @@ function renderSpellingForge(){
     box.append(p(`首次结果：${spellingPassed(prior.firstCheck)?'已记录':'需要纠错'} · ${prior.firstCheck?.errorType||''}`,'hint'),
       p(`你的首次拼写：${prior.firstAnswer}`,'small-block'),
       p(`参考答案：${task.target}`,'small-block'));
+    if(!spellingPassed(prior.firstCheck)){const _diffPanel=createSpellingDiffPanel(prior.firstAnswer,task.target);if(_diffPanel)box.append(_diffPanel);}
     if(!spellingPassed(prior.firstCheck)&&!prior.retrySubmittedAt){
       const input=textInput(prior.retryAnswer||'','不看答案再拼一次');
       input.autocomplete='off';input.autocorrect='off';input.autocapitalize='none';input.spellcheck=false;
@@ -6079,6 +6082,8 @@ function renderTransferChallenge(){
   const trace=sourcePanel(task);if(trace)box.append(trace);const prompt=section('panel');if(task.dialogueScenarioId)prompt.append(p(`Scenario dialogue · Round ${task.dialogueRound||j.transferIndex+1}`,'question-label'));prompt.append(h('h2',task.prompt));if(task.audioUrl)prompt.append(audioControls(task.audioUrl));if(task.practiceRole==='review'){const evidence=task.previousDate||task.previousReportId||task.previousAttemptId?`历史日期：${task.previousDate||'未记录'} · 原题：${task.reviewOf||task.previousAttemptId||'未记录'} · 状态：${task.previousStatus||'历史证据待核验'}`:'历史证据待核验';prompt.append(p(`回炉复测｜${evidence}`,'hint'),p(`本次目标：${task.reviewInstruction||'在新情境中独立提取并保留真实证据。'}`,'subtle'));}
   if(j.transferState!=='revealed'){
     const input=textarea(j.transferDraft||'',taskType==='writing'?'写作初稿（可选 80–100 词）……':taskType==='grammar'?'请独立完成语法改写……':'请用英文回答（文字可选，口语题可直接录音）……');input.classList.add('answer-input');focusForMobile(input);input.addEventListener('input',()=>{j.transferDraft=input.value;scheduleDraftSave();});
+    if(inputMode==='speaking'||inputMode==='both'){const _cueCard=createThreeAnchorCueCard(getTransferThreeAnchorCue(task));if(_cueCard)prompt.append(_cueCard);}
+    attachLiveGrammarScanner(input,prompt);
     const sfText=formatTransferStarterFrame(task);if(sfText){const sfRow=el('div','','inline-actions');sfRow.append(el('span',`起步句：${sfText}`,'tiny'),btn('💡 一键填入起步句',()=>{input.value=sfText;j.transferDraft=sfText;scheduleDraftSave();input.focus();},'btn ghost small-btn'));prompt.append(sfRow);}
     if(taskType==='writing'){const count=el('div',`当前字数：${j.transferDraft.trim()?j.transferDraft.trim().split(/\s+/).length:0} · 建议 80–100 词`,'tiny');input.addEventListener('input',()=>count.textContent=`当前字数：${input.value.trim()?input.value.trim().split(/\s+/).length:0} · 建议 80–100 词`);prompt.append(count);}
     const weakness=inferredWeaknesses().find(row=>row.id===`weakness:transfer:${task.id}`)||makeWeakness({id:`weakness:transfer:${task.id}`,...normalizeSourceMeta(task),taskType,targetExpression:task.targetExpression||'',contexts:task.contexts});if(inputMode==='speaking'||inputMode==='both')prompt.append(renderRecordingControls({weaknessId:weakness.id,taskId:task.id,attemptId:`journey:${j.id}:${task.id}`,role:'original',onSaved:row=>{j.transferRecordingIds={...(j.transferRecordingIds||{}),[task.id]:[...new Set([...(j.transferRecordingIds?.[task.id]||[]),row.id]) ]};save();}}));
@@ -6113,6 +6118,7 @@ function renderTransferChallenge(){
       ]));
       recReceipt.append(playRow);
       prompt.append(recReceipt);
+      const _defBar=createDeferredSelfCheckBar({taskId:task.id,existing:data.deferredSpeakingChecks?.[task.id]||null,onSave:(tid,chk)=>{saveDeferredSpeakingSelfCheck(tid,chk);notify('录后 2 项延时自检已自动保存。');}});if(_defBar)prompt.append(_defBar);
     }else if(inputMode==='speaking'||inputMode==='both'){
       const recReceipt=div('submitted-recording-receipt is-text-only');
       recReceipt.append(p('📝 本次仅提交了文字笔记（未附带口语录音）','tiny'));
@@ -8896,4 +8902,24 @@ function getHvptRotationNotice(sessionCount,recentAccuracies=[]){
     return '🎯 本组音素已达峰（7轮或连续2次≥95%），建议切换下一组对立音素防平台期空转。';
   }
   return '';
+}
+
+function enhanceP0Batch1Overlays(){
+  try{
+    if(page==='vocabulary'||page==='practice'){
+      const errBlock=app.querySelector('.feedback-wrong,.vocab-feedback-wrong,.answer-wrong');
+      if(errBlock&&!errBlock.querySelector('.yd-triplet-card')){
+        const curTask=data.dailyPack?.vocabularyPractice?.[data.dailyJourney?.vocabularyIndex]||data.activeSession?.queue?.[data.activeSession?.index]||null;
+        const tri=findConfusableTriplet(curTask?.target||curTask?.answer||'',curTask);
+        if(tri){const card=createTripletComparisonCard(tri);if(card)errBlock.append(card);}
+      }
+    }
+    if(page==='reading'||page==='complexLab'){
+      app.querySelectorAll('textarea').forEach(ta=>{
+        if(ta.dataset.ydGrammarBound)return;
+        ta.dataset.ydGrammarBound='1';
+        if(ta.parentElement)attachLiveGrammarScanner(ta,ta.parentElement);
+      });
+    }
+  }catch{}
 }
