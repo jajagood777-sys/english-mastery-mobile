@@ -1,4 +1,4 @@
-// v20.8.1: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.2: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {
   computeQuestionContentHash,
@@ -5878,6 +5878,7 @@ function renderSpellingForge(){
   // Legacy V9.0.1 stored firstAnswer and firstCheck, but forgot firstSubmittedAt.
   // Rehydrate that first submission instead of resetting the screen to blank.
   const prior=findExistingSpellingAttempt(j.spellingAttempts,task.id);
+  app.append(renderJourneyFlowRibbon('spelling'));
   const box=section('transfer-challenge');
   box.append(el('div','今日综合学习 · 炼字｜SPELLING FORGE','eyebrow'),
     h('h1','拼写强化'),p(`第 ${j.spellingIndex+1} / ${tasks.length} 题 · 首次独立拼写不会显示答案。`,'tiny'));
