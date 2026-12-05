@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.3 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.4 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -3576,7 +3576,7 @@ input[type="text"], input[type="search"], textarea, select { font-size: max(16px
   }
 }
 
-/* v20.8.3: Ironclad iOS Safari zero horizontal page overflow */
+/* v20.8.4: Ironclad iOS Safari zero horizontal page overflow */
 html, body {
   max-width: 100%;
   overflow-x: hidden;
@@ -3602,3 +3602,28 @@ html, body {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+/* v20.8.4 P0 Batch 1: Triplet Card, Spelling Diff, Live Grammar Scanner, 3-Anchor Cue & Self-Check */
+.yd-triplet-card { margin: 12px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(194,65,12,0.3); background: rgba(194,65,12,0.06); }
+.yd-triplet-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.yd-triplet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.yd-triplet-cell { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.yd-triplet-contrast { margin: 8px 0 0; font-size: 13px; font-style: italic; opacity: 0.9; }
+.yd-spell-diff { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: rgba(15,23,42,0.04); }
+.yd-spell-diff-tokens { display: flex; flex-wrap: wrap; gap: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px; font-weight: 700; }
+.yd-char-eq { color: #14533C; padding: 1px 3px; border-radius: 4px; background: rgba(20,83,60,0.1); }
+.yd-char-extra { color: #B91C1C; text-decoration: line-through; padding: 1px 4px; border-radius: 4px; background: rgba(185,28,28,0.12); }
+.yd-char-miss, .yd-char-swap { color: #C2410C; padding: 1px 4px; border-radius: 4px; background: rgba(194,65,12,0.14); }
+.yd-spell-diff-legend { font-size: 12px; opacity: 0.72; margin-top: 6px; }
+.yd-spell-diff-rule { font-size: 13px; margin-top: 6px; line-height: 1.5; }
+.yd-grammar-scanner { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(194,65,12,0.07); border: 1px solid rgba(194,65,12,0.24); }
+.yd-grammar-head { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.yd-grammar-chip { font-size: 13px; line-height: 1.5; margin-bottom: 4px; }
+.yd-three-anchor-card { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgba(20,83,60,0.08); border: 1px solid rgba(20,83,60,0.22); }
+.yd-three-anchor-head { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.yd-three-anchor-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.yd-anchor-pill { padding: 4px 10px; border-radius: 999px; background: #14533C; color: #FFFFFF; font-size: 13px; font-weight: 600; }
+.yd-deferred-check-bar { margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(20,83,60,0.24); background: rgba(20,83,60,0.05); }
+.yd-deferred-check-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.yd-deferred-check-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.yd-deferred-check-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 36px; cursor: pointer; }
