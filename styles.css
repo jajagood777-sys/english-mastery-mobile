@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.5 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.6 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -3576,7 +3576,7 @@ input[type="text"], input[type="search"], textarea, select { font-size: max(16px
   }
 }
 
-/* v20.8.5: Ironclad iOS Safari zero horizontal page overflow */
+/* v20.8.6: Ironclad iOS Safari zero horizontal page overflow */
 html, body {
   max-width: 100%;
   overflow-x: hidden;
@@ -3603,7 +3603,7 @@ html, body {
   word-break: break-word;
 }
 
-/* v20.8.5 P0 Batch 1: Triplet Card, Spelling Diff, Live Grammar Scanner, 3-Anchor Cue & Self-Check */
+/* v20.8.6 P0 Batch 1: Triplet Card, Spelling Diff, Live Grammar Scanner, 3-Anchor Cue & Self-Check */
 .yd-triplet-card { margin: 12px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(194,65,12,0.3); background: rgba(194,65,12,0.06); }
 .yd-triplet-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
 .yd-triplet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
@@ -3628,7 +3628,7 @@ html, body {
 .yd-deferred-check-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .yd-deferred-check-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 36px; cursor: pointer; }
 
-/* === P0 Batch 2: Dual-Channel Bridge, Non-Suppressive Badge, Stream A & Carryover (v20.8.5) === */
+/* === P0 Batch 2: Dual-Channel Bridge, Non-Suppressive Badge, Stream A & Carryover (v20.8.6) === */
 .p0-carryover-banner{border-left:4px solid #d97706;background:rgba(217,119,6,0.08);max-width:100%;min-width:0}
 .p0-bridge-panel{max-width:100%;min-width:0}
 .p0-bridge-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -3648,4 +3648,33 @@ html, body {
   .p0-bridge-track-pill.is-active{border-color:#2dd4bf;background:rgba(45,212,191,0.16);color:#5eead4}
   .p0-paper-badge{background:rgba(56,189,248,0.16);color:#7dd3fc}
   .p0-stream-a-btn.is-queued{border-color:#34d399;color:#6ee7b7;background:rgba(16,185,129,0.2)}
+}
+
+/* === P0 Batch 3: Radio Pause Bar, Handover Checklist & Storage Quota Pruner (v20.8.6) === */
+.p0-radio-pause-host{margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(15,118,110,0.1);border:1px solid rgba(15,118,110,0.28);max-width:100%;min-width:0}
+.p0-pause-label{font-weight:600;color:#0f766e;margin-bottom:6px}
+.p0-pause-track{height:6px;border-radius:999px;background:rgba(127,127,127,0.18);overflow:hidden}
+.p0-pause-fill{height:100%;border-radius:999px;background:#0f766e;transition:width 0.1s linear}
+.p0-handover-checklist{margin:10px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(0,0,0,0.12));background:rgba(127,127,127,0.04);max-width:100%;min-width:0}
+.p0-check-head{font-size:13px;font-weight:700;margin-bottom:6px}
+.p0-check-head.is-ok{color:#047857}
+.p0-check-head.is-warn{color:#b45309}
+.p0-check-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.p0-check-item.is-ok{color:var(--ink,#1f2937)}
+.p0-check-item.is-warn{color:#b45309;font-weight:600}
+.p0-check-item.is-info{color:var(--muted,#64748b)}
+.p0-storage-panel{max-width:100%;min-width:0}
+.p0-quota-track{height:10px;border-radius:999px;background:rgba(127,127,127,0.18);overflow:hidden;margin:8px 0}
+.p0-quota-fill{height:100%;border-radius:999px;background:#0f766e;transition:width 0.25s ease}
+.p0-quota-fill.is-warn{background:#d97706}
+.p0-quota-fill.is-danger{background:#dc2626}
+@media (prefers-color-scheme: dark){
+  .p0-radio-pause-host{background:rgba(45,212,191,0.12);border-color:rgba(45,212,191,0.3)}
+  .p0-pause-label{color:#5eead4}
+  .p0-pause-fill{background:#2dd4bf}
+  .p0-check-head.is-ok{color:#6ee7b7}
+  .p0-check-head.is-warn{color:#fbbf24}
+  .p0-check-item.is-ok{color:#e2e8f0}
+  .p0-check-item.is-warn{color:#fbbf24}
+  .p0-check-item.is-info{color:#94a3b8}
 }

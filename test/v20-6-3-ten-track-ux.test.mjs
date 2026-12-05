@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v20.8.5 bumps APP_VERSION and sw.js cache to 20.8.5', () => {
-  assert.equal(APP_VERSION, '20.8.5');
+test('v20.8.6 bumps APP_VERSION and sw.js cache to 20.8.6', () => {
+  assert.equal(APP_VERSION, '20.8.6');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /english-cultivation-static-v20\.8\.5/);
+  assert.match(sw, /english-cultivation-static-v20\.8\.6/);
 });
 
-test('v20.8.5 enforces iOS PWA storage.persist, raw spelling input, starter_frame/HVPT helpers & touch anti-zoom', () => {
+test('v20.8.6 enforces iOS PWA storage.persist, raw spelling input, starter_frame/HVPT helpers & touch anti-zoom', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(app, /navigator\.storage\?\.persist/);
