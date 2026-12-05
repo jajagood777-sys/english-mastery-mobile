@@ -1,4 +1,4 @@
-// v20.8.13: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.14: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -47,7 +47,7 @@ import {splitStudioSegments,isExtendedListening} from './studio.mjs';
 import {zipStore,handoverEntries,readZipStore,sha256Hex,describeHandoverRecordings,isSupportedSourcePackSchema} from './handover.mjs';
 import {evaluateVocabularyChoice,summarizeVocabularyPractice,buildIntraSessionRehearsalQueue,VOCAB_TYPE_LABELS,scheduleInSessionDelayedRetry,parseVocabPromptParts,resolveOptionMicroGloss,findLookAlikeWords,highlightLookAlikeDiff} from './vocab.mjs';
 import {FSRS_DEFAULTS,clampDesiredRetention,scheduleFsrsReview,mapBehaviorToFsrsRating,isLeechCard,evaluateThreeDayCriterion,selectDifficultyTierByStability,computeStabilityDistribution} from './fsrs-engine.mjs';
-import {isHypercorrectionError,computeLexicalCoverage,annotateConnectedSpeechAndWeakForms,MINI_432_SECONDS,STEADY_REFINE_SECONDS,DISCOVERY_DIAGNOSIS_TAGS,FOCUSED_SELF_CHECK_DIMENSIONS,CIRCUMLOCUTION_CUES} from './sla-enhancers.mjs';
+import {isHypercorrectionError,computeLexicalCoverage,annotateConnectedSpeechAndWeakForms,MINI_432_SECONDS,STEADY_REFINE_SECONDS,DISCOVERY_DIAGNOSIS_TAGS,FOCUSED_SELF_CHECK_DIMENSIONS,CIRCUMLOCUTION_CUES,buildThreeAnchorSpeakingCue} from './sla-enhancers.mjs';
 import {buildCdtlCard,buildInterferenceRadar} from './cdtl.mjs';
 import {analyzeDiscourseAndChunks,analyzeReadingPassageMetrics,buildWeakFormPrepositionCloze} from './discourse.mjs';
 import {registerMediaSession,createAbLoopState,setAbLoopPoint,shouldLoopBack,dictationCapability,createDictationController} from './immersion.mjs';
@@ -3094,7 +3094,7 @@ let companionTimerRunning=false;
 let companionImportOpen=false;
 let companionDictationDrafts={};
 let companionSpeakUtterance=null;
-function toggleZenFocusMode() { zenFocusMode = !zenFocusMode; if (typeof document !== "undefined") document.documentElement.classList.toggle("zen-focus-mode", zenFocusMode); render(); }
+function toggleZenFocusMode() { zenFocusMode = !zenFocusMode; if (typeof document !== "undefined") document.documentElement.classList.toggle("zen-focus-mode", zenFocusMode); if (typeof notify === "function") notify(zenFocusMode ? "🧘 已开启专注模式：已隐藏顶栏、底栏与多余卡片，只留当前题目（再点「🧘 退出」即可恢复）" : "已退出专注模式，恢复完整导航栏。"); render(); }
 let lexiconDrawerOpen = false;
 let lexiconQuery = '';
 let aiDictLoading = false;
@@ -3524,8 +3524,10 @@ function renderJourneyFlowRibbon(activeStage = "") {
   if (typeof requestAnimationFrame === "function") {
     requestAnimationFrame(() => {
       const act = pills.querySelector(".journey-flow-pill.is-active");
-      if (act && typeof act.scrollIntoView === "function") {
-        act.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      if (act && pills) {
+        const targetLeft = Math.max(0, act.offsetLeft - Math.max(0, (pills.clientWidth - act.clientWidth) / 2));
+        if (typeof pills.scrollTo === "function") pills.scrollTo({ left: targetLeft, behavior: "auto" });
+        else pills.scrollLeft = targetLeft;
       }
     });
   }
@@ -4352,7 +4354,7 @@ function sourcePackForHandover(report){
 }
 function reportRecordingIds(report){const ids=new Set();for(const row of (report?.attempts||[])){for(const id of (row.recording_ids||[]))ids.add(id);}for(const row of (report?.transfer_attempts||[])){for(const id of (row.recordingIds||row.recording_ids||[]))ids.add(id);}for(const row of (report?.reading_analysis?.retelling_attempts||[])){for(const id of (row.recordingIds||row.recording_ids||[]))ids.add(id);}for(const p of Object.values(data.companionState?.progress||{})){for(const arr of Object.values(p?.recordingIds||{})){for(const id of (Array.isArray(arr)?arr:[]))ids.add(id);}}return [...ids];}
 
-async function exportCentralHandover(includeRecordings=false){const report=reportFor();if(!report)return notify('请先完成一次训练，再导出中央交接包。');if(includeRecordings&&!confirm('录音会写入本地 ZIP 文件，不会上传。确认继续？'))return;const ids=includeRecordings?reportRecordingIds(report):[];const recordings=[];try{for(const id of ids){const row=await getRecording(id);if(!row?.blob)continue;const bytes=new Uint8Array(await row.blob.arrayBuffer());recordings.push({...row,bytes,sha256:await sha256Hex(bytes)});}const sourcePack=sourcePackForHandover(report);if(sourcePack.bytes)sourcePack.sha256=await sha256Hex(sourcePack.bytes);const feedback=JSON.parse(centralFeedbackJSON());const packageData=handoverEntries({report,feedback,pack:data.dailyPack,sourcePack,recordings});const zip=zipStore(packageData.entries);const reread=readZipStore(zip.bytes);const manifestEntry=reread.find(entry=>entry.name==='manifest.json');if(!manifestEntry)throw Error('导出后回读失败：缺少 manifest.json。');const checked=JSON.parse(new TextDecoder().decode(manifestEntry.bytes));if(Number(checked.actual_packaged_count??0)!==recordings.filter(row=>row.bytes.length>0).length)throw Error('导出后回读失败：录音数量不一致。');if(checked.source_pack_included){const packEntry=reread.find(entry=>entry.name==='learning-pack.json');if(!packEntry)throw Error('导出后回读失败：缺少 learning-pack.json。');if(checked.source_pack_sha256!==await sha256Hex(packEntry.bytes))throw Error('导出后回读失败：原始学习包 SHA-256 不一致。');}const recStatus=describeHandoverRecordings({report,manifest:checked,includeRecordings});lastHandoverExportStatus={...recStatus,fileCount:packageData.entries.length,reportId:report.report_id||null,at:new Date().toISOString()};downloadBytes(`english-cultivation-central-handover-${report.session_id||Date.now()}.zip`,zip.bytes,'application/zip');if(recStatus.complete){notify(`中央交接包已生成（${packageData.entries.length} 个文件）：${recStatus.summaryText}。不会自动同步外部服务。`);}else{notify(`已保存现有材料（${packageData.entries.length} 个文件），录音未带齐：${recStatus.summaryText}。`);}render();}catch(error){notify(`交接包生成失败或回读失败：${error.message}；原始录音和学习记录未改变。`);}}
+async function exportCentralHandover(includeRecordings=false){const report=reportFor();if(!report)return notify('请先完成一次训练，再导出中央交接包。');if(includeRecordings&&!confirm('录音会写入本地 ZIP 文件，不会上传。确认继续？'))return;const ids=includeRecordings?reportRecordingIds(report):[];const recordings=[];try{for(const id of ids){const row=await getRecording(id);if(!row?.blob)continue;const bytes=new Uint8Array(await row.blob.arrayBuffer());recordings.push({...row,bytes,sha256:await sha256Hex(bytes)});}const sourcePack=sourcePackForHandover(report);if(sourcePack.bytes)sourcePack.sha256=await sha256Hex(sourcePack.bytes);const feedback=JSON.parse(centralFeedbackJSON());const liveStreamA=getStreamAQueue(data);const reportWithStreamA=(report&&typeof report==='object')?{...report,stream_a_queue:liveStreamA}:report;const packageData=handoverEntries({report:reportWithStreamA,feedback,pack:data.dailyPack,sourcePack,recordings});const zip=zipStore(packageData.entries);const reread=readZipStore(zip.bytes);const manifestEntry=reread.find(entry=>entry.name==='manifest.json');if(!manifestEntry)throw Error('导出后回读失败：缺少 manifest.json。');const checked=JSON.parse(new TextDecoder().decode(manifestEntry.bytes));if(Number(checked.actual_packaged_count??0)!==recordings.filter(row=>row.bytes.length>0).length)throw Error('导出后回读失败：录音数量不一致。');if(checked.source_pack_included){const packEntry=reread.find(entry=>entry.name==='learning-pack.json');if(!packEntry)throw Error('导出后回读失败：缺少 learning-pack.json。');if(checked.source_pack_sha256!==await sha256Hex(packEntry.bytes))throw Error('导出后回读失败：原始学习包 SHA-256 不一致。');}const recStatus=describeHandoverRecordings({report,manifest:checked,includeRecordings});lastHandoverExportStatus={...recStatus,fileCount:packageData.entries.length,reportId:report.report_id||null,at:new Date().toISOString()};downloadBytes(`english-cultivation-central-handover-${report.session_id||Date.now()}.zip`,zip.bytes,'application/zip');if(recStatus.complete){notify(`中央交接包已生成（${packageData.entries.length} 个文件）：${recStatus.summaryText}。不会自动同步外部服务。`);}else{notify(`已保存现有材料（${packageData.entries.length} 个文件），录音未带齐：${recStatus.summaryText}。`);}render();}catch(error){notify(`交接包生成失败或回读失败：${error.message}；原始录音和学习记录未改变。`);}}
 
 
 function renderMore(){
@@ -4577,7 +4579,7 @@ function finishDailyJourney(){
   const session={id:j.id,startedAt:j.startedAt,endedAt,activeMs,mode:'journey',scope:'today',packId:j.packId};
   const readingIds=new Set(journeyReadings().map(reading=>reading.id));
   const journeyTransferAttempts=journeyTransferAttemptsForReport(j);
-  const report=buildBattleReport({session,attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],spellingAttempts:j.spellingAttempts||[],listeningDiagnostics:data.listeningDiagnosticAttempts||[],vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],timezone:'Asia/Shanghai',appVersion:APP_VERSION});
+  const report=buildBattleReport({session,attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],spellingAttempts:j.spellingAttempts||[],listeningDiagnostics:data.listeningDiagnosticAttempts||[],vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),timezone:'Asia/Shanghai',appVersion:APP_VERSION});
   report.module_coverage=j.completed.map(x=>({...x,label:JOURNEY_LABELS[x.stage]||x.stage}));
   report.reading_completed=j.readingDoneIds.filter(id=>!(j.readingPartialIds||[]).includes(id)).length;
   report.reading_partial=j.readingPartialIds||[];
@@ -4606,7 +4608,7 @@ function rebuildJourneyReport(){
   const readingIds=new Set(journeyReadings().map(reading=>reading.id));
   const journeyTransferAttempts=journeyTransferAttemptsForReport(j);
   const session={id:j.id,startedAt:j.startedAt,endedAt:j.finishedAt,activeMs:sessions.reduce((sum,item)=>sum+Number(item.activeMs||0),0)+Number(j.readingMs||0)+Number(j.speechMs||0)+Number(j.transferMs||0),mode:'journey',scope:'today',packId:j.packId};
-  const report=buildBattleReport({session,attempts:data.attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],listeningDiagnostics:data.listeningDiagnosticAttempts||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),timezone:'Asia/Shanghai',appVersion:APP_VERSION});
+  const report=buildBattleReport({session,attempts:data.attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],listeningDiagnostics:data.listeningDiagnosticAttempts||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),streamAQueue:getStreamAQueue(data),timezone:'Asia/Shanghai',appVersion:APP_VERSION});
   report.report_id=`report:${j.id}:recovered`;report.recovered_from_report_id=`report:${j.id}`;report.recovery={source:'local raw attempts and stage sessions',verified:true};
   report.module_coverage=(j.completed||[]).map(x=>({...x,label:JOURNEY_LABELS[x.stage]||x.stage}));report.reading_completed=(j.readingDoneIds||[]).filter(id=>!(j.readingPartialIds||[]).includes(id)).length;report.reading_partial=j.readingPartialIds||[];report.reading_seconds=Math.round(Number(j.readingMs||0)/1000);report.active_time_by_day={};for(const row of [...sessions,{activeByDay:j.vocabularyActiveByDay},{activeByDay:j.readingActiveByDay},{activeByDay:j.speechActiveByDay},{activeByDay:j.transferActiveByDay}])for(const [day,ms] of Object.entries(row.activeByDay||{}))report.active_time_by_day[day]=(report.active_time_by_day[day]||0)+Number(ms||0);report.unallocated_active_ms=Math.max(0,Number(session.activeMs||0)-Object.values(report.active_time_by_day).reduce((a,b)=>a+b,0));report.speech_practice={source:'speech_chamber',audio_active_seconds:Math.round(Number(j.speechMs||0)/1000),attempts:(j.speechAttempts||[]).map(x=>({...x,assessment:'USER_SELF_REPORT_NOT_PRONUNCIATION_SCORE'}))};report.target_minutes=j.targetMinutes;report.modules_completed=(j.completed||[]).filter(x=>x.status==='completed').length;report.modules_planned=j.steps?.length||0;report.data_quality={...report.data_quality,recovered_without_overwriting_original:true,reading_completion_self_reported:true,goal_not_a_completion_rule:true};
   report.transfer_attempts=journeyTransferAttempts;report.transfer_summary={attempted:report.transfer_evidence?.counts.total||0,independent:report.transfer_evidence?.counts.independent||0,prompted:report.transfer_evidence?.counts.prompted||0,self_corrected:journeyTransferAttempts.filter(x=>x.retryAnswer).length,unassessed:journeyTransferAttempts.filter(x=>!x.rating).length};
@@ -6080,9 +6082,14 @@ function advanceTransferTask({action='next',rating=null}={}){
 function recoverCurrentJourney(){
   const j=data.dailyJourney;
   if(!j){page='home';render();return;}
-  if(j.steps?.[j.index]==='transfer'){
-    const tasks=transferTasks();j.transferIndex=transferIndexValue(j,tasks);j.transferDraft=String(j.transferDraft||'');j.transferState=null;j.transferPromptUsed=false;j.transferRunning=j.transferIndex<tasks.length;j.transferLastTick=j.transferRunning?Date.now():null;
-    if(!save())return;
+  const transferStepIdx=Array.isArray(j.steps)?j.steps.indexOf('transfer'):-1;
+  if(j.steps?.[j.index]==='transfer'||(page==='transfer'&&transferStepIdx>=0)){
+    if(transferStepIdx>=0&&j.steps?.[j.index]!=='transfer')j.index=transferStepIdx;
+    const tasks=transferTasks();
+    if(!tasks.length){page='home';render();return;}
+    j.transferIndex=Math.min(Math.max(0,transferIndexValue(j,tasks)),Math.max(0,tasks.length-1));
+    j.transferDraft=String(j.transferDraft||'');j.transferState=null;j.transferPromptUsed=false;j.transferRunning=true;j.transferLastTick=Date.now();
+    save();
     page='transfer';render();return;
   }
   page='home';render();
@@ -6122,8 +6129,8 @@ function renderTransferChallenge(){
   const trace=sourcePanel(task);if(trace)box.append(trace);const prompt=section('panel');if(task.dialogueScenarioId)prompt.append(p(`Scenario dialogue · Round ${task.dialogueRound||j.transferIndex+1}`,'question-label'));prompt.append(h('h2',task.prompt));if(task.audioUrl)prompt.append(audioControls(task.audioUrl));if(task.practiceRole==='review'){const evidence=task.previousDate||task.previousReportId||task.previousAttemptId?`历史日期：${task.previousDate||'未记录'} · 原题：${task.reviewOf||task.previousAttemptId||'未记录'} · 状态：${task.previousStatus||'历史证据待核验'}`:'历史证据待核验';prompt.append(p(`回炉复测｜${evidence}`,'hint'),p(`本次目标：${task.reviewInstruction||'在新情境中独立提取并保留真实证据。'}`,'subtle'));}
   if(j.transferState!=='revealed'){
     const input=textarea(j.transferDraft||'',taskType==='writing'?'写作初稿（可选 80–100 词）……':taskType==='grammar'?'请独立完成语法改写……':'请用英文回答（文字可选，口语题可直接录音）……');input.classList.add('answer-input');focusForMobile(input);input.addEventListener('input',()=>{j.transferDraft=input.value;scheduleDraftSave();});
-    if(inputMode==='speaking'||inputMode==='both'){const _cueCard=createThreeAnchorCueCard(getTransferThreeAnchorCue(task));if(_cueCard)prompt.append(_cueCard);}
-    attachLiveGrammarScanner(input,prompt);
+    if(inputMode==='speaking'||inputMode==='both'){try{const _cueCard=createThreeAnchorCueCard(getTransferThreeAnchorCue(task));if(_cueCard)prompt.append(_cueCard);}catch{}}
+    try{attachLiveGrammarScanner(input,prompt);}catch{}
     const sfText=formatTransferStarterFrame(task);if(sfText){const sfRow=el('div','','inline-actions');sfRow.append(el('span',`起步句：${sfText}`,'tiny'),btn('💡 一键填入起步句',()=>{input.value=sfText;j.transferDraft=sfText;scheduleDraftSave();input.focus();},'btn ghost small-btn'));prompt.append(sfRow);}
     if(taskType==='writing'){const count=el('div',`当前字数：${j.transferDraft.trim()?j.transferDraft.trim().split(/\s+/).length:0} · 建议 80–100 词`,'tiny');input.addEventListener('input',()=>count.textContent=`当前字数：${input.value.trim()?input.value.trim().split(/\s+/).length:0} · 建议 80–100 词`);prompt.append(count);}
     const weakness=inferredWeaknesses().find(row=>row.id===`weakness:transfer:${task.id}`)||makeWeakness({id:`weakness:transfer:${task.id}`,...normalizeSourceMeta(task),taskType,targetExpression:task.targetExpression||'',contexts:task.contexts});if(inputMode==='speaking'||inputMode==='both')prompt.append(renderRecordingControls({weaknessId:weakness.id,taskId:task.id,attemptId:`journey:${j.id}:${task.id}`,role:'original',onSaved:row=>{j.transferRecordingIds={...(j.transferRecordingIds||{}),[task.id]:[...new Set([...(j.transferRecordingIds?.[task.id]||[]),row.id]) ]};save();}}));
@@ -8929,7 +8936,7 @@ function renderCompanionLab() {
 }
 
 
-function getTransferThreeAnchorCue(task){return buildThreeAnchorSpeakingCue(task||{});}
+function getTransferThreeAnchorCue(task){try{return typeof buildThreeAnchorSpeakingCue==='function'?buildThreeAnchorSpeakingCue(task||{}):null;}catch{return null;}}
 function saveDeferredSpeakingSelfCheck(taskId,check){const res=recordDeferredSpeakingCheck(data,taskId,check);save();return res;}
 function getRadioTrackRetrievalPauseMs(track){return typeof computeRetrievalPauseMs==='function'?computeRetrievalPauseMs(track):3000;}
 function formatTransferStarterFrame(task){

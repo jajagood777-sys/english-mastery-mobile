@@ -45,7 +45,7 @@ test('#016 extractContrastFlashcards extracts wrong_form -> right_form pairs fro
   assert.equal(cards[0].exposures, 2);
 });
 
-test('v20.8.13 static wiring preserves release-safety line 2, sw precache, and all 4 P1 Batch 1 hooks', () => {
+test('v20.8.14 static wiring preserves release-safety line 2, sw precache, and all 4 P1 Batch 1 hooks', () => {
   const appJs = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(appJs.split('\n')[1], /release-safety\.mjs/);
   assert.match(appJs, /p1-mobile-ergonomics\.mjs/);
@@ -55,6 +55,6 @@ test('v20.8.13 static wiring preserves release-safety line 2, sw precache, and a
   assert.match(appJs, /createContrastFlashcardWidget/);
 
   const swJs = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(swJs, /english-cultivation-static-v20\.8\.13/);
+  assert.match(swJs, /english-cultivation-static-v20\.8\.14/);
   assert.match(swJs, /p1-mobile-ergonomics\.mjs/);
 });
