@@ -5,7 +5,7 @@ import {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics} from './discour
 import {summarizeRadioExposure} from './radio.mjs';
 export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessionRehearsalQueue, buildInterferenceRadar};
 export const VERSION = 4.3;
-export const APP_VERSION = '20.8.14';
+export const APP_VERSION = '20.8.15';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1484,6 +1484,7 @@ export function battleReportMarkdown(report) {
       ...report.reading_analysis.passage_metrics.map(pm => `- ${inline(pm.title)}: ${pm.wordCount} words · Pack target words covered: ${pm.matchedPackCount}${pm.matchedPackWords?.length ? ` (${pm.matchedPackWords.slice(0,6).join(', ')})` : ''}`)
     ]:[]),
     ...(report.manual_review_marks?.length?[``, `## Manual Review Marks（离线查词手动标为待复习）`, ``, ...report.manual_review_marks.map(m=>`- ${inline(m.word)}（标记时间：${inline(m.markedAt||'未记录')} · 来源：${inline(m.source||'离线查词')}）`)]:[]),
+    ...(Array.isArray(report.stream_a_queue)&&report.stream_a_queue.length?[``, `## Stream A Nightly Print Queue（今晚纸质修错单）`, ``, ...report.stream_a_queue.map(q=>`- **${inline(q.term||q.word||q.id||'未命名')}** (${inline(q.kind||'word')})${q.note?` — ${inline(q.note)}`:''} · source: ${inline(q.source||'webapp')}`)]:[]),
     ...(report.radio_exposure?.clipsPlayed?[``, `## Pocket Radio Passive Exposure（随身电台磨耳朵曝光，不计入 K）`, ``, `- Clips listened: ${report.radio_exposure.clipsPlayed} · Passive listening seconds: ${report.radio_exposure.activeSeconds}s · Channel: ${report.radio_exposure.channelUsed||'default'} (exposure only, countsAsMasteryK: false)`]:[]),
     ...(report.fsrs_shadow?[
       ``, `## FSRS 6.3.2 Shadow Stability（独立回忆稳定度影子调度）`, ``,
