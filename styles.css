@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.7.1 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.0 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -3310,7 +3310,7 @@ body.sentence-focus-mode #reading-article p.reading-paragraph{line-height:1.95;f
   opacity: 0.78;
 }
 
-/* ===== v20.7.1 Adaptive Paper-Companion Lab ===== */
+/* ===== v20.8.0 Adaptive Paper-Companion Lab ===== */
 .companion-hero { display: flex; flex-direction: column; gap: 10px; }
 .companion-paper-ref { font-size: 12px; color: var(--accent, #1e5f4b); font-weight: 600; background: rgba(30,95,75,0.08); padding: 6px 10px; border-radius: 10px; }
 .companion-switcher, .companion-block-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
@@ -3350,22 +3350,22 @@ body.sentence-focus-mode #reading-article p.reading-paragraph{line-height:1.95;f
 .companion-check-btn { justify-content: flex-start; text-align: left; width: 100%; }
 .companion-foot { display: flex; justify-content: space-between; margin-top: 8px; }
 
-/* v20.7.1 Companion per-block recording panel */
+/* v20.8.0 Companion per-block recording panel */
 .companion-record-wrap{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);}
 .companion-record-wrap .recording-panel{margin-top:8px;padding:12px;border-radius:14px;}
 
-/* v20.7.1 Companion 5-in-1 Review Suite */
+/* v20.8.0 Companion 5-in-1 Review Suite */
 .companion-mode-switch{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);}
 .companion-flash-card{background:var(--surface-soft,rgba(0,0,0,0.03));border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;display:flex;flex-direction:column;gap:10px;}
 .companion-flash-big{font-size:2.6rem;font-weight:800;letter-spacing:0.04em;text-align:center;padding:12px 0;}
 .chain-diff-mark{background:rgba(20,120,90,0.18);color:inherit;border-radius:4px;padding:0 3px;font-weight:800;}
 
-/* v20.7.1 P0/P1/P2 Flow Enhancements */
+/* v20.8.0 P0/P1/P2 Flow Enhancements */
 .vocab-triage-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgba(15, 118, 110, 0.06); border: 1px solid rgba(15, 118, 110, 0.16); }
 .stage-consolidation-card { max-width: 680px; margin: 16px auto; }
 .p2-phonics-bridge-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.22); }
 
-/* v20.7.1 Word Harvest 3.0 Multi-Phrase & Anti-Spoiler Usage Quiz */
+/* v20.8.0 Word Harvest 3.0 Multi-Phrase & Anti-Spoiler Usage Quiz */
 .harvest-phrases-wrap { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .harvest-phrase-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .harvest-phrase-btn { cursor: pointer; border: 1px solid rgba(15, 118, 110, 0.25); background: rgba(15, 118, 110, 0.08); text-align: left; }
@@ -3373,11 +3373,11 @@ body.sentence-focus-mode #reading-article p.reading-paragraph{line-height:1.95;f
 .harvest-usage-btn { width: 100%; text-align: left; justify-content: flex-start; white-space: normal; line-height: 1.4; padding: 10px 12px; }
 
 
-/* v20.7.1: Prevent iOS Safari accidental double-tap zoom on rapid buttons (HVPT / Vocab / Reading) */
+/* v20.8.0: Prevent iOS Safari accidental double-tap zoom on rapid buttons (HVPT / Vocab / Reading) */
 button, .btn, a, input, select, .chip, .companion-chip-grid button {
   touch-action: manipulation;
 }
-/* v20.7.1: Visually distinguish Spelling Forge meaning instruction vs fill-in-the-blank sentence */
+/* v20.8.0: Visually distinguish Spelling Forge meaning instruction vs fill-in-the-blank sentence */
 .spelling-clue-box {
   background: var(--surface-2, rgba(16, 82, 62, 0.05));
   border-left: 3px solid var(--accent, #1b5e4a);
@@ -3420,6 +3420,151 @@ button, .btn, a, input, select, .chip, .companion-chip-grid button {
   letter-spacing: 0.06em;
 }
 
-/* v20.7.1 iOS Mobile Anti-Zoom & Touch Ergonomics */
+/* v20.8.0 iOS Mobile Anti-Zoom & Touch Ergonomics */
 button, .btn, [role="button"] { touch-action: manipulation; }
 input[type="text"], input[type="search"], textarea, select { font-size: max(16px, 1rem); }
+
+/* === v20.8.0 Zero-Scroll Mobile Learning Cockpit (All 8 Stages) === */
+.journey-flow-ribbon.compact-cockpit-ribbon {
+  padding: 10px 12px !important;
+  margin-bottom: 10px !important;
+  gap: 8px !important;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-eyebrow-compact {
+  display: none;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-controls::-webkit-scrollbar {
+  display: none;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .cockpit-util-btn {
+  flex: 1 0 auto;
+  min-height: 36px;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-save-chip {
+  flex: 0 0 auto;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-pills {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 6px !important;
+  padding: 2px 0 4px !important;
+  margin-top: 6px !important;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-pills::-webkit-scrollbar {
+  display: none;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-pill {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  min-height: 36px;
+  padding: 6px 13px !important;
+  border-radius: 999px;
+  border: 1px solid rgba(25, 72, 54, 0.16);
+  background: #ffffff;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-pill.is-active {
+  background: #14533c !important;
+  color: #ffffff !important;
+  border-color: #14533c !important;
+}
+.journey-flow-ribbon.compact-cockpit-ribbon .journey-flow-pill.is-done {
+  background: rgba(20, 83, 60, 0.1) !important;
+  color: #14533c !important;
+}
+.study-tools-drawer {
+  margin: 8px 0 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(20, 83, 60, 0.14);
+  background: rgba(20, 83, 60, 0.04);
+  overflow: hidden;
+}
+.study-tools-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #14533c;
+  user-select: none;
+}
+.study-tools-summary::-webkit-details-marker {
+  display: none;
+}
+.study-tools-summary::after {
+  content: '▾';
+  font-size: 14px;
+  transition: transform 0.18s ease;
+}
+.study-tools-drawer[open] .study-tools-summary::after {
+  transform: rotate(180deg);
+}
+.study-tools-body {
+  padding: 6px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid rgba(20, 83, 60, 0.1);
+}
+.study-tools-body .vocab-triage-bar,
+.study-tools-body .vocab-commute-bar {
+  margin: 0 !important;
+  padding: 8px 10px !important;
+}
+.study-tools-body .lines {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.study-tools-body .lines > .btn,
+.study-tools-body .lines > button {
+  width: 100%;
+  min-height: 40px;
+  justify-content: center;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .journey-flow-ribbon.compact-cockpit-ribbon .journey-save-chip {
+    display: none;
+  }
+  .vocab-prompt-card,
+  .card,
+  .stage-card {
+    margin-top: 8px !important;
+  }
+  .btn, button.choice-btn, .option-btn {
+    min-height: 42px;
+  }
+}

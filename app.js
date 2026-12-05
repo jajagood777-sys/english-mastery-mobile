@@ -1,4 +1,4 @@
-// v20.7.1: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.0: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {
   computeQuestionContentHash,
@@ -27,7 +27,7 @@ import {
   runPreExportHealthCheck
 } from './continuity-os.mjs';
 import {captureStableViewport,restoreStableViewport} from './scroll-stability.mjs';
-import {VERSION,APP_VERSION,revealedReadingRecall,composeReadingRetellingSubmission,recordsFromCSV,sentencesFromText,recordsFromLearningPack,mergeItems,wordPrompt,sentenceCloze,sentenceClozeParts,autoSentenceClozeParts,buildSentenceChunks,dateKeyInTimeZone,addActiveInterval,summarizeSessionTime,readingQuestionProgress,transferTaskProgressState,compareAnswer,compareWordAnswer,scheduleReview,nextDue,isDue,buildQueue,migrateBackupPayload,buildBattleReport,battleReportMarkdown,makeCSV,normalized,homeSummary,persistState,mergeBackupState,readingSelectionContext,readingCardId,readingMarkId,mergeReadingMarks,collectSavedReadingWords,readingVocabularyHandoff,centralLearningHandoff,buildCentralLearningFeedback,mergeDailyPackItems,isFullBackup,safeSourceUrl,safeAudioUrl,isValidAudioLoop,clampSpeechSeek,normalizeSourceMeta,makeWeakness,mergeWeaknesses,mergeTransferAttempts,normalizeTransferAttempt,buildTransferAnalytics,transferEvidenceStatus,buildMasteryAnalytics,resolveTaskInputMode,compareReadingChoice,compareSpellingAnswer,buildSpellingSummary,findExistingSpellingAttempt,createSpellingFirstAttempt,spellingPassed,slimPackHistoryEntry,compactStateForStorage} from './core.mjs';
+import {VERSION,APP_VERSION,revealedReadingRecall,composeReadingRetellingSubmission,recordsFromCSV,sentencesFromText,recordsFromLearningPack,mergeItems,wordPrompt,sentenceCloze,sentenceClozeParts,autoSentenceClozeParts,buildSentenceChunks,dateKeyInTimeZone,addActiveInterval,summarizeSessionTime,readingQuestionProgress,transferTaskProgressState,compareAnswer,compareWordAnswer,scheduleReview,nextDue,isDue,buildQueue,migrateBackupPayload,buildBattleReport,battleReportMarkdown,makeCSV,normalized,homeSummary,persistState,mergeBackupState,readingSelectionContext,readingCardId,readingMarkId,mergeReadingMarks,collectSavedReadingWords,readingVocabularyHandoff,centralLearningHandoff,buildCentralLearningFeedback,mergeDailyPackItems,isFullBackup,safeSourceUrl,safeAudioUrl,isValidAudioLoop,clampSpeechSeek,normalizeSourceMeta,makeWeakness,mergeWeaknesses,mergeTransferAttempts,normalizeTransferAttempt,buildTransferAnalytics,transferEvidenceStatus,buildMasteryAnalytics,resolveTaskInputMode,compareReadingChoice,compareSpellingAnswer,buildSpellingSummary,findExistingSpellingAttempt,createSpellingFirstAttempt,spellingPassed,slimPackHistoryEntry,compactStateForStorage, recordDeferredSpeakingCheck, importDualChannelBridgePayload } from './core.mjs';
 import {recordingCapability,recordingMetadata,putRecording,listRecordings,getRecording} from './recordings.mjs';
 import {mirrorStateToIdb,readStateMirrorFromIdb,pickNewerStateSnapshot} from './state-mirror.mjs';
 import {englishDefinitionFor,englishSpellingCue,maskSpellingTarget,englishWordHint} from './english-first.mjs';
@@ -46,7 +46,7 @@ import {buildCdtlCard,buildInterferenceRadar} from './cdtl.mjs';
 import {analyzeDiscourseAndChunks,analyzeReadingPassageMetrics,buildWeakFormPrepositionCloze} from './discourse.mjs';
 import {registerMediaSession,createAbLoopState,setAbLoopPoint,shouldLoopBack,dictationCapability,createDictationController} from './immersion.mjs';
 import {buildCultivationHeatmap,buildFsrsForecast,lookupOfflineLexicon,buildCommuteSprintQueue,evaluateBackupFreshness} from './mastery-os.mjs';
-import {RADIO_CHANNELS,RADIO_SPEED_PRESETS,RADIO_PLAYBACK_MODES,normalizeRadioPlaybackMode,nextRadioPlaybackMode,pickNextRadioIndex,computeShadowPauseMs,computeSegmentWatchdogMs,buildRadioPlaylist,buildRadioPodcastEpisodes,summarizeRadioExposure,buildPackSpeakingQaEpisodes,buildAutoSyncedSegments,rescaleSyncedSegments} from './radio.mjs';
+import {RADIO_CHANNELS,RADIO_SPEED_PRESETS,RADIO_PLAYBACK_MODES,normalizeRadioPlaybackMode,nextRadioPlaybackMode,pickNextRadioIndex,computeShadowPauseMs,computeSegmentWatchdogMs,buildRadioPlaylist,buildRadioPodcastEpisodes,summarizeRadioExposure,buildPackSpeakingQaEpisodes,buildAutoSyncedSegments,rescaleSyncedSegments, computeRetrievalPauseMs } from './radio.mjs';
 import {CULTIVATION_REALMS,computeCultivationRealm,getAdversityQuote,computeGritBadges} from './motivation.mjs';
 import {AI_PROVIDERS,GEMINI_TTS_VOICES,GEMINI_TTS_DEFAULT_MODEL,GEMINI_TTS_FALLBACK_MODEL,SILICONFLOW_TTS_VOICES,SILICONFLOW_TTS_DEFAULT_VOICE,loadAiConfig,saveAiConfig,clearAiConfig,isAiTutorReady,isGeminiTtsReady,isSiliconFlowTtsReady,isCloudTtsReady,synthesizeGeminiSpeech,synthesizeCloudSpeech,makeTtsCacheKey,readPersistentTtsAudio,writePersistentTtsAudio,deletePersistentTtsAudio,hasPersistentTtsAudio,countPersistentTtsAudio,clearPersistentTtsAudio,saveAudioBookmark,loadAudioBookmark,clearAudioBookmark,recordTtsApiCall,getDailyTtsUsage,askAiCritiqueOutput,askAiExplainSentence,askAiContrastWords,askAiDictionary,askAiFreeTutor,askAiCheckGrammar,askAiSpeakingDemoCoach,testAiTutorConnection} from './ai-tutor.mjs';
 import {replayFsrsShadowHistory} from './core.mjs';
@@ -3459,35 +3459,57 @@ function triggerAutoPlayIfEnabled(key, text, audioUrl = "") {
     else if (text) speakNaturalOrDevice(text, null, { silentMissing: true });
   }, 60);
 }
+let vocabToolsDrawerOpen = false;
 function renderJourneyFlowRibbon(activeStage = "") {
   ensureVocabularyInActiveJourney();
   const j = data?.dailyJourney;
   if (!j || j.finishedAt || !Array.isArray(j.steps) || !j.steps.length) return el("span", "");
-  const bar = section("journey-flow-ribbon");
+  const bar = section("journey-flow-ribbon compact-cockpit-ribbon");
   const topRow = div("journey-flow-top");
-  const titleSpan = el("span", "今日唯一学习流 · ONE-FLOW JOURNEY", "eyebrow");
+  const titleSpan = el("span", "今日唯一学习流 · ONE-FLOW JOURNEY", "eyebrow journey-eyebrow-compact");
   const autoPlayBtn = btn(
-    data.settings?.autoPlayAudio ? "🎧 切题自动播音：已开启" : "🎧 切题自动播音：关闭",
+    data.settings?.autoPlayAudio ? "🎧 播音:开" : "🔇 播音:关",
     () => {
       data.settings.autoPlayAudio = !data.settings.autoPlayAudio;
       lastAutoPlayedKey = "";
       if (save()) render();
     },
-    data.settings?.autoPlayAudio ? "btn secondary small-btn" : "btn ghost small-btn"
+    data.settings?.autoPlayAudio ? "btn secondary small-btn cockpit-util-btn" : "btn ghost small-btn cockpit-util-btn"
   );
-  const saveBadge = el("span", "🔒 每步自动存盘", "chip tiny");
+  autoPlayBtn.title = data.settings?.autoPlayAudio ? "切题自动播音：已开启" : "切题自动播音：关闭";
+  const saveBadge = el("span", "🔒 自动存盘", "chip tiny journey-save-chip");
   topRow.append(titleSpan, div("journey-flow-controls"));
-  const lexBtn = makeAiLookupTriggerButton('btn ghost small-btn');
-  const zenBtn = btn(zenFocusMode ? '🧘 退出专注' : '🧘 专注', toggleZenFocusMode, 'btn ghost small-btn');
+  const lexBtn = makeAiLookupTriggerButton('btn ghost small-btn cockpit-util-btn');
+  const zenBtn = btn(zenFocusMode ? '🧘 退出' : '🧘 专注', toggleZenFocusMode, 'btn ghost small-btn cockpit-util-btn');
   topRow.lastChild.append(autoPlayBtn, lexBtn, zenBtn, saveBadge);
   const pills = div("journey-flow-pills");
+  pills.setAttribute("role", "tablist");
   j.steps.forEach((step, idx) => {
     const isDone = (j.completed || []).some(c => c.stage === step && c.status === "completed") || idx < j.index;
     const isCurrent = step === activeStage || idx === j.index;
-    const pill = el("span", `${isDone ? "✓ " : `${idx + 1}. `}${JOURNEY_LABELS[step] || step}`, `journey-flow-pill${isCurrent ? " is-active" : isDone ? " is-done" : ""}`);
+    const pill = btn(
+      `${isDone ? "✓ " : `${idx + 1}. `}${JOURNEY_LABELS[step] || step}`,
+      () => {
+        if (j.index !== idx) {
+          j.index = idx;
+          if (save()) render();
+        }
+      },
+      `journey-flow-pill${isCurrent ? " is-active" : isDone ? " is-done" : ""}`
+    );
+    pill.setAttribute("role", "tab");
+    pill.setAttribute("aria-selected", isCurrent ? "true" : "false");
     pills.append(pill);
   });
   bar.append(topRow, pills);
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => {
+      const act = pills.querySelector(".journey-flow-pill.is-active");
+      if (act && typeof act.scrollIntoView === "function") {
+        act.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      }
+    });
+  }
   return bar;
 }
 function renderDiscourseDiagnosticCard(userText, { referenceText = "", targetPhrases = [] } = {}) {
@@ -5096,7 +5118,7 @@ function inputStudyZip(){const x=el('input','','input');x.type='file';x.accept='
 function inputFile(accept,fn){const x=el('input','','input');x.type='file';x.accept=accept;x.addEventListener('change',async()=>{const file=x.files?.[0];if(!file)return;if(file.size>3_000_000){notify('文件过大，请选择小于 3 MB 的文件。');return;}try{await fn(await file.text(),file.name);}catch(e){notify(`读取文件失败：${e.message}`);}});return x;}
 function showCardDialog(item){document.getElementById('card-dialog')?.remove();const backdrop=div('switch-backdrop');backdrop.id='card-dialog';const card=section('switch-dialog card-dialog');const history=data.attempts.filter(attempt=>attempt.itemId===item.id).slice(-8).reverse();card.append(el('div','卡片详情 · CARD DETAIL','eyebrow'),h('h2',item.kind==='word'?item.target:item.text),p(`${item.status==='UNTESTED'?'未测试':item.status} · ${item.paused?'已暂停复习':'正在复习'} · ${item.attempts||0} 次记录`,'subtle'));if(item.example)card.append(p(item.example,'small-block'));if(item.context)card.append(p(`原文上下文：${item.context}`,'hint'));if(item.meaningZh)card.append(p(`中文释义：${item.meaningZh}`,'hint'));const list=el('ul','','list');if(history.length)history.forEach(row=>{const li=el('li');li.append(el('span',`${row.status||'?'} · ${row.answer||'跳过'} · ${row.initial_check?.status||'未检查'}`,'item-sub'),el('span',new Date(row.at).toLocaleDateString('zh-CN'),'chip'));list.append(li);});else list.append(el('li','还没有真实练习记录。','item-sub'));card.append(h('h3','最近练习'),list,lines(btn('编辑卡片',()=>{backdrop.remove();showEditDialog(item);},'btn primary'),btn('关闭',()=>backdrop.remove(),'btn ghost')));backdrop.append(card);document.body.append(backdrop);}
 function showEditDialog(item){document.getElementById('edit-dialog')?.remove();const backdrop=div('switch-backdrop');backdrop.id='edit-dialog';const card=section('switch-dialog card-dialog');const target=textInput(item.kind==='word'?item.target:item.text,'英文目标内容');const example=textarea(item.kind==='word'?item.example:item.context||item.text,'English example or original sentence');const meaning=textInput(item.meaningZh||'','可选中文释义');const tags=textInput((item.tags||[]).join('、'),'标签，用顿号分隔');card.append(el('div','编辑学习卡片','eyebrow'),p('修改资料不会清除历史 K/V/N、作答或复习日期。','subtle'),field(item.kind==='word'?'目标词或词块':'原句',target),field('英文例句或上下文',example),field('中文释义（可选）',meaning),field('标签（可选）',tags),lines(btn('保存修改',()=>{const nextTarget=target.value.trim(),nextExample=example.value.trim();if(!nextTarget||!nextExample){notify('英文目标和例句不能为空。');return;}if(item.kind==='word'){item.target=nextTarget;item.example=nextExample;}else{item.text=nextTarget;item.context=nextExample;}item.meaningZh=meaning.value.trim();item.tags=tags.value.split(/[、,;|]/).map(x=>x.trim()).filter(Boolean);if(!save())return;backdrop.remove();notify('卡片资料已更新，历史记录保留。');render();},'btn primary'),btn('取消',()=>backdrop.remove(),'btn ghost')));backdrop.append(card);document.body.append(backdrop);}
-function chooseImport(raw,filename){importRaw=raw;importFilename=filename;draft=null;try{if(filename.toLowerCase().endsWith('.json')){const parsed=JSON.parse(raw);if(isFullBackup(parsed))throw Error('这是完整数据备份，请从“设置 → 恢复 JSON 备份”导入；学习包入口只接受 daily learning pack。');if(!Array.isArray(parsed.items)&&Array.isArray(parsed.weaknesses)){draft={items:[],readings:[],weaknesses:parsed.weaknesses,transferTasks:Array.isArray(parsed.transfer_tasks)?parsed.transfer_tasks:[],errors:[],sourceType:'weakness'};}else{draft=recordsFromLearningPack(parsed,{source:'中央仙窍英语资料库'});draft.sourcePack=preserveSourcePack(raw,parsed,filename);if(draft.sourcePack.unavailableReason)draft.sourcePackUnavailableReason=draft.sourcePack.unavailableReason;}}else draft=filename.toLowerCase().endsWith('.csv')?recordsFromCSV(raw,{includeExamples:true,source:filename}):sentencesFromText(raw,{source:filename});if(!draft.items.length&&!(draft.readings||[]).length&&!(draft.weaknesses||[]).length&&!draft.storyPractice&&!(draft.speeches||[]).length&&!(draft.vocabularyPractice||[]).length)throw Error('学习包没有可识别的英语材料。');if(!filename.toLowerCase().endsWith('.csv')&&!filename.toLowerCase().endsWith('.json'))draft.reading={id:`reading:${Date.now()}`,title:filename,source:filename,text:raw,createdAt:new Date().toISOString()};notify(`预览已准备：${draft.items.length} 张卡片${draft.storyPractice?'，含纸上故事练习':''}${draft.weaknesses?.length?`，${draft.weaknesses.length} 个弱项`:''}。`);}catch(e){draft={error:e.message};notify(`导入预览失败：${e.message}`);}render();}
+function chooseImport(raw,filename){importRaw=raw;importFilename=filename;draft=null;try{if(filename.toLowerCase().endsWith('.json')){const parsed=JSON.parse(raw);if(isFullBackup(parsed))throw Error('这是完整数据备份，请从“设置 → 恢复 JSON 备份”导入；学习包入口只接受 daily learning pack。');if(parsed.schema_version==='yandao_unified_dual_channel_v1.0'&&Array.isArray(parsed.active_web_bridge_items)){const res=importDualChannelBridgePayload(data,parsed);if(save())notify(`已导入纸网双端桥接包：共 ${res.total} 条（新增 ${res.added} / 更新 ${res.updated}），纸端复习绝不隐藏网站内容。`);render();return;}if(!Array.isArray(parsed.items)&&Array.isArray(parsed.weaknesses)){draft={items:[],readings:[],weaknesses:parsed.weaknesses,transferTasks:Array.isArray(parsed.transfer_tasks)?parsed.transfer_tasks:[],errors:[],sourceType:'weakness'};}else{draft=recordsFromLearningPack(parsed,{source:'中央仙窍英语资料库'});draft.sourcePack=preserveSourcePack(raw,parsed,filename);if(draft.sourcePack.unavailableReason)draft.sourcePackUnavailableReason=draft.sourcePack.unavailableReason;}}else draft=filename.toLowerCase().endsWith('.csv')?recordsFromCSV(raw,{includeExamples:true,source:filename}):sentencesFromText(raw,{source:filename});if(!draft.items.length&&!(draft.readings||[]).length&&!(draft.weaknesses||[]).length&&!draft.storyPractice&&!(draft.speeches||[]).length&&!(draft.vocabularyPractice||[]).length)throw Error('学习包没有可识别的英语材料。');if(!filename.toLowerCase().endsWith('.csv')&&!filename.toLowerCase().endsWith('.json'))draft.reading={id:`reading:${Date.now()}`,title:filename,source:filename,text:raw,createdAt:new Date().toISOString()};notify(`预览已准备：${draft.items.length} 张卡片${draft.storyPractice?'，含纸上故事练习':''}${draft.weaknesses?.length?`，${draft.weaknesses.length} 个弱项`:''}。`);}catch(e){draft={error:e.message};notify(`导入预览失败：${e.message}`);}render();}
 function renderLibrary(){app.append(el('div','资料库 · LIBRARY','eyebrow'),h('h1','资料库'),p('支持每日学习包 ZIP / JSON、CSV 与文本导入。','lead'));
 const panel=section();panel.append(h('h2','导入学习材料'),p('导入每日学习包后自动分配全部模块。','subtle'));
 panel.append(lines(btn('打开英语阅读室',()=>setPage('reading'),'btn secondary')));panel.append(field('导入每日学习包 ZIP（JSON + speech-manifest.json + MP3）',inputStudyZip()),field('从 iPhone“文件”App 选择资料',inputFile('.json,.csv,.txt,.md,application/json,text/csv,text/plain',chooseImport)));
@@ -5509,7 +5531,19 @@ function renderVocabularyStage(){
       },'btn ghost small-btn'):el('span','')
     )
   );
-  box.append(topBar,barTrack,triageBar,commuteBar);
+  const toolsDrawer = document.createElement('details');
+  toolsDrawer.className = 'study-tools-drawer';
+  toolsDrawer.open = Boolean(vocabToolsDrawerOpen);
+  toolsDrawer.addEventListener('toggle', () => { vocabToolsDrawerOpen = toolsDrawer.open; });
+  const toolsSummary = document.createElement('summary');
+  toolsSummary.className = 'study-tools-summary';
+  const filterName = vocabTriageFilter === 'core' ? '核心抢救' : vocabTriageFilter === 'leech' ? '顽固急救' : vocabTriageFilter === 'wakeup' ? '18词唤醒' : '全部待练';
+  const remCount = Math.max(0, tasks.length - j.vocabularyIndex);
+  toolsSummary.textContent = `⚙️ 筛选与快捷设置 · ${filterName} · 剩 ${remCount} 题${allMistakes.length ? ` · 错题 ${allMistakes.length}` : ''}`;
+  const toolsBody = div('study-tools-body');
+  toolsBody.append(triageBar, commuteBar);
+  toolsDrawer.append(toolsSummary, toolsBody);
+  box.append(topBar, barTrack, toolsDrawer);
   if(vocabMistakeDrawerOpen&&allMistakes.length){
     const mBox=section('vocab-mistake-drawer');
     mBox.append(el('div',`🔁 历史错题回顾（累计 ${allMistakes.length} 词 · 点词即读发音）`,'eyebrow'));
@@ -8833,6 +8867,8 @@ function renderCompanionLab() {
 
 
 function getTransferThreeAnchorCue(task){return buildThreeAnchorSpeakingCue(task||{});}
+function saveDeferredSpeakingSelfCheck(taskId,check){const res=recordDeferredSpeakingCheck(data,taskId,check);save();return res;}
+function getRadioTrackRetrievalPauseMs(track){return typeof computeRetrievalPauseMs==='function'?computeRetrievalPauseMs(track):3000;}
 function formatTransferStarterFrame(task){
   const sf=String(task?.starter_frame||task?.starterFrame||'').trim();
   return sf;

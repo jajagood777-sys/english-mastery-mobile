@@ -5,7 +5,7 @@ import {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics} from './discour
 import {summarizeRadioExposure} from './radio.mjs';
 export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessionRehearsalQueue, buildInterferenceRadar};
 export const VERSION = 4.3;
-export const APP_VERSION = '20.7.1';
+export const APP_VERSION = '20.8.0';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -660,6 +660,8 @@ export function mergeBackupState(current={}, restored={}) {
         radioMoments:uniqueBy([...(current.radioMoments||[]),...(restored.radioMoments||[])],'id'),
         radioUnclearMarks:uniqueBy([...(current.radioUnclearMarks||[]),...(restored.radioUnclearMarks||[])],'id'),
         deferredSpeaking:uniqueBy([...(current.deferredSpeaking||[]),...(restored.deferredSpeaking||[])],'id'),
+        deferredSpeakingChecks:{...(restored.deferredSpeakingChecks||{}),...(current.deferredSpeakingChecks||{})},
+        dualChannelBridge:(()=>{const a=restored.dualChannelBridge,b=current.dualChannelBridge;if(!a&&!b)return null;const byId=new Map();for(const it of [...(a?.items||[]),...(b?.items||[])]){if(it&&it.id)byId.set(it.id,{...it,suppress_on_web:false});}return {schema_version:'yandao_unified_dual_channel_v1.0',synced_at:b?.synced_at||a?.synced_at||new Date().toISOString(),paper_never_suppresses_web:true,items:[...byId.values()]};})(),
         radioQueue:uniqueBy([...(current.radioQueue||[]),...(restored.radioQueue||[])],'id'),
         radioBookmarksV2:{...(restored.radioBookmarksV2||{}),...(current.radioBookmarksV2||{})},
         fsrsState:{...(restored.fsrsState||{}),...(current.fsrsState||{})},
@@ -1243,6 +1245,8 @@ export function validateBackup(value){
         radioMoments:Array.isArray(value.radioMoments)?value.radioMoments:[],
         radioUnclearMarks:Array.isArray(value.radioUnclearMarks)?value.radioUnclearMarks:[],
         deferredSpeaking:Array.isArray(value.deferredSpeaking)?value.deferredSpeaking:[],
+        deferredSpeakingChecks:value.deferredSpeakingChecks&&typeof value.deferredSpeakingChecks==='object'&&!Array.isArray(value.deferredSpeakingChecks)?value.deferredSpeakingChecks:{},
+        dualChannelBridge:value.dualChannelBridge&&typeof value.dualChannelBridge==='object'&&!Array.isArray(value.dualChannelBridge)?{schema_version:String(value.dualChannelBridge.schema_version||'yandao_unified_dual_channel_v1.0'),synced_at:value.dualChannelBridge.synced_at||null,paper_never_suppresses_web:true,items:Array.isArray(value.dualChannelBridge.items)?value.dualChannelBridge.items.map(it=>({...it,suppress_on_web:false})):[]}:null,
         radioQueue:Array.isArray(value.radioQueue)?value.radioQueue:[],
         radioBookmarksV2:value.radioBookmarksV2&&typeof value.radioBookmarksV2==='object'&&!Array.isArray(value.radioBookmarksV2)?value.radioBookmarksV2:{},
         fsrsState:value.fsrsState&&typeof value.fsrsState==='object'&&!Array.isArray(value.fsrsState)?value.fsrsState:{},
@@ -1253,7 +1257,7 @@ export function validateBackup(value){
         v19:value.v19&&typeof value.v19==='object'&&!Array.isArray(value.v19)?{disputes:Array.isArray(value.v19.disputes)?value.v19.disputes:[],confidenceLogs:Array.isArray(value.v19.confidenceLogs)?value.v19.confidenceLogs:[],lifeTasks:Array.isArray(value.v19.lifeTasks)?value.v19.lifeTasks:[],exactResume:value.v19.exactResume&&typeof value.v19.exactResume==='object'?value.v19.exactResume:null,stopCheckpoint:value.v19.stopCheckpoint&&typeof value.v19.stopCheckpoint==='object'?value.v19.stopCheckpoint:null,prefs:{largeText:false,oneHandMode:false,aiOutboundPreview:true,...(value.v19.prefs&&typeof value.v19.prefs==='object'?value.v19.prefs:{})},speechRecallMode:typeof value.v19.speechRecallMode==='string'?value.v19.speechRecallMode:'full_text'}:undefined,reports:Array.isArray(value.reports)?value.reports:[],dailyPack,packHistory,dailyJourney,paperStoryPractice,activeSession:null,settings:{duration:40,speechRate:.9,theme:'system',chineseHints:true,retryAfterError:true,newLimit:10,reviewLimit:20,...(value.settings||{})}};
 }
 
-export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, companionEvidence=null, masteredVocabWords=[]}) {
+export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null}) {
   const itemMap = new Map((Array.isArray(items)?items:[]).map(item => [item.id, item]));
   const allowed = new Set((Array.isArray(allowedSessionIds)?allowedSessionIds:[session.id]).filter(Boolean));
   const seen = new Set(); const fingerprints = new Set();
@@ -1372,6 +1376,8 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     timezone,
     source_app: 'English Cultivation',
     app_version: appVersion,
+    deferred_speaking_checks: deferredSpeakingChecks && typeof deferredSpeakingChecks === 'object' ? deferredSpeakingChecks : {},
+    dual_channel_bridge_summary: dualChannelBridge && Array.isArray(dualChannelBridge.items) ? {schema_version: dualChannelBridge.schema_version || 'yandao_unified_dual_channel_v1.0', paper_never_suppresses_web: true, total_items: dualChannelBridge.items.length} : null,
     started_at: session.startedAt,
     ended_at: session.endedAt || now.toISOString(),
     active_seconds: Math.max(0, Math.round(Number(session.activeMs || 0) / 1000)),
@@ -1727,4 +1733,42 @@ export function recordDeferredSpeakingCheck(state, taskId, checkId, checked = tr
   cur[checkId] = Boolean(checked);
   state.deferredSpeakingChecks[taskId] = cur;
   return state;
+}
+
+export function importDualChannelBridgePayload(state, bridgePayload) {
+  if (!state || typeof state !== 'object') throw new Error('Invalid app state for dual-channel bridge import.');
+  if (!bridgePayload || typeof bridgePayload !== 'object' || bridgePayload.schema_version !== 'yandao_unified_dual_channel_v1.0' || !Array.isArray(bridgePayload.active_web_bridge_items)) {
+    throw new Error('Invalid dual-channel bridge payload (expected schema_version yandao_unified_dual_channel_v1.0).');
+  }
+  if (bridgePayload.paper_never_suppresses_web === false) {
+    throw new Error('Non-suppression invariant violated: paper_never_suppresses_web must remain true.');
+  }
+  const existing = Array.isArray(state.dualChannelBridge?.items) ? state.dualChannelBridge.items : [];
+  const byId = new Map(existing.filter(x => x && x.id).map(x => [x.id, { ...x, suppress_on_web: false }]));
+  let added = 0;
+  let updated = 0;
+  for (const raw of bridgePayload.active_web_bridge_items) {
+    if (!raw || typeof raw !== 'object' || !String(raw.id || '').trim()) continue;
+    const norm = {
+      id: String(raw.id).trim(),
+      track: String(raw.track || 'collocations_writing'),
+      title: String(raw.title || '').trim(),
+      wrong_form: String(raw.wrong_form || '').trim(),
+      right_form: String(raw.right_form || '').trim(),
+      upgrade_target: String(raw.upgrade_target || '').trim(),
+      web_next_due: raw.web_next_due || null,
+      paper_exposures: Math.max(0, Number(raw.paper_exposures) || 0),
+      suppress_on_web: false
+    };
+    if (byId.has(norm.id)) updated += 1;
+    else added += 1;
+    byId.set(norm.id, norm);
+  }
+  state.dualChannelBridge = {
+    schema_version: 'yandao_unified_dual_channel_v1.0',
+    synced_at: bridgePayload.exported_at_bjt || new Date().toISOString(),
+    paper_never_suppresses_web: true,
+    items: [...byId.values()]
+  };
+  return { added, updated, total: state.dualChannelBridge.items.length, paper_never_suppresses_web: true };
 }

@@ -1752,7 +1752,7 @@ export function buildRadioPlaylist({
   };
 
 
-  // v20.7.1: Built-in 14-word Fossilized Pronunciation Rescue Micro-Sentences with 3s Retrieval Pause
+  // v20.8.0: Built-in 14-word Fossilized Pronunciation Rescue Micro-Sentences with 3s Retrieval Pause
   if (channel === 'pron_rescue' || (channel === 'weak_sniper' && includePronRescue)) {
     PERSONAL_PRONUNCIATION_RESCUE_CARDS.forEach((card, idx) => {
       pushTrack({

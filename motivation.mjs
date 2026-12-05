@@ -116,7 +116,7 @@ export function computeGritBadges({ items = [], sessions = [], vocabularyAttempt
   ];
 }
 
-// v20.7.1 (Track 24): Anti-Burnout Flexible Streak with 2 Weekly Emergency Reserves & 48h Repair
+// v20.8.0 (Track 24): Anti-Burnout Flexible Streak with 2 Weekly Emergency Reserves & 48h Repair
 export function computeFlexibleStreakState(sessionDates = [], { todayStr = null, weeklyReserves = 2, repairWindowHours = 48 } = {}) {
   const uniq = [...new Set((sessionDates || []).map(d => String(d || '').slice(0, 10)).filter(Boolean))].sort();
   const refDate = todayStr ? new Date(`${todayStr}T00:00:00Z`) : new Date();

@@ -270,7 +270,7 @@ export function computeStabilityDistribution(fsrsMap = {}) {
   return dist;
 }
 
-// v20.7.1 (Tracks 01 & 03): Multi-Skill FSRS Presets & RT Pseudo-Mastery Downgrade Guard
+// v20.8.0 (Tracks 01 & 03): Multi-Skill FSRS Presets & RT Pseudo-Mastery Downgrade Guard
 export const FSRS_SKILL_PRESETS = Object.freeze({
   vocab: { desiredRetention: 0.88, maxIntervalDays: 365, shortStepsMin: [1, 10] },
   grammar: { desiredRetention: 0.92, maxIntervalDays: 180, minErrorFreeSpacedSessions: 2 },
