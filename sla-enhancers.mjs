@@ -223,7 +223,7 @@ export function buildConfusePairDuel(wordA, wordB, sentencesA = [], sentencesB =
   return { pair: [wordA, wordB], rounds: items };
 }
 
-// v20.7.1: 3-Anchor Speaking Keyword Card (<=9 words total) + Post-Recording Deferred Self-Check Strip
+// v20.8.0: 3-Anchor Speaking Keyword Card (<=9 words total) + Post-Recording Deferred Self-Check Strip
 export function buildThreeAnchorSpeakingCue(task = {}) {
   const rawPool = [];
   if (Array.isArray(task?.anchors)) rawPool.push(...task.anchors);
