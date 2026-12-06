@@ -1,5 +1,5 @@
 /**
- * YanDao v20.8.22 — P1 Batch 7 Pure-Additive Root ES Module
+ * YanDao v20.8.23 — P1 Batch 7 Pure-Additive Root ES Module
  * Covers:
  *   #028 Vocabulary Remaining & ETA Pill (remaining tasks + ~12s/item estimate)
  *   #046 Speech Chamber Word Count & Band-7 Pace Target Badge (~145 WPM)
