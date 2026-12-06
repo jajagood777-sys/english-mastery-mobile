@@ -1,5 +1,5 @@
 /**
- * YanDao v20.8.21 — P1 Batch 9 Pure-Additive Root ES Module
+ * YanDao v20.8.22 — P1 Batch 9 Pure-Additive Root ES Module
  * Covers:
  *   #094 Offline Continuity Status Strip (calm offline badge when navigator.onLine === false)
  *   #043 Reading Vocabulary Quick-Stats + 1-Tap Promote N/Untested to Stream A
