@@ -1,4 +1,4 @@
-// v20.8.22: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.23: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -2065,7 +2065,7 @@ function renderPocketRadioDrawer() {
     const _slowBtn = createRadioSlowDrillToggle(radioRate, {
       onToggle: next => {
         radioRate = next;
-        try { if (geminiAudioEl) geminiAudioEl.playbackRate = next; } catch {}
+        try { if (radioAudioEl) radioAudioEl.playbackRate = next; if (geminiAudioEl) geminiAudioEl.playbackRate = next; } catch {}
         notify(next < 0.95 ? '🐢 已切换 0.85x 慢速精听' : '⚡ 已恢复 1.0x 正常语速');
         render();
       }
@@ -3714,7 +3714,7 @@ function renderPwaUpdateBanner() {
   return bar;
 }
 try{if(typeof navigator!=='undefined'&&navigator.storage?.persist){navigator.storage.persist().catch(()=>{});}}catch{}
-function render(){if(typeof document!=='undefined'&&document.body&&page!=='reading'){document.body.classList.remove('pure-book-mode','sentence-focus-mode');}
+function render(){if(typeof document!=='undefined'&&document.body&&page!=='reading'){document.body.classList.remove('pure-book-mode','sentence-focus-mode');}if(zenFocusMode&&!['vocabulary','spelling','reading','practice','speech','complexLab','transfer'].includes(page)){zenFocusMode=false;if(typeof document!=='undefined')document.documentElement.classList.remove('zen-focus-mode');}
   if(page==='training')page='home';
   const samePage=previouslyRenderedPage===page;
   const target=app.contains(lastInteractionTarget)?lastInteractionTarget:document.activeElement;
@@ -6234,8 +6234,12 @@ function renderReadingVocabulary(){
         for (const w of rows) {
           const term = String(w.word || w.target || '').trim();
           if (!term) continue;
-          const res = toggleStreamAQueueItem(data, { id: `rv:${term.toLowerCase()}`, term, kind: 'word', note: String(w.originalSentence || '').slice(0, 60), source: 'reading_vocab' });
-          if (res?.added) added++;
+          const existingQ = Array.isArray(data.streamAQueue) ? data.streamAQueue : [];
+          const already = existingQ.some(q => q && (q.id === `rv:${term.toLowerCase()}` || String(q.term || '').trim().toLowerCase() === term.toLowerCase()));
+          if (!already) {
+            const res = toggleStreamAQueueItem(data, { id: `rv:${term.toLowerCase()}`, term, kind: 'word', note: String(w.originalSentence || '').slice(0, 60), source: 'reading_vocab' });
+            if (res?.added) added++;
+          }
         }
         if (save()) { notify(added ? `已将 ${added} 个阅读生词送入今晚 Stream A 队列。` : '所选生词均已在今晚 Stream A 队列中。'); render(); }
       }
