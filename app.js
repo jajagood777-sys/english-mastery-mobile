@@ -1,4 +1,4 @@
-// v20.8.17: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.18: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -8,6 +8,7 @@ import {createSpellingHintLadderBar,createWordFamilyCard,createFluency432Widget,
 import {createReadingTargetPillStrip,createRadioSleepAndYouglishBar,mountComplexSkeletonHelper} from './p1-reading-radio-complex.mjs';
 import {createQuietConsolidationBanner,createStreamAQueueDrawerCard,createWeeklyHealthKpiCard,pickBusyDayMvdQueue} from './p1-listening-progress-ergo.mjs';
 import {attachWritingGoalAndRegisterBar,createVocabStreakPill,createDualChannelReadinessCard} from './p1-writing-reading-polish.mjs';
+import {createReadingEstimateBadge,createSpellingMissesPill,createHandoverContentsPreview} from './p1-reading-transfer-ux.mjs';
 import {
   computeQuestionContentHash,
   snapshotQuestionVersion,
@@ -5145,6 +5146,7 @@ const primary=lines(
 primary.classList.add('report-primary-actions');
 const p0Checklist=createHandoverChecklistPanel({report:x,data,expectedRecordingIds:reportRecordingIds(x),listRecordingsFn:()=>listRecordings()});
 if(p0Checklist)handoff.append(p0Checklist);
+try{const _hoPrev=createHandoverContentsPreview({report:x,streamACount:getStreamAQueue(data).length,recordingCount:reportRecordingIds(x).length,hasPack:Boolean(data.dailyPack)});if(_hoPrev)handoff.append(_hoPrev);}catch{}
 handoff.append(primary);
 if(lastHandoverExportStatus&&(!lastHandoverExportStatus.reportId||lastHandoverExportStatus.reportId===x.report_id)){
   handoff.append(p(`最近导出结果（${lastHandoverExportStatus.fileCount} 个文件）：${lastHandoverExportStatus.summaryText}${lastHandoverExportStatus.complete?'':' · 已有材料已保存'}`,lastHandoverExportStatus.complete?'success tiny':'error tiny'));
@@ -5973,6 +5975,7 @@ function renderSpellingForge(){
   }
   const spellPaperBadge=createPaperExposureBadge(findPaperExposureForItem(data,task));
   if(spellPaperBadge)box.append(spellPaperBadge);
+  try{const _spMiss=createSpellingMissesPill(j.spellingAttempts||[]);if(_spMiss)box.append(_spMiss);}catch{}
   const spellStreamBtn=createStreamAQueueButton(data,{id:task.id,term:task.target||task.word||'',kind:'spelling',note:clue.meaningClue||'',source:'spelling_forge'},{onChange:r=>{save();notify(r.queued?`已将“${task.target||''}”送入今晚 Stream A（共 ${r.count} 项）。`:`已移出 Stream A（剩 ${r.count} 项）。`);}});
   if(clue.audioText)box.append(lines(btn(clue.audioLabel,()=>speakEnglish(clue.audioText),'btn secondary'),spellStreamBtn||el('span','')));
   else if(spellStreamBtn)box.append(lines(spellStreamBtn));
@@ -7598,6 +7601,7 @@ function renderReading(){
 const readingJourney=journeyStage()==='reading'?data.dailyJourney:null;
 if(readingJourney){app.append(renderJourneyFlowRibbon('reading'));const remaining=journeyReadings().filter(a=>!readingJourney.readingDoneIds.includes(a.id));if(remaining.length)selectedReadingId=remaining[0].id;const box=section('daily-journey-card');box.append(el('div','今日综合学习 · 第三模块','eyebrow'),h('h2','英文阅读'),p('正向计时，不强制结束；读完点击确认即可。','subtle'));const timer=el('div',fmtTime(journeyElapsedMs()),'timer');timer.id='journey-reading-timer';box.append(timer,p(`今日正向累计 · 阅读阶段 ${fmtTime(readingJourney.readingMs)} · 参考 ${readingJourney.targetMinutes} 分钟，不强制结束`,'tiny'));const recallActive=Boolean(readingJourney.readingRecallQueue?.length);box.append(lines(btn(readingJourney.readingRunning?'暂停阅读计时':'继续阅读计时',()=>{if(readingJourney.readingRunning){pauseJourneyReading();render();}else resumeJourneyReading();},'btn secondary'),btn(recallActive?'完成即时回忆后继续':remaining.length>1?'完成本篇，阅读下一篇':'完成阅读，进入下一模块',completeJourneyReading,'btn primary',!readingJourney.readingRunning||recallActive)));app.append(box);}
 if(!data.readings?.length){const empty=section();empty.append(h('h2','还没有阅读材料'),p('从资料库导入 TXT 或 Markdown 后，文章会出现在这里。','subtle'),lines(btn('打开资料库',()=>setPage('library'),'btn primary')));app.append(empty);return;}const list=section('reading-page');const select=el('select','','select');for(const reading of data.readings){const option=el('option',reading.title);option.value=reading.id;select.append(option);}select.value=selectedReadingId||data.readings[0].id;selectedReadingId=select.value;select.addEventListener('change',()=>{stopSpeech();selectedReadingId=select.value;selectedText='';selectedParagraphText='';selectedParagraphIndex=0;readingFocusSentenceIdx=0;render();});if(!readingJourney)list.append(field('选择文章',select));const reading=data.readings.find(x=>x.id===selectedReadingId)||data.readings[0];const paragraphs=readingParagraphs(reading.text);const rfSize=data.settings?.readingFontSize||'md';const article=div(`reading-article font-${rfSize}${readingBlurMode?' is-blind-blur':''}`);const scrollRibbon=div('reading-scroll-bar');const scrollFill=div('reading-scroll-fill');scrollRibbon.append(scrollFill);list.append(scrollRibbon);const syncReadScroll=()=>{if(!article.isConnected)return;const rect=article.getBoundingClientRect();const total=Math.max(1,article.offsetHeight-window.innerHeight*0.5);const pct=Math.max(0,Math.min(100,Math.round((-rect.top/total)*100)));scrollFill.style.width=`${pct}%`;};if(typeof window!=='undefined'){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=syncReadScroll;window.addEventListener('scroll',syncReadScroll,{passive:true});}article.id='reading-article';const readingLabel=reading.sectionTitle?`${reading.storyTitle||reading.title} — ${reading.sectionTitle}`:reading.title;const rMetrics=analyzeReadingPassageMetrics(reading.text,readingJourney?.readingMs||0,[...(data.dailyPack?.vocabularyPractice||[]).map(t=>t.target),...todayPackItems().filter(i=>i.kind==='word').map(i=>i.target)]);article.append(h('h2',readingLabel),p(`来源：${reading.source||'本机导入'}${reading.sectionId?` · Section ${reading.sectionId}`:''} · 全文 ${rMetrics.wordCount} 词（预计 ${rMetrics.estimatedMinutesAt160Wpm} 分钟）${rMetrics.observedWpm?` · 实测配速 ~${rMetrics.observedWpm} WPM`:``}${rMetrics.matchedPackCount?` · 含今日核心词 ${rMetrics.matchedPackCount} 处（${rMetrics.matchedPackWords.slice(0,5).join(", ")}）`:``}`,'tiny reading-meta-line'));const _p1ReadStrip=createReadingTargetPillStrip(paragraphs,rMetrics.matchedPackWords||[]);if(_p1ReadStrip)article.append(_p1ReadStrip);
+try{if(!readingPureBookMode){const _est=createReadingEstimateBadge(reading.text);if(_est)article.append(_est);}}catch{}
 const readLinkStrip=renderCrossModuleLinkStrip(reading.text,'本文');if(readLinkStrip&&!readingPureBookMode)article.append(readLinkStrip);
 const totalSentences=readingSentenceFocusMode?paragraphs.reduce((acc,para)=>acc+splitReadingSentences(para).length,0):0;
 if(readingSentenceFocusMode&&totalSentences>0){

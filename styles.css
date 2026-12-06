@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.17 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.18 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -3576,7 +3576,7 @@ input[type="text"], input[type="search"], textarea, select { font-size: max(16px
   }
 }
 
-/* v20.8.17: Ironclad iOS Safari zero horizontal page overflow */
+/* v20.8.18: Ironclad iOS Safari zero horizontal page overflow */
 html, body {
   max-width: 100%;
   overflow-x: hidden;
@@ -3603,7 +3603,7 @@ html, body {
   word-break: break-word;
 }
 
-/* v20.8.17 P0 Batch 1: Triplet Card, Spelling Diff, Live Grammar Scanner, 3-Anchor Cue & Self-Check */
+/* v20.8.18 P0 Batch 1: Triplet Card, Spelling Diff, Live Grammar Scanner, 3-Anchor Cue & Self-Check */
 .yd-triplet-card { margin: 12px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(194,65,12,0.3); background: rgba(194,65,12,0.06); }
 .yd-triplet-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
 .yd-triplet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
@@ -3628,7 +3628,7 @@ html, body {
 .yd-deferred-check-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .yd-deferred-check-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 36px; cursor: pointer; }
 
-/* === P0 Batch 2: Dual-Channel Bridge, Non-Suppressive Badge, Stream A & Carryover (v20.8.17) === */
+/* === P0 Batch 2: Dual-Channel Bridge, Non-Suppressive Badge, Stream A & Carryover (v20.8.18) === */
 .p0-carryover-banner{border-left:4px solid #d97706;background:rgba(217,119,6,0.08);max-width:100%;min-width:0}
 .p0-bridge-panel{max-width:100%;min-width:0}
 .p0-bridge-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -3650,7 +3650,7 @@ html, body {
   .p0-stream-a-btn.is-queued{border-color:#34d399;color:#6ee7b7;background:rgba(16,185,129,0.2)}
 }
 
-/* === P0 Batch 3: Radio Pause Bar, Handover Checklist & Storage Quota Pruner (v20.8.17) === */
+/* === P0 Batch 3: Radio Pause Bar, Handover Checklist & Storage Quota Pruner (v20.8.18) === */
 .p0-radio-pause-host{margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(15,118,110,0.1);border:1px solid rgba(15,118,110,0.28);max-width:100%;min-width:0}
 .p0-pause-label{font-weight:600;color:#0f766e;margin-bottom:6px}
 .p0-pause-track{height:6px;border-radius:999px;background:rgba(127,127,127,0.18);overflow:hidden}
@@ -3679,7 +3679,7 @@ html, body {
   .p0-check-item.is-info{color:#94a3b8}
 }
 
-/* === v20.8.17: 3-Tier Font Scale (#008) & Wrong-vs-Upgraded Contrast Flashcards (#016) === */
+/* === v20.8.18: 3-Tier Font Scale (#008) & Wrong-vs-Upgraded Contrast Flashcards (#016) === */
 :root{--p1-font-scale:1}
 html[data-font-scale="large"] body{font-size:calc(16px * 1.12)}
 html[data-font-scale="xlarge"] body{font-size:calc(16px * 1.24)}
@@ -3695,7 +3695,7 @@ html[data-font-scale="xlarge"] .reading-body,html[data-font-scale="xlarge"] .que
   .p1-contrast-right{background:rgba(16,185,129,0.2);color:#6ee7b7}
 }
 
-/* === v20.8.17: P1 Batch 2 Spelling Ladder, Blind Toggle, Word Family & 4/3/2 Fluency === */
+/* === v20.8.18: P1 Batch 2 Spelling Ladder, Blind Toggle, Word Family & 4/3/2 Fluency === */
 .p1-blind-hidden{filter:blur(7px);opacity:0.45;transition:filter 0.2s ease,opacity 0.2s ease;cursor:pointer}
 .p1-blind-hidden:active,.p1-blind-hidden:hover{filter:none;opacity:1}
 .p1-hint-ladder{margin:6px 0 10px;display:flex;flex-direction:column;gap:6px;max-width:100%}
@@ -3721,7 +3721,7 @@ html[data-font-scale="xlarge"] .reading-body,html[data-font-scale="xlarge"] .que
   .p1-pressure-en{color:#f8fafc}
 }
 
-/* === v20.8.17: P1 Batch 3 Reading Target Strip, Radio Sleep/YouGlish & Complex Skeleton === */
+/* === v20.8.18: P1 Batch 3 Reading Target Strip, Radio Sleep/YouGlish & Complex Skeleton === */
 .p1-reading-target-strip{margin:8px 0 12px;padding:9px 11px;border-radius:12px;border:1px solid var(--line,rgba(0,0,0,0.1));background:rgba(15,118,110,0.05);display:flex;flex-direction:column;gap:6px;max-width:100%}
 .p1-target-pills{display:flex;flex-wrap:wrap;gap:6px}
 .p1-target-pill{appearance:none;border:1px solid rgba(15,118,110,0.28);background:rgba(15,118,110,0.1);color:#0f766e;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer}
@@ -3737,7 +3737,7 @@ html[data-font-scale="xlarge"] .reading-body,html[data-font-scale="xlarge"] .que
   .p1-skeleton-helper{background:rgba(45,212,191,0.06);border-color:rgba(255,255,255,0.16)}
 }
 
-/* v20.8.17: Zen Focus Mode (🧘 专注) — hides chrome & side panels to keep only the active study card */
+/* v20.8.18: Zen Focus Mode (🧘 专注) — hides chrome & side panels to keep only the active study card */
 html.zen-focus-mode .site-header,
 html.zen-focus-mode .mobile-nav,
 html.zen-focus-mode .footer,
@@ -3771,7 +3771,7 @@ html.zen-focus-mode .cockpit-util-btn {
   font-weight: 600;
 }
 
-/* v20.8.17: P1 Batch 4 — Stream A Drawer, 6-Min Quiet Consolidation, 7-Day Health KPI */
+/* v20.8.18: P1 Batch 4 — Stream A Drawer, 6-Min Quiet Consolidation, 7-Day Health KPI */
 .yd-quiet-consolidation-banner {
   display: flex;
   align-items: center;
@@ -3828,7 +3828,7 @@ html.zen-focus-mode .cockpit-util-btn {
   font-size: 1.15rem;
 }
 
-/* v20.8.17: P1 Batch 5 — Writing Goal Bar, Academic Register Guard & Vocab Streak Pill */
+/* v20.8.18: P1 Batch 5 — Writing Goal Bar, Academic Register Guard & Vocab Streak Pill */
 .yd-writing-goal-wrap { margin: 6px 0 10px; }
 .yd-writing-goal-track { height: 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); overflow: hidden; margin-bottom: 4px; }
 .yd-writing-goal-fill { height: 100%; width: 0; border-radius: 999px; background: var(--accent, #1f5c4a); transition: width 0.2s ease; }
@@ -3837,3 +3837,8 @@ html.zen-focus-mode .cockpit-util-btn {
 .yd-register-guard { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
 .yd-register-tip { padding: 5px 8px; border-radius: 8px; background: rgba(183, 121, 31, 0.1); }
 .yd-vocab-streak-pill { background: rgba(29, 131, 72, 0.12); color: #166534; font-weight: 600; }
+
+/* v20.8.18: P1 Batch 6 — Reading Estimate Badge, Spelling Misses Pill & Handover Preview */
+.yd-reading-estimate-badge { padding: 6px 10px; margin-bottom: 8px; border-radius: 8px; background: rgba(31, 92, 74, 0.07); }
+.yd-spelling-misses-pill { margin: 6px 0; background: rgba(183, 121, 31, 0.12); color: #92400e; display: inline-block; }
+.yd-handover-preview-bar { padding: 7px 10px; margin: 8px 0; border-radius: 8px; background: var(--surface, rgba(0, 0, 0, 0.03)); }
