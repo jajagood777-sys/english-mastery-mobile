@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import { APP_VERSION } from '../core.mjs';
 import { analyzeDiscourseAndChunks, buildWeakFormPrepositionCloze } from '../discourse.mjs';
 
-test('v20.8.23 bumps APP_VERSION and sw.js cache to 20.8.23', () => {
+test('v20.8.24 bumps APP_VERSION and sw.js cache to 20.8.24', () => {
   assert.match(APP_VERSION, /^20\.(?:6\.[4-9]|[7-9]\.\d+)/);
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.match(sw, /english-cultivation-static-v20\.(?:6\.[4-9]|[7-9]\.\d+)/);
 });
 
-test('v20.8.23 analyzeDiscourseAndChunks detects unpunctuated run-on retellings and caps focusedUpgradeTargets at 3', () => {
+test('v20.8.24 analyzeDiscourseAndChunks detects unpunctuated run-on retellings and caps focusedUpgradeTargets at 3', () => {
   const longUnpunctuated = 'Fang Yuan walked into the hall and saw the yellow scaled merman standing near the stage while the crowd whispered loudly about the fifth round contest and nobody knew how he would repay the debt before dawn arrived in the market';
   const res = analyzeDiscourseAndChunks(longUnpunctuated, {
     targetPhrases: ['merman', 'excessive', 'gauge', 'assignment', 'aversion', 'exempt']
@@ -22,7 +22,7 @@ test('v20.8.23 analyzeDiscourseAndChunks detects unpunctuated run-on retellings 
   assert.equal(res.focusedUpgradeTargets.length, 3);
 });
 
-test('v20.8.23 buildWeakFormPrepositionCloze masks up to 3 weak-form function words and app.js wires listeningDiagnosticAttempts on V grade', () => {
+test('v20.8.24 buildWeakFormPrepositionCloze masks up to 3 weak-form function words and app.js wires listeningDiagnosticAttempts on V grade', () => {
   const wf = buildWeakFormPrepositionCloze('Consistent morning review keeps you insulated against forgetting during busy weeks.');
   assert.equal(wf.hasCloze, true);
   assert.deepEqual(wf.maskedWords, ['against', 'during']);

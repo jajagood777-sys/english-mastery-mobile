@@ -5,7 +5,8 @@ import {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics} from './discour
 import {summarizeRadioExposure} from './radio.mjs';
 export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessionRehearsalQueue, buildInterferenceRadar};
 export const VERSION = 4.3;
-export const APP_VERSION = '20.8.23';
+import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
+export const APP_VERSION = '20.8.24';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -663,6 +664,7 @@ export function mergeBackupState(current={}, restored={}) {
         deferredSpeakingChecks:{...(restored.deferredSpeakingChecks||{}),...(current.deferredSpeakingChecks||{})},
         dualChannelBridge:(()=>{const a=restored.dualChannelBridge,b=current.dualChannelBridge;if(!a&&!b)return null;const byId=new Map();for(const it of [...(a?.items||[]),...(b?.items||[])]){if(it&&it.id)byId.set(it.id,{...it,suppress_on_web:false});}return {schema_version:'yandao_unified_dual_channel_v1.0',synced_at:b?.synced_at||a?.synced_at||new Date().toISOString(),paper_never_suppresses_web:true,items:[...byId.values()]};})(),
         streamAQueue:uniqueBy([...(Array.isArray(restored.streamAQueue)?restored.streamAQueue:[]),...(Array.isArray(current.streamAQueue)?current.streamAQueue:[])],'id'),
+        mutedWordsUntil:{...sanitizeMutedWordsMap(restored.mutedWordsUntil),...sanitizeMutedWordsMap(current.mutedWordsUntil)},
         radioQueue:uniqueBy([...(current.radioQueue||[]),...(restored.radioQueue||[])],'id'),
         radioBookmarksV2:{...(restored.radioBookmarksV2||{}),...(current.radioBookmarksV2||{})},
         fsrsState:{...(restored.fsrsState||{}),...(current.fsrsState||{})},
@@ -1249,6 +1251,7 @@ export function validateBackup(value){
         deferredSpeakingChecks:value.deferredSpeakingChecks&&typeof value.deferredSpeakingChecks==='object'&&!Array.isArray(value.deferredSpeakingChecks)?value.deferredSpeakingChecks:{},
         dualChannelBridge:value.dualChannelBridge&&typeof value.dualChannelBridge==='object'&&!Array.isArray(value.dualChannelBridge)?{schema_version:String(value.dualChannelBridge.schema_version||'yandao_unified_dual_channel_v1.0'),synced_at:value.dualChannelBridge.synced_at||null,paper_never_suppresses_web:true,items:Array.isArray(value.dualChannelBridge.items)?value.dualChannelBridge.items.map(it=>({...it,suppress_on_web:false})):[]}:null,
         streamAQueue:Array.isArray(value.streamAQueue)?value.streamAQueue.filter(it=>it&&typeof it==='object'&&typeof it.id==='string'):[],
+        mutedWordsUntil:sanitizeMutedWordsMap(value.mutedWordsUntil),
         radioQueue:Array.isArray(value.radioQueue)?value.radioQueue:[],
         radioBookmarksV2:value.radioBookmarksV2&&typeof value.radioBookmarksV2==='object'&&!Array.isArray(value.radioBookmarksV2)?value.radioBookmarksV2:{},
         fsrsState:value.fsrsState&&typeof value.fsrsState==='object'&&!Array.isArray(value.fsrsState)?value.fsrsState:{},
@@ -1259,7 +1262,7 @@ export function validateBackup(value){
         v19:value.v19&&typeof value.v19==='object'&&!Array.isArray(value.v19)?{disputes:Array.isArray(value.v19.disputes)?value.v19.disputes:[],confidenceLogs:Array.isArray(value.v19.confidenceLogs)?value.v19.confidenceLogs:[],lifeTasks:Array.isArray(value.v19.lifeTasks)?value.v19.lifeTasks:[],exactResume:value.v19.exactResume&&typeof value.v19.exactResume==='object'?value.v19.exactResume:null,stopCheckpoint:value.v19.stopCheckpoint&&typeof value.v19.stopCheckpoint==='object'?value.v19.stopCheckpoint:null,prefs:{largeText:false,oneHandMode:false,aiOutboundPreview:true,...(value.v19.prefs&&typeof value.v19.prefs==='object'?value.v19.prefs:{})},speechRecallMode:typeof value.v19.speechRecallMode==='string'?value.v19.speechRecallMode:'full_text'}:undefined,reports:Array.isArray(value.reports)?value.reports:[],dailyPack,packHistory,dailyJourney,paperStoryPractice,activeSession:null,settings:{duration:40,speechRate:.9,theme:'system',chineseHints:true,retryAfterError:true,newLimit:10,reviewLimit:20,...(value.settings||{})}};
 }
 
-export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[]}) {
+export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}}) {
   const itemMap = new Map((Array.isArray(items)?items:[]).map(item => [item.id, item]));
   const allowed = new Set((Array.isArray(allowedSessionIds)?allowedSessionIds:[session.id]).filter(Boolean));
   const seen = new Set(); const fingerprints = new Set();
@@ -1381,6 +1384,8 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     deferred_speaking_checks: deferredSpeakingChecks && typeof deferredSpeakingChecks === 'object' ? deferredSpeakingChecks : {},
     dual_channel_bridge_summary: dualChannelBridge && Array.isArray(dualChannelBridge.items) ? {schema_version: dualChannelBridge.schema_version || 'yandao_unified_dual_channel_v1.0', paper_never_suppresses_web: true, total_items: dualChannelBridge.items.length} : null,
     stream_a_queue: Array.isArray(streamAQueue) ? streamAQueue.filter(Boolean) : [],
+    muted_words_until: sanitizeMutedWordsMap(mutedWordsUntil),
+    next_review_schedule_bjt: computeReviewLadderBjt(now),
     started_at: session.startedAt,
     ended_at: session.endedAt || now.toISOString(),
     active_seconds: Math.max(0, Math.round(Number(session.activeMs || 0) / 1000)),
@@ -1484,7 +1489,8 @@ export function battleReportMarkdown(report) {
       ...report.reading_analysis.passage_metrics.map(pm => `- ${inline(pm.title)}: ${pm.wordCount} words · Pack target words covered: ${pm.matchedPackCount}${pm.matchedPackWords?.length ? ` (${pm.matchedPackWords.slice(0,6).join(', ')})` : ''}`)
     ]:[]),
     ...(report.manual_review_marks?.length?[``, `## Manual Review Marks（离线查词手动标为待复习）`, ``, ...report.manual_review_marks.map(m=>`- ${inline(m.word)}（标记时间：${inline(m.markedAt||'未记录')} · 来源：${inline(m.source||'离线查词')}）`)]:[]),
-    ...(Array.isArray(report.stream_a_queue)&&report.stream_a_queue.length?[``, `## Stream A Nightly Print Queue（今晚纸质修错单）`, ``, ...report.stream_a_queue.map(q=>`- **${inline(q.term||q.word||q.id||'未命名')}** (${inline(q.kind||'word')})${q.note?` — ${inline(q.note)}`:''} · source: ${inline(q.source||'webapp')}`)]:[]),
+    ...(Array.isArray(report.stream_a_queue)&&report.stream_a_queue.length?[``, `## Stream A Nightly Print Queue（今晚纸质修错单）`, ``, ...(report.next_review_schedule_bjt?.summaryText?[`- ${report.next_review_schedule_bjt.summaryText}`]:[]), ...report.stream_a_queue.map(q=>`- **${inline(q.term||q.word||q.id||'未命名')}** (${inline(q.kind||'word')})${q.note?` — ${inline(q.note)}`:''} · source: ${inline(q.source||'webapp')}`)]:[]),
+    ...(report.muted_words_until&&Object.keys(report.muted_words_until).length?[``, `## Muted Words（14天暂缓静音词）`, ``, ...Object.entries(report.muted_words_until).map(([w,u])=>`- ${inline(w)}（暂缓至 ${inline(u)}）`)]:[]),
     ...(report.radio_exposure?.clipsPlayed?[``, `## Pocket Radio Passive Exposure（随身电台磨耳朵曝光，不计入 K）`, ``, `- Clips listened: ${report.radio_exposure.clipsPlayed} · Passive listening seconds: ${report.radio_exposure.activeSeconds}s · Channel: ${report.radio_exposure.channelUsed||'default'} (exposure only, countsAsMasteryK: false)`]:[]),
     ...(report.fsrs_shadow?[
       ``, `## FSRS 6.3.2 Shadow Stability（独立回忆稳定度影子调度）`, ``,
