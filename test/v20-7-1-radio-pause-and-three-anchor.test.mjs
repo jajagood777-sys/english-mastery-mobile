@@ -4,11 +4,11 @@ import { buildRadioPlaylist, computeRetrievalPauseMs } from '../radio.mjs';
 import { buildThreeAnchorSpeakingCue } from '../sla-enhancers.mjs';
 import { APP_VERSION, recordDeferredSpeakingCheck } from '../core.mjs';
 
-test('v20.8.15: APP_VERSION is 20.8.15', () => {
-  assert.equal(APP_VERSION, '20.8.15');
+test('v20.8.16: APP_VERSION is 20.8.16', () => {
+  assert.equal(APP_VERSION, '20.8.16');
 });
 
-test('v20.8.15: computeRetrievalPauseMs returns 3000ms for pron_rescue/word and clamped 2500-6000ms for sentences', () => {
+test('v20.8.16: computeRetrievalPauseMs returns 3000ms for pron_rescue/word and clamped 2500-6000ms for sentences', () => {
   assert.equal(computeRetrievalPauseMs({ kind: 'pron_rescue', text: 'gauge' }), 3000);
   assert.equal(computeRetrievalPauseMs({ kind: 'word', text: 'ascertain' }), 3000);
   assert.equal(computeRetrievalPauseMs({ kind: 'sentence', text: 'short line' }), 2500);
@@ -16,7 +16,7 @@ test('v20.8.15: computeRetrievalPauseMs returns 3000ms for pron_rescue/word and 
   assert.equal(computeRetrievalPauseMs({ kind: 'sentence', text: 'a '.repeat(30).trim() }), 6000);
 });
 
-test('v20.8.15: buildRadioPlaylist weak_sniper includes all 14 fossilized pronunciation rescue micro-sentences with 3000ms pause', () => {
+test('v20.8.16: buildRadioPlaylist weak_sniper includes all 14 fossilized pronunciation rescue micro-sentences with 3000ms pause', () => {
   const tracks = buildRadioPlaylist({ channel: 'pron_rescue', scope: 'all' });
   const pronTracks = tracks.filter(t => t.kind === 'pron_rescue');
   assert.equal(pronTracks.length, 14);
@@ -27,7 +27,7 @@ test('v20.8.15: buildRadioPlaylist weak_sniper includes all 14 fossilized pronun
   }
 });
 
-test('v20.8.15: buildThreeAnchorSpeakingCue enforces <=9 words total and provides recoveryMove + 2 deferred checks', () => {
+test('v20.8.16: buildThreeAnchorSpeakingCue enforces <=9 words total and provides recoveryMove + 2 deferred checks', () => {
   const cue = buildThreeAnchorSpeakingCue({
     anchors: ['the most recent one', 'try not to take personally', 'clear embarrassed pronunciation extra words']
   });
@@ -37,7 +37,7 @@ test('v20.8.15: buildThreeAnchorSpeakingCue enforces <=9 words total and provide
   assert.equal(cue.deferredChecks.length, 2);
 });
 
-test('v20.8.15: recordDeferredSpeakingCheck persists post-recording check state for battle report evidence', () => {
+test('v20.8.16: recordDeferredSpeakingCheck persists post-recording check state for battle report evidence', () => {
   const state = {};
   recordDeferredSpeakingCheck(state, 'T01', 'used_target_chunk', true);
   recordDeferredSpeakingCheck(state, 'T01', 'pron_target_clean', true);

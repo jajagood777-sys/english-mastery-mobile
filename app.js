@@ -1,4 +1,4 @@
-// v20.8.15: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.16: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -6,6 +6,7 @@ import {PRON_RESCUE_CHANNEL,resolveRetrievalPauseMs,startRetrievalPauseCountdown
 import {syncScreenWakeLock,playFeedbackTone,applyFontScale,createErgonomicsSettingsPanel,createContrastFlashcardWidget} from './p1-mobile-ergonomics.mjs';
 import {createSpellingHintLadderBar,createWordFamilyCard,createFluency432Widget,createAntiSycophancyCard} from './p1-spelling-fluency.mjs';
 import {createReadingTargetPillStrip,createRadioSleepAndYouglishBar,mountComplexSkeletonHelper} from './p1-reading-radio-complex.mjs';
+import {createQuietConsolidationBanner,createStreamAQueueDrawerCard,createWeeklyHealthKpiCard,pickBusyDayMvdQueue} from './p1-listening-progress-ergo.mjs';
 import {
   computeQuestionContentHash,
   snapshotQuestionVersion,
@@ -2054,6 +2055,11 @@ function renderPocketRadioDrawer() {
     btn("➕ 导入音频", () => triggerOfflineRadioZipPicker(), "btn secondary small-btn")
   );
   panel.append(commuteBar);
+  try {
+    const lastStudyMs = Math.max(Number(data?.dailyJourney?.vocabularyLastTick || 0), Number(data?.dailyJourney?.readingLastTick || 0), Number(data?.dailyJourney?.transferLastTick || 0));
+    const qcBanner = createQuietConsolidationBanner(lastStudyMs, { dismissed: quietConsolidationDismissed, onDismiss: () => { quietConsolidationDismissed = true; } });
+    if (qcBanner) panel.append(qcBanner);
+  } catch {}
 
   // Sub-view: Downloaded & My Audio Management
   if (radioSubView === "downloaded") {
@@ -3086,6 +3092,7 @@ let readingBlurMode = false;
 let retellingRefVisible = {};
 let swWaitingWorker = null;
 let zenFocusMode = false;
+let quietConsolidationDismissed = false;
 let companionActiveBlockId='';
 let companionTimerId=null;
 let companionTimerLeft=60;
@@ -4203,10 +4210,19 @@ function renderHome(){
     const b=el('button','','mode-card feature-card');b.append(el('div',icon,'mode-icon'),h('strong',name),el('span',english,'mode-english'),el('span',description));b.addEventListener('click',()=>mode==='speech'?setPage('speech'):mode==='complexLab'?setPage('complexLab'):mode==='reading'?setPage('reading'):startSession(mode==='sentences'?'sentences':'words',name==='听力'?{scope:'listening',sentenceStyle:'listening'}:{sentenceStyle:'cloze'}));modes.append(b);
   }
   const commute=el('button','','mode-card feature-card');commute.append(el('div','⚡','mode-icon'),h('strong','5分钟通勤微冲刺'),el('span','Commute Sprint','mode-english'),el('span','碎片时间速刷 5 个最紧迫词 + 2 句，完整写入战报。'));commute.addEventListener('click',()=>{const q=buildCommuteSprintQueue(data.items||[]);if(!q.length){notify('当前没有可冲刺的词句卡片。');return;}startSession('mixed',{scope:'commute',queue:q,dueGoal:5});});modes.append(commute);
+  const mvdBtn=el('button','','mode-card feature-card');mvdBtn.append(el('div','🌿','mode-icon'),h('strong','忙碌日5词保底'),el('span','Busy-Day MVD','mode-english'),el('span','没空也不断签：专挑 5 个最紧迫词快速过一遍。'));mvdBtn.addEventListener('click',()=>{const q=pickBusyDayMvdQueue(data.items||[],5,new Date());if(!q.length){notify('当前没有可练习的卡片。');return;}startSession('mixed',{scope:'commute',queue:q,dueGoal:5});});modes.append(mvdBtn);
   const difficult=el('button','','mode-card feature-card');difficult.append(el('div','!','mode-icon'),h('strong','困难词专项'),el('span','Weak Items','mode-english'),el('span','集中处理多次模糊或答错的卡片。'));difficult.addEventListener('click',()=>startSession('words',{scope:'difficult'}));modes.append(difficult);modeDrawer.append(modes);app.append(modeDrawer);
   const backupCheck=evaluateBackupFreshness(data.settings||{},(data.items||[]).length,(data.attempts||[]).length,new Date());if(backupCheck.needsReminder){const bk=section('backup-freshness-strip');bk.append(el('span',`🛡️ ${backupCheck.message}`,'tiny'),btn('立即导出备份',exportBackup,'btn secondary small-btn'));app.append(bk);}
   const p0BridgePanel=createDualChannelBridgePanel(data,{onImportJson:payload=>{if(payload?.__parseError){notify(`双端 JSON 解析失败：${payload.__parseError}`);return;}try{const res=importDualChannelBridgePayload(data,payload);if(save()){notify(`双端联动已同步：新增 ${res.added} 条，更新 ${res.updated} 条（共 ${res.total} 条，纸网互不压制）。`);render();}}catch(err){notify(`双端 JSON 校验失败：${err.message}`);}},onCopyStreamA:async()=>{const md=formatStreamAQueueMarkdown(data);try{await navigator.clipboard.writeText(md);notify('今晚 Stream A 清单已复制。');}catch{showHandoffCopyFallback(md);}},onExportStreamA:()=>{const payload={exported_at:new Date().toISOString(),stream_a_queue:getStreamAQueue(data)};download(`yandao-stream-a-queue-${shanghaiDateStamp()}.json`,JSON.stringify(payload,null,2),'application/json');notify('已导出 Stream A 队列 JSON。');},onClearStreamA:()=>{clearStreamAQueue(data);if(save()){notify('已清空今晚 Stream A 队列。');render();}}});
   if(p0BridgePanel){const p1Contrast=createContrastFlashcardWidget(data,{onSpeak:txt=>speakEnglish(txt)});if(p1Contrast)p0BridgePanel.append(p1Contrast);app.append(p0BridgePanel);}
+  try {
+    const streamADrawer = createStreamAQueueDrawerCard(data, {
+      onRemove: id => { data.streamAQueue = (data.streamAQueue || []).filter(x => x && x.id !== id); if (save()) { notify('已从今晚 Stream A 队列移除。'); render(); } },
+      onCopy: async () => { const md = formatStreamAQueueMarkdown(data); try { await navigator.clipboard.writeText(md); notify('今晚 Stream A 清单已复制。'); } catch { showHandoffCopyFallback(md); } },
+      onExport: () => { const payload = { exported_at: new Date().toISOString(), stream_a_queue: getStreamAQueue(data) }; download(`yandao-stream-a-queue-${shanghaiDateStamp()}.json`, JSON.stringify(payload, null, 2), 'application/json'); notify('已导出 Stream A 队列 JSON。'); }
+    });
+    if (streamADrawer) app.append(streamADrawer);
+  } catch {}
   const progress=section('progress-strip');progress.append(h('h3','最近进度'),p(s.due?`有 ${s.due} 张卡片到期，建议先完成复习。`:s.newItems?`还有 ${s.newItems} 张新卡片等待学习。`:'今天暂时没有到期任务。','subtle'),lines(btn('查看详细进度',()=>setPage('progress'),'btn ghost'),btn('打开战报',()=>setPage('reports'),'btn ghost')));app.append(progress);
   if(data.dailyPack){const pack=todayPackItems();const panel=section('daily-pack-panel compact-pack');panel.append(el('div','今日学习包','eyebrow'),h('h2',data.dailyPack.title||'今日学习包'),p(`${pack.filter(x=>x.kind==='word').length} 个词汇 · ${pack.filter(x=>x.kind==='sentence'&&x.module!=='listening').length} 个句子 · ${data.dailyPack.source||'中央仙窍英语资料库'}`,'subtle'),lines(btn('单独练习词句卡片',()=>startSession('mixed',{scope:'today'}),'btn secondary'),btn('管理学习包',()=>setPage('library'),'btn ghost')));app.append(panel);}
   if(data.dailyPack?.storyPractice){const storyEntry=renderPaperStoryEntry();if(storyEntry)app.append(storyEntry);}
@@ -7780,6 +7796,7 @@ function renderProgress(){
     kvnPanel.append(r);
   }
   app.append(kvnPanel);
+  try { const kpiCard = createWeeklyHealthKpiCard(data, new Date()); if (kpiCard) app.append(kpiCard); } catch {}
 
   const reportsBox=section('panel soft');
   reportsBox.append(
