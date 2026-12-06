@@ -1,5 +1,5 @@
 /**
- * P1 Batch 3 Reading Target Strip, Radio Sleep/YouGlish & Complex 3-Step Skeleton (v20.8.19)
+ * P1 Batch 3 Reading Target Strip, Radio Sleep/YouGlish & Complex 3-Step Skeleton (v20.8.20)
  * Pure-additive root ES module covering:
  * - #032: Reading target-word tracking pill strip (up to 18 bold/pack words, tap to jump to paragraph)
  * - #055: Bedtime Radio 10/15/20-minute sleep fadeout timer
