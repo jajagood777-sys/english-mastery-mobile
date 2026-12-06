@@ -1,4 +1,4 @@
-// v20.8.20: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.21: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -11,6 +11,7 @@ import {attachWritingGoalAndRegisterBar,createVocabStreakPill,createDualChannelR
 import {createReadingEstimateBadge,createSpellingMissesPill,createHandoverContentsPreview} from './p1-reading-transfer-ux.mjs';
 import {createVocabEtaPill,createSpeechPaceBadge,createSessionHighlightStrip} from './p1-vocab-speech-finish.mjs';
 import {createRadioSlowDrillToggle,createCompanionProgressBar,createLibraryPackStatusCard} from './p1-immersion-companion-polish.mjs';
+import {createOfflineStatusStrip,createReadingVocabQuickBar,createReportsMilestoneStrip} from './p1-offline-focus-polish.mjs';
 import {
   computeQuestionContentHash,
   snapshotQuestionVersion,
@@ -3725,6 +3726,7 @@ function render(){if(typeof document!=='undefined'&&document.body&&page!=='readi
   if(viewport)app.style.minHeight=String(Math.ceil(app.getBoundingClientRect().height))+'px';
   app.replaceChildren();
   const pwaBanner = renderPwaUpdateBanner(); if (pwaBanner && pwaBanner.tagName !== 'SPAN') app.append(pwaBanner);
+  try { const _offBar = createOfflineStatusStrip(); if (_offBar) app.append(_offBar); } catch {}
   navActive();
   try{
     if(page==='home')return renderHome();
@@ -5180,7 +5182,7 @@ handoff.append(more);
 box.append(handoff);
 app.append(box);app.append(renderV19WeeklyEvidenceCard());
 }
-function renderReports(){app.append(el('div','修炼战报 · ARCHIVE','eyebrow'),h('h1','我的修炼战报'),p('本机修炼战报归档。','lead'));if(!data.reports?.length){const box=section();box.append(h('h2','还没有战报'),p('完成一次训练后，这里会生成结构化战报。','subtle'));app.append(box);return;}const list=el('ul','','list');data.reports.slice().reverse().forEach(report=>{const li=el('li');const info=div();info.append(el('div',new Date(report.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),'item-title'),el('div',`${modeLabel(report.mode)} · ${report.total_rated_attempts||0} 次评级作答 · ${report.unrated_attempts||0} 条未评级 · ${report.sync_status==='NOT_SUBMITTED'?'本地已保存':'已导出'}`,'item-sub'));const side=div('head-actions');side.append(btn('打开',()=>{lastSessionSummary=report;setPage('summary');},'btn ghost'),btn('JSON',()=>exportReportJSON(report),'btn ghost'));li.append(info,side);list.append(li);});const box=section();box.append(list,lines(btn('导出最新 Markdown',()=>exportReportMarkdown(data.reports.at(-1)),'btn primary'),btn('导出最新 JSON',()=>exportReportJSON(data.reports.at(-1)),'btn'),btn('导出完整中央交接包',()=>exportCentralHandover(false),'btn secondary'),btn('交接包（含录音）',()=>exportCentralHandover(true),'btn ghost'),btn('生成下次学习依据',copyCentralFeedback,'btn secondary'),btn('导出反馈 JSON',exportCentralFeedback,'btn ghost')));if(data.dailyJourney?.finishedAt)box.append(btn('重新导出修复后的 Battle Report（保留原报告）',rebuildJourneyReport,'btn secondary'));app.append(box);}
+function renderReports(){app.append(el('div','修炼战报 · ARCHIVE','eyebrow'),h('h1','我的修炼战报'),p('本机修炼战报归档。','lead'));try{const _rm=createReportsMilestoneStrip(data.reports||[]);if(_rm)app.append(_rm);}catch{}if(!data.reports?.length){const box=section();box.append(h('h2','还没有战报'),p('完成一次训练后，这里会生成结构化战报。','subtle'));app.append(box);return;}const list=el('ul','','list');data.reports.slice().reverse().forEach(report=>{const li=el('li');const info=div();info.append(el('div',new Date(report.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),'item-title'),el('div',`${modeLabel(report.mode)} · ${report.total_rated_attempts||0} 次评级作答 · ${report.unrated_attempts||0} 条未评级 · ${report.sync_status==='NOT_SUBMITTED'?'本地已保存':'已导出'}`,'item-sub'));const side=div('head-actions');side.append(btn('打开',()=>{lastSessionSummary=report;setPage('summary');},'btn ghost'),btn('JSON',()=>exportReportJSON(report),'btn ghost'));li.append(info,side);list.append(li);});const box=section();box.append(list,lines(btn('导出最新 Markdown',()=>exportReportMarkdown(data.reports.at(-1)),'btn primary'),btn('导出最新 JSON',()=>exportReportJSON(data.reports.at(-1)),'btn'),btn('导出完整中央交接包',()=>exportCentralHandover(false),'btn secondary'),btn('交接包（含录音）',()=>exportCentralHandover(true),'btn ghost'),btn('生成下次学习依据',copyCentralFeedback,'btn secondary'),btn('导出反馈 JSON',exportCentralFeedback,'btn ghost')));if(data.dailyJourney?.finishedAt)box.append(btn('重新导出修复后的 Battle Report（保留原报告）',rebuildJourneyReport,'btn secondary'));app.append(box);}
 let importRaw='',importFilename='';
 function preserveSourcePack(raw,parsed,filename){
   if(!isSupportedSourcePackSchema(parsed?.schema_version)||!String(parsed?.pack_id||'').trim())return {unavailableReason:'原始 JSON 不是带 pack_id 的 schema_version 2.0 学习包。'};
@@ -6223,6 +6225,21 @@ function renderReadingVocabulary(){
   const allWords=collectSavedReadingWords(data.items,data.readingMarks,data.readings);
   app.append(el('div','生词本 · VOCABULARY','eyebrow'),h('h1','阅读时保存的生词'),p('阅读时保存的生词与原句。','lead'));
   app.append(lines(btn('返回阅读',()=>setPage('reading'),'btn secondary'),btn('打开统一资料库',()=>setPage('library'),'btn ghost')));
+  try {
+    const _rvBar = createReadingVocabQuickBar(allWords, {
+      onSendToStreamA: rows => {
+        let added = 0;
+        for (const w of rows) {
+          const term = String(w.word || w.target || '').trim();
+          if (!term) continue;
+          const res = toggleStreamAQueueItem(data, { id: `rv:${term.toLowerCase()}`, term, kind: 'word', note: String(w.originalSentence || '').slice(0, 60), source: 'reading_vocab' });
+          if (res?.added) added++;
+        }
+        if (save()) { notify(added ? `已将 ${added} 个阅读生词送入今晚 Stream A 队列。` : '所选生词均已在今晚 Stream A 队列中。'); render(); }
+      }
+    });
+    if (_rvBar) app.append(_rvBar);
+  } catch {}
   const panel=section('panel');
   const counter=p('','subtle');
   const controls=div('row wrap');
