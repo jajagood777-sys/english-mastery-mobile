@@ -1,5 +1,5 @@
 /**
- * YanDao v20.8.21 — P1 Batch 5 Pure-Additive Root ES Module
+ * YanDao v20.8.22 — P1 Batch 5 Pure-Additive Root ES Module
  * Covers:
  *   #029 Vocabulary First-Try Consecutive Streak Pill (>=3 consecutive first-try hits)
  *   #063 Writing Word-Goal Progress Bar (80-100 words) + Casual Register Guard (Band 7 Academic)

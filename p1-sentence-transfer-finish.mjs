@@ -1,0 +1,59 @@
+/**
+ * YanDao v20.8.22 — P1 Batch 10 Pure-Additive Root ES Module
+ * Covers:
+ *   #038 Practice Session Progress & Remaining Count Strip (sentences / listening / words)
+ *   #065 Complex Imitation Lab Cumulative Mastered Skeleton Badge
+ *   #096 Home Version & Dual-Backup Health Footer (so user can verify live version at a glance)
+ */
+
+export function computePracticeRemaining(session = {}) {
+  const total = Array.isArray(session?.queue) ? session.queue.length : 0;
+  const idx = Math.max(0, Math.min(total, Number(session?.index) || 0));
+  const remaining = Math.max(0, total - idx);
+  const pct = total ? Math.round((idx / total) * 100) : 0;
+  return { done: idx, total, remaining, pct };
+}
+
+export function createPracticeProgressStrip(session = {}) {
+  if (typeof document === 'undefined') return null;
+  const { done, total, remaining, pct } = computePracticeRemaining(session);
+  if (!total) return null;
+  const bar = document.createElement('div');
+  bar.className = 'tiny yd-practice-progress-strip';
+  bar.textContent = `📊 本轮进度：已完成 ${done}/${total} 题（${pct}%）· 剩余 ${remaining} 题`;
+  return bar;
+}
+
+export function computeComplexLabMastery(progress = null) {
+  const doneIds = Array.isArray(progress?.doneIds) ? progress.doneIds.filter(Boolean) : [];
+  const entries = Array.isArray(progress?.entries) ? progress.entries.filter(Boolean) : [];
+  return {
+    masteredCount: new Set(doneIds).size,
+    entriesCount: entries.length
+  };
+}
+
+export function createComplexLabMasteryBadge(progress = null) {
+  if (typeof document === 'undefined') return null;
+  const { masteredCount, entriesCount } = computeComplexLabMastery(progress);
+  if (!masteredCount && !entriesCount) return null;
+  const span = document.createElement('span');
+  span.className = 'badge yd-complex-mastery-badge';
+  span.textContent = `累计骨架 ${masteredCount} · 自造 ${entriesCount} 句`;
+  return span;
+}
+
+export function buildHomeHealthFooterText({ appVersion = '', itemCount = 0, streamACount = 0 } = {}) {
+  const ver = String(appVersion || '').trim() || 'v20.8.22';
+  const items = Math.max(0, Number(itemCount) || 0);
+  const sa = Math.max(0, Number(streamACount) || 0);
+  return `言道修炼殿 v${ver.replace(/^v/i, '')} · 本机双保险已启用 · 词句库 ${items} 张${sa ? ` · Stream A ${sa} 项` : ''}`;
+}
+
+export function createHomeHealthFooter({ appVersion = '', itemCount = 0, streamACount = 0 } = {}) {
+  if (typeof document === 'undefined') return null;
+  const box = document.createElement('div');
+  box.className = 'tiny subtle yd-home-health-footer';
+  box.textContent = buildHomeHealthFooterText({ appVersion, itemCount, streamACount });
+  return box;
+}
