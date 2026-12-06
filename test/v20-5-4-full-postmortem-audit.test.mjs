@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v20.8.18 Audit: mergeBackupState preserves fsrsState, masteredVocabWords, and companionState recordings/progress', () => {
+test('v20.8.19 Audit: mergeBackupState preserves fsrsState, masteredVocabWords, and companionState recordings/progress', () => {
   const current = {
     items: [],
     fsrsState: { dispatch: { S: 5.0, D: 4.5, reps: 2 } },
@@ -36,13 +36,13 @@ test('v20.8.18 Audit: mergeBackupState preserves fsrsState, masteredVocabWords, 
   assert.deepEqual(merged.companionState.progress['phonics-d01'].recordingIds.sort(), ['rec-cur', 'rec-old']);
 });
 
-test('v20.8.18 Audit: No hollow toggles — backlogRetentionMode writes desiredRetention and complexInterleaveMode builds interleaved pool', () => {
+test('v20.8.19 Audit: No hollow toggles — backlogRetentionMode writes desiredRetention and complexInterleaveMode builds interleaved pool', () => {
   assert.match(appJs, /data\.settings\.desiredRetention = ret85 \? 0\.90 : 0\.85;/);
   assert.match(appJs, /const buildInterleavedComplexDrills = \(\) => \{/);
   assert.match(appJs, /const activeDrillPool = complexInterleaveMode \? buildInterleavedComplexDrills\(\)/);
 });
 
-test('v20.8.18 Audit: Every .mjs module imported by app.js is precached in sw.js ASSETS', () => {
+test('v20.8.19 Audit: Every .mjs module imported by app.js is precached in sw.js ASSETS', () => {
   const imports = [...new Set([...appJs.matchAll(/from\s+['"]\.\/([^'"]+\.mjs)['"]/g)].map(m => m[1]))];
   assert.ok(imports.length >= 25);
   for (const mod of imports) {
@@ -50,7 +50,7 @@ test('v20.8.18 Audit: Every .mjs module imported by app.js is precached in sw.js
   }
 });
 
-test('v20.8.18 Hotfix: Pre-sentences Phonics bridge button sets declared companionLabMode (zero companionMainTab)', () => {
+test('v20.8.19 Hotfix: Pre-sentences Phonics bridge button sets declared companionLabMode (zero companionMainTab)', () => {
   assert.doesNotMatch(appJs, /companionMainTab/);
   assert.match(appJs, /companionLabMode='review';companionReviewTab='hvpt';setPage\('companion'\);/);
 });

@@ -1,4 +1,4 @@
-// v20.8.18: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.19: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -9,6 +9,7 @@ import {createReadingTargetPillStrip,createRadioSleepAndYouglishBar,mountComplex
 import {createQuietConsolidationBanner,createStreamAQueueDrawerCard,createWeeklyHealthKpiCard,pickBusyDayMvdQueue} from './p1-listening-progress-ergo.mjs';
 import {attachWritingGoalAndRegisterBar,createVocabStreakPill,createDualChannelReadinessCard} from './p1-writing-reading-polish.mjs';
 import {createReadingEstimateBadge,createSpellingMissesPill,createHandoverContentsPreview} from './p1-reading-transfer-ux.mjs';
+import {createVocabEtaPill,createSpeechPaceBadge,createSessionHighlightStrip} from './p1-vocab-speech-finish.mjs';
 import {
   computeQuestionContentHash,
   snapshotQuestionVersion,
@@ -5109,6 +5110,7 @@ function renderSummary(){const x=reportFor();if(!x){setPage('home');return;}app.
 const cue=buildEndOfDayContinuationCue(data);
 const cueCard=div('continuation-cue-card');
 cueCard.append(el('span',`🌱 明天从这接上：${cue.headline}`,'tiny'),btn(`▶ ${cue.actionLabel}`,()=>{if(cue.actionType==='radio_mark'&&cue.payload){radioOpen=true;if(cue.payload.channel)radioChannel=cue.payload.channel;refreshRadioTracks();const idx=Math.max(0,radioEpisodes.findIndex(e=>e.id===cue.payload.episodeId));playRadioPodcastAt(idx,{startAtSec:cue.payload.resumeAtSec});}else if(cue.actionType==='radio_moment'&&cue.payload){radioOpen=true;if(cue.payload.channel)radioChannel=cue.payload.channel;refreshRadioTracks();const idx=Math.max(0,radioEpisodes.findIndex(e=>e.id===cue.payload.episodeId));playRadioPodcastAt(idx,{startAtSec:cue.payload.resumeAtSec});}else{setPage('home');}},'btn primary small-btn'));
+try{const _hl=createSessionHighlightStrip(x,getStreamAQueue(data).length);if(_hl)app.append(_hl);}catch{}
 app.append(cueCard);const exitTicketCard=renderClosingExitTicketCard();if(exitTicketCard)app.append(exitTicketCard);
 const weekPairs=buildWeeklyThreePairHighlights(data);
 if(weekPairs.length){const wpBox=section('panel soft');wpBox.append(el('div','本周三组真实对照 · EVIDENCE PAIRS','eyebrow'));weekPairs.forEach(pair=>wpBox.append(p(`• ${pair.label}：${pair.detail}`,'tiny')));app.append(wpBox);}const row=div('grid-3 report-summary');const vocabDone=x.vocabulary_practice_evidence?.summary?.answered||0;row.append(statistic('实际训练',fmtTime(x.active_seconds*1000)),statistic(vocabDone?'触控词汇识别':'单词完成',vocabDone||(x.mode_breakdown?.words||0)),statistic('句听与输出词数',x.discourse_summary?.totalOutputWords?`${x.discourse_summary.totalOutputWords} 词`:((x.mode_breakdown?.sentences||0)+(x.mode_breakdown?.listening||0))));app.append(row);
@@ -5481,6 +5483,7 @@ function renderVocabularyStage(){
     div('row wrap')
   );
   try { const _stPill = createVocabStreakPill(j.vocabularyAttempts || []); if (_stPill) topBar.lastChild.append(_stPill); } catch {}
+  try { const _etaPill = createVocabEtaPill(j.vocabularyIndex || 0, tasks.length); if (_etaPill) topBar.lastChild.append(_etaPill); } catch {}
   topBar.lastChild.append(
     h('h1',`触控词汇 ${j.vocabularyIndex+1} / ${tasks.length}`),
     task.batchGroup?el('span',`🏷️ ${task.batchGroup}`,'chip'):el('span',''),
@@ -6888,6 +6891,7 @@ function renderSpeechChamber(){
  if(pool.length>1){const select=el('select','','select');for(const item of pool){const opt=el('option',item.title);opt.value=item.id;select.append(opt);}select.value=speech.id;
  select.addEventListener('change',()=>{pauseJourneySpeech();selectedSpeechId=select.value;render();});box.append(field('选择演讲',select));}
  box.append(h('h2',speech.title),p(`来源：${speech.authorOrSpeaker||speech.sourceType||'用户稿件'} · ${speech.sourceId}`,'tiny'));
+ try{const _pace=createSpeechPaceBadge(speech.scriptEn);if(_pace)box.append(_pace);}catch{}
  if(speechTimerMode==='432' || speech432Expanded){
    const timerCard = div('speech-432-card');
    timerCard.id = 'yd-speech-432-card';
