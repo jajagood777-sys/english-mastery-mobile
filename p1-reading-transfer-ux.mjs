@@ -1,5 +1,5 @@
 /**
- * YanDao v20.8.20 — P1 Batch 6 Pure-Additive Root ES Module
+ * YanDao v20.8.21 — P1 Batch 6 Pure-Additive Root ES Module
  * Covers:
  *   #034 Reading Time Estimate Badge (word count & estimated minutes at 180 WPM)
  *   #049 Spelling Forge First-Try Misses Pill (highlights words needing handwriting review)
