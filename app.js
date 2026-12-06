@@ -1,4 +1,4 @@
-// v20.8.19: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.20: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -10,6 +10,7 @@ import {createQuietConsolidationBanner,createStreamAQueueDrawerCard,createWeekly
 import {attachWritingGoalAndRegisterBar,createVocabStreakPill,createDualChannelReadinessCard} from './p1-writing-reading-polish.mjs';
 import {createReadingEstimateBadge,createSpellingMissesPill,createHandoverContentsPreview} from './p1-reading-transfer-ux.mjs';
 import {createVocabEtaPill,createSpeechPaceBadge,createSessionHighlightStrip} from './p1-vocab-speech-finish.mjs';
+import {createRadioSlowDrillToggle,createCompanionProgressBar,createLibraryPackStatusCard} from './p1-immersion-companion-polish.mjs';
 import {
   computeQuestionContentHash,
   snapshotQuestionVersion,
@@ -2058,6 +2059,17 @@ function renderPocketRadioDrawer() {
     btn("➕ 导入音频", () => triggerOfflineRadioZipPicker(), "btn secondary small-btn")
   );
   panel.append(commuteBar);
+  try {
+    const _slowBtn = createRadioSlowDrillToggle(radioRate, {
+      onToggle: next => {
+        radioRate = next;
+        try { if (geminiAudioEl) geminiAudioEl.playbackRate = next; } catch {}
+        notify(next < 0.95 ? '🐢 已切换 0.85x 慢速精听' : '⚡ 已恢复 1.0x 正常语速');
+        render();
+      }
+    });
+    if (_slowBtn) panel.append(_slowBtn);
+  } catch {}
   try {
     const lastStudyMs = Math.max(Number(data?.dailyJourney?.vocabularyLastTick || 0), Number(data?.dailyJourney?.readingLastTick || 0), Number(data?.dailyJourney?.transferLastTick || 0));
     const qcBanner = createQuietConsolidationBanner(lastStudyMs, { dismissed: quietConsolidationDismissed, onDismiss: () => { quietConsolidationDismissed = true; } });
@@ -5182,6 +5194,7 @@ function showCardDialog(item){document.getElementById('card-dialog')?.remove();c
 function showEditDialog(item){document.getElementById('edit-dialog')?.remove();const backdrop=div('switch-backdrop');backdrop.id='edit-dialog';const card=section('switch-dialog card-dialog');const target=textInput(item.kind==='word'?item.target:item.text,'英文目标内容');const example=textarea(item.kind==='word'?item.example:item.context||item.text,'English example or original sentence');const meaning=textInput(item.meaningZh||'','可选中文释义');const tags=textInput((item.tags||[]).join('、'),'标签，用顿号分隔');card.append(el('div','编辑学习卡片','eyebrow'),p('修改资料不会清除历史 K/V/N、作答或复习日期。','subtle'),field(item.kind==='word'?'目标词或词块':'原句',target),field('英文例句或上下文',example),field('中文释义（可选）',meaning),field('标签（可选）',tags),lines(btn('保存修改',()=>{const nextTarget=target.value.trim(),nextExample=example.value.trim();if(!nextTarget||!nextExample){notify('英文目标和例句不能为空。');return;}if(item.kind==='word'){item.target=nextTarget;item.example=nextExample;}else{item.text=nextTarget;item.context=nextExample;}item.meaningZh=meaning.value.trim();item.tags=tags.value.split(/[、,;|]/).map(x=>x.trim()).filter(Boolean);if(!save())return;backdrop.remove();notify('卡片资料已更新，历史记录保留。');render();},'btn primary'),btn('取消',()=>backdrop.remove(),'btn ghost')));backdrop.append(card);document.body.append(backdrop);}
 function chooseImport(raw,filename){importRaw=raw;importFilename=filename;draft=null;try{if(filename.toLowerCase().endsWith('.json')){const parsed=JSON.parse(raw);if(isFullBackup(parsed))throw Error('这是完整数据备份，请从“设置 → 恢复 JSON 备份”导入；学习包入口只接受 daily learning pack。');if(parsed.schema_version==='yandao_unified_dual_channel_v1.0'&&Array.isArray(parsed.active_web_bridge_items)){const res=importDualChannelBridgePayload(data,parsed);if(save())notify(`已导入纸网双端桥接包：共 ${res.total} 条（新增 ${res.added} / 更新 ${res.updated}），纸端复习绝不隐藏网站内容。`);render();return;}if(!Array.isArray(parsed.items)&&Array.isArray(parsed.weaknesses)){draft={items:[],readings:[],weaknesses:parsed.weaknesses,transferTasks:Array.isArray(parsed.transfer_tasks)?parsed.transfer_tasks:[],errors:[],sourceType:'weakness'};}else{draft=recordsFromLearningPack(parsed,{source:'中央仙窍英语资料库'});draft.sourcePack=preserveSourcePack(raw,parsed,filename);if(draft.sourcePack.unavailableReason)draft.sourcePackUnavailableReason=draft.sourcePack.unavailableReason;}}else draft=filename.toLowerCase().endsWith('.csv')?recordsFromCSV(raw,{includeExamples:true,source:filename}):sentencesFromText(raw,{source:filename});if(!draft.items.length&&!(draft.readings||[]).length&&!(draft.weaknesses||[]).length&&!draft.storyPractice&&!(draft.speeches||[]).length&&!(draft.vocabularyPractice||[]).length)throw Error('学习包没有可识别的英语材料。');if(!filename.toLowerCase().endsWith('.csv')&&!filename.toLowerCase().endsWith('.json'))draft.reading={id:`reading:${Date.now()}`,title:filename,source:filename,text:raw,createdAt:new Date().toISOString()};notify(`预览已准备：${draft.items.length} 张卡片${draft.storyPractice?'，含纸上故事练习':''}${draft.weaknesses?.length?`，${draft.weaknesses.length} 个弱项`:''}。`);}catch(e){draft={error:e.message};notify(`导入预览失败：${e.message}`);}render();}
 function renderLibrary(){app.append(el('div','资料库 · LIBRARY','eyebrow'),h('h1','资料库'),p('支持每日学习包 ZIP / JSON、CSV 与文本导入。','lead'));
+try{const _libCard=createLibraryPackStatusCard(data);if(_libCard)app.append(_libCard);}catch{}
 const panel=section();panel.append(h('h2','导入学习材料'),p('导入每日学习包后自动分配全部模块。','subtle'));
 panel.append(lines(btn('打开英语阅读室',()=>setPage('reading'),'btn secondary')));panel.append(field('导入每日学习包 ZIP（JSON + speech-manifest.json + MP3）',inputStudyZip()),field('从 iPhone“文件”App 选择资料',inputFile('.json,.csv,.txt,.md,application/json,text/csv,text/plain',chooseImport)));
 const text=textarea('',`Paste English sentences or a short story here…`);text.rows=5;panel.append(field('或粘贴英文材料',text),lines(btn('预览粘贴内容',()=>chooseImport(text.value,'Pasted English text'),'btn secondary')));
@@ -8552,6 +8565,7 @@ function renderCompanionLab() {
   top.append(headRow, h('h1', active.title || '自适应伴学台'));
   if (active.paperRef) top.append(el('div', `📄 ${active.paperRef}`, 'companion-paper-ref'));
   if (active.subtitle) top.append(p(active.subtitle, 'tiny subtle'));
+  try { const _cProg = createCompanionProgressBar(prog?.doneIds || [], blocks.length); if (_cProg) top.append(_cProg); } catch {}
 
   const switcher = div('companion-switcher');
   for (const mod of modules) {
