@@ -47,7 +47,7 @@ test('#062 composeThreeStepSentence builds clean punctuated complex sentences', 
   assert.equal(composeThreeStepSentence('Because', '', ''), '');
 });
 
-test('v20.8.26 static wiring preserves release-safety line 2, sw precache, and all P1 Batch 3 hooks', () => {
+test('v20.8.29 static wiring preserves release-safety line 2, sw precache, and all P1 Batch 3 hooks', () => {
   const appJs = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(appJs.split('\n')[1], /release-safety\.mjs/);
   assert.match(appJs, /p1-reading-radio-complex\.mjs/);
@@ -56,6 +56,6 @@ test('v20.8.26 static wiring preserves release-safety line 2, sw precache, and a
   assert.match(appJs, /mountComplexSkeletonHelper/);
 
   const swJs = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(swJs, /english-cultivation-static-v20\.8\.26/);
+  assert.match(swJs, /english-cultivation-static-v20\.8\.29/);
   assert.match(swJs, /p1-reading-radio-complex\.mjs/);
 });

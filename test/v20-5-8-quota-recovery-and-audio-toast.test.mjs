@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 
-test('v20.8.26 P0: compactStateForStorage shrinks bloated packHistory & reports while preserving dailyPack, fsrsState, companionState & dailyJourney', () => {
+test('v20.8.29 P0: compactStateForStorage shrinks bloated packHistory & reports while preserving dailyPack, fsrsState, companionState & dailyJourney', () => {
   const bigVocab = Array.from({ length: 236 }, (_, i) => ({
     id: `vp-${i}`, target: `word_${i}`, prompt: 'A very long contextual cloze prompt with clues and options '.repeat(5),
     options: [{ id: 'a', text: 'x', gloss: 'definition' }, { id: 'b', text: 'y', gloss: 'definition' }]
@@ -47,7 +47,7 @@ test('v20.8.26 P0: compactStateForStorage shrinks bloated packHistory & reports 
   assert.deepEqual(compacted.dailyJourney, state.dailyJourney);
 });
 
-test('v20.8.26 P0: app.js wires automatic QuotaExceededError compaction in save(), counts skipped clips as ready in toast, and styles.css fixes multi-line notice radius', () => {
+test('v20.8.29 P0: app.js wires automatic QuotaExceededError compaction in save(), counts skipped clips as ready in toast, and styles.css fixes multi-line notice radius', () => {
   assert.match(appJs, /compactStateForStorage\(\{\.\.\.data,version:VERSION\},\{aggressive:false\}\)/);
   assert.match(appJs, /自然语音 \$\{\(audioSummary\.imported\|\|0\)\+\(audioSummary\.skipped\|\|0\)\}/);
   assert.match(stylesCss, /\.notice\s*\{[\s\S]*?border-radius:\s*18px;/);
