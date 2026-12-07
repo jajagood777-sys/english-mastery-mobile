@@ -12,28 +12,28 @@ const root = process.cwd();
 const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v20.8.24 #038: computePracticeRemaining calculates done, remaining, and pct', () => {
+test('v20.8.26 #038: computePracticeRemaining calculates done, remaining, and pct', () => {
   const r = computePracticeRemaining({ queue: [1, 2, 3, 4, 5], index: 2 });
   assert.equal(r.done, 2);
   assert.equal(r.remaining, 3);
   assert.equal(r.pct, 40);
 });
 
-test('v20.8.24 #065: computeComplexLabMastery counts unique doneIds and swap entries', () => {
+test('v20.8.26 #065: computeComplexLabMastery counts unique doneIds and swap entries', () => {
   const m = computeComplexLabMastery({ doneIds: ['a', 'b', 'a'], entries: [{ id: 'e1' }, { id: 'e2' }] });
   assert.equal(m.masteredCount, 2);
   assert.equal(m.entriesCount, 2);
 });
 
-test('v20.8.24 #096: buildHomeHealthFooterText formats live version and counts', () => {
-  const t = buildHomeHealthFooterText({ appVersion: '20.8.24', itemCount: 120, streamACount: 3 });
-  assert.match(t, /v20\.8\.24/);
+test('v20.8.26 #096: buildHomeHealthFooterText formats live version and counts', () => {
+  const t = buildHomeHealthFooterText({ appVersion: '20.8.26', itemCount: 120, streamACount: 3 });
+  assert.match(t, /v20\.8\.26/);
   assert.match(t, /120 张/);
   assert.match(t, /Stream A 3 项/);
 });
 
-test('v20.8.24 static wiring preserves sw precache and all Batch 10 hooks', () => {
-  assert.match(swSrc, /english-cultivation-static-v20\.8\.24/);
+test('v20.8.26 static wiring preserves sw precache and all Batch 10 hooks', () => {
+  assert.match(swSrc, /english-cultivation-static-v20\.8\.26/);
   assert.match(swSrc, /\.\/p1-sentence-transfer-finish\.mjs/);
   assert.match(appSrc, /createPracticeProgressStrip/);
   assert.match(appSrc, /createComplexLabMasteryBadge/);

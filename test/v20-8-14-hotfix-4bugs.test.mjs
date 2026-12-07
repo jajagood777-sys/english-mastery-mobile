@@ -10,14 +10,14 @@ const root = process.cwd();
 const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const cssSrc = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 
-test('v20.8.24 Bug 1: app.js imports buildThreeAnchorSpeakingCue so Transfer stage never crashes', () => {
+test('v20.8.26 Bug 1: app.js imports buildThreeAnchorSpeakingCue so Transfer stage never crashes', () => {
   assert.match(appSrc, /import\s+\{[^}]*\bbuildThreeAnchorSpeakingCue\b[^}]*\}\s+from\s+['"]\.\/sla-enhancers\.mjs['"]/);
   const cue = buildThreeAnchorSpeakingCue({ prompt: 'Describe an important habit you developed', targetExpression: 'stick to a routine' });
   assert.ok(cue && Array.isArray(cue.anchors) && cue.anchors.length >= 1);
   assert.match(appSrc, /function recoverCurrentJourney\(\)/);
 });
 
-test('v20.8.24 Bug 2: journey flow ribbon scrolls horizontally without calling act.scrollIntoView (prevents iOS scroll-to-top yank)', () => {
+test('v20.8.26 Bug 2: journey flow ribbon scrolls horizontally without calling act.scrollIntoView (prevents iOS scroll-to-top yank)', () => {
   const start = appSrc.indexOf('function renderJourneyFlowRibbon(');
   const end = appSrc.indexOf('function renderDiscourseDiagnosticCard(', start);
   assert.ok(start >= 0 && end > start);
@@ -26,13 +26,13 @@ test('v20.8.24 Bug 2: journey flow ribbon scrolls horizontally without calling a
   assert.match(snippet, /pills\.scrollTo\(\{\s*left:\s*targetLeft/);
 });
 
-test('v20.8.24 Bug 3: streamAQueue survives validateBackup, mergeBackupState, compactStateForStorage, and enters handover ZIP', () => {
+test('v20.8.26 Bug 3: streamAQueue survives validateBackup, mergeBackupState, compactStateForStorage, and enters handover ZIP', () => {
   const sampleQueue = [
     { id: 'sa:1', term: 'pervade', reason: 'web_struggled', addedAt: '2026-12-05T14:00:00.000Z' },
     { id: 'sa:2', term: 'mitigate', reason: 'web_struggled', addedAt: '2026-12-05T14:01:00.000Z' }
   ];
   const baseState = {
-    version: '20.8.24',
+    version: '20.8.26',
     items: [],
     attempts: [],
     sessions: [],
@@ -75,7 +75,7 @@ test('v20.8.24 Bug 3: streamAQueue survives validateBackup, mergeBackupState, co
   assert.equal(fbJson.stream_a_queue.length, 2);
 });
 
-test('v20.8.24 Bug 4: Zen Focus Mode has real CSS rules and user toast feedback', () => {
+test('v20.8.26 Bug 4: Zen Focus Mode has real CSS rules and user toast feedback', () => {
   assert.match(cssSrc, /html\.zen-focus-mode\s+\.site-header/);
   assert.match(cssSrc, /html\.zen-focus-mode\s+\.mobile-nav/);
   assert.match(cssSrc, /html\.zen-focus-mode\s+\.journey-flow-pills/);

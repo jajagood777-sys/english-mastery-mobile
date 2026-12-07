@@ -13,14 +13,14 @@ const root = process.cwd();
 const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v20.8.24 #052: quiet consolidation window calculates remaining ms inside 6-minute buffer', () => {
+test('v20.8.26 #052: quiet consolidation window calculates remaining ms inside 6-minute buffer', () => {
   const now = 1_700_000_000_000;
   assert.equal(getQuietConsolidationRemainingMs(now - 60_000, now), QUIET_CONSOLIDATION_WINDOW_MS - 60_000);
   assert.equal(getQuietConsolidationRemainingMs(now - 7 * 60_000, now), 0);
   assert.equal(getQuietConsolidationRemainingMs(0, now), 0);
 });
 
-test('v20.8.24 #074: computeWeeklyHealthKpis computes accurate 7-day metrics from real state', () => {
+test('v20.8.26 #074: computeWeeklyHealthKpis computes accurate 7-day metrics from real state', () => {
   const now = new Date('2026-12-06T02:00:00Z');
   const state = {
     sessions: [
@@ -51,7 +51,7 @@ test('v20.8.24 #074: computeWeeklyHealthKpis computes accurate 7-day metrics fro
   assert.equal(k.dueCount, 1);
 });
 
-test('v20.8.24 #075: pickBusyDayMvdQueue prioritizes due N/V items and caps to 5', () => {
+test('v20.8.26 #075: pickBusyDayMvdQueue prioritizes due N/V items and caps to 5', () => {
   const now = new Date('2026-12-06T02:00:00Z');
   const items = [
     { id: '1', status: 'K', dueAt: '2026-12-05T00:00:00Z' },
@@ -67,8 +67,8 @@ test('v20.8.24 #075: pickBusyDayMvdQueue prioritizes due N/V items and caps to 5
   assert.equal(picked[1].id, '2');
 });
 
-test('v20.8.24 static wiring preserves sw precache and all 4 P1 Batch 4 hooks', () => {
-  assert.match(swSrc, /english-cultivation-static-v20\.8\.24/);
+test('v20.8.26 static wiring preserves sw precache and all 4 P1 Batch 4 hooks', () => {
+  assert.match(swSrc, /english-cultivation-static-v20\.8\.26/);
   assert.match(swSrc, /\.\/p1-listening-progress-ergo\.mjs/);
   assert.match(appSrc, /createStreamAQueueDrawerCard/);
   assert.match(appSrc, /createQuietConsolidationBanner/);
