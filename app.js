@@ -1,4 +1,4 @@
-// v20.8.29: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.30: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -13,6 +13,9 @@ import {createVocabEtaPill,createSpeechPaceBadge,createSessionHighlightStrip} fr
 import {createRadioSlowDrillToggle,createCompanionProgressBar,createLibraryPackStatusCard} from './p1-immersion-companion-polish.mjs';
 import {isWordMuted,muteWordForDays,unmuteWord,listActiveMutedWords,createReviewScheduleStrip} from './p1-review-schedule-mute.mjs';
 import {shouldWatchdogYieldToActivePlayback,computeSafeWatchdogMs,syncNativeLoopAndAudioSession,createMp3UploadBanner,createCleanMoreDrawer} from './p1-radio-lockscreen-cleanui.mjs';
+import {createSilentHoldController,syncMusicAppMediaSession,createMusicAppNowPlayingHero,createMusicAppTransportBar} from './p1-music-player-engine.mjs';
+const radioSilentHold = createSilentHoldController({ hardPauseTimeoutMs: 300000 });
+let radioMusicViewMode = 'cover';
 import {buildAllStoriesPlaylist,createAllStoriesPlayButton} from './p1-all-stories-player.mjs';
 import {enhanceButtonA11y,wrapAsyncClickGuard} from './p1-button-design-system.mjs';
 import {isDormantWakeupTask,isDialogueDiscoveryTask,createWakeupDialogueDiscoveryCard} from './p1-wakeup-dialogue-stage.mjs';
@@ -641,7 +644,13 @@ function pausePocketRadio() {
       saveAudioBookmark(curEp.id, radioAudioEl.currentTime, radioAudioEl.duration);
     }
     radioPaused = true;
-    try { radioAudioEl.pause(); } catch {}
+    radioSilentHold.enterSilentHold(radioAudioEl, {
+      trackUrl: radioAudioEl.src,
+      resumeSec: Number(radioAudioEl.currentTime) || 0,
+      rate: radioRate,
+      singleLoop: Boolean(radioPlaybackMode === "single_loop" || radioSingleLoop),
+      onHardPause: () => { if (radioPaused) render(); }
+    });
     if (radioPlaying && radioPlayStartAt) {
       radioSessionLog.activeMs += Math.max(0, Date.now() - radioPlayStartAt);
       radioPlayStartAt = 0;
@@ -653,6 +662,17 @@ function pausePocketRadio() {
 }
 
 function resumePocketRadio() {
+  if (radioPlayMode === "podcast" && radioPaused && radioAudioEl && radioSilentHold.isHolding()) {
+    radioPaused = false;
+    radioAudioUnlocked = true;
+    const restored = radioSilentHold.exitSilentHoldAndResume(radioAudioEl);
+    if (restored?.restored) {
+      if (!radioPlayStartAt) radioPlayStartAt = Date.now();
+      radioAudioStatus = "🔒 锁屏防断连已恢复 · 正在播放";
+      render();
+      return;
+    }
+  }
   if (radioPlayMode === "podcast" && radioPaused && radioAudioEl && radioAudioEl.src && !radioAudioEl.ended) {
     radioPaused = false;
     radioAudioUnlocked = true;
@@ -774,6 +794,7 @@ function buildAudioScrubberBar(kind, audioEl, statusText = '') {
 }
 
 function stopPocketRadio(keepOpen = true) {
+  try { radioSilentHold.releaseHold(); } catch {}
   radioUnclearReplayQueue = [];
   radioUnclearReplayCursor = -1;
   radioInterruptedAtSec = null;
@@ -1979,6 +2000,18 @@ function playUrlOnRadioAudio(url, rate, watchdogMs, myPlayToken, revokeAfter = f
     let startedNotified = false;
     const markStarted = () => {
       syncNativeLoopAndAudioSession(audio, { singleLoop: Boolean(radioPlaybackMode === "single_loop" || radioSingleLoop), playbackState: "playing" });
+      try {
+        const curEpMeta = radioEpisodes[radioEpisodeIndex] || radioTracks[radioIndex];
+        syncMusicAppMediaSession({
+          title: curEpMeta?.title || "言道随身听",
+          artist: `言道随身听 · ${radioActiveSourceLabel || "离线原声"}`,
+          album: data.dailyPack?.title || "言道随身听",
+          duration: Number(audio.duration) || 0,
+          position: Number(audio.currentTime) || 0,
+          playbackRate: Number(audio.playbackRate) || 1,
+          isPlaying: true
+        });
+      } catch {}
       if (startedNotified || settled || radioPlaying !== myPlayToken) return;
       startedNotified = true;
       if (typeof onActualPlay === "function") onActualPlay();
@@ -1998,7 +2031,12 @@ function playUrlOnRadioAudio(url, rate, watchdogMs, myPlayToken, revokeAfter = f
       }
     };
     audio.onplaying = markStarted;
-    audio.onended = () => finish({ ok: true, reason: "ended" });
+    audio.onended = () => {
+      if (!useNativeLoop && radioPlaying === myPlayToken) {
+        try { radioSilentHold.holdDuringTrackSwitch(audio); } catch {}
+      }
+      finish({ ok: true, reason: "ended" });
+    };
     audio.onerror = () => finish({ ok: false, reason: "decode_error" });
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.then === "function") {
@@ -2187,7 +2225,7 @@ function renderPocketRadioDrawer() {
   const track = radioTracks[radioIndex] || null;
   const speedPreset = RADIO_SPEED_PRESETS.find(p => Math.abs(p.rate - radioRate) < 0.01) || RADIO_SPEED_PRESETS[1];
   const overlay = div("lexicon-drawer-backdrop");
-  const panel = section(`lexicon-drawer-panel pocket-radio-panel${data?.settings?.radioLeftHand ? " is-left-hand" : ""}`);
+  const panel = section(`lexicon-drawer-panel pocket-radio-panel is-music-app${data?.settings?.radioLeftHand ? " is-left-hand" : ""}`);
   const head = div("journey-flow-top");
   head.append(
     el("span", "🎧 随身电台 · POCKET RADIO", "eyebrow"),
@@ -2552,9 +2590,26 @@ function renderPocketRadioDrawer() {
     const covSnap = radioCoverageTracker ? radioCoverageTracker.snapshot(radioAudioEl?.duration || 0) : null;
     const prettyTitle = String(episode.title || "").replace(/_/g, " ").trim();
     const prettyPreview = String(previewText || "").replace(/_/g, " ").trim();
+    const hasSyncedPreview = Array.isArray(radioActiveSegments) && radioActiveSegments.length > 0;
+    const activeChObj = allChannels.find(c => c.id === radioChannel);
+    const musicHero = createMusicAppNowPlayingHero({
+      title: prettyTitle || episode.title,
+      subtitle: radioActiveSourceLabel || (episode.isOriginalAudio ? "本地原声 MP3 · 离线零流量" : `本集约 ${episode.estimatedMinutes || 1} 分钟`),
+      channelLabel: activeChObj ? activeChObj.label : (episode.badge || "🎧 随身听"),
+      indexLabel: `${radioEpisodeIndex + 1} / ${radioEpisodes.length}`,
+      isPlaying: Boolean(radioPlaying && !radioPaused),
+      isSilentHold: Boolean(radioPaused && radioSilentHold.isHolding()),
+      viewMode: radioMusicViewMode,
+      hasLyrics: hasSyncedPreview,
+      onToggleView: (nextView) => {
+        radioMusicViewMode = nextView;
+        if (nextView === "lyrics") radioPlayerTab = "lyrics";
+        render();
+      }
+    });
+    if (musicHero) nowCard.append(musicHero);
+    cachePill.className = "tts-status-pill yd-music-cache-pill";
     nowCard.append(
-      badgeRow,
-      h("h3", prettyTitle || episode.title),
       cachePill,
       p(`本集内容：${prettyPreview}${episode.trackCount > 2 ? ` 等 ${episode.trackCount} 段` : ""}`, "subtle"),
       covSnap && covSnap.actualListeningSec > 0
@@ -2850,7 +2905,7 @@ function renderPocketRadioDrawer() {
     }
 
     // View C: Synced Scrolling Subtitles / Lyrics
-    if (effectiveTab === "lyrics" && hasSyncedSegments) {
+    if (effectiveTab === "lyrics" && hasSyncedSegments && radioMusicViewMode === "lyrics") {
       const hasQa = radioActiveSegments.some(seg => seg.role === "Q" || seg.role === "A");
       const subPanel = div("radio-subtitle-panel");
       const subTools = div("radio-sub-toolbar");
@@ -3098,8 +3153,53 @@ function renderPocketRadioDrawer() {
     }
   }, "btn secondary radio-icon-btn");
   nextBtn.setAttribute("aria-label", isPodcast ? "下一集" : "下一条");
-  controls.append(prevBtn, rewindBtn, playBtn, momentBtn, nextBtn);
-  panel.append(controls);
+  const musicTransport = createMusicAppTransportBar({
+    isPlaying: isActivelyPlaying,
+    isPaused: Boolean(radioPaused),
+    loopMode: radioPlaybackMode,
+    trackCount: isPodcast ? radioEpisodes.length : radioTracks.length,
+    onLoopToggle: () => {
+      const nextMode = nextRadioPlaybackMode(radioPlaybackMode);
+      applyRadioPlaybackMode(nextMode);
+      const meta = RADIO_PLAYBACK_MODES.find(m => m.id === nextMode) || RADIO_PLAYBACK_MODES[0];
+      notify(`播放模式已切换为「${meta.shortLabel}」`);
+      render();
+    },
+    onPrev: () => {
+      if (isPodcast) playRadioPodcastAt(radioEpisodeIndex - 1);
+      else playRadioTrackAt(radioIndex - 1);
+    },
+    onPlayPause: () => {
+      if (isActivelyPlaying) pausePocketRadio();
+      else resumePocketRadio();
+    },
+    onNext: () => {
+      if (isPodcast) {
+        const nextIdx = radioPlaybackMode === "shuffle"
+          ? pickNextRadioIndex({ currentIndex: radioEpisodeIndex, total: radioEpisodes.length, mode: "shuffle" })
+          : radioEpisodeIndex + 1;
+        playRadioPodcastAt(nextIdx);
+      } else {
+        const nextIdx = radioPlaybackMode === "shuffle"
+          ? pickNextRadioIndex({ currentIndex: radioIndex, total: radioTracks.length, mode: "shuffle" })
+          : radioIndex + 1;
+        playRadioTrackAt(nextIdx);
+      }
+    },
+    onOpenPlaylist: () => {
+      radioSubView = radioSubView === "downloaded" ? "player" : "downloaded";
+      render();
+    }
+  });
+  if (musicTransport) {
+    panel.append(musicTransport);
+    const subActions = div("yd-music-sub-actions");
+    subActions.append(rewindBtn, momentBtn);
+    panel.append(subActions);
+  } else {
+    controls.append(prevBtn, rewindBtn, playBtn, momentBtn, nextBtn);
+    panel.append(controls);
+  }
   if (isPodcast && episode) {
     const nextEp = radioEpisodes[(radioEpisodeIndex + 1) % Math.max(1, radioEpisodes.length)];
     const nextText = radioSleepAtEpisodeEnd
