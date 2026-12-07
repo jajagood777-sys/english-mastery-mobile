@@ -6,7 +6,7 @@ import {summarizeRadioExposure} from './radio.mjs';
 export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessionRehearsalQueue, buildInterferenceRadar};
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
-export const APP_VERSION = '20.8.26';
+export const APP_VERSION = '20.8.29';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {

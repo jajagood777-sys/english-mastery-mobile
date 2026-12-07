@@ -1,4 +1,4 @@
-// v20.8.26: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.29: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -14,6 +14,9 @@ import {createRadioSlowDrillToggle,createCompanionProgressBar,createLibraryPackS
 import {isWordMuted,muteWordForDays,unmuteWord,listActiveMutedWords,createReviewScheduleStrip} from './p1-review-schedule-mute.mjs';
 import {shouldWatchdogYieldToActivePlayback,computeSafeWatchdogMs,syncNativeLoopAndAudioSession,createMp3UploadBanner,createCleanMoreDrawer} from './p1-radio-lockscreen-cleanui.mjs';
 import {buildAllStoriesPlaylist,createAllStoriesPlayButton} from './p1-all-stories-player.mjs';
+import {enhanceButtonA11y,wrapAsyncClickGuard} from './p1-button-design-system.mjs';
+import {isDormantWakeupTask,isDialogueDiscoveryTask,createWakeupDialogueDiscoveryCard} from './p1-wakeup-dialogue-stage.mjs';
+import {shouldAutoPauseAtSegmentEnd,appendStatusAnnotatedSubtitle,computeSpellingCharDiff} from './p1-oss-immersion-upgrades.mjs';
 import {createOfflineStatusStrip,createReadingVocabQuickBar,createReportsMilestoneStrip} from './p1-offline-focus-polish.mjs';
 import {createPracticeProgressStrip,createComplexLabMasteryBadge,createHomeHealthFooter} from './p1-sentence-transfer-finish.mjs';
 import {
@@ -533,6 +536,8 @@ let radioSearchQuery = "";
 let radioFilterDownloadedOnly = false;
 let radioSubtitleOffsetSec = 0;
 let radioPauseAfterQ = false;
+let radioAutoPauseEachLine = false;
+let radioPausedLineIndices = new Set();
 let radioHideAnswers = false;
 let radioSentenceLoopIdx = -1;
 let radioActiveSubIdx = -1;
@@ -1467,6 +1472,7 @@ async function playRadioPodcastAt(epIdx, { retryFresh = false, startAtSec = null
   radioSubUserScrolledAt = 0;
   radioPrevTimeForPause = 0;
   radioPausedQIndices.clear();
+      radioPausedLineIndices.clear();
   radioRevealedAnswerIndices.clear();
   radioAbA = null;
   radioAbB = null;
@@ -1719,6 +1725,20 @@ async function playRadioPodcastAt(epIdx, { retryFresh = false, startAtSec = null
           pausePocketRadio();
           radioAudioStatus = "🎤 考官问完啦！先自己答一遍，再点「▶ 继续」听示范";
           notify("🎤 考官问完啦！先自己张嘴回答，准备好点「▶ 继续」听原声示范。");
+          render();
+          return;
+        }
+      }
+      if (!audio.paused && radioAutoPauseEachLine && radioActiveSegments.length) {
+        const linePause = shouldAutoPauseAtSegmentEnd(radioActiveSegments, radioPrevTimeForPause, curT, {
+          enabled: radioAutoPauseEachLine,
+          offsetSec: radioSubtitleOffsetSec,
+          pausedIndices: radioPausedLineIndices
+        });
+        if (linePause.shouldPause) {
+          radioPausedLineIndices.add(linePause.segmentIndex);
+          pausePocketRadio();
+          radioAudioStatus = "⏸ 本句已停顿（跟读/复述后点「▶ 继续」下一句）";
           render();
           return;
         }
@@ -2906,7 +2926,21 @@ function renderPocketRadioDrawer() {
         else if (seg.role === "A") metaRow.append(el("span", seg.speaker || "A · 示范", "radio-sub-role-badge is-a"));
         else if (seg.speaker) metaRow.append(el("span", seg.speaker, "radio-sub-role-badge"));
         metaRow.append(el("span", fmtAudioClock(seg.startSec || 0), "radio-sub-time"));
-        lineBtn.append(metaRow, el("span", isMasked ? "点击揭晓本句示范回答…" : String(seg.text || ""), "radio-sub-text"));
+        const subTextEl = el("span", "", "radio-sub-text");
+        if (isMasked) {
+          subTextEl.textContent = "点击揭晓本句示范回答…";
+        } else {
+          const weakSet = new Set([
+            ...(Array.isArray(data.streamAQueue) ? data.streamAQueue.map(x => String(x?.term || x?.word || "").toLowerCase()) : []),
+            ...(Array.isArray(data.items) ? data.items.filter(x => x && (x.status === "V" || x.status === "N")).map(x => String(x.target || "").toLowerCase()) : [])
+          ].filter(Boolean));
+          const knownSetSub = new Set([
+            ...(Array.isArray(data.masteredVocabWords) ? data.masteredVocabWords.map(w => String(w || "").toLowerCase()) : []),
+            ...(Array.isArray(data.items) ? data.items.filter(x => x && x.status === "K").map(x => String(x.target || "").toLowerCase()) : [])
+          ].filter(Boolean));
+          appendStatusAnnotatedSubtitle(subTextEl, String(seg.text || ""), { weakWords: weakSet, knownWords: knownSetSub });
+        }
+        lineBtn.append(metaRow, subTextEl);
         lineBtn.addEventListener("click", () => {
           if (isMasked) {
             radioRevealedAnswerIndices.add(idx);
@@ -3179,6 +3213,12 @@ function renderPocketRadioDrawer() {
       notify(radioSingleLoop ? "已开启单曲循环。" : "已切换为自动连播。");
       render();
     }, radioSingleLoop ? "btn primary small-btn" : "btn ghost small-btn"),
+    btn(radioAutoPauseEachLine ? "⏸ 句末停顿:开" : "⏸ 句末停顿:关", () => {
+      radioAutoPauseEachLine = !radioAutoPauseEachLine;
+      radioPausedLineIndices.clear();
+      notify(radioAutoPauseEachLine ? "已开启「句末自动停顿」：每句播完自动停下给你跟读/消化。" : "已关闭句末自动停顿。");
+      render();
+    }, radioAutoPauseEachLine ? "btn primary small-btn" : "btn ghost small-btn"),
     btn(radioBlindScript ? "👁️ 显示原文" : "🙈 盲听遮罩", () => {
       radioBlindScript = !radioBlindScript;
       render();
@@ -3801,7 +3841,7 @@ function setTheme(theme){const previous=data.settings.theme;data.settings.theme=
 function node(tag,cls='',text=''){return el(tag,text,cls)}
 function p(text,cls=''){return el('p',text,cls)}
 function h(tag,text,cls=''){return el(tag,text,cls)}
-function btn(label,fn,cls='btn',disabled=false){const b=el('button',label,cls);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;}
+function btn(label,fn,cls='btn',disabled=false){const b=el('button',label,cls);b.type='button';b.disabled=disabled;enhanceButtonA11y(b,label);b.addEventListener('click',wrapAsyncClickGuard(fn));return b;}
 function div(cls=''){return node('div',cls)}
 function section(cls='panel'){const x=div(cls);return x;}
 function lines(...nodes){const x=div('actions');x.append(...nodes);return x;}
@@ -5536,6 +5576,7 @@ function renderVocabularyStage(){
   j.vocabularyIndex=Math.max(0,Number.isInteger(j.vocabularyIndex)?j.vocabularyIndex:0);
   j.vocabularyAttempts=Array.isArray(j.vocabularyAttempts)?j.vocabularyAttempts:[];
   j.vocabularyDelayedQueue=Array.isArray(j.vocabularyDelayedQueue)?j.vocabularyDelayedQueue:[];
+  j.wakeupDiscoveredIds=Array.isArray(j.wakeupDiscoveredIds)?j.wakeupDiscoveredIds:[];
   const allAttempts=[...(data.vocabularyAttempts||[]),...j.vocabularyAttempts];
   const findAttempt=taskId=>j.vocabularyAttempts.find(r=>r.taskId===taskId)||allAttempts.find(r=>r.taskId===taskId&&r.packId===j.packId)||null;
 
@@ -5622,6 +5663,37 @@ function renderVocabularyStage(){
   const prior=findAttempt(task.id);
   const box=section('vocab-touch-stage');
   box.append(renderJourneyFlowRibbon('vocabulary'));
+  if (!activeDelayedItem && !prior && isDialogueDiscoveryTask(task) && !j.wakeupDiscoveredIds.includes(task.id)) {
+    const discCard = createWakeupDialogueDiscoveryCard(task, {
+      onSpeakLine: (txt) => speakEnglish(txt),
+      onCompleteDiscovery: ({ guessed }) => {
+        if (!j.wakeupDiscoveredIds.includes(task.id)) j.wakeupDiscoveredIds.push(task.id);
+        const alreadyQueued = j.vocabularyDelayedQueue.some(q => q && q.task && q.task.id === task.id && !q.done);
+        if (!alreadyQueued) {
+          j.vocabularyDelayedQueue.push({
+            task,
+            showAtIndex: Math.min(tasks.length, j.vocabularyIndex + 4),
+            done: false,
+            fromWakeupDiscovery: true
+          });
+        }
+        j.vocabularyIndex = Math.min(tasks.length, j.vocabularyIndex + 1);
+        if (save()) {
+          notify(guessed ? `✅ 已唤醒「${task.target}」，稍后几题会再考你一次！` : `🔁 已记住「${task.target}」语境线索，稍后会再考检验。`);
+          render();
+        }
+      },
+      onSkipToQuiz: () => {
+        if (!j.wakeupDiscoveredIds.includes(task.id)) j.wakeupDiscoveredIds.push(task.id);
+        if (save()) render();
+      }
+    });
+    if (discCard) {
+      box.append(discCard);
+      app.append(box);
+      return;
+    }
+  }
   const vocabPaperBadge=createPaperExposureBadge(findPaperExposureForItem(data,task));
   if(vocabPaperBadge)box.append(vocabPaperBadge);
   const hideTargetNow=!prior&&shouldHideVocabTargetHeader(task);
@@ -7782,11 +7854,15 @@ function renderReading(){
           playRadioPodcastAt(curIdx >= 0 ? curIdx : 0);
         }
       }) || el('span', ''),
-      btn('打开阅读生词本',()=>setPage('readingVocabulary'),'btn secondary'),
-      btn(readingPureBookMode?'📖 纯净纸书：开':'📖 纯净纸书',()=>{readingPureBookMode=!readingPureBookMode;document.body.classList.toggle('pure-book-mode',readingPureBookMode);notify(readingPureBookMode?'📖 已开启纯净纸书模式（隐藏干扰面板，切换纸质排版）':'📖 已退出纯净纸书模式');render();},readingPureBookMode?'btn primary small-btn':'btn ghost small-btn'),
-      btn(readingSentenceFocusMode?'🎯 逐句聚焦：开':'🎯 逐句聚焦',()=>{readingSentenceFocusMode=!readingSentenceFocusMode;if(readingSentenceFocusMode)readingFocusSentenceIdx=0;document.body.classList.toggle('sentence-focus-mode',readingSentenceFocusMode);notify(readingSentenceFocusMode?'🎯 已开启逐句聚焦（点击任意句子或用上/下一句精读）':'🎯 已关闭逐句聚焦');render();},readingSentenceFocusMode?'btn primary small-btn':'btn ghost small-btn'),
-      btn(readingProsodyMode?'🎵 弱读韵律：开':'🎵 弱读韵律',()=>{readingProsodyMode=!readingProsodyMode;notify(readingProsodyMode?'🎵 已开启弱读韵律（功能词弱读下标 + ‿连读 + /意群停顿）':'🎵 已关闭弱读韵律');render();},readingProsodyMode?'btn primary small-btn':'btn ghost small-btn')
-    )
+      btn('打开阅读生词本',()=>setPage('readingVocabulary'),'btn secondary')
+    ),
+    createCleanMoreDrawer('⚙️ 阅读显示模式（纯净纸书 / 逐句聚焦 / 弱读韵律）', [
+      lines(
+        btn(readingPureBookMode?'📖 纯净纸书：开':'📖 纯净纸书',()=>{readingPureBookMode=!readingPureBookMode;document.body.classList.toggle('pure-book-mode',readingPureBookMode);notify(readingPureBookMode?'📖 已开启纯净纸书模式（隐藏干扰面板，切换纸质排版）':'📖 已退出纯净纸书模式');render();},readingPureBookMode?'btn primary small-btn':'btn ghost small-btn'),
+        btn(readingSentenceFocusMode?'🎯 逐句聚焦：开':'🎯 逐句聚焦',()=>{readingSentenceFocusMode=!readingSentenceFocusMode;if(readingSentenceFocusMode)readingFocusSentenceIdx=0;document.body.classList.toggle('sentence-focus-mode',readingSentenceFocusMode);notify(readingSentenceFocusMode?'🎯 已开启逐句聚焦（点击任意句子或用上/下一句精读）':'🎯 已关闭逐句聚焦');render();},readingSentenceFocusMode?'btn primary small-btn':'btn ghost small-btn'),
+        btn(readingProsodyMode?'🎵 弱读韵律：开':'🎵 弱读韵律',()=>{readingProsodyMode=!readingProsodyMode;notify(readingProsodyMode?'🎵 已开启弱读韵律（功能词弱读下标 + ‿连读 + /意群停顿）':'🎵 已关闭弱读韵律');render();},readingProsodyMode?'btn primary small-btn':'btn ghost small-btn')
+      )
+    ], { open: Boolean(readingPureBookMode || readingSentenceFocusMode || readingProsodyMode) }) || el('span', '')
   );
 const readingJourney=journeyStage()==='reading'?data.dailyJourney:null;
 if(readingJourney){app.append(renderJourneyFlowRibbon('reading'));const remaining=journeyReadings().filter(a=>!readingJourney.readingDoneIds.includes(a.id));if(remaining.length)selectedReadingId=remaining[0].id;const box=section('daily-journey-card');box.append(el('div','今日综合学习 · 第三模块','eyebrow'),h('h2','英文阅读'),p('正向计时，不强制结束；读完点击确认即可。','subtle'));const timer=el('div',fmtTime(journeyElapsedMs()),'timer');timer.id='journey-reading-timer';box.append(timer,p(`今日正向累计 · 阅读阶段 ${fmtTime(readingJourney.readingMs)} · 参考 ${readingJourney.targetMinutes} 分钟，不强制结束`,'tiny'));const recallActive=Boolean(readingJourney.readingRecallQueue?.length);box.append(lines(btn(readingJourney.readingRunning?'暂停阅读计时':'继续阅读计时',()=>{if(readingJourney.readingRunning){pauseJourneyReading();render();}else resumeJourneyReading();},'btn secondary'),btn(recallActive?'完成即时回忆后继续':remaining.length>1?'完成本篇，阅读下一篇':'完成阅读，进入下一模块',completeJourneyReading,'btn primary',!readingJourney.readingRunning||recallActive)));app.append(box);}
