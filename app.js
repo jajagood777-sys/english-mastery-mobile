@@ -1,4 +1,4 @@
-// v20.8.24: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.26: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -12,6 +12,8 @@ import {createReadingEstimateBadge,createSpellingMissesPill,createHandoverConten
 import {createVocabEtaPill,createSpeechPaceBadge,createSessionHighlightStrip} from './p1-vocab-speech-finish.mjs';
 import {createRadioSlowDrillToggle,createCompanionProgressBar,createLibraryPackStatusCard} from './p1-immersion-companion-polish.mjs';
 import {isWordMuted,muteWordForDays,unmuteWord,listActiveMutedWords,createReviewScheduleStrip} from './p1-review-schedule-mute.mjs';
+import {shouldWatchdogYieldToActivePlayback,computeSafeWatchdogMs,syncNativeLoopAndAudioSession,createMp3UploadBanner,createCleanMoreDrawer} from './p1-radio-lockscreen-cleanui.mjs';
+import {buildAllStoriesPlaylist,createAllStoriesPlayButton} from './p1-all-stories-player.mjs';
 import {createOfflineStatusStrip,createReadingVocabQuickBar,createReportsMilestoneStrip} from './p1-offline-focus-polish.mjs';
 import {createPracticeProgressStrip,createComplexLabMasteryBadge,createHomeHealthFooter} from './p1-sentence-transfer-finish.mjs';
 import {
@@ -333,6 +335,9 @@ let radioSessionLog = { clipsPlayed: 0, activeMs: 0, lastChannel: "" };
 let radioPlayStartAt = 0;
 let lastHandoverExportStatus = null;
 let radioAudioEl = null;
+let radioPrewarmedNext = null;
+function clearPrewarmedNextTrack(){if(radioPrewarmedNext?.url){try{URL.revokeObjectURL(radioPrewarmedNext.url);}catch{}}radioPrewarmedNext=null;}
+async function prewarmNextOriginalEpisode(curIdx){try{if(!radioEpisodes.length||radioEpisodes.length<2)return;const nextIdx=pickNextRadioIndex({currentIndex:curIdx,total:radioEpisodes.length,mode:radioPlaybackMode});const nextEp=radioEpisodes[nextIdx];if(!nextEp?.audioSha256)return;if(radioPrewarmedNext&&radioPrewarmedNext.sha===nextEp.audioSha256)return;const rec=await getRawAudioBlob(nextEp.audioSha256);if(!rec?.blob)return;clearPrewarmedNextTrack();radioPrewarmedNext={sha:nextEp.audioSha256,url:URL.createObjectURL(rec.blob),rec};}catch{}}
 let radioAudioUnlocked = false;
 let radioActiveEngine = "";
 let radioAutoPreloadNext = false;
@@ -809,6 +814,21 @@ function clearVersionedRadioBookmark(episodeId, contentHash) {
 }
 
 function refreshRadioTracks(forceShuffle = false) {
+  if (radioChannel === "all_stories") {
+    const storyEps = buildAllStoriesPlaylist(data.readings || [], readingParagraphs);
+    radioEpisodes = storyEps;
+    radioTracks = storyEps.flatMap(ep => (ep.tracksIncluded || []).map((t, idx) => ({
+      id: t.id || `${ep.id}:p${idx + 1}`,
+      kind: "reading",
+      badge: ep.badge,
+      title: t.title || ep.title,
+      text: t.text,
+      subtext: ep.source || "本机已存故事"
+    })));
+    if (radioIndex >= radioTracks.length) radioIndex = 0;
+    if (radioEpisodeIndex >= radioEpisodes.length) radioEpisodeIndex = 0;
+    return;
+  }
   if (radioChannel === "speaking_qa" || radioChannel === "my_audio") {
     const allMyTracks = naturalSortTracks(Array.isArray(data.myAudioTracks) ? data.myAudioTracks : []);
     const filtered = radioChannel === "speaking_qa"
@@ -1460,7 +1480,92 @@ async function playRadioPodcastAt(epIdx, { retryFresh = false, startAtSec = null
   }
 
   const cfg = loadAiConfig();
-  const isOriginalAudio = Boolean(episode.isOriginalAudio || (!episode.fromLearningPack && (radioChannel === "my_audio" || radioChannel === "speaking_qa")));
+  if (episode.isStoryEpisode && Array.isArray(episode.segments) && episode.segments.length) {
+    const segs = episode.segments;
+    radioAudioStatus = `📚 故事连播 (${radioEpisodeIndex + 1}/${radioEpisodes.length}) · 共 ${segs.length} 段`;
+    radioActiveSourceLabel = "本机离线故事女声";
+    radioActiveSegments = [];
+    registerMediaSession({
+      title: episode.title,
+      artist: `言道故事连播 · 第 ${radioEpisodeIndex + 1}/${radioEpisodes.length} 篇`,
+      album: "All Stories Bedtime Player",
+      onPlay: () => resumePocketRadio(),
+      onPause: () => pausePocketRadio(),
+      onPrev: () => playRadioPodcastAt(radioEpisodeIndex - 1),
+      onNext: () => playRadioPodcastAt(radioEpisodeIndex + 1)
+    });
+    render();
+    let playedAnySeg = false;
+    let nextClipPromise = getSpeechClipRecord(segs[0], "af_heart").catch(() => null);
+    for (let si = 0; si < segs.length; si++) {
+      if (radioPlaying !== myPlayToken) return;
+      if (radioSleepDeadline && Date.now() >= radioSleepDeadline) {
+        notify("🌙 睡眠定时时间已到，已自动停止故事连播。");
+        radioSleepDeadline = 0;
+        radioSleepMinutes = 0;
+        stopPocketRadio(true);
+        return;
+      }
+      const clipRec = await nextClipPromise;
+      if (si + 1 < segs.length) {
+        nextClipPromise = getSpeechClipRecord(segs[si + 1], "af_heart").catch(() => null);
+      }
+      if (radioPlaying !== myPlayToken) return;
+      let segUrl = "";
+      let revokeSeg = false;
+      if (clipRec?.blob) {
+        segUrl = URL.createObjectURL(clipRec.blob);
+        revokeSeg = true;
+      } else {
+        const cfgNow = loadAiConfig();
+        const segKey = makeTtsCacheKey(segs[si], activeTtsVoiceForKey(cfgNow));
+        const cached = await readPersistentTtsAudio(segKey).catch(() => null);
+        if (cached?.blob) {
+          segUrl = URL.createObjectURL(cached.blob);
+          revokeSeg = true;
+        }
+      }
+      if (!segUrl) continue;
+      playedAnySeg = true;
+      radioAudioStatus = `📚 ${episode.title} · 第 ${si + 1}/${segs.length} 段（离线锁屏连播）`;
+      render();
+      const segWatchdog = Math.max(90000, computeSegmentWatchdogMs(segs[si], radioRate));
+      const res = await playUrlOnRadioAudio(segUrl, radioRate, segWatchdog, myPlayToken, revokeSeg, () => {
+        if (!radioPlayStartAt) radioPlayStartAt = Date.now();
+        radioSessionLog.clipsPlayed += 1;
+        radioSessionLog.lastChannel = "all_stories:podcast";
+      });
+      if (radioPlaying !== myPlayToken || res.reason === "aborted") return;
+      if (res.reason === "autoplay_blocked") {
+        radioPaused = true;
+        radioAudioStatus = "🎧 故事音频已就绪 · 点「▶ 继续」开播";
+        render();
+        return;
+      }
+    }
+    if (radioPlaying !== myPlayToken) return;
+    if (!playedAnySeg) {
+      notify(`「${episode.title}」暂无离线音频，已自动跳到下一篇故事。`);
+    }
+    if (radioSleepAtEpisodeEnd) {
+      radioSleepAtEpisodeEnd = false;
+      notify("🌙 本篇故事已播完并自动停止。");
+      stopPocketRadio(true);
+      return;
+    }
+    if (radioEpisodeIndex + 1 < radioEpisodes.length) {
+      playRadioPodcastAt(radioEpisodeIndex + 1, { fromAutoAdvance: true });
+    } else if (radioPlaybackMode === "single_loop" || radioSingleLoop) {
+      playRadioPodcastAt(radioEpisodeIndex, { fromAutoAdvance: true });
+    } else if (!radioStopAfterRound && radioEpisodes.length > 1) {
+      playRadioPodcastAt(0, { fromAutoAdvance: true });
+    } else {
+      notify("✓ 全部已存故事已连播完毕。");
+      stopPocketRadio(true);
+    }
+    return;
+  }
+    const isOriginalAudio = Boolean(episode.isOriginalAudio || (!episode.fromLearningPack && (radioChannel === "my_audio" || radioChannel === "speaking_qa")));
   const contentHash = isOriginalAudio
     ? String(episode.audioSha256 || episode.id)
     : await speechTextHash(episode.text || "");
@@ -1530,7 +1635,10 @@ async function playRadioPodcastAt(epIdx, { retryFresh = false, startAtSec = null
     let entry;
     let revokeAfterPlay = false;
     if (originalBlob) {
-      entry = { url: URL.createObjectURL(originalBlob), fromCache: true, fromOfflinePack: true, isOriginalAudio: true, modelUsed: "original-audio", cacheKey };
+      const reusedPrewarm = radioPrewarmedNext && episode.audioSha256 && radioPrewarmedNext.sha === episode.audioSha256 && radioPrewarmedNext.url;
+      const objUrl = reusedPrewarm ? radioPrewarmedNext.url : URL.createObjectURL(originalBlob);
+      if (reusedPrewarm) radioPrewarmedNext = null;
+      entry = { url: objUrl, fromCache: true, fromOfflinePack: true, isOriginalAudio: true, modelUsed: "original-audio", cacheKey };
       revokeAfterPlay = true;
       radioActiveSourceLabel = RADIO_SOURCE_LABELS.original_audio;
       radioActiveSegments = resolveEpisodeSyncedSegments(episode, originalRec?.segments, originalRec?.durationSec || episode.durationSec || 0);
@@ -1693,6 +1801,7 @@ async function playRadioPodcastAt(epIdx, { retryFresh = false, startAtSec = null
         episodeCounted = true;
         radioSessionLog.clipsPlayed += Math.max(1, episode.trackCount || 1);
         radioSessionLog.lastChannel = `${radioChannel}:podcast`;
+        if (isOriginalAudio) prewarmNextOriginalEpisode(radioEpisodeIndex);
       }
     };
     const advanceAfterEpisode = () => {
@@ -1838,6 +1947,10 @@ function playUrlOnRadioAudio(url, rate, watchdogMs, myPlayToken, revokeAfter = f
           armWatchdog(Math.max(15000, Math.min(watchdogMs, 60000)));
           return;
         }
+        if (radioPlaying === myPlayToken && shouldWatchdogYieldToActivePlayback(audio)) {
+          armWatchdog(60000);
+          return;
+        }
         try { audio.pause(); } catch {}
         finish({ ok: true, reason: "ended" });
       }, ms);
@@ -1845,15 +1958,25 @@ function playUrlOnRadioAudio(url, rate, watchdogMs, myPlayToken, revokeAfter = f
     armWatchdog(watchdogMs);
     let startedNotified = false;
     const markStarted = () => {
+      syncNativeLoopAndAudioSession(audio, { singleLoop: Boolean(radioPlaybackMode === "single_loop" || radioSingleLoop), playbackState: "playing" });
       if (startedNotified || settled || radioPlaying !== myPlayToken) return;
       startedNotified = true;
       if (typeof onActualPlay === "function") onActualPlay();
     };
     try { audio.onended = null; audio.onerror = null; audio.onplaying = null; } catch {}
     audio.muted = false;
+    const useNativeLoop = Boolean(radioPlaybackMode === "single_loop" || radioSingleLoop);
+    syncNativeLoopAndAudioSession(audio, { singleLoop: useNativeLoop, playbackState: "playing" });
     audio.src = url;
     audio.playbackRate = Math.max(0.7, Math.min(1.3, Number(rate) || 0.9));
     activeLocalAudio = audio;
+    const prevLoadedMeta = audio.onloadedmetadata;
+    audio.onloadedmetadata = (...args) => {
+      if (typeof prevLoadedMeta === "function") try { prevLoadedMeta(...args); } catch {}
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        armWatchdog(computeSafeWatchdogMs(watchdogMs, audio.duration));
+      }
+    };
     audio.onplaying = markStarted;
     audio.onended = () => finish({ ok: true, reason: "ended" });
     audio.onerror = () => finish({ ok: false, reason: "decode_error" });
@@ -2320,6 +2443,7 @@ function renderPocketRadioDrawer() {
   // Channel selector row (always includes 我的音频 + optional custom_offline)
   const chRow = div("radio-channel-grid");
   const allChannels = [
+    { id: "all_stories", label: `📚 故事连播(${(data.readings || []).length})` },
     ...RADIO_CHANNELS,
     PRON_RESCUE_CHANNEL,
     { id: "my_audio", label: "🎵 我的音频" },
@@ -2354,6 +2478,14 @@ function renderPocketRadioDrawer() {
     chRow.append(b);
   });
   panel.append(chRow);
+  if (radioChannel === "youtube_speeches" || radioChannel === "my_audio") {
+    const mp3Banner = createMp3UploadBanner({
+      onUploadMp3: () => triggerOfflineRadioZipPicker(),
+      trackCount: (data.myAudioTracks || []).length,
+      channelLabel: radioChannel === "youtube_speeches" ? "励志演讲 · 支持直接传 MP3" : "我的本地音频"
+    });
+    if (mp3Banner) panel.append(mp3Banner);
+  }
 
   const nowCard = section("radio-now-playing");
   const p0PauseHost = div("p0-radio-pause-host"); p0PauseHost.id = "p0-radio-pause-host"; p0PauseHost.hidden = true; nowCard.append(p0PauseHost);
@@ -4231,9 +4363,11 @@ function renderHome(){
   const commute=el('button','','mode-card feature-card');commute.append(el('div','⚡','mode-icon'),h('strong','5分钟通勤微冲刺'),el('span','Commute Sprint','mode-english'),el('span','碎片时间速刷 5 个最紧迫词 + 2 句，完整写入战报。'));commute.addEventListener('click',()=>{const q=buildCommuteSprintQueue(data.items||[]);if(!q.length){notify('当前没有可冲刺的词句卡片。');return;}startSession('mixed',{scope:'commute',queue:q,dueGoal:5});});modes.append(commute);
   const mvdBtn=el('button','','mode-card feature-card');mvdBtn.append(el('div','🌿','mode-icon'),h('strong','忙碌日5词保底'),el('span','Busy-Day MVD','mode-english'),el('span','没空也不断签：专挑 5 个最紧迫词快速过一遍。'));mvdBtn.addEventListener('click',()=>{const q=pickBusyDayMvdQueue(data.items||[],5,new Date());if(!q.length){notify('当前没有可练习的卡片。');return;}startSession('mixed',{scope:'commute',queue:q,dueGoal:5});});modes.append(mvdBtn);
   const difficult=el('button','','mode-card feature-card');difficult.append(el('div','!','mode-icon'),h('strong','困难词专项'),el('span','Weak Items','mode-english'),el('span','集中处理多次模糊或答错的卡片。'));difficult.addEventListener('click',()=>startSession('words',{scope:'difficult'}));modes.append(difficult);modeDrawer.append(modes);app.append(modeDrawer);
-  const backupCheck=evaluateBackupFreshness(data.settings||{},(data.items||[]).length,(data.attempts||[]).length,new Date());if(backupCheck.needsReminder){const bk=section('backup-freshness-strip');bk.append(el('span',`🛡️ ${backupCheck.message}`,'tiny'),btn('立即导出备份',exportBackup,'btn secondary small-btn'));app.append(bk);}
+  const homeSecondaryNodes=[];
+  const backupCheck=evaluateBackupFreshness(data.settings||{},(data.items||[]).length,(data.attempts||[]).length,new Date());if(backupCheck.needsReminder){const bk=section('backup-freshness-strip');bk.append(el('span',`🛡️ ${backupCheck.message}`,'tiny'),btn('立即导出备份',exportBackup,'btn secondary small-btn'));homeSecondaryNodes.push(bk);}
   const p0BridgePanel=createDualChannelBridgePanel(data,{onImportJson:payload=>{if(payload?.__parseError){notify(`双端 JSON 解析失败：${payload.__parseError}`);return;}try{const res=importDualChannelBridgePayload(data,payload);if(save()){notify(`双端联动已同步：新增 ${res.added} 条，更新 ${res.updated} 条（共 ${res.total} 条，纸网互不压制）。`);render();}}catch(err){notify(`双端 JSON 校验失败：${err.message}`);}},onCopyStreamA:async()=>{const md=formatStreamAQueueMarkdown(data);try{await navigator.clipboard.writeText(md);notify('今晚 Stream A 清单已复制。');}catch{showHandoffCopyFallback(md);}},onExportStreamA:()=>{const payload={exported_at:new Date().toISOString(),stream_a_queue:getStreamAQueue(data)};download(`yandao-stream-a-queue-${shanghaiDateStamp()}.json`,JSON.stringify(payload,null,2),'application/json');notify('已导出 Stream A 队列 JSON。');},onClearStreamA:()=>{clearStreamAQueue(data);if(save()){notify('已清空今晚 Stream A 队列。');render();}}});
-  if(p0BridgePanel){const p1Contrast=createContrastFlashcardWidget(data,{onSpeak:txt=>speakEnglish(txt)});if(p1Contrast)p0BridgePanel.append(p1Contrast);app.append(p0BridgePanel);}
+  if(p0BridgePanel){const p1Contrast=createContrastFlashcardWidget(data,{onSpeak:txt=>speakEnglish(txt)});if(p1Contrast)p0BridgePanel.append(p1Contrast);homeSecondaryNodes.push(p0BridgePanel);}
+  const homeMoreDrawer=createCleanMoreDrawer('⋯ 更多工具与纸网联动',homeSecondaryNodes,{open:false});if(homeMoreDrawer)app.append(homeMoreDrawer);
   try {
     const streamADrawer = createStreamAQueueDrawerCard(data, {
       onRemove: id => { data.streamAQueue = (data.streamAQueue || []).filter(x => x && x.id !== id); if (save()) { notify('已从今晚 Stream A 队列移除。'); render(); } },
@@ -7634,6 +7768,20 @@ function renderReading(){
     h('h1','阅读英语材料'),
     p(cov?`当前篇目已知词覆盖率 ${cov.coveragePct}%（${cov.status==='optimal'?'✅ 处于 95%–98% i+1 黄金区':'⚠️ 生词偏密，建议开逐句聚焦+伴读'}）· 🎯 阅读 7.0 转化提示：读得懂 ≠ 说得出，双击标出文中可以直接借去口语/写作的地道动词搭配！`:'双击或长按英文词即可标词或 AI 查词。','lead'),
     lines(
+      createAllStoriesPlayButton({
+        storyCount: (data.readings || []).length,
+        onPlayAllStories: () => {
+          stopSpeech();
+          radioOpen = true;
+          radioSubView = 'player';
+          radioChannel = 'all_stories';
+          radioPlayMode = 'podcast';
+          refreshRadioTracks();
+          const curIdx = Math.max(0, radioEpisodes.findIndex(ep => ep.readingId === selectedReadingId));
+          render();
+          playRadioPodcastAt(curIdx >= 0 ? curIdx : 0);
+        }
+      }) || el('span', ''),
       btn('打开阅读生词本',()=>setPage('readingVocabulary'),'btn secondary'),
       btn(readingPureBookMode?'📖 纯净纸书：开':'📖 纯净纸书',()=>{readingPureBookMode=!readingPureBookMode;document.body.classList.toggle('pure-book-mode',readingPureBookMode);notify(readingPureBookMode?'📖 已开启纯净纸书模式（隐藏干扰面板，切换纸质排版）':'📖 已退出纯净纸书模式');render();},readingPureBookMode?'btn primary small-btn':'btn ghost small-btn'),
       btn(readingSentenceFocusMode?'🎯 逐句聚焦：开':'🎯 逐句聚焦',()=>{readingSentenceFocusMode=!readingSentenceFocusMode;if(readingSentenceFocusMode)readingFocusSentenceIdx=0;document.body.classList.toggle('sentence-focus-mode',readingSentenceFocusMode);notify(readingSentenceFocusMode?'🎯 已开启逐句聚焦（点击任意句子或用上/下一句精读）':'🎯 已关闭逐句聚焦');render();},readingSentenceFocusMode?'btn primary small-btn':'btn ghost small-btn'),
