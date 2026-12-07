@@ -1,5 +1,5 @@
 /**
- * YanDao v20.8.30 — Pure-Additive Open-Source Immersion Upgrades
+ * YanDao v20.8.31 — Pure-Additive Open-Source Immersion Upgrades
  * Grounded in GitHub open-source language-learning projects:
  * 1) asbplayer & FluentAnyLang: Auto-Pause at end of each subtitle line for shadowing/echo
  * 2) asbplayer & LinguaCafe: Word-status highlighting inside synced subtitles (weak/T0 vs known)

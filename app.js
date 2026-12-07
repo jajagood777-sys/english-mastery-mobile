@@ -1,4 +1,4 @@
-// v20.8.30: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.31: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -2226,23 +2226,29 @@ function renderPocketRadioDrawer() {
   const speedPreset = RADIO_SPEED_PRESETS.find(p => Math.abs(p.rate - radioRate) < 0.01) || RADIO_SPEED_PRESETS[1];
   const overlay = div("lexicon-drawer-backdrop");
   const panel = section(`lexicon-drawer-panel pocket-radio-panel is-music-app${data?.settings?.radioLeftHand ? " is-left-hand" : ""}`);
-  const head = div("journey-flow-top");
-  head.append(
-    el("span", "🎧 随身电台 · POCKET RADIO", "eyebrow"),
+  const head = div("journey-flow-top yd-music-topbar");
+  const headActions = div("yd-music-topbar-actions");
+  headActions.append(
+    btn("➕ 导入", () => triggerOfflineRadioZipPicker(), "btn secondary small-btn"),
     btn("✕", () => stopPocketRadio(false), "btn secondary icon-circle-btn")
   );
-  head.lastChild.setAttribute("aria-label", "关闭随身电台");
+  headActions.lastChild.setAttribute("aria-label", "关闭随身电台");
+  head.append(
+    el("span", "🎧 随身听 · POCKET RADIO", "eyebrow"),
+    headActions
+  );
   panel.append(head);
 
-  // Commute Top Bar: 3 high-frequency destinations + unified ZIP/MP3 import
+  // Collect secondary tools into the collapsible bottom sheet so main player fits 100% on ONE iPhone screen
+  const radioToolsNodes = [];
   const commuteBar = div("radio-quick-bar");
   commuteBar.append(
-    btn("▶ 继续收听", () => { radioSubView = "player"; render(); }, radioSubView === "player" ? "btn primary small-btn" : "btn secondary small-btn"),
+    btn("▶ 播放器", () => { radioSubView = "player"; render(); }, radioSubView === "player" ? "btn primary small-btn" : "btn secondary small-btn"),
     btn(`📦 已下载${(data.myAudioTracks?.length || 0) ? `(${data.myAudioTracks.length})` : ""}`, () => { radioSubView = "downloaded"; render(); }, radioSubView === "downloaded" ? "btn primary small-btn" : "btn secondary small-btn"),
     btn(`📋 待听队列${(data.radioQueue?.length || 0) ? `(${data.radioQueue.length})` : ""}`, () => { radioSubView = "queue"; render(); }, radioSubView === "queue" ? "btn primary small-btn" : "btn secondary small-btn"),
     btn("➕ 导入音频", () => triggerOfflineRadioZipPicker(), "btn secondary small-btn")
   );
-  panel.append(commuteBar);
+  radioToolsNodes.push(commuteBar);
   try {
     const _slowBtn = createRadioSlowDrillToggle(radioRate, {
       onToggle: next => {
@@ -2252,12 +2258,12 @@ function renderPocketRadioDrawer() {
         render();
       }
     });
-    if (_slowBtn) panel.append(_slowBtn);
+    if (_slowBtn) radioToolsNodes.push(_slowBtn);
   } catch {}
   try {
     const lastStudyMs = Math.max(Number(data?.dailyJourney?.vocabularyLastTick || 0), Number(data?.dailyJourney?.readingLastTick || 0), Number(data?.dailyJourney?.transferLastTick || 0));
     const qcBanner = createQuietConsolidationBanner(lastStudyMs, { dismissed: quietConsolidationDismissed, onDismiss: () => { quietConsolidationDismissed = true; } });
-    if (qcBanner) panel.append(qcBanner);
+    if (qcBanner) radioToolsNodes.push(qcBanner);
   } catch {}
 
   // Sub-view: Downloaded & My Audio Management
@@ -2542,14 +2548,14 @@ function renderPocketRadioDrawer() {
       trackCount: (data.myAudioTracks || []).length,
       channelLabel: radioChannel === "youtube_speeches" ? "励志演讲 · 支持直接传 MP3" : "我的本地音频"
     });
-    if (mp3Banner) panel.append(mp3Banner);
+    if (mp3Banner) radioToolsNodes.push(mp3Banner);
   }
 
   const nowCard = section("radio-now-playing");
   const p0PauseHost = div("p0-radio-pause-host"); p0PauseHost.id = "p0-radio-pause-host"; p0PauseHost.hidden = true; nowCard.append(p0PauseHost);
   const _curRadioTerm = (radioTracks[radioIndex]?.title || radioTracks[radioIndex]?.text || radioEpisodes[radioEpisodeIndex]?.title || "");
   const _p1RadioBar = createRadioSleepAndYouglishBar({ currentTerm: _curRadioTerm, onSleepExpire: () => { stopPocketRadio(true); notify("🌙 睡前定时已到，电台已自动暂停。"); }, onUpdate: msg => { notify(msg); render(); } });
-  if (_p1RadioBar) nowCard.append(_p1RadioBar);
+  if (_p1RadioBar) radioToolsNodes.push(_p1RadioBar);
   if (isPodcast && episode) {
     const badgeRow = div("radio-card-meta");
     badgeRow.append(
@@ -2609,16 +2615,14 @@ function renderPocketRadioDrawer() {
     });
     if (musicHero) nowCard.append(musicHero);
     cachePill.className = "tts-status-pill yd-music-cache-pill";
-    nowCard.append(
+    radioToolsNodes.push(
       cachePill,
-      p(`本集内容：${prettyPreview}${episode.trackCount > 2 ? ` 等 ${episode.trackCount} 段` : ""}`, "subtle"),
-      covSnap && covSnap.actualListeningSec > 0
-        ? p(`实际收听 ${formatDurationZh(covSnap.actualListeningSec)} · 本集已听范围 ${covSnap.coveragePct}%（${formatDurationZh(covSnap.coveredSec)}）`, "tiny")
-        : el("span", "")
+      p(`本集内容：${prettyPreview}${episode.trackCount > 2 ? ` 等 ${episode.trackCount} 段` : ""}`, "tiny subtle")
     );
-    if (radioPlaying || radioPaused || radioAudioStatus) {
-      nowCard.append(buildAudioScrubberBar("radio", radioAudioEl, radioAudioStatus));
+    if (covSnap && covSnap.actualListeningSec > 0) {
+      radioToolsNodes.push(p(`实际收听 ${formatDurationZh(covSnap.actualListeningSec)} · 本集已听范围 ${covSnap.coveragePct}%（${formatDurationZh(covSnap.coveredSec)}）`, "tiny"));
     }
+    nowCard.append(buildAudioScrubberBar("radio", radioAudioEl, radioAudioStatus));
     if (radioScrubberUndo) {
       const undoBar = div("radio-scrubber-undo-bar");
       const fromLabel = fmtAudioClock(radioScrubberUndo.fromSec);
@@ -2758,11 +2762,11 @@ function renderPocketRadioDrawer() {
         tList.addEventListener("click", () => { radioPlayerTab = "playlist"; render(); });
         viewTabs.append(tList);
       }
-      nowCard.append(viewTabs);
+      if (radioMusicViewMode !== "cover") nowCard.append(viewTabs);
     }
 
     // View A: Music-Player Style Vertical Playlist (in-place search: never dismisses iOS keyboard!)
-    if (effectiveTab === "playlist" && hasPlaylist) {
+    if (effectiveTab === "playlist" && hasPlaylist && radioMusicViewMode === "playlist") {
       const plBox = div("radio-playlist-box");
       const searchInp = el("input", "", "radio-playlist-search");
       searchInp.type = "search";
@@ -2820,7 +2824,7 @@ function renderPocketRadioDrawer() {
     }
 
     // View B: Cross-Episode Question Bank + Random Mock Examiner (in-place search!)
-    if (effectiveTab === "questions" && allQuestions.length > 0) {
+    if (effectiveTab === "questions" && allQuestions.length > 0 && radioMusicViewMode !== "cover") {
       const qBox = div("radio-question-box");
       const qBar = div("radio-q-toolbar");
       const qSearchInp = el("input", "", "radio-playlist-search");
@@ -3029,7 +3033,7 @@ function renderPocketRadioDrawer() {
         el("span", "新压缩包会自动追加到列表末尾，不覆盖已有曲目", "tiny subtle"),
         btn("➕ 导入新问答 ZIP / MP3", () => triggerOfflineRadioZipPicker(), "btn secondary small-btn")
       );
-      nowCard.append(appendBar);
+      radioToolsNodes.push(appendBar);
     }
     if (!episode.isOriginalAudio) {
       const scriptDetails = el("details", "", "radio-episode-script");
@@ -3064,7 +3068,7 @@ function renderPocketRadioDrawer() {
         scriptBody.append(row);
       });
       scriptDetails.append(scriptBody);
-      nowCard.append(scriptDetails);
+      radioToolsNodes.push(scriptDetails);
     }
   } else if (track) {
     const curTrackKey = String(track.id || track.title || radioIndex);
@@ -3187,15 +3191,51 @@ function renderPocketRadioDrawer() {
       }
     },
     onOpenPlaylist: () => {
-      radioSubView = radioSubView === "downloaded" ? "player" : "downloaded";
+      if (isPodcast && radioEpisodes.length > 1) {
+        radioMusicViewMode = radioMusicViewMode === "playlist" ? "cover" : "playlist";
+        if (radioMusicViewMode === "playlist") radioPlayerTab = "playlist";
+      } else {
+        radioSubView = radioSubView === "downloaded" ? "player" : "downloaded";
+      }
       render();
     }
   });
   if (musicTransport) {
     panel.append(musicTransport);
-    const subActions = div("yd-music-sub-actions");
-    subActions.append(rewindBtn, momentBtn);
-    panel.append(subActions);
+    const dock = div("yd-music-bottom-dock");
+    const dockSpeed = btn(`⚡ ${speedPreset.rate}×`, () => {
+      const idx = RADIO_SPEED_PRESETS.findIndex(p => Math.abs(p.rate - radioRate) < 0.01);
+      const next = RADIO_SPEED_PRESETS[(idx + 1) % RADIO_SPEED_PRESETS.length];
+      radioRate = next.rate;
+      if (episode?.id) {
+        data.settings.radioEpisodeSpeeds = data.settings.radioEpisodeSpeeds || {};
+        data.settings.radioEpisodeSpeeds[episode.id] = radioRate;
+        save();
+      }
+      if (radioAudioEl) try { radioAudioEl.playbackRate = radioRate; } catch {}
+      notify(`语速已切换为 ${next.rate}×`);
+      render();
+    }, "yd-music-dock-btn");
+    const dockSleep = btn(radioSleepAtEpisodeEnd ? "🌙 本集停" : (radioSleepMinutes ? `🌙 ${radioSleepMinutes}分` : "🌙 定时"), () => {
+      if (!radioSleepMinutes && !radioSleepAtEpisodeEnd) {
+        radioSleepAtEpisodeEnd = true; radioSleepMinutes = 0; radioSleepDeadline = 0;
+        notify("🌙 已设为「本集播完后自动停止」。");
+      } else if (radioSleepAtEpisodeEnd) {
+        radioSleepAtEpisodeEnd = false; radioSleepMinutes = 15; radioSleepDeadline = Date.now() + 15 * 60000;
+        notify("🌙 睡眠定时：15 分钟后自动停止。");
+      } else if (radioSleepMinutes === 15) {
+        radioSleepMinutes = 30; radioSleepDeadline = Date.now() + 30 * 60000;
+        notify("🌙 睡眠定时：30 分钟后自动停止。");
+      } else {
+        radioSleepMinutes = 0; radioSleepDeadline = 0; radioSleepAtEpisodeEnd = false;
+        notify("已关闭睡眠定时。");
+      }
+      render();
+    }, "yd-music-dock-btn");
+    const dockRewind = btn(hasRealSegments ? "↺ 本句" : "↺ -5s", () => rewindSentenceOrFiveSeconds(), "yd-music-dock-btn");
+    const dockUnclear = btn("👂 没听清", () => markCurrentRadioUnclear(), "yd-music-dock-btn");
+    dock.append(dockSpeed, dockSleep, dockRewind, dockUnclear);
+    panel.append(dock);
   } else {
     controls.append(prevBtn, rewindBtn, playBtn, momentBtn, nextBtn);
     panel.append(controls);
@@ -3218,7 +3258,7 @@ function renderPocketRadioDrawer() {
       el("span", nextText),
       btn("⭐ 收藏瞬间", () => saveCurrentRadioMoment(), "btn ghost small-btn")
     );
-    panel.append(nextBar);
+    radioToolsNodes.push(nextBar);
   }
 
   const quickBar = div("radio-quick-bar");
@@ -3282,7 +3322,9 @@ function renderPocketRadioDrawer() {
       render();
     }, "btn ghost small-btn")
   );
-  panel.append(quickBar);
+  radioToolsNodes.unshift(quickBar);
+  const toolsDrawer = createCleanMoreDrawer("⋯ 更多模式、已下载、待听队列与精听工具", radioToolsNodes, { open: false });
+  if (toolsDrawer) panel.append(toolsDrawer);
 
   // Intensive listening panel (A-B loop, single-episode loop, blind listen)
   const intensiveDetails = el("details", "", "radio-more-details");
