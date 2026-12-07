@@ -7,8 +7,8 @@ import {
 } from '../p1-wakeup-dialogue-stage.mjs';
 import { APP_VERSION, migrateBackupPayload } from '../core.mjs';
 
-test('v20.8.30 detects dormant T2 wakeup tasks and builds 2 male/female dialogue exchanges', () => {
-  assert.equal(APP_VERSION, '20.8.30');
+test('v20.8.31 detects dormant T2 wakeup tasks and builds 2 male/female dialogue exchanges', () => {
+  assert.equal(APP_VERSION, '20.8.31');
   assert.equal(isDormantWakeupTask({ priorityTier: 'T2_HISTORICAL_WAKEUP', target: 'scarce' }), true);
   assert.equal(isDormantWakeupTask({ batchGroup: '18词历史唤醒', target: 'leverage' }), true);
   assert.equal(isDormantWakeupTask({ priorityTier: 'T0_LEECH_RESCUE', batchGroup: '错题与形近词特训', target: 'intensity' }), false);
@@ -33,7 +33,7 @@ test('v20.8.30 detects dormant T2 wakeup tasks and builds 2 male/female dialogue
   assert.equal(customTurns[0].title, 'Scene 1');
 });
 
-test('v20.8.30 app.js wires wakeupDiscoveredIds and two-stage dialogue discovery before quiz', () => {
+test('v20.8.31 app.js wires wakeupDiscoveredIds and two-stage dialogue discovery before quiz', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(appSrc.includes("from './p1-wakeup-dialogue-stage.mjs'"));
   assert.ok(appSrc.includes('isDormantWakeupTask'));

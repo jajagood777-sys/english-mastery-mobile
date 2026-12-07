@@ -1,5 +1,5 @@
 /**
- * YanDao v20.8.30 — Music-App Pocket Radio & iOS Lock-Screen Single-Track Silent Hold Engine
+ * YanDao v20.8.31 — Music-App Pocket Radio & iOS Lock-Screen Single-Track Silent Hold Engine
  *
  * Open-source engineering basis:
  * - Single-Track Silent Hold state machine adapted from ajaxsys/pwa-audio-player (MIT, 2026):
