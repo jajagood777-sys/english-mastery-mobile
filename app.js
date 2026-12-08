@@ -1,4 +1,4 @@
-// v20.8.31: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.32: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -14,6 +14,7 @@ import {createRadioSlowDrillToggle,createCompanionProgressBar,createLibraryPackS
 import {isWordMuted,muteWordForDays,unmuteWord,listActiveMutedWords,createReviewScheduleStrip} from './p1-review-schedule-mute.mjs';
 import {shouldWatchdogYieldToActivePlayback,computeSafeWatchdogMs,syncNativeLoopAndAudioSession,createMp3UploadBanner,createCleanMoreDrawer} from './p1-radio-lockscreen-cleanui.mjs';
 import {createSilentHoldController,syncMusicAppMediaSession,createMusicAppNowPlayingHero,createMusicAppTransportBar} from './p1-music-player-engine.mjs';
+import {computeAtomicNextDueBjt,createAtomicCodeBadge,nextSleepPresetValue,formatSleepPresetLabel} from './p1-atomic-kvn-and-sleeptimer.mjs';
 const radioSilentHold = createSilentHoldController({ hardPauseTimeoutMs: 300000 });
 let radioMusicViewMode = 'cover';
 import {buildAllStoriesPlaylist,createAllStoriesPlayButton} from './p1-all-stories-player.mjs';
@@ -3216,19 +3217,22 @@ function renderPocketRadioDrawer() {
       notify(`语速已切换为 ${next.rate}×`);
       render();
     }, "yd-music-dock-btn");
-    const dockSleep = btn(radioSleepAtEpisodeEnd ? "🌙 本集停" : (radioSleepMinutes ? `🌙 ${radioSleepMinutes}分` : "🌙 定时"), () => {
-      if (!radioSleepMinutes && !radioSleepAtEpisodeEnd) {
+    const curSleepVal = radioSleepAtEpisodeEnd ? -1 : (radioSleepMinutes || 0);
+    const dockSleep = btn(formatSleepPresetLabel(curSleepVal), () => {
+      const nextVal = nextSleepPresetValue(curSleepVal);
+      if (nextVal === -1) {
         radioSleepAtEpisodeEnd = true; radioSleepMinutes = 0; radioSleepDeadline = 0;
-        notify("🌙 已设为「本集播完后自动停止」。");
-      } else if (radioSleepAtEpisodeEnd) {
-        radioSleepAtEpisodeEnd = false; radioSleepMinutes = 15; radioSleepDeadline = Date.now() + 15 * 60000;
-        notify("🌙 睡眠定时：15 分钟后自动停止。");
-      } else if (radioSleepMinutes === 15) {
-        radioSleepMinutes = 30; radioSleepDeadline = Date.now() + 30 * 60000;
-        notify("🌙 睡眠定时：30 分钟后自动停止。");
+        notify("🌙 已设为「本集播完后自动停止」（已记住睡前偏好）。");
+      } else if (nextVal > 0) {
+        radioSleepAtEpisodeEnd = false; radioSleepMinutes = nextVal; radioSleepDeadline = Date.now() + nextVal * 60000;
+        notify(`🌙 睡眠定时：${nextVal} 分钟后自动停止（已记住睡前偏好）。`);
       } else {
         radioSleepMinutes = 0; radioSleepDeadline = 0; radioSleepAtEpisodeEnd = false;
         notify("已关闭睡眠定时。");
+      }
+      if (data && data.settings) {
+        data.settings.radioDefaultSleepMin = nextVal;
+        save();
       }
       render();
     }, "yd-music-dock-btn");
