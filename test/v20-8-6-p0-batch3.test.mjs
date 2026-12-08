@@ -73,7 +73,7 @@ test('#081 findPrunableRecordings & pruneOldRecordings remove only >14-day recor
   assert.equal(res.freedBytes, 1536000);
 });
 
-test('v20.8.31 static wiring preserves release-safety line 2, sw precache, and all 4 Batch 3 hooks', () => {
+test('v20.8.32 static wiring preserves release-safety line 2, sw precache, and all 4 Batch 3 hooks', () => {
   const appJs = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(appJs.split('\n')[1], /release-safety\.mjs/);
   assert.match(appJs, /p0-radio-storage-handover\.mjs/);
@@ -83,6 +83,6 @@ test('v20.8.31 static wiring preserves release-safety line 2, sw precache, and a
   assert.match(appJs, /createStorageQuotaPanel/);
 
   const swJs = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(swJs, /english-cultivation-static-v20\.8\.31/);
+  assert.match(swJs, /english-cultivation-static-v20\.8\.32/);
   assert.match(swJs, /p0-radio-storage-handover\.mjs/);
 });
