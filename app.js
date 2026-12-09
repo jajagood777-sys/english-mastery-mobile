@@ -1,4 +1,4 @@
-// v20.8.32: Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.34: Sequential Wakeup Dialogue Audio + Truthful Stepper Checkmarks + Auto-Resuming Study Timer + Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -20,6 +20,9 @@ let radioMusicViewMode = 'cover';
 import {buildAllStoriesPlaylist,createAllStoriesPlayButton} from './p1-all-stories-player.mjs';
 import {enhanceButtonA11y,wrapAsyncClickGuard} from './p1-button-design-system.mjs';
 import {isDormantWakeupTask,isDialogueDiscoveryTask,createWakeupDialogueDiscoveryCard} from './p1-wakeup-dialogue-stage.mjs';
+import {isStudyActivePage,computeSafeTickDeltaMs,addBjtDailyStudyMs,summarizeWeeklyStudyTime,createWeeklyStudyLeaderboardCard} from './p1-study-timer-engine.mjs';
+let dialogueSeqToken=0;
+let generalStudyLastTick=0;
 import {shouldAutoPauseAtSegmentEnd,appendStatusAnnotatedSubtitle,computeSpellingCharDiff} from './p1-oss-immersion-upgrades.mjs';
 import {createOfflineStatusStrip,createReadingVocabQuickBar,createReportsMilestoneStrip} from './p1-offline-focus-polish.mjs';
 import {createPracticeProgressStrip,createComplexLabMasteryBadge,createHomeHealthFooter} from './p1-sentence-transfer-finish.mjs';
@@ -3839,11 +3842,14 @@ function renderJourneyFlowRibbon(activeStage = "") {
   topRow.append(titleSpan, div("journey-flow-controls"));
   const lexBtn = makeAiLookupTriggerButton('btn ghost small-btn cockpit-util-btn');
   const zenBtn = btn(zenFocusMode ? '🧘 退出' : '🧘 专注', toggleZenFocusMode, 'btn ghost small-btn cockpit-util-btn');
-  topRow.lastChild.append(autoPlayBtn, lexBtn, zenBtn, saveBadge);
+  const liveTimerChip = el("span", `⏱ ${fmtTime(journeyElapsedMs())}`, "chip tiny journey-live-timer-chip");
+  liveTimerChip.id = "yd-live-study-timer";
+  liveTimerChip.title = "专注计时运行中（离开自动暂停，返回自动续计）";
+  topRow.lastChild.append(liveTimerChip, autoPlayBtn, lexBtn, zenBtn, saveBadge);
   const pills = div("journey-flow-pills");
   pills.setAttribute("role", "tablist");
   j.steps.forEach((step, idx) => {
-    const isDone = (j.completed || []).some(c => c.stage === step && c.status === "completed") || idx < j.index;
+    const isDone = (j.completed || []).some(c => c.stage === step && c.status === "completed");
     const isCurrent = step === activeStage || idx === j.index;
     const pill = btn(
       `${isDone ? "✓ " : `${idx + 1}. `}${JOURNEY_LABELS[step] || step}`,
@@ -3951,6 +3957,51 @@ async function fetchGeminiAudioEntry(chunkText,cfg,{bypassCache=false}={}){const
 async function fetchGeminiAudioUrl(chunkText,cfg){const entry=await fetchGeminiAudioEntry(chunkText,cfg);return entry.url;}
 async function speakWithGeminiOrFallback(text,{segments=null,silentFallback=false,forceCloud=false}={}){const clean=String(text||'').replace(/\s+/g,' ').trim();if(!clean)return false;if(!forceCloud){const segList=Array.isArray(segments)&&segments.length?segments.map(s=>String(s||'').trim()).filter(Boolean):[clean];if(segList.length&&typeof hasLocalSpeechClip==='function'){const hasOffline=await hasLocalSpeechClip(segList[0],'af_heart').catch(()=>false);if(hasOffline){readingAudioStatus='🎧 本包离线女声 · 0消耗';notify('🎧 秒开本包内置加州女声（0消耗 · 无云端杂音）');return speakNaturalOrDevice(clean,segList,{silentMissing:true});}}}const cfg=loadAiConfig();if(!isCloudTtsReady(cfg)){if(!silentFallback)notify('尚未配置云端语音 API Key，已使用本地朗读。');return speakNaturalOrDevice(clean,segments);}stopSpeech();unlockReadingGeminiAudio();const token=++geminiPlaybackToken;const chunks=geminiSpeechChunks(clean);if(!chunks.length)return false;try{const firstKey=makeTtsCacheKey(chunks[0],activeTtsVoiceForKey(cfg));const firstCached=geminiAudioCache.has(firstKey)||await hasPersistentTtsAudio(firstKey);readingAudioStatus=firstCached?'💾 本地永久缓存 · 0消耗':'⏳ 首次合成整篇约需 5–12 秒，完成后永久缓存…';notify(firstCached?'🔊 秒开本机缓存的 Gemini 语音…':'⏳ 正在一次性合成整篇语音（约 5–12 秒），完成后将永久缓存在本机。');if(page==='reading')render();let nextPromise=fetchGeminiAudioEntry(chunks[0],cfg);const audio=ensureReadingGeminiAudio();for(let i=0;i<chunks.length;i++){if(token!==geminiPlaybackToken)return false;const entry=await nextPromise;if(token!==geminiPlaybackToken||!entry?.url)return false;const usage=getDailyTtsUsage();readingAudioStatus=entry.fromCache?'💾 本地永久缓存 · 本次 0 消耗':`✨ 已永久缓存 · 今日已请求 ${usage.count} 次`;if(i+1<chunks.length)nextPromise=fetchGeminiAudioEntry(chunks[i+1],cfg).catch(()=>null);await new Promise((resolve,reject)=>{const rate=Math.max(0.75,Math.min(1.25,Number(data.settings.speechRate)||1));const startOn=(elA,allowFresh)=>{elA.onplay=null;elA.onpause=null;elA.onended=null;elA.onerror=null;let lastReadBm=0;const readBmId='reading:'+(selectedReadingId||firstKey);if(i===0)activeReadingBookmarkId=readBmId;const readSavedPos=i===0?loadAudioBookmark(readBmId):0;elA.ontimeupdate=()=>{syncAudioScrubbers();syncReadingSentenceToAudio(elA);if(i===0&&Date.now()-lastReadBm>3000){lastReadBm=Date.now();saveAudioBookmark(readBmId,elA.currentTime,elA.duration);}};elA.onloadedmetadata=()=>{if(readSavedPos>3&&Number.isFinite(elA.duration)&&readSavedPos<elA.duration-5){try{elA.currentTime=readSavedPos;}catch{}notify(`🎧 已从 ${fmtAudioClock(readSavedPos)} 续播`);}syncAudioScrubbers();};elA.src=entry.url;elA.playbackRate=rate;geminiAudioEl=elA;registerMediaSession({title:'阅读文章朗读',artist:'言道修炼殿 18.0 云端语音',album:data.dailyPack?.title||'Reading Chamber',onPlay:()=>resumeSpeech(),onPause:()=>pauseSpeech()});try{if(typeof navigator!=='undefined'&&navigator.mediaSession?.setActionHandler){navigator.mediaSession.setActionHandler('seekbackward',()=>seekAudioElement(elA,-15));navigator.mediaSession.setActionHandler('seekforward',()=>seekAudioElement(elA,15));}}catch{}elA.onplay=()=>{syncReadingPlayButtons();syncAudioScrubbers();if(page==='reading'&&!document.querySelector('.audio-scrubber-bar[data-scrubber-kind="reading"]'))render();};elA.onpause=()=>{syncReadingPlayButtons();syncAudioScrubbers();};elA.onended=()=>{if(i===0)clearAudioBookmark(readBmId);if(geminiAudioEl===elA){geminiAudioEl=null;activeReadingBookmarkId='';}syncReadingPlayButtons();resolve();};elA.onerror=()=>{if(allowFresh){startOn(new Audio(),false);}else reject(Error('音频解码或播放失败'));};elA.play().catch(err=>{if(allowFresh){startOn(new Audio(),false);}else reject(err);});};startOn(audio,true);});}return true;}catch(error){if(token!==geminiPlaybackToken)return false;readingAudioStatus='';stopGeminiAudio();if(!silentFallback)notify(`Gemini 语音暂不可用，已切换本地朗读：${String(error?.message||error).slice(0,55)}`);return speakNaturalOrDevice(clean,segments,{silentMissing:true});}}
 function speakEnglish(text,voiceOverride=null,segments=null){return void speakNaturalOrDevice(text,segments);}
+function speakDeviceLineAsync(text){
+  const value=String(text||'').replace(/\*\*([^*\n]{1,80})\*\*/g,'$1').trim();
+  if(!value||typeof window==='undefined'||!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')return Promise.resolve(false);
+  return new Promise(resolve=>{
+    let settled=false;
+    const finish=ok=>{if(settled)return;settled=true;clearTimeout(guard);resolve(ok);};
+    const guard=setTimeout(()=>finish(true),15000);
+    try{
+      initSpeechVoices();
+      const u=new SpeechSynthesisUtterance(value);
+      u.lang='en-US';
+      u.rate=Math.max(0.75,Math.min(1.25,Number(data.settings?.speechRate)||0.95));
+      if(selectedSpeechVoice)u.voice=selectedSpeechVoice;
+      u.onend=()=>finish(true);
+      u.onerror=()=>finish(false);
+      window.speechSynthesis.speak(u);
+    }catch{finish(false);}
+  });
+}
+async function speakDialogueSequence(lines=[],onLineStart=null,isCancelledFn=null){
+  const list=Array.from(lines||[]).map(x=>String(x||'').trim()).filter(Boolean);
+  if(!list.length)return false;
+  stopSpeech();
+  const myToken=++dialogueSeqToken;
+  const cancelled=()=>myToken!==dialogueSeqToken||(typeof isCancelledFn==='function'&&isCancelledFn());
+  for(let i=0;i<list.length;i++){
+    if(cancelled())return false;
+    if(typeof onLineStart==='function')onLineStart(i);
+    notify(`🔊 正在播放对话第 ${i+1} / ${list.length} 句`);
+    let playedLocal=false;
+    try{
+      naturalSpeechPlayer??=createClipPlayer({onStatus:()=>{},onStateChange:()=>syncReadingPlayButtons()});
+      const res=await naturalSpeechPlayer.speakSegments([list[i]],'af_heart');
+      if(res==='cancelled'||cancelled())return false;
+      if(res==='playing'||res==='paused')playedLocal=true;
+    }catch{}
+    if(!playedLocal){
+      if(cancelled())return false;
+      await speakDeviceLineAsync(list[i]);
+    }
+    if(cancelled())return false;
+    if(i<list.length-1)await new Promise(r=>setTimeout(r,260));
+  }
+  return true;
+}
 function pauseSpeech(){if(geminiAudioEl&&!geminiAudioEl.paused){if(activeReadingBookmarkId&&Number.isFinite(geminiAudioEl.currentTime))saveAudioBookmark(activeReadingBookmarkId,geminiAudioEl.currentTime,geminiAudioEl.duration);try{geminiAudioEl.pause();}catch{}}naturalSpeechPlayer?.pause();if('speechSynthesis'in window){speechPaused=true;window.speechSynthesis.pause();}syncReadingPlayButtons();}
 function resumeSpeech(){if(geminiAudioEl&&geminiAudioEl.paused){geminiAudioEl.play().then(()=>syncReadingPlayButtons()).catch(()=>{});return;}naturalSpeechPlayer?.resume();if('speechSynthesis'in window){speechPaused=false;window.speechSynthesis.resume();if(!window.speechSynthesis.speaking&&speechQueueIndex<speechQueue.length)playSpeechChunk();}syncReadingPlayButtons();}
 function emptyData(){return {version:VERSION,items:[],attempts:[],sessions:[],reports:[],readings:[],speeches:[],speechAttempts:[],speechProgress:{},speechTransferAttempts:[],speechTransferHints:{},readingMarks:[],readingChecks:[],readingRetellingAttempts:[],weaknesses:[],transferAttempts:[],listeningDiagnosticAttempts:[],vocabularyAttempts:[],dailyPack:null,dailyJourney:null,paperStoryPractice:null,dualChannelBridge:null,streamAQueue:[],mutedWordsUntil:{},packHistory:[],activeSession:null,settings:{duration:40,speechRate:0.9,theme:'system',chineseHints:false,onboardingSeen:false,retryAfterError:true,newLimit:10,reviewLimit:20}};}
@@ -3999,7 +4050,41 @@ function showVisualDialog(asset){document.getElementById('visual-dialog')?.remov
 function stats(){const active=activeItems(),words=active.filter(x=>x.kind==='word'),sentences=active.filter(x=>x.kind==='sentence');const todayMinutes=homeSummary(data,new Date()).todayMinutes;return {words:words.length,sentences:sentences.length,due:active.filter(x=>isDue(x)).length,weak:active.filter(x=>x.status==='N'||x.status==='V').length,newItems:active.filter(x=>x.status==='UNTESTED').length,reviewed:active.filter(x=>x.attempts>0).length,todayMinutes};}
 function statistic(label,value){const box=div('stat');box.append(h('strong',String(value)),el('span',label));return box;}
 function navActive(){const navPage=page==='readingVocabulary'?'more':(page==='speech'||page==='vocabulary')?'home':page;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===navPage);b.setAttribute('aria-current',b.dataset.page===navPage?'page':'false');});}
-function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.max(0,Date.now()-radioPlayStartAt);radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary')pauseJourneyVocabulary();if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech')pauseJourneySpeech();if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;render();window.scrollTo({top:0,behavior:'instant'});}
+function ensureActiveStudyTimerForPage(targetPage){
+  if(typeof document!=='undefined'&&document.hidden)return;
+  if(!isStudyActivePage(targetPage))return;
+  const now=Date.now();
+  const j=data.dailyJourney&&!data.dailyJourney.finishedAt?data.dailyJourney:null;
+  if(targetPage==='vocabulary'&&j){if(!j.vocabularyRunning){j.vocabularyRunning=true;j.vocabularyLastTick=now;}}
+  else if(targetPage==='reading'&&j){if(!j.readingRunning){j.readingRunning=true;j.readingLastTick=now;}}
+  else if(targetPage==='speech'&&j){if(!j.speechRunning){j.speechRunning=true;j.speechLastTick=now;}}
+  else if(targetPage==='transfer'&&j){if(!j.transferRunning){j.transferRunning=true;j.transferLastTick=now;}}
+  else if(targetPage==='practice'&&data.activeSession){if(!data.activeSession.running){data.activeSession.running=true;data.activeSession.lastTick=now;}}
+  else if(targetPage==='storyPractice'&&data.paperStoryPractice&&!data.paperStoryPractice.finishedAt){if(!data.paperStoryPractice.running){data.paperStoryPractice.running=true;data.paperStoryPractice.lastTick=now;}}
+  else if(['spelling','complexLab','companion'].includes(targetPage)){if(!generalStudyLastTick)generalStudyLastTick=now;}
+}
+function accrueGeneralStudyPage(){
+  if(typeof document!=='undefined'&&document.hidden)return;
+  if(!['spelling','complexLab','companion'].includes(page)){generalStudyLastTick=0;return;}
+  const now=Date.now();
+  if(!generalStudyLastTick){generalStudyLastTick=now;return;}
+  const delta=computeSafeTickDeltaMs(generalStudyLastTick,now,5000);
+  generalStudyLastTick=now;
+  if(!delta)return;
+  const j=data.dailyJourney&&!data.dailyJourney.finishedAt?data.dailyJourney:null;
+  if(j&&page==='spelling'){
+    j.spellingMs=Math.max(0,Number(j.spellingMs)||0)+delta;
+    j.spellingActiveByDay=addBjtDailyStudyMs(j.spellingActiveByDay,delta,new Date(now));
+    return;
+  }
+  if(j&&page==='complexLab'){
+    j.complexLabMs=Math.max(0,Number(j.complexLabMs)||0)+delta;
+    j.complexLabActiveByDay=addBjtDailyStudyMs(j.complexLabActiveByDay,delta,new Date(now));
+    return;
+  }
+  data.studyTimeByDay=addBjtDailyStudyMs(data.studyTimeByDay,delta,new Date(now));
+}
+function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.max(0,Date.now()-radioPlayStartAt);radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary')pauseJourneyVocabulary();if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech')pauseJourneySpeech();if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;if(['spelling','complexLab','companion'].includes(which))generalStudyLastTick=Date.now();else generalStudyLastTick=0;ensureActiveStudyTimerForPage(which);render();window.scrollTo({top:0,behavior:'instant'});}
 function renderError(error){
   console.error('English Cultivation render failed:',error);
   const box=section('panel error-state');
@@ -4100,7 +4185,7 @@ function startPaperStoryPractice(storyId,sectionId){
   data.paperStoryPractice={id:`paper-story:${data.dailyPack.packId}:${storyId}:${sectionId}:${Date.now()}`,packId:data.dailyPack.packId,storyId,sectionId,startedAt:new Date().toISOString(),activeMs:0,lastTick:Date.now(),running:true,index:0,tasks,attempts:[],paperReadAcknowledged:false,finishedAt:null,recordingIds:{},hintEvents:[]};
   if(save()){page='storyPractice';render();}
 }
-function accruePaperStory(){const session=data.paperStoryPractice;if(!session||session.finishedAt||!session.running)return;const now=Date.now();if(!document.hidden)session.activeMs=Math.max(0,Number(session.activeMs)||0)+Math.max(0,Math.min(1800,now-(session.lastTick||now)));session.lastTick=now;}
+function accruePaperStory(){const session=data.paperStoryPractice;if(!session||session.finishedAt||!session.running)return;const now=Date.now();if(!document.hidden)session.activeMs=Math.max(0,Number(session.activeMs)||0)+computeSafeTickDeltaMs(session.lastTick||now,now,5000);session.lastTick=now;}
 function storyCurrentTask(){const session=data.paperStoryPractice;return session?.tasks?.[Number(session.index)||0]||null;}
 function storyAnswerCheck(task,answer){if(task.type==='vocabulary')return compareWordAnswer(answer,{target:task.target,acceptedAnswers:task.acceptedAnswers,definitionEn:task.definitionEn},{confidence:task.definitionEn?'high':'medium'});if(task.acceptedAnswers?.length||task.target)return compareAnswer(answer,task.referenceAnswer||task.target,{accepted:task.acceptedAnswers||[]});return {status:'unassessed',message:'This response is open-ended and has not been automatically scored.'};}
 function recordStoryHint(type){const session=data.paperStoryPractice;if(!session)return;const task=storyCurrentTask();session.hintEvents=[...(session.hintEvents||[]),{taskId:task?.id||null,type,at:new Date().toISOString()}];}
@@ -4746,7 +4831,7 @@ function journeyElapsedMs(){
   const j=data.dailyJourney;if(!j)return 0;
   const ids=new Set(j.sessionIds||[]);
   const completed=(data.sessions||[]).filter(s=>ids.has(s.id)).reduce((sum,s)=>sum+Number(s.activeMs||0),0);
-  return completed+Number(j.vocabularyMs||0)+Number(j.readingMs||0)+Number(j.speechMs||0)+Number(j.transferMs||0)+(data.activeSession?.journeyId===j.id?Number(data.activeSession.activeMs||0):0);
+  return completed+Number(j.vocabularyMs||0)+Number(j.readingMs||0)+Number(j.speechMs||0)+Number(j.transferMs||0)+Number(j.spellingMs||0)+Number(j.complexLabMs||0)+(data.activeSession?.journeyId===j.id?Number(data.activeSession.activeMs||0):0);
 }
 function ensureVocabularyInActiveJourney(){
   const j=data.dailyJourney,pack=data.dailyPack;
@@ -4783,7 +4868,7 @@ function startDailyJourney(){
 }
 function accrueJourneyVocabulary(){
   const j=data.dailyJourney;if(!j||journeyStage()!=='vocabulary'||!j.vocabularyRunning)return;
-  const now=Date.now();if(!document.hidden&&page==='vocabulary'){const from=j.vocabularyLastTick||now;j.vocabularyMs=(Number(j.vocabularyMs)||0)+Math.max(0,Math.min(1800,now-from));j.vocabularyActiveByDay=addActiveInterval(j.vocabularyActiveByDay,from,now);}
+  const now=Date.now();if(!document.hidden&&page==='vocabulary'){const from=j.vocabularyLastTick||now;j.vocabularyMs=(Number(j.vocabularyMs)||0)+computeSafeTickDeltaMs(from,now,5000);j.vocabularyActiveByDay=addActiveInterval(j.vocabularyActiveByDay,from,now);}
   j.vocabularyLastTick=now;
 }
 function pauseJourneyVocabulary(){
@@ -4869,7 +4954,7 @@ function beginJourneyStage(){
 }
 function accrueJourneyReading(){
   const j=data.dailyJourney;if(!j||journeyStage()!=='reading'||!j.readingRunning)return;
-  const now=Date.now();if(!document.hidden&&page==='reading'){const from=j.readingLastTick||now;j.readingMs+=Math.max(0,Math.min(1800,now-from));j.readingActiveByDay=addActiveInterval(j.readingActiveByDay,from,now);}
+  const now=Date.now();if(!document.hidden&&page==='reading'){const from=j.readingLastTick||now;j.readingMs+=computeSafeTickDeltaMs(from,now,5000);j.readingActiveByDay=addActiveInterval(j.readingActiveByDay,from,now);}
   j.readingLastTick=now;
 }
 function pauseJourneyReading(){
@@ -5003,7 +5088,7 @@ function newSession(mode,options={}){const candidates=itemsForScope(options),que
 function showModeSwitchDialog(mode,options={}){document.getElementById('mode-switch-dialog')?.remove();const backdrop=div('switch-backdrop');backdrop.id='mode-switch-dialog';const card=section('switch-dialog');card.append(el('div','切换训练','eyebrow'),h('h2',`你还有一场未结束的${modeLabel(data.activeSession.mode)}。`),p(`你选择了：${modeLabel(mode)}。请选择如何处理当前训练。`,'subtle'));const actions=lines(btn(`继续原来的${modeLabel(data.activeSession.mode)}`,()=>{backdrop.remove();page='practice';render();},'btn'),btn('结束并保存，然后进入新模式',()=>{backdrop.remove();finishSession({mode,options});},'btn primary'),btn('取消',()=>backdrop.remove(),'btn ghost'));card.append(actions);backdrop.append(card);document.body.append(backdrop);}
 function startSession(mode,options={}){if(data.activeSession){const samePack=(options.scope!=='today'||data.activeSession.packId===data.dailyPack?.packId);if(data.activeSession.mode===mode&&(data.activeSession.scope||'all')===(options.scope||'all')&&samePack){page='practice';render();return;}showModeSwitchDialog(mode,options);return;}const q=(Array.isArray(options.queue)&&options.queue.length)?options.queue.slice():limitedQueue(itemsForScope(options),mode,options.scope||'all');if(!q.length){notify(options.scope==='today'?'今日学习包中没有这种类型的项目。':options.scope==='due'?'目前没有到期复习项目。':options.scope==='new'?'没有可学习的新内容。':options.scope==='difficult'?'目前没有困难卡片。':'请先导入材料或加载演示卡片。');setPage('library');return;}lastSessionSummary=null;data.activeSession=newSession(mode,options);if(!save())return;setPage('practice');}
 function currentItem(){const session=data.activeSession;if(!session)return null;let id=session.queue[session.index];return data.items.find(x=>x.id===id)||null;}
-function accrue(){const s=data.activeSession;if(!s||!s.running)return;const now=Date.now();if(!document.hidden){const from=s.lastTick||now;s.activeMs+=Math.max(0,Math.min(1800,now-from));s.activeByDay=addActiveInterval(s.activeByDay,from,now);}s.lastTick=now;}
+function accrue(){const s=data.activeSession;if(!s||!s.running)return;const now=Date.now();if(!document.hidden){const from=s.lastTick||now;s.activeMs+=computeSafeTickDeltaMs(from,now,5000);s.activeByDay=addActiveInterval(s.activeByDay,from,now);}s.lastTick=now;}
 function pauseSession(){accrue();const s=data.activeSession;if(s){s.running=false;s.lastTick=null;save();}}
 function resumeSession(){const s=data.activeSession;if(s){s.running=true;s.lastTick=Date.now();if(save())render();}}
 function fmtTime(ms){const min=Math.floor(ms/60000),sec=Math.floor(ms%60000/1000);return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;}
@@ -5113,7 +5198,7 @@ function renderListeningStudio(item,{compact=false,onSourceViewed=null}={}){
   }
   return panel;
 }
-function stopSpeech(){stopGeminiAudio();speechQueue=[];speechQueueIndex=0;speechPaused=false;naturalSpeechPlayer?.stop();if('speechSynthesis'in window)window.speechSynthesis.cancel();syncReadingPlayButtons();}
+function stopSpeech(){dialogueSeqToken++;stopGeminiAudio();speechQueue=[];speechQueueIndex=0;speechPaused=false;naturalSpeechPlayer?.stop();if('speechSynthesis'in window)window.speechSynthesis.cancel();syncReadingPlayButtons();}
 function textarea(initial='',placeholder='Type your answer in English…'){const x=el('textarea','','textarea');x.value=initial;x.placeholder=placeholder;x.autocapitalize='sentences';x.spellcheck=false;x.enterKeyHint='done';x.rows=3;return x;}
 function textInput(initial='',placeholder=''){const x=el('input','','input');x.type='text';x.value=initial;x.placeholder=placeholder;x.autocapitalize='none';x.autocomplete='off';x.spellcheck=false;x.enterKeyHint='done';return x;}
 function revealAnswer(s, answer, reference, skipped=false, accepted=[], compareOptions={}){if(s.step==='revealed')return false;s.viewedAnswer=Boolean(skipped);s.referenceAnswer=reference;s.draft=String(answer||'').trim();s.skipped=skipped;s.answerCheck=compareOptions.wordItem?compareWordAnswer(s.draft,compareOptions.wordItem,{definitionEn:compareOptions.definitionEn,confidence:compareOptions.confidence}):compareAnswer(s.draft,reference,{accepted});s.retryDraft='';s.retryCheck=null;s.retryCompleted=false;s.step='revealed';if(!save())return false;render();return true;}
@@ -5812,6 +5897,8 @@ function renderVocabularyStage(){
   if (!activeDelayedItem && !prior && isDialogueDiscoveryTask(task) && !j.wakeupDiscoveredIds.includes(task.id)) {
     const discCard = createWakeupDialogueDiscoveryCard(task, {
       onSpeakLine: (txt) => speakEnglish(txt),
+      onSpeakSequence: (texts, onLineStart, isCancelledFn) => speakDialogueSequence(texts, onLineStart, isCancelledFn),
+      onStopSpeech: () => stopSpeech(),
       onCompleteDiscovery: ({ guessed }) => {
         if (!j.wakeupDiscoveredIds.includes(task.id)) j.wakeupDiscoveredIds.push(task.id);
         const alreadyQueued = j.vocabularyDelayedQueue.some(q => q && q.task && q.task.id === task.id && !q.done);
@@ -6488,7 +6575,7 @@ function recoverCurrentJourney(){
   }
   page='home';render();
 }
-function accrueTransfer(){const j=data.dailyJourney;if(!j||journeyStage()!=='transfer'||!j.transferRunning)return;const now=Date.now(),from=j.transferLastTick||now;if(!document.hidden){j.transferMs=Math.max(0,Number(j.transferMs)||0)+Math.max(0,Math.min(1800,now-from));j.transferActiveByDay=addActiveInterval(j.transferActiveByDay,from,now);}j.transferLastTick=now;}
+function accrueTransfer(){const j=data.dailyJourney;if(!j||journeyStage()!=='transfer'||!j.transferRunning)return;const now=Date.now(),from=j.transferLastTick||now;if(!document.hidden){j.transferMs=Math.max(0,Number(j.transferMs)||0)+computeSafeTickDeltaMs(from,now,5000);j.transferActiveByDay=addActiveInterval(j.transferActiveByDay,from,now);}j.transferLastTick=now;}
 function syncTransferRecordingStatus(taskId){
   if(!taskId)return;
   const ids=data.dailyJourney?.transferRecordingIds?.[taskId]||[];
@@ -6671,7 +6758,7 @@ function speechProgressKey(speech){const j=journeyStage()==='speech'?data.dailyJ
 function accrueJourneySpeech(){
  const j=data.dailyJourney;if(!j||journeyStage()!=='speech'||!j.speechRunning)return;
  const now=Date.now();
- if(!document.hidden&&page==='speech'){const from=j.speechLastTick||now;j.speechMs=Math.max(0,Number(j.speechMs||0))+Math.max(0,Math.min(1800,now-from));j.speechActiveByDay=addActiveInterval(j.speechActiveByDay,from,now);}
+ if(!document.hidden&&page==='speech'){const from=j.speechLastTick||now;j.speechMs=Math.max(0,Number(j.speechMs||0))+computeSafeTickDeltaMs(from,now,5000);j.speechActiveByDay=addActiveInterval(j.speechActiveByDay,from,now);}
  j.speechLastTick=now;
 }
 function pauseJourneySpeech(){
@@ -8184,6 +8271,7 @@ function renderMasteryAnalytics(){const analytics=buildMasteryAnalytics({items:d
 function renderProgress(){
   const s=stats();
   app.append(el('div','进度 · PROGRESS','eyebrow'),h('h1','学习进度'));
+  try{const _wkCard=createWeeklyStudyLeaderboardCard(summarizeWeeklyStudyTime(data));if(_wkCard)app.append(_wkCard);}catch{}
   const row=div('grid-3');
   const activeMinutes=Math.round((data.sessions||[]).reduce((sum,x)=>sum+Number(x.activeMs||0),0)/60000);
   row.append(statistic('已训练卡片',s.reviewed),statistic('实际分钟',activeMinutes),statistic('训练次数',data.sessions.length));
@@ -8247,18 +8335,24 @@ function renderProgress(){
   app.append(accHeat,accEvidence,accRecent);
 }
 let tickCount=0;setInterval(()=>{
+  if(!document.hidden&&isStudyActivePage(page))ensureActiveStudyTimerForPage(page);
   if(data.dailyJourney?.vocabularyRunning){accrueJourneyVocabulary();if(++tickCount%20===0)save();}
   if(data.dailyJourney?.transferRunning){accrueTransfer();if(++tickCount%20===0)save();}
+  if(data.dailyJourney?.speechRunning){accrueJourneySpeech();if(++tickCount%20===0)save();}
   if(data.dailyJourney?.readingRunning){
     accrueJourneyReading();const reader=document.getElementById('journey-reading-timer');if(reader)reader.textContent=fmtTime(journeyElapsedMs());
     if(++tickCount%20===0)save();
   }
+  if(data.paperStoryPractice?.running&&page==='storyPractice'){accruePaperStory();if(++tickCount%20===0)save();}
+  if(['spelling','complexLab','companion'].includes(page)){accrueGeneralStudyPage();if(++tickCount%20===0)save();}
+  const liveChip=document.getElementById('yd-live-study-timer');
+  if(liveChip)liveChip.textContent=`⏱ ${fmtTime(journeyElapsedMs())}`;
   const s=data.activeSession;if(!s||!s.running)return;accrue();const timer=document.getElementById('timer'),bar=document.getElementById('timer-bar');if(timer)timer.textContent=fmtTime(s.journeyStage?journeyElapsedMs():s.activeMs);if(bar)bar.style.width=`${Math.min(100,(s.journeyStage?journeyElapsedMs():s.activeMs)/(s.dueGoal*60000)*100)}%`;if(++tickCount%20===0)save();if(s.journeyStage){
     const j=data.dailyJourney;
     if(j&&!j.goalNotified&&journeyElapsedMs()>=j.targetMinutes*60000){j.goalNotified=true;save();notify(`正向累计已达到参考 ${j.targetMinutes} 分钟。可以继续完成剩余模块。`);}
   }else if(s.activeMs>=s.dueGoal*60000 && !s.goalNotified){s.goalNotified=true;save();notify(`已达到参考 ${s.dueGoal} 分钟，可根据任务完成情况继续学习。`);}},1000);
 document.addEventListener('selectionchange',()=>{const selection=window.getSelection();const text=selection?.toString().trim();const article=document.getElementById('reading-article');const anchor=selection?.anchorNode;const paragraph=anchor?.parentElement?.closest?.('.reading-paragraph');if(text&&article&&anchor&&article.contains(anchor)&&paragraph){selectedText=text;selectedParagraphText=paragraph.textContent||'';selectedParagraphIndex=Number(paragraph.dataset.paragraphIndex||0);}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!radioPlaying){radioAudioUnlocked=false;}if(!document.hidden){initSpeechVoices();refreshSpeechVoiceUi();}if(document.hidden&&data.dailyJourney?.vocabularyRunning)pauseJourneyVocabulary();if(document.hidden&&data.dailyJourney?.readingRunning)pauseJourneyReading();if(document.hidden&&data.dailyJourney?.speechRunning)pauseJourneySpeech();if(document.hidden&&data.dailyJourney?.transferRunning){accrueTransfer();data.dailyJourney.transferRunning=false;data.dailyJourney.transferLastTick=null;save();notify('页面离开时已暂停综合输出计时。');}if(document.hidden&&data.paperStoryPractice?.running){accruePaperStory();data.paperStoryPractice.running=false;data.paperStoryPractice.lastTick=null;save();notify('纸上故事练习已暂停，原始回答仍已保留。');}if(document.hidden){const s=data.activeSession;if(s||journeyStage())saveV19ExactResume({stage:s?.journeyStage||journeyStage()||'',itemId:s?.queue?.[s?.index]||'',draftText:s?.draft||data.dailyJourney?.transferDraft||'',answerRevealedBeforeExit:Boolean(s?.step==='revealed'||s?.viewedAnswer||data.dailyJourney?.transferState==='revealed'),hintTierBeforeExit:s?.hintLevel?String(s.hintLevel):null});}if(document.hidden&&data.activeSession?.running){pauseSession();notify('页面离开时已自动暂停计时。');}else if(!document.hidden&&data.activeSession&&!data.activeSession.running&&page==='practice'){render();}else if(!document.hidden&&data.paperStoryPractice&&!data.paperStoryPractice.running&&page==='storyPractice'&&!data.paperStoryPractice.finishedAt){render();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!radioPlaying){radioAudioUnlocked=false;}if(!document.hidden){initSpeechVoices();refreshSpeechVoiceUi();}if(document.hidden&&data.dailyJourney?.vocabularyRunning)pauseJourneyVocabulary();if(document.hidden&&data.dailyJourney?.readingRunning)pauseJourneyReading();if(document.hidden&&data.dailyJourney?.speechRunning)pauseJourneySpeech();if(document.hidden&&data.dailyJourney?.transferRunning){accrueTransfer();data.dailyJourney.transferRunning=false;data.dailyJourney.transferLastTick=null;save();notify('页面离开时已暂停综合输出计时。');}if(document.hidden&&data.paperStoryPractice?.running){accruePaperStory();data.paperStoryPractice.running=false;data.paperStoryPractice.lastTick=null;save();notify('纸上故事练习已暂停，原始回答仍已保留。');}if(document.hidden){const s=data.activeSession;if(s||journeyStage())saveV19ExactResume({stage:s?.journeyStage||journeyStage()||'',itemId:s?.queue?.[s?.index]||'',draftText:s?.draft||data.dailyJourney?.transferDraft||'',answerRevealedBeforeExit:Boolean(s?.step==='revealed'||s?.viewedAnswer||data.dailyJourney?.transferState==='revealed'),hintTierBeforeExit:s?.hintLevel?String(s.hintLevel):null});}if(document.hidden){generalStudyLastTick=0;if(data.activeSession?.running){pauseSession();notify('页面离开时已自动暂停计时，切回后自动续计。');}}else if(isStudyActivePage(page)){ensureActiveStudyTimerForPage(page);if(page==='practice'||page==='storyPractice')render();}});
 window.addEventListener('pagehide',()=>{/* pagehide-v19-resume */const s=data.activeSession;if(s||journeyStage())saveV19ExactResume({stage:s?.journeyStage||journeyStage()||'',itemId:s?.queue?.[s?.index]||'',draftText:s?.draft||data.dailyJourney?.transferDraft||'',answerRevealedBeforeExit:Boolean(s?.step==='revealed'||s?.viewedAnswer||data.dailyJourney?.transferState==='revealed'),hintTierBeforeExit:s?.hintLevel?String(s.hintLevel):null});flushDraftSave();if(data.dailyJourney?.readingRunning)pauseJourneyReading();if(data.dailyJourney?.speechRunning)pauseJourneySpeech();if(data.paperStoryPractice?.running){accruePaperStory();data.paperStoryPractice.running=false;data.paperStoryPractice.lastTick=null;save();}if(data.activeSession)pauseSession();stopActiveAudio();stopLocalAudio();stopActiveRecording({renderAfter:false});});
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
 const themeToggle=document.getElementById('theme-toggle');if(themeToggle)themeToggle.addEventListener('click',()=>setTheme(data.settings.theme==='night'?'day':'night'));

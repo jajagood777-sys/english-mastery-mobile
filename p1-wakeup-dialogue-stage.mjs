@@ -83,7 +83,7 @@ function appendHighlightedWordText(parent, text, targetWord) {
   });
 }
 
-export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onCompleteDiscovery, onSkipToQuiz } = {}) {
+export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSequence, onStopSpeech, onCompleteDiscovery, onSkipToQuiz } = {}) {
   if (typeof document === 'undefined' || !task) return null;
   const word = String(task.target || task.word || '').trim();
   const dialogues = buildWakeupDialogueTurns(task);
@@ -146,16 +146,43 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onComplet
   audioBar.className = 'row wrap';
   audioBar.style.marginTop = '8px';
 
+  let playingAll = false;
+  let seqRunId = 0;
   const playAllBtn = document.createElement('button');
   playAllBtn.type = 'button';
   playAllBtn.className = 'btn secondary small-btn';
   playAllBtn.textContent = '🔊 听两段对话';
   playAllBtn.addEventListener('click', async () => {
-    for (let i = 0; i < allLines.length; i++) {
-      activeSpeakIdx = i;
-      lineNodes.forEach((n, j) => n.classList.toggle('is-active', j === i));
-      if (typeof onSpeakLine === 'function') {
-        await Promise.resolve(onSpeakLine(allLines[i].text, allLines[i].gender));
+    if (playingAll) {
+      seqRunId++;
+      playingAll = false;
+      playAllBtn.textContent = '🔊 听两段对话';
+      lineNodes.forEach(n => n.classList.remove('is-active'));
+      if (typeof onStopSpeech === 'function') onStopSpeech();
+      return;
+    }
+    const myRun = ++seqRunId;
+    playingAll = true;
+    playAllBtn.textContent = '⏹ 停止播放';
+    const highlightLine = idx => {
+      if (myRun !== seqRunId) return;
+      activeSpeakIdx = idx;
+      lineNodes.forEach((n, j) => n.classList.toggle('is-active', j === idx));
+    };
+    try {
+      if (typeof onSpeakSequence === 'function') {
+        await onSpeakSequence(allLines.map(ln => ln.text), highlightLine, () => myRun !== seqRunId);
+      } else if (typeof onSpeakLine === 'function') {
+        for (let i = 0; i < allLines.length; i++) {
+          if (myRun !== seqRunId) break;
+          highlightLine(i);
+          await Promise.resolve(onSpeakLine(allLines[i].text, allLines[i].gender));
+        }
+      }
+    } finally {
+      if (myRun === seqRunId) {
+        playingAll = false;
+        playAllBtn.textContent = '🔊 听两段对话';
       }
     }
   });

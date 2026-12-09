@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.32 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.34 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4321,4 +4321,68 @@ button:disabled {
   color: #cbd5e1;
   font-size: 12px;
   padding: 8px 10px;
+}
+
+/* v20.8.34: Live Study Timer Chip & Weekly Competition Leaderboard Card */
+.journey-live-timer-chip {
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  border: 1px solid rgba(15, 118, 110, 0.28);
+}
+.yd-weekly-timer-card {
+  margin-bottom: 14px;
+}
+.yd-weekly-timer-total {
+  margin: 4px 0 2px;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.yd-weekly-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+  align-items: end;
+}
+.yd-weekly-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.yd-weekly-bar-val {
+  font-size: 0.72rem;
+  color: var(--muted, #6b7280);
+  font-variant-numeric: tabular-nums;
+}
+.yd-weekly-bar-track {
+  width: 100%;
+  max-width: 28px;
+  height: 54px;
+  background: rgba(15, 118, 110, 0.1);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.yd-weekly-bar-fill {
+  width: 100%;
+  background: rgba(15, 118, 110, 0.55);
+  border-radius: 6px 6px 0 0;
+  transition: height 0.25s ease;
+}
+.yd-weekly-bar-col.is-today .yd-weekly-bar-fill {
+  background: #0f766e;
+}
+.yd-weekly-bar-lbl {
+  font-size: 0.72rem;
+  color: var(--muted, #6b7280);
+}
+.yd-weekly-bar-col.is-today .yd-weekly-bar-lbl,
+.yd-weekly-bar-col.is-today .yd-weekly-bar-val {
+  color: #0f766e;
+  font-weight: 700;
 }

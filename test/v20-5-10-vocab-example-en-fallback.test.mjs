@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCdtlCard, extractExampleFromExplanation } from '../cdtl.mjs';
 
-test('v20.8.32: extractExampleFromExplanation parses Correct:... Original example:... format', () => {
+test('v20.8.34: extractExampleFromExplanation parses Correct:... Original example:... format', () => {
   const res = extractExampleFromExplanation(
     'Correct: amber (yellow-brown warning light color). Original example: An amber light flashed on the control panel.'
   );
   assert.equal(res.example, 'An amber light flashed on the control panel.');
 });
 
-test('v20.8.32: buildCdtlCard resolves example_en and target_sense from originalWordArchive', () => {
+test('v20.8.34: buildCdtlCard resolves example_en and target_sense from originalWordArchive', () => {
   const task = {
     id: '20261130-VP001',
     sourceItemId: 'arch:amber',
