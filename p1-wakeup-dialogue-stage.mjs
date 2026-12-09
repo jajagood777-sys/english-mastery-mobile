@@ -255,3 +255,96 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
   wrap.append(preActions, revealBox);
   return wrap;
 }
+
+function extractTaskMeaningText(t) {
+  if (!t || typeof t !== 'object') return '';
+  return String(t.targetSense || t.target_sense || t.meaningZh || t.meaning_zh || t.definitionEn || t.definition || '').trim();
+}
+
+function deterministicShuffle(list, seedStr = '') {
+  const arr = list.slice();
+  let seed = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    seed ^= seedStr.charCodeAt(i);
+    seed = Math.imul(seed, 16777619) >>> 0;
+  }
+  for (let i = arr.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/**
+ * v20.8.36 Anti-Spoiler Immediate Test:
+ * When the learner JUST saw the target word on the Wakeup Discovery card and clicks
+ * "⚡ 我记得这个词，直接考选择题", NEVER serve a contextual_cloze where the target word
+ * itself is one of the 4 choices (0-effort spoiler). Flip to a genuine Meaning-Match
+ * quiz using 3 real distractor meanings from the pack!
+ */
+export function buildAntiSpoilerMeaningQuizTask(task, allTasks = []) {
+  if (!task || typeof task !== 'object') return task;
+  const target = String(task.target || task.word || '').trim();
+  const options = Array.isArray(task.options) ? task.options : [];
+  const optionsLeakTarget = Boolean(target && options.some(o => String(o?.text || '').trim().toLowerCase() === target.toLowerCase()));
+  if (!optionsLeakTarget && task.type === 'meaning_match') return task;
+
+  const targetMeaning = extractTaskMeaningText(task);
+  if (!target || !targetMeaning) return task;
+
+  const pool = [];
+  const seen = new Set([targetMeaning.toLowerCase()]);
+  for (const other of (Array.isArray(allTasks) ? allTasks : [])) {
+    if (!other || other.id === task.id) continue;
+    if (String(other.target || '').trim().toLowerCase() === target.toLowerCase()) continue;
+    const m = extractTaskMeaningText(other);
+    if (!m || seen.has(m.toLowerCase())) continue;
+    seen.add(m.toLowerCase());
+    pool.push({ text: m, word: String(other.target || '').trim() });
+  }
+  if (pool.length < 3) return task;
+
+  const distractors = deterministicShuffle(pool, `${task.id || target}:dist`).slice(0, 3);
+  const rawChoices = deterministicShuffle(
+    [{ text: targetMeaning, isCorrect: true, gloss: target }, ...distractors.map(d => ({ text: d.text, isCorrect: false, gloss: d.word }))],
+    `${task.id || target}:opts`
+  );
+  const letters = ['A', 'B', 'C', 'D'];
+  const nextOptions = rawChoices.map((c, idx) => ({
+    id: letters[idx],
+    text: c.text,
+    gloss: c.gloss || '',
+  }));
+  const correctIds = nextOptions.filter((_, idx) => rawChoices[idx].isCorrect).map(o => o.id);
+
+  return {
+    ...task,
+    type: 'meaning_match',
+    typeLabel: '抗剧透释义检验 · MEANING RECALL',
+    prompt: `Choose the meaning that accurately matches "${target}" (no word-pick spoiler).`,
+    options: nextOptions,
+    correctOptionIds: correctIds,
+    antiSpoilerTransformed: true,
+  };
+}
+
+/**
+ * v20.8.36 Anti-Spoiler Delayed Retest:
+ * When a word returns 6 items after Wakeup Discovery, avoid repeating the exact
+ * dialogue sentence verbatim if a meaning cue is available — test Meaning -> Word
+ * so the learner must retrieve the word from semantic memory rather than sentence echo.
+ */
+export function buildAntiSpoilerDelayedRetestTask(task) {
+  if (!task || typeof task !== 'object') return task;
+  if (task.type !== 'contextual_cloze') return task;
+  const meaning = extractTaskMeaningText(task);
+  if (!meaning) return task;
+  return {
+    ...task,
+    typeLabel: '延迟真回炉 · MEANING TO WORD',
+    prompt: `Choose the word that matches this meaning (delayed recall without dialogue echo):
+Meaning: ${meaning}`,
+    antiSpoilerDelayed: true,
+  };
+}

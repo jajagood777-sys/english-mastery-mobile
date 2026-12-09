@@ -1,5 +1,5 @@
 /**
- * YanDao v20.8.35 — P1 Batch 10 Pure-Additive Root ES Module
+ * YanDao v20.8.36 — P1 Batch 10 Pure-Additive Root ES Module
  * Covers:
  *   #038 Practice Session Progress & Remaining Count Strip (sentences / listening / words)
  *   #065 Complex Imitation Lab Cumulative Mastered Skeleton Badge
@@ -44,7 +44,7 @@ export function createComplexLabMasteryBadge(progress = null) {
 }
 
 export function buildHomeHealthFooterText({ appVersion = '', itemCount = 0, streamACount = 0 } = {}) {
-  const ver = String(appVersion || '').trim() || 'v20.8.35';
+  const ver = String(appVersion || '').trim() || 'v20.8.36';
   const items = Math.max(0, Number(itemCount) || 0);
   const sa = Math.max(0, Number(streamACount) || 0);
   return `言道修炼殿 v${ver.replace(/^v/i, '')} · 本机双保险已启用 · 词句库 ${items} 张${sa ? ` · Stream A ${sa} 项` : ''}`;
