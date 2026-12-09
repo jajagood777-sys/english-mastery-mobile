@@ -8,15 +8,15 @@ import {
 import { isDialogueDiscoveryTask } from '../p1-wakeup-dialogue-stage.mjs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v20.8.34 expands dialogue discovery to both T2 wakeup words and T0 stubborn leeches', () => {
-  assert.equal(APP_VERSION, '20.8.34');
+test('v20.8.35 expands dialogue discovery to both T2 wakeup words and T0 stubborn leeches', () => {
+  assert.equal(APP_VERSION, '20.8.35');
   assert.equal(isDialogueDiscoveryTask({ priorityTier: 'T2_HISTORICAL_WAKEUP', target: 'leverage' }), true);
   assert.equal(isDialogueDiscoveryTask({ priorityTier: 'T0_LEECH_RESCUE', target: 'intensity' }), true);
   assert.equal(isDialogueDiscoveryTask({ priorityTier: 'T1_ACTIVE_CONSOLIDATE', lapses: 2, target: 'scarce' }), true);
   assert.equal(isDialogueDiscoveryTask({ priorityTier: 'T1_ACTIVE_CONSOLIDATE', lapses: 0, target: 'apple' }), false);
 });
 
-test('v20.8.34 asbplayer-style Auto-Pause triggers once per subtitle segment end', () => {
+test('v20.8.35 asbplayer-style Auto-Pause triggers once per subtitle segment end', () => {
   const segs = [
     { startSec: 0, endSec: 4.0, text: 'First line.' },
     { startSec: 4.1, endSec: 8.5, text: 'Second line.' },
@@ -32,7 +32,7 @@ test('v20.8.34 asbplayer-style Auto-Pause triggers once per subtitle segment end
   assert.equal(rOff.shouldPause, false);
 });
 
-test('v20.8.34 QWERTY-style character-level spelling diff computes exact accuracy and error slots', () => {
+test('v20.8.35 QWERTY-style character-level spelling diff computes exact accuracy and error slots', () => {
   const diff = computeSpellingCharDiff('scarse', 'scarce');
   assert.equal(diff.exactMatch, false);
   assert.equal(diff.accuracyPct, 83);
@@ -44,7 +44,7 @@ test('v20.8.34 QWERTY-style character-level spelling diff computes exact accurac
   assert.equal(okDiff.accuracyPct, 100);
 });
 
-test('v20.8.34 app.js wires T0/T2 dialogue discovery, radio Auto-Pause, and subtitle word-status coloring', () => {
+test('v20.8.35 app.js wires T0/T2 dialogue discovery, radio Auto-Pause, and subtitle word-status coloring', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(appSrc.includes("from './p1-oss-immersion-upgrades.mjs'"));
   assert.ok(appSrc.includes('isDialogueDiscoveryTask'));
