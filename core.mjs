@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '20.8.35';
+export const APP_VERSION = '20.8.36';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {

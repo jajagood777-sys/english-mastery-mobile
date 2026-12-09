@@ -1,4 +1,4 @@
-// v20.8.35: Instant PWA Update (bypass max-age=600 + foreground update check) + Sequential Wakeup Dialogue Audio + Truthful Stepper Checkmarks + Auto-Resuming Study Timer + Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
+// v20.8.36: Instant PWA Update (bypass max-age=600 + foreground update check) + Sequential Wakeup Dialogue Audio + Truthful Stepper Checkmarks + Auto-Resuming Study Timer + Complex Lab Stage 3 starter frame + Companion 14-word Pronunciation Rescue Cards
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -19,7 +19,7 @@ const radioSilentHold = createSilentHoldController({ hardPauseTimeoutMs: 300000 
 let radioMusicViewMode = 'cover';
 import {buildAllStoriesPlaylist,createAllStoriesPlayButton} from './p1-all-stories-player.mjs';
 import {enhanceButtonA11y,wrapAsyncClickGuard} from './p1-button-design-system.mjs';
-import {isDormantWakeupTask,isDialogueDiscoveryTask,createWakeupDialogueDiscoveryCard} from './p1-wakeup-dialogue-stage.mjs';
+import {isDormantWakeupTask,isDialogueDiscoveryTask,createWakeupDialogueDiscoveryCard, buildAntiSpoilerMeaningQuizTask, buildAntiSpoilerDelayedRetestTask} from './p1-wakeup-dialogue-stage.mjs';
 import {isStudyActivePage,computeSafeTickDeltaMs,addBjtDailyStudyMs,summarizeWeeklyStudyTime,createWeeklyStudyLeaderboardCard} from './p1-study-timer-engine.mjs';
 let dialogueSeqToken=0;
 let generalStudyLastTick=0;
@@ -3957,21 +3957,40 @@ async function fetchGeminiAudioEntry(chunkText,cfg,{bypassCache=false}={}){const
 async function fetchGeminiAudioUrl(chunkText,cfg){const entry=await fetchGeminiAudioEntry(chunkText,cfg);return entry.url;}
 async function speakWithGeminiOrFallback(text,{segments=null,silentFallback=false,forceCloud=false}={}){const clean=String(text||'').replace(/\s+/g,' ').trim();if(!clean)return false;if(!forceCloud){const segList=Array.isArray(segments)&&segments.length?segments.map(s=>String(s||'').trim()).filter(Boolean):[clean];if(segList.length&&typeof hasLocalSpeechClip==='function'){const hasOffline=await hasLocalSpeechClip(segList[0],'af_heart').catch(()=>false);if(hasOffline){readingAudioStatus='🎧 本包离线女声 · 0消耗';notify('🎧 秒开本包内置加州女声（0消耗 · 无云端杂音）');return speakNaturalOrDevice(clean,segList,{silentMissing:true});}}}const cfg=loadAiConfig();if(!isCloudTtsReady(cfg)){if(!silentFallback)notify('尚未配置云端语音 API Key，已使用本地朗读。');return speakNaturalOrDevice(clean,segments);}stopSpeech();unlockReadingGeminiAudio();const token=++geminiPlaybackToken;const chunks=geminiSpeechChunks(clean);if(!chunks.length)return false;try{const firstKey=makeTtsCacheKey(chunks[0],activeTtsVoiceForKey(cfg));const firstCached=geminiAudioCache.has(firstKey)||await hasPersistentTtsAudio(firstKey);readingAudioStatus=firstCached?'💾 本地永久缓存 · 0消耗':'⏳ 首次合成整篇约需 5–12 秒，完成后永久缓存…';notify(firstCached?'🔊 秒开本机缓存的 Gemini 语音…':'⏳ 正在一次性合成整篇语音（约 5–12 秒），完成后将永久缓存在本机。');if(page==='reading')render();let nextPromise=fetchGeminiAudioEntry(chunks[0],cfg);const audio=ensureReadingGeminiAudio();for(let i=0;i<chunks.length;i++){if(token!==geminiPlaybackToken)return false;const entry=await nextPromise;if(token!==geminiPlaybackToken||!entry?.url)return false;const usage=getDailyTtsUsage();readingAudioStatus=entry.fromCache?'💾 本地永久缓存 · 本次 0 消耗':`✨ 已永久缓存 · 今日已请求 ${usage.count} 次`;if(i+1<chunks.length)nextPromise=fetchGeminiAudioEntry(chunks[i+1],cfg).catch(()=>null);await new Promise((resolve,reject)=>{const rate=Math.max(0.75,Math.min(1.25,Number(data.settings.speechRate)||1));const startOn=(elA,allowFresh)=>{elA.onplay=null;elA.onpause=null;elA.onended=null;elA.onerror=null;let lastReadBm=0;const readBmId='reading:'+(selectedReadingId||firstKey);if(i===0)activeReadingBookmarkId=readBmId;const readSavedPos=i===0?loadAudioBookmark(readBmId):0;elA.ontimeupdate=()=>{syncAudioScrubbers();syncReadingSentenceToAudio(elA);if(i===0&&Date.now()-lastReadBm>3000){lastReadBm=Date.now();saveAudioBookmark(readBmId,elA.currentTime,elA.duration);}};elA.onloadedmetadata=()=>{if(readSavedPos>3&&Number.isFinite(elA.duration)&&readSavedPos<elA.duration-5){try{elA.currentTime=readSavedPos;}catch{}notify(`🎧 已从 ${fmtAudioClock(readSavedPos)} 续播`);}syncAudioScrubbers();};elA.src=entry.url;elA.playbackRate=rate;geminiAudioEl=elA;registerMediaSession({title:'阅读文章朗读',artist:'言道修炼殿 18.0 云端语音',album:data.dailyPack?.title||'Reading Chamber',onPlay:()=>resumeSpeech(),onPause:()=>pauseSpeech()});try{if(typeof navigator!=='undefined'&&navigator.mediaSession?.setActionHandler){navigator.mediaSession.setActionHandler('seekbackward',()=>seekAudioElement(elA,-15));navigator.mediaSession.setActionHandler('seekforward',()=>seekAudioElement(elA,15));}}catch{}elA.onplay=()=>{syncReadingPlayButtons();syncAudioScrubbers();if(page==='reading'&&!document.querySelector('.audio-scrubber-bar[data-scrubber-kind="reading"]'))render();};elA.onpause=()=>{syncReadingPlayButtons();syncAudioScrubbers();};elA.onended=()=>{if(i===0)clearAudioBookmark(readBmId);if(geminiAudioEl===elA){geminiAudioEl=null;activeReadingBookmarkId='';}syncReadingPlayButtons();resolve();};elA.onerror=()=>{if(allowFresh){startOn(new Audio(),false);}else reject(Error('音频解码或播放失败'));};elA.play().catch(err=>{if(allowFresh){startOn(new Audio(),false);}else reject(err);});};startOn(audio,true);});}return true;}catch(error){if(token!==geminiPlaybackToken)return false;readingAudioStatus='';stopGeminiAudio();if(!silentFallback)notify(`Gemini 语音暂不可用，已切换本地朗读：${String(error?.message||error).slice(0,55)}`);return speakNaturalOrDevice(clean,segments,{silentMissing:true});}}
 function speakEnglish(text,voiceOverride=null,segments=null){return void speakNaturalOrDevice(text,segments);}
+let activeDialogueUtterance=null;
+function primeIosSpeechSynthesis(){
+  if(typeof window==='undefined'||!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')return;
+  try{
+    initSpeechVoices();
+    if(typeof window.speechSynthesis.resume==='function')window.speechSynthesis.resume();
+    const warm=new SpeechSynthesisUtterance(' ');
+    warm.lang='en-US';
+    warm.volume=0;
+    warm.rate=1;
+    activeDialogueUtterance=warm;
+    window.speechSynthesis.speak(warm);
+  }catch{}
+}
 function speakDeviceLineAsync(text){
   const value=String(text||'').replace(/\*\*([^*\n]{1,80})\*\*/g,'$1').trim();
   if(!value||typeof window==='undefined'||!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')return Promise.resolve(false);
   return new Promise(resolve=>{
     let settled=false;
-    const finish=ok=>{if(settled)return;settled=true;clearTimeout(guard);resolve(ok);};
-    const guard=setTimeout(()=>finish(true),15000);
+    const finish=ok=>{if(settled)return;settled=true;clearTimeout(guard);if(activeDialogueUtterance===u)activeDialogueUtterance=null;resolve(ok);};
+    const estMs=Math.max(4500,Math.min(18000,value.length*110+2500));
+    const guard=setTimeout(()=>finish(true),estMs);
+    let u=null;
     try{
       initSpeechVoices();
-      const u=new SpeechSynthesisUtterance(value);
-      u.lang='en-US';
+      u=new SpeechSynthesisUtterance(value);
+      const voice=typeof selectedSpeechVoice==='function'?selectedSpeechVoice():null;
+      u.lang=voice?.lang||'en-US';
+      if(voice)u.voice=voice;
       u.rate=Math.max(0.75,Math.min(1.25,Number(data.settings?.speechRate)||0.95));
-      if(selectedSpeechVoice)u.voice=selectedSpeechVoice;
       u.onend=()=>finish(true);
       u.onerror=()=>finish(false);
+      activeDialogueUtterance=u;
+      if(typeof window.speechSynthesis.resume==='function')window.speechSynthesis.resume();
       window.speechSynthesis.speak(u);
     }catch{finish(false);}
   });
@@ -3980,6 +3999,7 @@ async function speakDialogueSequence(lines=[],onLineStart=null,isCancelledFn=nul
   const list=Array.from(lines||[]).map(x=>String(x||'').trim()).filter(Boolean);
   if(!list.length)return false;
   stopSpeech();
+  primeIosSpeechSynthesis();
   const myToken=++dialogueSeqToken;
   const cancelled=()=>myToken!==dialogueSeqToken||(typeof isCancelledFn==='function'&&isCancelledFn());
   for(let i=0;i<list.length;i++){
@@ -3988,10 +4008,14 @@ async function speakDialogueSequence(lines=[],onLineStart=null,isCancelledFn=nul
     notify(`🔊 正在播放对话第 ${i+1} / ${list.length} 句`);
     let playedLocal=false;
     try{
-      naturalSpeechPlayer??=createClipPlayer({onStatus:()=>{},onStateChange:()=>syncReadingPlayButtons()});
-      const res=await naturalSpeechPlayer.speakSegments([list[i]],'af_heart');
-      if(res==='cancelled'||cancelled())return false;
-      if(res==='playing'||res==='paused')playedLocal=true;
+      const hasClip=typeof hasLocalSpeechClip==='function'?await hasLocalSpeechClip(list[i],'af_heart').catch(()=>false):false;
+      if(cancelled())return false;
+      if(hasClip){
+        naturalSpeechPlayer??=createClipPlayer({onStatus:()=>{},onStateChange:()=>syncReadingPlayButtons()});
+        const res=await naturalSpeechPlayer.speakSegments([list[i]],'af_heart');
+        if(res==='cancelled'||cancelled())return false;
+        if(res==='playing'||res==='paused')playedLocal=true;
+      }
     }catch{}
     if(!playedLocal){
       if(cancelled())return false;
@@ -5888,9 +5912,13 @@ function renderVocabularyStage(){
     return;
   }
 
+  if(!Array.isArray(j.wakeupAntiSpoilerIds))j.wakeupAntiSpoilerIds=[];
   const dueDelayedIdx=vocabTriageFilter==='all'?j.vocabularyDelayedQueue.findIndex(item=>item&&!item.done&&j.vocabularyIndex>=Number(item.showAtIndex||0)):-1;
   const activeDelayedItem=dueDelayedIdx>=0?j.vocabularyDelayedQueue[dueDelayedIdx]:null;
-  const task=activeDelayedItem?activeDelayedItem.task:tasks[j.vocabularyIndex];
+  const rawTask=activeDelayedItem?activeDelayedItem.task:tasks[j.vocabularyIndex];
+  const task=activeDelayedItem?.fromWakeupDiscovery
+    ? buildAntiSpoilerDelayedRetestTask(rawTask)
+    : (j.wakeupAntiSpoilerIds.includes(rawTask?.id) ? buildAntiSpoilerMeaningQuizTask(rawTask, tasks) : rawTask);
   const prior=findAttempt(task.id);
   const box=section('vocab-touch-stage');
   box.append(renderJourneyFlowRibbon('vocabulary'));
@@ -5904,20 +5932,21 @@ function renderVocabularyStage(){
         const alreadyQueued = j.vocabularyDelayedQueue.some(q => q && q.task && q.task.id === task.id && !q.done);
         if (!alreadyQueued) {
           j.vocabularyDelayedQueue.push({
-            task,
-            showAtIndex: Math.min(tasks.length, j.vocabularyIndex + 4),
+            task: rawTask,
+            showAtIndex: Math.min(tasks.length, j.vocabularyIndex + 6),
             done: false,
             fromWakeupDiscovery: true
           });
         }
         j.vocabularyIndex = Math.min(tasks.length, j.vocabularyIndex + 1);
         if (save()) {
-          notify(guessed ? `✅ 已唤醒「${task.target}」，稍后几题会再考你一次！` : `🔁 已记住「${task.target}」语境线索，稍后会再考检验。`);
+          notify(guessed ? `✅ 已唤醒「${task.target}」，6 题后换释义方式再考你！` : `🔁 已记住「${task.target}」语境线索，6 题后换题型检验。`);
           render();
         }
       },
       onSkipToQuiz: () => {
         if (!j.wakeupDiscoveredIds.includes(task.id)) j.wakeupDiscoveredIds.push(task.id);
+        if (!j.wakeupAntiSpoilerIds.includes(task.id)) j.wakeupAntiSpoilerIds.push(task.id);
         if (save()) render();
       }
     });
@@ -5946,7 +5975,7 @@ function renderVocabularyStage(){
     task.batchGroup?el('span',`🏷️ ${task.batchGroup}`,'chip'):el('span',''),
     task.isReviewMistake?el('span','🔁 历史错题回炉','chip'):el('span',''),
     isVocabMastered(task.target)?el('span','✨ 白名单熟词（故事复现）','chip'):el('span',''),
-    el('span',`正向计时 ${fmtTime(journeyElapsedMs())}`,'chip'),
+    (()=>{const _vc=el('span',`正向计时 ${fmtTime(journeyElapsedMs())}`,'chip');_vc.id='yd-vocab-journey-timer';_vc.dataset.liveJourneyTimer='正向计时 ';return _vc;})(),
     createStreamAQueueButton(data,{id:task.id,term:task.target||task.word||'',kind:'word',note:task.meaningZh||'',source:'vocabulary_stage'},{onChange:r=>{save();notify(r.queued?`已将“${task.target||''}”送入今晚 Stream A（共 ${r.count} 项）。`:`已从今晚 Stream A 移出（剩 ${r.count} 项）。`);}})||el('span','')
   );
   const barTrack=div('bar-track');const barFill=div('bar-fill');barFill.style.width=`${progressPct}%`;barTrack.append(barFill);
@@ -8345,8 +8374,10 @@ let tickCount=0;setInterval(()=>{
   }
   if(data.paperStoryPractice?.running&&page==='storyPractice'){accruePaperStory();if(++tickCount%20===0)save();}
   if(['spelling','complexLab','companion'].includes(page)){accrueGeneralStudyPage();if(++tickCount%20===0)save();}
+  const _liveClock=fmtTime(journeyElapsedMs());
   const liveChip=document.getElementById('yd-live-study-timer');
-  if(liveChip)liveChip.textContent=`⏱ ${fmtTime(journeyElapsedMs())}`;
+  if(liveChip)liveChip.textContent=`⏱ ${_liveClock}`;
+  document.querySelectorAll('[data-live-journey-timer]').forEach(node=>{node.textContent=`${node.dataset.liveJourneyTimer||''}${_liveClock}`;});
   const s=data.activeSession;if(!s||!s.running)return;accrue();const timer=document.getElementById('timer'),bar=document.getElementById('timer-bar');if(timer)timer.textContent=fmtTime(s.journeyStage?journeyElapsedMs():s.activeMs);if(bar)bar.style.width=`${Math.min(100,(s.journeyStage?journeyElapsedMs():s.activeMs)/(s.dueGoal*60000)*100)}%`;if(++tickCount%20===0)save();if(s.journeyStage){
     const j=data.dailyJourney;
     if(j&&!j.goalNotified&&journeyElapsedMs()>=j.targetMinutes*60000){j.goalNotified=true;save();notify(`正向累计已达到参考 ${j.targetMinutes} 分钟。可以继续完成剩余模块。`);}

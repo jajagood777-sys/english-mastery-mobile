@@ -33,7 +33,7 @@ test('#045 & #048 FLUENCY_ROUNDS enforces 60->45->30 and pickAntiSycophancyPromp
   assert.notEqual(p0.en, p1.en);
 });
 
-test('v20.8.35 static wiring preserves release-safety line 2, sw precache, and all P1 Batch 2 hooks', () => {
+test('v20.8.36 static wiring preserves release-safety line 2, sw precache, and all P1 Batch 2 hooks', () => {
   const appJs = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(appJs.split('\n')[1], /release-safety\.mjs/);
   assert.match(appJs, /p1-spelling-fluency\.mjs/);
@@ -44,6 +44,6 @@ test('v20.8.35 static wiring preserves release-safety line 2, sw precache, and a
   assert.match(appJs, /createAntiSycophancyCard/);
 
   const swJs = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(swJs, /english-cultivation-static-v20\.8\.35/);
+  assert.match(swJs, /english-cultivation-static-v20\.8\.36/);
   assert.match(swJs, /p1-spelling-fluency\.mjs/);
 });
