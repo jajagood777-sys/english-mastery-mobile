@@ -6,7 +6,8 @@ import {summarizeRadioExposure} from './radio.mjs';
 export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessionRehearsalQueue, buildInterferenceRadar};
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
-export const APP_VERSION = '20.8.32';
+import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
+export const APP_VERSION = '20.8.34';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -537,7 +538,8 @@ export function homeSummary(state, now = new Date()) {
   const items = (Array.isArray(state?.items) ? state.items : []).filter(item => !item.archived && !item.paused);
   const sessions = [...(Array.isArray(state?.sessions) ? state.sessions : [])];
   if(state?.activeSession?.running)sessions.push(state.activeSession);
-  const journey=state?.dailyJourney;if(journey&&!journey.finishedAt)for(const prefix of ['vocabulary','reading','speech','transfer'])sessions.push({startedAt:journey.startedAt,activeMs:journey[`${prefix}Ms`],activeByDay:journey[`${prefix}ActiveByDay`]});
+  const journey=state?.dailyJourney;if(journey&&!journey.finishedAt)for(const prefix of ['vocabulary','reading','speech','transfer','spelling','complexLab'])sessions.push({startedAt:journey.startedAt,activeMs:journey[`${prefix}Ms`],activeByDay:journey[`${prefix}ActiveByDay`]});
+  if(state?.studyTimeByDay&&typeof state.studyTimeByDay==='object'){const extraMs=Object.values(state.studyTimeByDay).reduce((a,b)=>a+Math.max(0,Number(b)||0),0);if(extraMs>0)sessions.push({startedAt:now.toISOString(),activeMs:extraMs,activeByDay:state.studyTimeByDay});}
   const todayKey = dateKeyInTimeZone(now);
   const time=summarizeSessionTime(sessions,todayKey);const todayMinutes=Math.round(time.knownMs/60000);
   const packIds = new Set(Array.isArray(state?.dailyPack?.itemIds) ? state.dailyPack.itemIds : []);
@@ -665,6 +667,7 @@ export function mergeBackupState(current={}, restored={}) {
         dualChannelBridge:(()=>{const a=restored.dualChannelBridge,b=current.dualChannelBridge;if(!a&&!b)return null;const byId=new Map();for(const it of [...(a?.items||[]),...(b?.items||[])]){if(it&&it.id)byId.set(it.id,{...it,suppress_on_web:false});}return {schema_version:'yandao_unified_dual_channel_v1.0',synced_at:b?.synced_at||a?.synced_at||new Date().toISOString(),paper_never_suppresses_web:true,items:[...byId.values()]};})(),
         streamAQueue:uniqueBy([...(Array.isArray(restored.streamAQueue)?restored.streamAQueue:[]),...(Array.isArray(current.streamAQueue)?current.streamAQueue:[])],'id'),
         mutedWordsUntil:{...sanitizeMutedWordsMap(restored.mutedWordsUntil),...sanitizeMutedWordsMap(current.mutedWordsUntil)},
+            studyTimeByDay:(()=>{const a=sanitizeStudyTimeByDay(restored.studyTimeByDay),b=sanitizeStudyTimeByDay(current.studyTimeByDay);const out={...a};for(const [k,v] of Object.entries(b))out[k]=Math.max(Number(out[k]||0),Number(v||0));return out;})(),
         radioQueue:uniqueBy([...(current.radioQueue||[]),...(restored.radioQueue||[])],'id'),
         radioBookmarksV2:{...(restored.radioBookmarksV2||{}),...(current.radioBookmarksV2||{})},
         fsrsState:{...(restored.fsrsState||{}),...(current.fsrsState||{})},
@@ -1218,6 +1221,8 @@ export function validateBackup(value){
     vocabularyRehearsalDone:Boolean(journey.vocabularyRehearsalDone),
     readingRunning:false,readingLastTick:null,readingMs:Math.max(0,Number(journey.readingMs)||0),
     speechRunning:false,speechLastTick:null,speechMs:Math.max(0,Number(journey.speechMs)||0),
+    spellingMs:Math.max(0,Number(journey.spellingMs)||0),spellingActiveByDay:sanitizeStudyTimeByDay(journey.spellingActiveByDay),
+    complexLabMs:Math.max(0,Number(journey.complexLabMs)||0),complexLabActiveByDay:sanitizeStudyTimeByDay(journey.complexLabActiveByDay),
     speechDoneIds:Array.isArray(journey.speechDoneIds)?journey.speechDoneIds.filter(x=>typeof x==='string'):[],
     speechAttempts:Array.isArray(journey.speechAttempts)?journey.speechAttempts.filter(x=>x&&typeof x==='object'):[],
     index:Math.max(0,Math.min(journey.steps.length,Number(journey.index)||0)),
@@ -1252,6 +1257,7 @@ export function validateBackup(value){
         dualChannelBridge:value.dualChannelBridge&&typeof value.dualChannelBridge==='object'&&!Array.isArray(value.dualChannelBridge)?{schema_version:String(value.dualChannelBridge.schema_version||'yandao_unified_dual_channel_v1.0'),synced_at:value.dualChannelBridge.synced_at||null,paper_never_suppresses_web:true,items:Array.isArray(value.dualChannelBridge.items)?value.dualChannelBridge.items.map(it=>({...it,suppress_on_web:false})):[]}:null,
         streamAQueue:Array.isArray(value.streamAQueue)?value.streamAQueue.filter(it=>it&&typeof it==='object'&&typeof it.id==='string'):[],
         mutedWordsUntil:sanitizeMutedWordsMap(value.mutedWordsUntil),
+        studyTimeByDay:sanitizeStudyTimeByDay(value.studyTimeByDay),
         radioQueue:Array.isArray(value.radioQueue)?value.radioQueue:[],
         radioBookmarksV2:value.radioBookmarksV2&&typeof value.radioBookmarksV2==='object'&&!Array.isArray(value.radioBookmarksV2)?value.radioBookmarksV2:{},
         fsrsState:value.fsrsState&&typeof value.fsrsState==='object'&&!Array.isArray(value.fsrsState)?value.fsrsState:{},

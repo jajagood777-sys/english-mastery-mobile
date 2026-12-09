@@ -30,7 +30,8 @@ export function computeStateProgressScore(state = null) {
   const mutedCount = state.mutedWordsUntil && typeof state.mutedWordsUntil === 'object' ? Object.keys(state.mutedWordsUntil).length : 0;
   const bridgeCount = Array.isArray(state.dualChannelBridge?.items) ? state.dualChannelBridge.items.length : 0;
   const deferredCheckCount = state.deferredSpeakingChecks && typeof state.deferredSpeakingChecks === 'object' && !Array.isArray(state.deferredSpeakingChecks) ? Object.keys(state.deferredSpeakingChecks).length : 0;
-  return attempts + vocab + retell * 3 + transfer * 2 + sessions * 5 + speechTop + readingChecks + fsrsCount + masteredCount + complexCount + companionProg + streamACount + mutedCount + bridgeCount + deferredCheckCount + jScore;
+  const studyDayMins = state.studyTimeByDay && typeof state.studyTimeByDay === 'object' ? Math.floor(Object.values(state.studyTimeByDay).reduce((a, b) => a + Math.max(0, Number(b) || 0), 0) / 60000) : 0;
+  return attempts + vocab + retell * 3 + transfer * 2 + sessions * 5 + speechTop + readingChecks + fsrsCount + masteredCount + complexCount + companionProg + streamACount + mutedCount + bridgeCount + deferredCheckCount + studyDayMins + jScore;
 }
 
 export function pickNewerStateSnapshot(localObj = null, idbObj = null) {

@@ -1,0 +1,106 @@
+// p1-ielts-writing-preflight.mjs — v20.8.33
+// Pure-additive offline Band 7.5 IELTS Writing Pre-Flight Checker tailored to Caleb's real slips.
+
+export const CONTRACTIONS_MAP = Object.freeze({
+  "can't": 'cannot',
+  "won't": 'will not',
+  "don't": 'do not',
+  "doesn't": 'does not',
+  "didn't": 'did not',
+  "isn't": 'is not',
+  "aren't": 'are not',
+  "wasn't": 'was not',
+  "weren't": 'were not',
+  "haven't": 'have not',
+  "hasn't": 'has not',
+  "wouldn't": 'would not',
+  "couldn't": 'could not',
+  "shouldn't": 'should not',
+  "it's": 'it is',
+  "it'll": 'it will',
+  "they've": 'they have',
+  "they're": 'they are',
+  "we're": 'we are',
+  "i'm": 'I am',
+  "could've": 'could have',
+  "would've": 'would have',
+  "should've": 'should have',
+});
+
+export const PERSONAL_SLIP_RULES = Object.freeze([
+  { id: 'spell_beneficial', re: /\b(?:beneficail|benificial)\b/gi, fix: 'beneficial', category: 'spelling' },
+  { id: 'spell_autonomously', re: /\bautonamously\b/gi, fix: 'autonomously', category: 'spelling' },
+  { id: 'spell_structured', re: /\bstructed\b/gi, fix: 'structured', category: 'spelling' },
+  { id: 'spell_flexible', re: /\bflexiable\b/gi, fix: 'flexible', category: 'spelling' },
+  { id: 'spell_deputies', re: /\b(?:duputies|deputias)\b/gi, fix: 'deputies', category: 'spelling' },
+  { id: 'spell_wrinkled', re: /\bwrincled\b/gi, fix: 'wrinkled', category: 'spelling' },
+  { id: 'spell_excessively', re: /\bexessively\b/gi, fix: 'excessively', category: 'spelling' },
+  { id: 'colloc_deprived_of', re: /\bdeprived\s+from\b/gi, fix: 'deprived of', category: 'collocation' },
+  { id: 'colloc_counterproductive_to', re: /\bcounterproductive\s+for\b/gi, fix: 'counterproductive to', category: 'collocation' },
+  { id: 'colloc_discuss_no_about', re: /\bdiscuss(?:ed|ing)?\s+about\b/gi, fix: 'discuss (no "about")', category: 'collocation' },
+  { id: 'colloc_scroll_through', re: /\bscroll(?:ing|ed)?\s+on\s+(?:my|our|their|the)\s+phone\b/gi, fix: 'scrolling through ... phone', category: 'collocation' },
+  { id: 'colloc_try_not_to', re: /\btry\s+to\s+not\b/gi, fix: 'try not to', category: 'grammar' },
+  { id: 'colloc_follow_lesson', re: /\blisten\s+to\s+class\b/gi, fix: 'follow the lesson / pay attention in class', category: 'collocation' },
+  { id: 'colloc_impose_restrictions', re: /\bset\s+up\s+limitation(?:s)?\s+about\b/gi, fix: 'impose restrictions on', category: 'collocation' },
+  { id: 'register_casual_honestly', re: /\bhonestly\b/gi, fix: 'genuinely (or omit casual filler)', category: 'register' },
+]);
+
+export function countWords(text = '') {
+  const tokens = String(text || '').trim().match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g);
+  return tokens ? tokens.length : 0;
+}
+
+export function runIeltsBand75Preflight(text = '', options = {}) {
+  const raw = String(text || '');
+  const minWords = Number.isFinite(options.minWords) ? options.minWords : 140;
+  const maxWords = Number.isFinite(options.maxWords) ? options.maxWords : 170;
+  const wordCount = countWords(raw);
+  const issues = [];
+
+  // 1. Zero-Contractions Academic Guard
+  const contractionRe = /\b([A-Za-z]+['’](?:t|re|ve|ll|m|s))\b/gi;
+  let m;
+  while ((m = contractionRe.exec(raw)) !== null) {
+    const key = m[1].replace('’', "'").toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(CONTRACTIONS_MAP, key)) {
+      issues.push({
+        type: 'contraction',
+        found: m[1],
+        suggestion: CONTRACTIONS_MAP[key],
+      });
+    }
+  }
+
+  // 2. Comma-Splice Guard (", however," / ", therefore," after a clause)
+  const spliceRe = /,\s*(however|therefore|moreover|furthermore)\s*,/gi;
+  while ((m = spliceRe.exec(raw)) !== null) {
+    issues.push({
+      type: 'comma_splice',
+      found: m[0].trim(),
+      suggestion: `; ${m[1].toLowerCase()},`,
+    });
+  }
+
+  // 3. Personal Recurring Spelling / Collocation / Register Watchlist
+  for (const rule of PERSONAL_SLIP_RULES) {
+    rule.re.lastIndex = 0;
+    while ((m = rule.re.exec(raw)) !== null) {
+      issues.push({
+        type: rule.category,
+        ruleId: rule.id,
+        found: m[0],
+        suggestion: rule.fix,
+      });
+    }
+  }
+
+  const inWordRange = wordCount >= minWords && wordCount <= maxWords;
+  return {
+    passed: issues.length === 0,
+    wordCount,
+    targetRange: [minWords, maxWords],
+    inWordRange,
+    issueCount: issues.length,
+    issues,
+  };
+}
