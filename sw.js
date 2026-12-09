@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v20.8.34';
+const CACHE='english-cultivation-static-v20.8.35';
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './discourse.mjs',
   './immersion.mjs',
@@ -48,20 +48,20 @@ self.addEventListener('fetch',event=>{
     })());
     return;
   }
-  // Network-First for HTML navigation so fresh deploys appear immediately on iOS Safari.
+  // Network-First (bypassing GitHub Pages max-age=600 HTTP cache) for HTML navigation so fresh deploys appear immediately on iOS Safari.
   if(event.request.mode==='navigate'||url.pathname.endsWith('/index.html')){
     event.respondWith(
-      fetch(event.request).then(response=>{
+      fetch(event.request,{cache:'no-cache'}).then(response=>{
         if(response.ok){const copy=response.clone();caches.open(CACHE).then(c=>c.put(event.request,copy));}
         return response;
       }).catch(()=>caches.match(event.request).then(cached=>cached||caches.match('./index.html')))
     );
     return;
   }
-  // Network-First for JS/MJS/CSS to prevent ES-module version skew on iOS Safari; SWR for images/assets.
+  // Network-First (bypassing GitHub Pages max-age=600 HTTP cache) for JS/MJS/CSS to prevent ES-module version skew on iOS Safari; SWR for images/assets.
   if(/\.(?:m?js|css)$/.test(url.pathname)){
     event.respondWith(
-      fetch(event.request).then(response=>{
+      fetch(event.request,{cache:'no-cache'}).then(response=>{
         if(response.ok){const copy=response.clone();caches.open(CACHE).then(c=>c.put(event.request,copy));}
         return response;
       }).catch(()=>caches.match(event.request).then(cached=>cached||Response.error()))

@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.34 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.35 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4385,4 +4385,18 @@ button:disabled {
 .yd-weekly-bar-col.is-today .yd-weekly-bar-val {
   color: #0f766e;
   font-weight: 700;
+}
+
+/* v20.8.35 Prominent PWA Update Banner */
+.pwa-update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 0 0 12px 0;
+  border-radius: 12px;
+  background: rgba(16, 118, 88, 0.12);
+  border: 1px solid rgba(16, 118, 88, 0.35);
+  color: inherit;
 }
