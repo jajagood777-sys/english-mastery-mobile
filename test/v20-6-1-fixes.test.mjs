@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {englishSpellingCue, splitSpellingCueParts} from '../english-first.mjs';
 import {pcm16ToWavBytes, isLikelyStaticNoiseWav} from '../ai-tutor.mjs';
 
-test('v20.8.36: splitSpellingCueParts visually separates meaning clue from cloze sentence', () => {
+test('v20.8.40: splitSpellingCueParts visually separates meaning clue from cloze sentence', () => {
   const cue = englishSpellingCue({
     target: 'repatriate',
     prompt_mode: 'meaning_to_spelling',
@@ -17,7 +17,7 @@ test('v20.8.36: splitSpellingCueParts visually separates meaning clue from cloze
   assert.equal(separate.sentenceCloze, 'He kept his tone _____ despite the panic.');
 });
 
-test('v20.8.36: isLikelyStaticNoiseWav flags constant white noise and allows normal speech-like waveform', () => {
+test('v20.8.40: isLikelyStaticNoiseWav flags constant white noise and allows normal speech-like waveform', () => {
   const sr = 24000;
   const n = sr * 2;
   // White noise
@@ -45,7 +45,7 @@ test('v20.8.36: isLikelyStaticNoiseWav flags constant white noise and allows nor
   assert.equal(isLikelyStaticNoiseWav(speechWav), false);
 });
 
-test('v20.8.36: styles.css enforces touch-action manipulation to block iOS double-tap zoom', () => {
+test('v20.8.40: styles.css enforces touch-action manipulation to block iOS double-tap zoom', () => {
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(css, /touch-action:\s*manipulation/);
   assert.match(css, /\.spelling-clue-box/);
