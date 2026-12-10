@@ -251,7 +251,7 @@ export function createStageCheckpointStrip({ stages = [], onExportZip, onCopyMar
 
     const label = document.createElement('span');
     label.className = 'stage-checkpoint-name';
-    const icon = st.status === 'completed' ? '✓' : '◐';
+    const icon = (st.status === 'completed' || st.status === 'partial') ? '✓' : '◐';
     label.textContent = `${icon} ${st.label}${st.exported ? '（已导）' : ''}`;
 
     const acts = document.createElement('div');
