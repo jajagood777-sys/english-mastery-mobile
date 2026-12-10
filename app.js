@@ -1,4 +1,4 @@
-// v20.8.42: Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v20.8.43: Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -79,7 +79,8 @@ import {AI_PROVIDERS,GEMINI_TTS_VOICES,GEMINI_TTS_DEFAULT_MODEL,GEMINI_TTS_FALLB
 import {replayFsrsShadowHistory} from './core.mjs';
 import {COMPLEX_FRAME_TYPES,COMPLEX_STAGE_META,COMPLEX_IMITATION_TOPICS,extractLearnedVocabPool,buildLinkedComplexDrill,buildComplexStage3Starter,buildAiComplexSentencePrompt,parseAiComplexSentenceResponse,listDrillsByFrame,buildComplexSwapCritiquePrompt} from './complex-imitation.mjs';
 import {HARVEST_TRIAGE_TIERS,buildHarvestCard,summarizeHarvestProgress,filterMarksForTomorrowPack,splitSentenceWithHighlight,buildHarvestQuizOptions,buildHarvestUsageQuiz,buildHarvestAiGlossPrompt,parseHarvestAiGlossResponse} from './reading-harvest.mjs';
-import {extractWordAtOffset,findReadingMarkMatch,createDoubleTapWordDetector,resolveWordFromPointInParagraph} from './p1-reading-doubletap-mark.mjs';
+import {extractWordAtOffset,findReadingMarkMatch,createDoubleTapWordDetector,resolveWordFromPointInParagraph,notifyReadingScrolled} from './p1-reading-doubletap-mark.mjs';
+if(typeof window!=='undefined'){window.addEventListener('scroll',()=>notifyReadingScrolled(Date.now()),{passive:true});}
 import { STAGE_CHECKPOINT_LABELS, collectExportableStages, buildStageCheckpointReport, recordStageCheckpointExport, appendCheckpointHeaderToMarkdown, createStageCheckpointStrip } from './p1-stage-checkpoint-report.mjs';
 import {SESSION_PACING_MODES,LISTENING_DECODE_STEPS,selectTodayMissionWords,detectActivatedMissionWords,buildOpeningWarmupQueue,buildClosingExitTicket,clampShadowRepCount} from './pipeline-mastery.mjs';
 
@@ -3824,6 +3825,7 @@ function triggerAutoPlayIfEnabled(key, text, audioUrl = "") {
   }, 60);
 }
 let vocabToolsDrawerOpen = false;
+let stageReportDrawerOpen = false;
 function renderJourneyFlowRibbon(activeStage = "") {
   ensureVocabularyInActiveJourney();
   const j = data?.dailyJourney;
@@ -3848,8 +3850,20 @@ function renderJourneyFlowRibbon(activeStage = "") {
   const liveTimerChip = el("span", `⏱ ${fmtTime(journeyElapsedMs())}`, "chip tiny journey-live-timer-chip");
   liveTimerChip.id = "yd-live-study-timer";
   liveTimerChip.title = "专注计时运行中（离开自动暂停，返回自动续计）";
-  const stageExportBtn = btn('📤 本关战报', () => exportStageCheckpointHandover(activeStage || journeyStage()), 'btn ghost small-btn cockpit-util-btn');
-  stageExportBtn.title = '立即导出当前环节战报发给 Gemini（不中断今日流程）';
+  const exportableStages = collectExportableStages(data, j);
+  const stageExportBtn = btn(
+    stageReportDrawerOpen ? '📤 收起战报' : (exportableStages.length ? `📤 分关战报(${exportableStages.length})` : '📤 本关战报'),
+    () => {
+      if (!exportableStages.length) {
+        exportStageCheckpointHandover(activeStage || journeyStage());
+        return;
+      }
+      stageReportDrawerOpen = !stageReportDrawerOpen;
+      render();
+    },
+    stageReportDrawerOpen ? 'btn secondary small-btn cockpit-util-btn' : 'btn ghost small-btn cockpit-util-btn'
+  );
+  stageExportBtn.title = '展开所有已完成/进行中环节，一键导出单关战报（不中断今日流程）';
   topRow.lastChild.append(liveTimerChip, stageExportBtn, autoPlayBtn, lexBtn, zenBtn, saveBadge);
   const pills = div("journey-flow-pills");
   pills.setAttribute("role", "tablist");
@@ -3859,6 +3873,12 @@ function renderJourneyFlowRibbon(activeStage = "") {
     const pill = btn(
       `${isDone ? "✓ " : `${idx + 1}. `}${JOURNEY_LABELS[step] || step}`,
       () => {
+        if (isDone) {
+          stageReportDrawerOpen = true;
+          notify(`「${JOURNEY_LABELS[step] || step}」已完成！可在下方直接导出该关战报 ZIP 或复制文字。`);
+          render();
+          return;
+        }
         if (j.index !== idx || step !== activeStage) {
           if (data.activeSession && data.activeSession.journeyId === j.id) {
             pauseSession();
@@ -3875,6 +3895,23 @@ function renderJourneyFlowRibbon(activeStage = "") {
     pills.append(pill);
   });
   bar.append(topRow, pills);
+  if (stageReportDrawerOpen) {
+    const drawer = div("ribbon-stage-report-drawer");
+    const strip = createStageCheckpointStrip({
+      stages: exportableStages,
+      onExportZip: (stageKey) => exportStageCheckpointHandover(stageKey),
+      onCopyMarkdown: (stageKey) => copyStageCheckpointMarkdown(stageKey),
+    });
+    if (strip) {
+      drawer.append(strip);
+    } else {
+      drawer.append(
+        p("当前还没有已完成的环节，也可以先导出本关快照：", "tiny"),
+        btn(`📤 导出「${JOURNEY_LABELS[activeStage || journeyStage()] || '本关'}」战报`, () => exportStageCheckpointHandover(activeStage || journeyStage()), "btn secondary small-btn")
+      );
+    }
+    bar.append(drawer);
+  }
   if (typeof requestAnimationFrame === "function") {
     requestAnimationFrame(() => {
       const act = pills.querySelector(".journey-flow-pill.is-active");
@@ -8330,6 +8367,14 @@ article.addEventListener('touchstart',e=>{
   if(e.touches&&e.touches.length===1){
     const t=e.touches[0];
     dtDetector.onTouchStart(t.clientX,t.clientY);
+  }else{
+    dtDetector.onTouchCancel();
+  }
+},{passive:true});
+article.addEventListener('touchmove',e=>{
+  if(e.touches&&e.touches.length===1){
+    const t=e.touches[0];
+    dtDetector.onTouchMove(t.clientX,t.clientY);
   }else{
     dtDetector.onTouchCancel();
   }

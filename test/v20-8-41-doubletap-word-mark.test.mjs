@@ -15,7 +15,7 @@ import { buildBattleReport, APP_VERSION } from '../core.mjs';
 
 const ROOT = path.resolve('.');
 
-test('v20.8.42: extractWordAtOffset resolves normal, hyphenated, and apostrophe words cleanly', () => {
+test('v20.8.43: extractWordAtOffset resolves normal, hyphenated, and apostrophe words cleanly', () => {
   const para = "She didn't lose her self-control along the dusty road.";
   const roadHit = extractWordAtOffset(para, para.indexOf('road') + 2);
   assert.deepEqual(roadHit, { word: 'road', start: para.indexOf('road'), end: para.indexOf('road') + 4 });
@@ -31,7 +31,7 @@ test('v20.8.42: extractWordAtOffset resolves normal, hyphenated, and apostrophe 
   assert.equal(periodHit?.word, 'road');
 });
 
-test('v20.8.42: createDoubleTapWordDetector handles iOS Safari touch, rejects drags, and dedupes dblclick', () => {
+test('v20.8.43: createDoubleTapWordDetector handles iOS Safari touch, rejects drags, and dedupes dblclick', () => {
   const det = createDoubleTapWordDetector({ maxIntervalMs: 360, maxDistancePx: 30, maxMovePx: 14, dedupeMs: 450 });
 
   // Tap 1 + Tap 2 within 220ms at nearly same point -> double tap!
@@ -54,7 +54,7 @@ test('v20.8.42: createDoubleTapWordDetector handles iOS Safari touch, rejects dr
   assert.equal(det.onTouchEnd(100, 442, 3100).isDoubleTap, false);
 });
 
-test('v20.8.42: findReadingMarkMatch supports idempotent unmarking by id or position', () => {
+test('v20.8.43: findReadingMarkMatch supports idempotent unmarking by id or position', () => {
   const marks = [
     { id: 'm1', readingId: 'r1', paragraphIndex: 0, wordText: 'road', normalizedWord: 'road', position: 49 }
   ];
@@ -63,7 +63,7 @@ test('v20.8.42: findReadingMarkMatch supports idempotent unmarking by id or posi
   assert.equal(findReadingMarkMatch(marks, { readingId: 'r1', paragraphIndex: 1, normalizedWord: 'road', position: 51 }), null);
 });
 
-test('v20.8.42: double-tapped readingMarks propagate to Cross-Link, Complex Lab, Radio, and Battle Report', () => {
+test('v20.8.43: double-tapped readingMarks propagate to Cross-Link, Complex Lab, Radio, and Battle Report', () => {
   const reading = {
     id: 'r-paper-1',
     title: 'Gu Zhen Ren Ch.1',
@@ -123,7 +123,7 @@ test('v20.8.42: double-tapped readingMarks propagate to Cross-Link, Complex Lab,
   assert.ok(report.readingMarkEvidence || report.readingMarksCount >= 1 || JSON.stringify(report).includes('road'));
 });
 
-test('v20.8.42: Pure Paper Book CSS highlights mark.reading-mark and sw.js precaches double-tap module', () => {
+test('v20.8.43: Pure Paper Book CSS highlights mark.reading-mark and sw.js precaches double-tap module', () => {
   const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -131,8 +131,8 @@ test('v20.8.42: Pure Paper Book CSS highlights mark.reading-mark and sw.js preca
   assert.match(css, /body\.pure-book-mode mark\.reading-mark\{[^}]*background:rgba\(217,119,6,0\.20\)/);
   assert.match(css, /\.reading-paragraph\{touch-action:manipulation;\}/);
   assert.match(sw, /p1-reading-doubletap-mark\.mjs/);
-  assert.match(sw, /v20\.8\.42/);
+  assert.match(sw, /v20\.8\.43/);
   assert.match(app, /toggleReadingWordAt/);
   assert.match(app, /paper-mark-count-pill/);
-  assert.equal(APP_VERSION, '20.8.42');
+  assert.equal(APP_VERSION, '20.8.43');
 });
