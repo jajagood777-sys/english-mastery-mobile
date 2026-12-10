@@ -42,20 +42,27 @@ export function buildWakeupDialogueTurns(task) {
   const word = String(task.target || task.word || '').trim();
   const example = String(task.postAnswerExample || task.archivedExample || task.example_en || '').trim();
   const cleanExample = example || (word ? `We ran into the word "${word}" during today's conversation.` : '');
+  const altExample = String(task.secondExample || task.contextExample || task.sentence || '').trim();
+  const hasDistinctAlt = Boolean(altExample && altExample.toLowerCase() !== cleanExample.toLowerCase());
 
   const d1 = {
     title: '对话 1 · 日常实景（先听/看语境猜词义）',
     lines: [
       { speaker: '👨 男', gender: 'male', text: cleanExample },
-      { speaker: '👩 女', gender: 'female', text: `Exactly — in that situation, "${word}" captures the key point.` },
+      { speaker: '👩 女', gender: 'female', text: `Right — notice how "${word}" fits the mood of that scene.` },
     ],
   };
   const d2 = {
     title: '对话 2 · 换个角度再听一遍',
-    lines: [
-      { speaker: '👩 女', gender: 'female', text: `Wait, could you explain what "${word}" means in plain English?` },
-      { speaker: '👨 男', gender: 'male', text: `Think about the clue in the first sentence: "${cleanExample}"` },
-    ],
+    lines: hasDistinctAlt
+      ? [
+          { speaker: '👩 女', gender: 'female', text: `Can you give me another quick example with "${word}"?` },
+          { speaker: '👨 男', gender: 'male', text: altExample },
+        ]
+      : [
+          { speaker: '👩 女', gender: 'female', text: `Wait — how do you pronounce "${word}", and what clue gives it away?` },
+          { speaker: '👨 男', gender: 'male', text: `Say "${word}" aloud once, picture the scene above, then tap reveal to check.` },
+        ],
   };
   return [d1, d2];
 }
@@ -83,6 +90,11 @@ function appendHighlightedWordText(parent, text, targetWord) {
   });
 }
 
+export function extractTaskIpa(task) {
+  if (!task || typeof task !== 'object') return '';
+  return String(task.ipa || task.phonetic || task.pronunciation || task.usIpa || '').trim();
+}
+
 export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSequence, onStopSpeech, onCompleteDiscovery, onSkipToQuiz } = {}) {
   if (typeof document === 'undefined' || !task) return null;
   const word = String(task.target || task.word || '').trim();
@@ -99,11 +111,20 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
   const title = document.createElement('h2');
   title.textContent = word || '沉睡唤醒词';
 
+  const ipaText = extractTaskIpa(task);
+  let ipaEl = null;
+  if (ipaText) {
+    ipaEl = document.createElement('div');
+    ipaEl.className = 'yd-wakeup-ipa';
+    ipaEl.textContent = ipaText;
+  }
+
   const hint = document.createElement('p');
   hint.className = 'tiny subtle';
   hint.textContent = '很久没见的词别硬蒙选择题：先听两段男女对话，凭语境猜一下高亮词的意思，再点揭晓对照；稍后几题会再考你一次。';
 
-  wrap.append(eye, title, hint);
+  if (ipaEl) wrap.append(eye, title, ipaEl, hint);
+  else wrap.append(eye, title, hint);
 
   let activeSpeakIdx = -1;
   const lineNodes = [];

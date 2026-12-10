@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.36 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.40 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4399,4 +4399,52 @@ button:disabled {
   background: rgba(16, 118, 88, 0.12);
   border: 1px solid rgba(16, 118, 88, 0.35);
   color: inherit;
+}
+
+/* v20.8.40: 7-Day Phonics NotebookLM Sync Card */
+.phonics-7day-sync-card { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.phonics-7day-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.phonics-7day-title { font-size: 1.05rem; margin: 4px 0; line-height: 1.35; }
+.phonics-7day-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.phonics-7day-actions a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.phonics-7day-list { display: flex; flex-direction: column; gap: 8px; }
+.phonics-7day-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--theme-border, rgba(15,23,42,0.08)); background: var(--surface-elevated, rgba(241,243,247,0.72)); }
+.phonics-7day-row.is-current { border-color: rgba(15, 118, 110, 0.45); background: rgba(15, 118, 110, 0.06); }
+.phonics-7day-row.is-done { opacity: 0.78; }
+.phonics-7day-check { border: none; background: transparent; font-size: 1.15rem; padding: 2px 4px; cursor: pointer; line-height: 1; flex-shrink: 0; }
+.phonics-7day-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.phonics-7day-row-title { font-weight: 600; font-size: 0.92rem; line-height: 1.35; word-break: break-word; }
+.phonics-7day-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.phonics-7day-video-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; text-decoration: none; color: #0f766e; background: rgba(15, 118, 110, 0.1); border: 1px solid rgba(15, 118, 110, 0.2); }
+
+/* v20.8.40 Wakeup IPA Pill & Day 1 Short-Vowel Contrast Strip */
+.yd-wakeup-ipa {
+  display: inline-block;
+  margin: 2px 0 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.1);
+  color: var(--accent, #0f766e);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.phonics-contrast-details {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(15, 118, 110, 0.06);
+  font-size: 0.86rem;
+}
+.phonics-contrast-details summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.phonics-contrast-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.12);
+}
+.phonics-contrast-label {
+  font-weight: 600;
 }
