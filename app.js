@@ -1,4 +1,4 @@
-// v20.8.41: 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v20.8.42: Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -80,6 +80,7 @@ import {replayFsrsShadowHistory} from './core.mjs';
 import {COMPLEX_FRAME_TYPES,COMPLEX_STAGE_META,COMPLEX_IMITATION_TOPICS,extractLearnedVocabPool,buildLinkedComplexDrill,buildComplexStage3Starter,buildAiComplexSentencePrompt,parseAiComplexSentenceResponse,listDrillsByFrame,buildComplexSwapCritiquePrompt} from './complex-imitation.mjs';
 import {HARVEST_TRIAGE_TIERS,buildHarvestCard,summarizeHarvestProgress,filterMarksForTomorrowPack,splitSentenceWithHighlight,buildHarvestQuizOptions,buildHarvestUsageQuiz,buildHarvestAiGlossPrompt,parseHarvestAiGlossResponse} from './reading-harvest.mjs';
 import {extractWordAtOffset,findReadingMarkMatch,createDoubleTapWordDetector,resolveWordFromPointInParagraph} from './p1-reading-doubletap-mark.mjs';
+import { STAGE_CHECKPOINT_LABELS, collectExportableStages, buildStageCheckpointReport, recordStageCheckpointExport, appendCheckpointHeaderToMarkdown, createStageCheckpointStrip } from './p1-stage-checkpoint-report.mjs';
 import {SESSION_PACING_MODES,LISTENING_DECODE_STEPS,selectTodayMissionWords,detectActivatedMissionWords,buildOpeningWarmupQueue,buildClosingExitTicket,clampShadowRepCount} from './pipeline-mastery.mjs';
 
 const STORE='central-english-mastery.v2';
@@ -3847,7 +3848,9 @@ function renderJourneyFlowRibbon(activeStage = "") {
   const liveTimerChip = el("span", `⏱ ${fmtTime(journeyElapsedMs())}`, "chip tiny journey-live-timer-chip");
   liveTimerChip.id = "yd-live-study-timer";
   liveTimerChip.title = "专注计时运行中（离开自动暂停，返回自动续计）";
-  topRow.lastChild.append(liveTimerChip, autoPlayBtn, lexBtn, zenBtn, saveBadge);
+  const stageExportBtn = btn('📤 本关战报', () => exportStageCheckpointHandover(activeStage || journeyStage()), 'btn ghost small-btn cockpit-util-btn');
+  stageExportBtn.title = '立即导出当前环节战报发给 Gemini（不中断今日流程）';
+  topRow.lastChild.append(liveTimerChip, stageExportBtn, autoPlayBtn, lexBtn, zenBtn, saveBadge);
   const pills = div("journey-flow-pills");
   pills.setAttribute("role", "tablist");
   j.steps.forEach((step, idx) => {
@@ -4836,6 +4839,89 @@ function renderMore(){
 }
 
 
+async function exportStageCheckpointHandover(stageKey){
+  const j=data.dailyJourney;
+  if(!j||j.finishedAt){return exportCentralHandover(false);}
+  const stage=stageKey||journeyStage()||j.completed?.at(-1)?.stage||j.steps?.[0];
+  if(!stage)return notify('请先开始一个学习环节，再导出分环节战报。');
+  const readingIds=new Set(journeyReadings().map(r=>r.id));
+  const report=buildStageCheckpointReport({
+    stage,data,journey:j,buildBattleReportFn:buildBattleReport,
+    journeyReadings:journeyReadings(),
+    journeyVocabularyTasks:journeyVocabularyTasks(),
+    journeyTransferAttempts:journeyTransferAttemptsForReport(j),
+    journeyReadingMarks:journeyReadingMarksForReport(j,readingIds),
+    inferredWeaknesses:inferredWeaknesses(),
+    radioSessionLog,
+    companionEvidence:summarizeCompanionEvidence(data),
+    streamAQueue:getStreamAQueue(data),
+    appVersion:APP_VERSION
+  });
+  if(!report)return notify('当前环节暂无可导出的学习数据。');
+  const includeRecs=(stage==='transfer'||stage==='speech')&&reportRecordingIds(report).length>0;
+  const ids=includeRecs?reportRecordingIds(report):[];
+  const recordings=[];
+  try{
+    for(const id of ids){const row=await getRecording(id);if(!row?.blob)continue;const bytes=new Uint8Array(await row.blob.arrayBuffer());recordings.push({...row,bytes,sha256:await sha256Hex(bytes)});}
+    const sourcePack=sourcePackForHandover(report);
+    if(sourcePack.bytes)sourcePack.sha256=await sha256Hex(sourcePack.bytes);
+    const feedback=JSON.parse(centralFeedbackJSON());
+    feedback.report_scope='stage_checkpoint';
+    feedback.checkpoint_stage=stage;
+    feedback.journey_id=j.id;
+    const liveStreamA=getStreamAQueue(data);
+    const reportWithStreamA={...report,stream_a_queue:liveStreamA};
+    const packageData=handoverEntries({report:reportWithStreamA,feedback,pack:data.dailyPack,sourcePack,recordings});
+    const zip=zipStore(packageData.entries);
+    const reread=readZipStore(zip.bytes);
+    const manifestEntry=reread.find(entry=>entry.name==='manifest.json');
+    if(!manifestEntry)throw Error('分环节交接包回读失败：缺少 manifest.json。');
+    data.reports=[...(data.reports||[]).filter(r=>r.report_id!==report.report_id),reportWithStreamA];
+    recordStageCheckpointExport(j,stage,reportWithStreamA);
+    save();
+    const label=STAGE_CHECKPOINT_LABELS[stage]||stage;
+    const slug=String(stage).replace(/[^a-z0-9_-]/gi,'');
+    downloadBytes(`english-cultivation-stage-${slug}-handover-${Date.now()}.zip`,zip.bytes,'application/zip');
+    notify(`✅ 已导出「${label}」分环节战报 ZIP（第 #${report.checkpoint_seq} 批，${packageData.entries.length} 个文件）。可先发给 Gemini 安排复习，全部完成后终局总战报仍保留！`);
+    render();
+  }catch(error){
+    notify(`分环节战报导出失败：${error.message}`);
+  }
+}
+async function copyStageCheckpointMarkdown(stageKey){
+  const j=data.dailyJourney;
+  if(!j||j.finishedAt){return copyReport();}
+  const stage=stageKey||journeyStage()||j.completed?.at(-1)?.stage||j.steps?.[0];
+  if(!stage)return notify('请先开始一个学习环节，再复制分环节战报。');
+  const readingIds=new Set(journeyReadings().map(r=>r.id));
+  const report=buildStageCheckpointReport({
+    stage,data,journey:j,buildBattleReportFn:buildBattleReport,
+    journeyReadings:journeyReadings(),
+    journeyVocabularyTasks:journeyVocabularyTasks(),
+    journeyTransferAttempts:journeyTransferAttemptsForReport(j),
+    journeyReadingMarks:journeyReadingMarksForReport(j,readingIds),
+    inferredWeaknesses:inferredWeaknesses(),
+    radioSessionLog,
+    companionEvidence:summarizeCompanionEvidence(data),
+    streamAQueue:getStreamAQueue(data),
+    appVersion:APP_VERSION
+  });
+  if(!report)return notify('当前环节暂无可复制的学习数据。');
+  const text=appendCheckpointHeaderToMarkdown(appendStreamAToBattleReport(battleReportMarkdown(report),data),report);
+  data.reports=[...(data.reports||[]).filter(r=>r.report_id!==report.report_id),report];
+  recordStageCheckpointExport(j,stage,report);
+  save();
+  const label=STAGE_CHECKPOINT_LABELS[stage]||stage;
+  try{
+    await navigator.clipboard.writeText(text);
+    notify(`✅ 已复制「${label}」分环节文字战报（第 #${report.checkpoint_seq} 批），可直接粘贴发给 Gemini！`);
+    render();
+  }catch{
+    const area=textarea(text,'');area.style.position='fixed';area.style.left='-9999px';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();
+    if(ok){notify(`✅ 已复制「${label}」分环节文字战报！`);render();}
+    else notify('复制不可用，请改用「导出 ZIP」。');
+  }
+}
 const JOURNEY_LABELS={vocabulary:'触控词汇｜SMART VOCAB',words:'炼词',spelling:'炼字｜SPELLING FORGE',sentences:'炼句',reading:'阅读',listening:'听力',speech:'演讲跟读',complexLab:'复杂句仿说',transfer:'综合输出'};
 function moduleForItem(item){return item.module==='listening'?'listening':item.kind==='word'?'words':'sentences';}
 function journeyVocabularyTasks(){return Array.isArray(data.dailyPack?.vocabularyPractice)?data.dailyPack.vocabularyPractice:[];}
@@ -5056,6 +5142,7 @@ function finishDailyJourney(){
   report.target_minutes=j.targetMinutes;
   report.modules_completed=j.completed.filter(x=>x.status==='completed').length;
   report.modules_planned=j.steps.length;
+  report.report_scope='full_journey';report.is_partial_journey=false;report.journey_id=j.id;report.prior_stage_checkpoints=Object.keys(j.stageCheckpoints||{});
   report.data_quality={...report.data_quality,reading_completion_self_reported:true,goal_not_a_completion_rule:true};
   report.transfer_attempts=journeyTransferAttempts;report.transfer_summary={attempted:report.transfer_evidence?.counts.total||0,independent:report.transfer_evidence?.counts.independent||0,prompted:report.transfer_evidence?.counts.prompted||0,self_corrected:journeyTransferAttempts.filter(x=>x.retryAnswer).length,unassessed:journeyTransferAttempts.filter(x=>!x.rating).length};
   if(j.vocabularyMs>0){data.sessions.push({id:`${j.id}:vocabulary`,startedAt:j.startedAt,endedAt,activeMs:j.vocabularyMs,activeByDay:j.vocabularyActiveByDay,mode:'vocabulary',scope:'today',packId:j.packId,count:(j.vocabularyAttempts||[]).length,words:(j.vocabularyAttempts||[]).length,sentences:0,K:0,V:0,N:0});}
@@ -5083,7 +5170,17 @@ function rebuildJourneyReport(){
 }
 function transferTaskLabel(type){return ({speaking:'口语训练',writing:'写作训练',grammar:'语法练习',reading_to_speaking:'阅读复述',exit_ticket:'Exit Ticket｜课末独立验收',general_transfer:'综合输出'})[type]||'综合输出';}
 function dailyTaskProgress(task){return transferTaskProgressState({...task,packId:data.dailyPack?.packId},[...(data.transferAttempts||[]),...(data.dailyJourney?.transferAttempts||[])]);}
-function renderDailyOverview(){if(!data.dailyPack)return null;const pack=data.dailyPack,items=todayPackItems(),readings=journeyReadings(),questionProgress=readingQuestionProgress(readings,data.readingChecks||[]),questions=questionProgress.total,tasks=Array.isArray(pack.transferTasks)?pack.transferTasks:[];const vocabTasks=journeyVocabularyTasks();const vocabAttempts=[...(data.vocabularyAttempts||[]),...(data.dailyJourney?.vocabularyAttempts||[])].filter(r=>!r.packId||r.packId===pack.packId);const vocabSummary=summarizeVocabularyPractice(vocabTasks,vocabAttempts);const modules=[...(vocabTasks.length?[{key:'vocabulary',label:'触控词汇（110题）',count:vocabTasks.length,done:vocabSummary.answered,skipped:vocabSummary.skipped,unassessed:0,action:()=>startDailyJourney()}]:[]),{key:'words',label:'词汇训练',count:items.filter(item=>item.kind==='word').length,done:items.filter(item=>item.kind==='word'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('words',{scope:'today'})},{key:'sentences',label:'语法与句子',count:items.filter(item=>item.kind==='sentence'&&item.module!=='listening').length,done:items.filter(item=>item.kind==='sentence'&&item.module!=='listening'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('sentences',{scope:'today'})},{key:'reading',label:'阅读',count:readings.length,done:data.dailyJourney?.readingDoneIds?.length||0,action:()=>setPage('reading')},{key:'comprehension',label:'阅读理解',count:questions,done:questionProgress.answered,skipped:questionProgress.skipped,unassessed:questionProgress.unassessed,action:()=>setPage('reading')},{key:'listening',label:'听力听写',count:items.filter(item=>item.module==='listening').length,done:items.filter(item=>item.module==='listening'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('sentences',{scope:'today-listening',sentenceStyle:'listening'})}];for(const type of ['speaking','writing','grammar','exit_ticket','general_transfer']){const selected=type==='speaking'?tasks.filter(task=>task.taskType==='speaking'||task.taskType==='reading_to_speaking'):tasks.filter(task=>task.taskType===type);if(selected.length)modules.push({key:type,label:transferTaskLabel(type),count:selected.length,done:selected.filter(task=>['COMPLETED','UNASSESSED'].includes(dailyTaskProgress(task))).length,skipped:selected.filter(task=>dailyTaskProgress(task)==='SKIPPED').length,unassessed:selected.filter(task=>dailyTaskProgress(task)==='UNASSESSED').length,action:()=>startDailyTransferTask(selected[0])});}if(journeySpeeches().length)modules.push({key:'speech',label:'英语演讲跟读',count:journeySpeeches().length,done:data.dailyJourney?.speechDoneIds?.length||0,action:()=>setPage('speech')});modules.push({key:'complexLab',label:'🧩 复杂句仿说工坊',count:3,done:Math.min(3,(data.complexLabProgress?.todayDate===todayKey()?Number(data.complexLabProgress?.todayCount||0):0)),action:()=>setPage('complexLab')});const activeModules=modules.filter(m=>m.count>0);const totalDone=activeModules.reduce((a,m)=>a+Math.min(m.done,m.count),0);const totalAll=activeModules.reduce((a,m)=>a+m.count,0);const box=section('daily-overview');const head=div('daily-overview-head');head.append(el('div','今日学习目录 · DAILY OVERVIEW','eyebrow'),h('h2',pack.title||'今日学习包'));const list=div('daily-module-list');activeModules.forEach(module=>{const row=el('button','','daily-module-row');const pct=Math.min(100,Math.round((module.done/Math.max(1,module.count))*100));const isDone=module.done>=module.count;const left=div('daily-module-left');const bar=div('daily-module-bar');const barFill=div('daily-module-bar-fill');barFill.style.width=`${pct}%`;bar.append(barFill);left.append(el('span',module.label,'daily-module-name'),bar);const right=div('daily-module-right');right.append(el('span',`${module.done}/${module.count}`,`daily-module-ratio${isDone?' is-done':''}`),el('span',isDone?'✓':'›','daily-module-chevron'));row.append(left,right);row.addEventListener('click',module.action);list.append(row);});const reviewCount=items.filter(item=>item.practiceRole==='review').length+tasks.filter(task=>task.practiceRole==='review').length;const newCount=items.filter(item=>item.practiceRole!=='review').length+tasks.filter(task=>task.practiceRole!=='review').length;box.append(head,list,p(`总进度 ${totalDone}/${totalAll} · 今日新学 ${newCount} · 回炉 ${reviewCount}`,'tiny'));return box;}
+function renderDailyOverview(){if(!data.dailyPack)return null;const pack=data.dailyPack,items=todayPackItems(),readings=journeyReadings(),questionProgress=readingQuestionProgress(readings,data.readingChecks||[]),questions=questionProgress.total,tasks=Array.isArray(pack.transferTasks)?pack.transferTasks:[];const vocabTasks=journeyVocabularyTasks();const vocabAttempts=[...(data.vocabularyAttempts||[]),...(data.dailyJourney?.vocabularyAttempts||[])].filter(r=>!r.packId||r.packId===pack.packId);const vocabSummary=summarizeVocabularyPractice(vocabTasks,vocabAttempts);const modules=[...(vocabTasks.length?[{key:'vocabulary',label:'触控词汇（110题）',count:vocabTasks.length,done:vocabSummary.answered,skipped:vocabSummary.skipped,unassessed:0,action:()=>startDailyJourney()}]:[]),{key:'words',label:'词汇训练',count:items.filter(item=>item.kind==='word').length,done:items.filter(item=>item.kind==='word'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('words',{scope:'today'})},{key:'sentences',label:'语法与句子',count:items.filter(item=>item.kind==='sentence'&&item.module!=='listening').length,done:items.filter(item=>item.kind==='sentence'&&item.module!=='listening'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('sentences',{scope:'today'})},{key:'reading',label:'阅读',count:readings.length,done:data.dailyJourney?.readingDoneIds?.length||0,action:()=>setPage('reading')},{key:'comprehension',label:'阅读理解',count:questions,done:questionProgress.answered,skipped:questionProgress.skipped,unassessed:questionProgress.unassessed,action:()=>setPage('reading')},{key:'listening',label:'听力听写',count:items.filter(item=>item.module==='listening').length,done:items.filter(item=>item.module==='listening'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('sentences',{scope:'today-listening',sentenceStyle:'listening'})}];for(const type of ['speaking','writing','grammar','exit_ticket','general_transfer']){const selected=type==='speaking'?tasks.filter(task=>task.taskType==='speaking'||task.taskType==='reading_to_speaking'):tasks.filter(task=>task.taskType===type);if(selected.length)modules.push({key:type,label:transferTaskLabel(type),count:selected.length,done:selected.filter(task=>['COMPLETED','UNASSESSED'].includes(dailyTaskProgress(task))).length,skipped:selected.filter(task=>dailyTaskProgress(task)==='SKIPPED').length,unassessed:selected.filter(task=>dailyTaskProgress(task)==='UNASSESSED').length,action:()=>startDailyTransferTask(selected[0])});}if(journeySpeeches().length)modules.push({key:'speech',label:'英语演讲跟读',count:journeySpeeches().length,done:data.dailyJourney?.speechDoneIds?.length||0,action:()=>setPage('speech')});modules.push({key:'complexLab',label:'🧩 复杂句仿说工坊',count:3,done:Math.min(3,(data.complexLabProgress?.todayDate===todayKey()?Number(data.complexLabProgress?.todayCount||0):0)),action:()=>setPage('complexLab')});const activeModules=modules.filter(m=>m.count>0);const totalDone=activeModules.reduce((a,m)=>a+Math.min(m.done,m.count),0);const totalAll=activeModules.reduce((a,m)=>a+m.count,0);const box=section('daily-overview');const head=div('daily-overview-head');head.append(el('div','今日学习目录 · DAILY OVERVIEW','eyebrow'),h('h2',pack.title||'今日学习包'));const list=div('daily-module-list');activeModules.forEach(module=>{const row=el('button','','daily-module-row');const pct=Math.min(100,Math.round((module.done/Math.max(1,module.count))*100));const isDone=module.done>=module.count;const left=div('daily-module-left');const bar=div('daily-module-bar');const barFill=div('daily-module-bar-fill');barFill.style.width=`${pct}%`;bar.append(barFill);left.append(el('span',module.label,'daily-module-name'),bar);const right=div('daily-module-right');right.append(el('span',`${module.done}/${module.count}`,`daily-module-ratio${isDone?' is-done':''}`),el('span',isDone?'✓':'›','daily-module-chevron'));row.append(left,right);row.addEventListener('click',module.action);list.append(row);});const reviewCount=items.filter(item=>item.practiceRole==='review').length+tasks.filter(task=>task.practiceRole==='review').length;const newCount=items.filter(item=>item.practiceRole!=='review').length+tasks.filter(task=>task.practiceRole!=='review').length;box.append(head,list,p(`总进度 ${totalDone}/${totalAll} · 今日新学 ${newCount} · 回炉 ${reviewCount}`,'tiny'));
+  if(data.dailyJourney&&!data.dailyJourney.finishedAt){
+    const exportable=collectExportableStages(data,data.dailyJourney);
+    const cpStrip=createStageCheckpointStrip({
+      stages:exportable,
+      onExportZip:st=>exportStageCheckpointHandover(st),
+      onCopyMarkdown:st=>copyStageCheckpointMarkdown(st)
+    });
+    if(cpStrip)box.append(cpStrip);
+  }
+  return box;}
 function startDailyTransferTask(task){const source=normalizeSourceMeta(task);const weakness=makeWeakness({id:`weakness:transfer:${task.id}`,...source,targetExpression:task.targetExpression||'',skillType:task.skillType||'Transfer / Application',taskType:task.taskType||'general_transfer',evidenceType:'pack_transfer',retrievalStatus:'UNTESTED',taskType:task.taskType||task.task_type||'general_transfer',contexts:task.contexts});startWeaknessTransfer(weakness);}
 
 function journeyPanel(){
@@ -5539,6 +5636,7 @@ function renderStageSummary() {
       }, 1000);
       render();
     }, 'btn ghost'),
+    btn(`📤 先导「${doneLabel}」战报`, () => exportStageCheckpointHandover(completedStage), 'btn secondary'),
     btn(`▶ 进入下一关（${nextLabel}）`, dismissStageGateAndContinue, 'btn primary')
   );
   card.append(acts);

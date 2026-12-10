@@ -17,7 +17,7 @@ function makeMemStorage() {
   };
 }
 
-test('v20.8.41: 7-day Phonics plan has 7 days and 9 verified YouTube videos', () => {
+test('v20.8.42: 7-day Phonics plan has 7 days and 9 verified YouTube videos', () => {
   assert.equal(PHONICS_7DAY_PLAN.length, 7);
   assert.match(PHONICS_7DAY_NOTEBOOK_URL, /^https:\/\/notebook\.google\.com\/notebook\//);
   const allUrls = PHONICS_7DAY_PLAN.flatMap(d => d.videos.map(v => v.url));
@@ -27,7 +27,7 @@ test('v20.8.41: 7-day Phonics plan has 7 days and 9 verified YouTube videos', ()
   }
 });
 
-test('v20.8.41: togglePhonics7DayDone persists progress and advances nextDay', () => {
+test('v20.8.42: togglePhonics7DayDone persists progress and advances nextDay', () => {
   const storage = makeMemStorage();
   let st = loadPhonics7DayState(storage);
   assert.equal(summarizePhonics7Day(st).doneCount, 0);
@@ -42,15 +42,15 @@ test('v20.8.41: togglePhonics7DayDone persists progress and advances nextDay', (
   assert.equal(summarizePhonics7Day(st).nextDay.day, 1);
 });
 
-test('v20.8.41: wired in app.js, sw.js, core.mjs, and package.json', () => {
+test('v20.8.42: wired in app.js, sw.js, core.mjs, and package.json', () => {
   const appJs = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const swJs = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const coreJs = fs.readFileSync(new URL('../core.mjs', import.meta.url), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-  assert.equal(pkg.version, '20.8.41');
-  assert.match(coreJs, /APP_VERSION\s*=\s*'20\.8\.41'/);
-  assert.match(swJs, /english-cultivation-static-v20\.8\.41/);
+  assert.equal(pkg.version, '20.8.42');
+  assert.match(coreJs, /APP_VERSION\s*=\s*'20\.8\.42'/);
+  assert.match(swJs, /english-cultivation-static-v20\.8\.42/);
   assert.match(swJs, /\.\/p1-phonics-7day-sync\.mjs/);
   assert.match(appJs, /import\s*\{[^}]*createPhonics7DaySyncCard[^}]*\}\s*from\s*'\.\/p1-phonics-7day-sync\.mjs'/);
   assert.match(appJs, /createPhonics7DaySyncCard\(/);

@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '20.8.41';
+export const APP_VERSION = '20.8.42';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1239,7 +1239,8 @@ export function validateBackup(value){
     spellingIndex:Math.max(0,Number(journey.spellingIndex)||0),
     spellingAttempts:Array.isArray(journey.spellingAttempts)?journey.spellingAttempts:[],
     transferRecordingIds:journey.transferRecordingIds&&typeof journey.transferRecordingIds==='object'?journey.transferRecordingIds:{},
-    dismissedStageGates:Array.isArray(journey.dismissedStageGates)?journey.dismissedStageGates.filter(x=>typeof x==='string'):[]
+    dismissedStageGates:Array.isArray(journey.dismissedStageGates)?journey.dismissedStageGates.filter(x=>typeof x==='string'):[],
+    stageCheckpoints:journey.stageCheckpoints&&typeof journey.stageCheckpoints==='object'&&!Array.isArray(journey.stageCheckpoints)?journey.stageCheckpoints:{}
   }:null;
   const items=value.items.map(item=>({...item,learningStage:item.learningStage||((item.attempts||0)>0?'review':'new'),promptCount:Number(item.promptCount||0),viewedAnswerCount:Number(item.viewedAnswerCount||0),acceptedAnswers:listValue(item.acceptedAnswers),collocations:listValue(item.collocations),archived:Boolean(item.archived),paused:Boolean(item.paused)}));
   const paperStoryPractice=value.paperStoryPractice&&typeof value.paperStoryPractice==='object'?{...value.paperStoryPractice,attempts:Array.isArray(value.paperStoryPractice.attempts)?value.paperStoryPractice.attempts:[],index:Math.max(0,Number(value.paperStoryPractice.index)||0),finishedAt:value.paperStoryPractice.finishedAt||null}:null;
