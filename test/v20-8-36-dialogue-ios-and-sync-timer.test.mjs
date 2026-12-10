@@ -80,7 +80,7 @@ test('v20.8.36: VERSION matches 20.8.36 across core.mjs, sw.js, and package.json
   const core = fs.readFileSync(path.join(ROOT, 'core.mjs'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.match(core, /APP_VERSION\s*=\s*['"]20\.8\.43['"]/);
-  assert.match(sw, /20\.8\.43/);
-  assert.equal(pkg.version, '20.8.43');
+  assert.match(core, /APP_VERSION\s*=\s*['"]20\.8\.44['"]/);
+  assert.match(sw, /20\.8\.44/);
+  assert.equal(pkg.version, '20.8.44');
 });
