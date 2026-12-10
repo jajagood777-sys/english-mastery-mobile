@@ -313,10 +313,11 @@ export function extractLearnedVocabPool(data = {}, maxCount = 24) {
     }
   }
 
-  // 2. Saved reading vocabulary marks
+  // 2. Saved reading vocabulary marks (including double-tap marks)
   if (Array.isArray(data?.readingMarks)) {
     for (const mark of data.readingMarks) {
-      pushWord(mark?.word || mark?.text, mark?.note || '', '阅读生词', 1);
+      if (mark?.harvestTier === 'drop') continue;
+      pushWord(mark?.wordText || mark?.normalizedWord || mark?.word || mark?.text, mark?.savedGloss?.en || mark?.note || mark?.originalSentence || '', '阅读生词', 1);
     }
   }
 

@@ -53,9 +53,10 @@ export function collectCrossModuleLexicon(data = {}) {
     });
   }
 
-  // 2) Reading Marks (N / V harvested words)
+  // 2) Reading Marks (N / V harvested & double-tapped words)
   for (const m of Array.isArray(data?.readingMarks) ? data.readingMarks : []) {
-    const w = m?.word || m?.text;
+    if (m?.harvestTier === 'drop') continue;
+    const w = m?.wordText || m?.normalizedWord || m?.word || m?.text;
     if (!w) continue;
     const st = String(m?.status || 'N').toUpperCase();
     if (st === 'K') continue;
