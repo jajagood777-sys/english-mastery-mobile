@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.40 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.41 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -2803,7 +2803,10 @@ body.pure-book-mode .reading-scroll-bar,
 body.pure-book-mode .reading-meta-line{display:none !important;}
 body.pure-book-mode #reading-article{background:#fbf7ee !important;border:1px solid #e6dcc8 !important;border-radius:16px;padding:22px 20px !important;font-family:Georgia,"Times New Roman","Songti SC",serif;box-shadow:0 6px 24px rgba(68,52,26,0.08);}
 body.pure-book-mode #reading-article p.reading-paragraph{line-height:1.95;font-size:18px;color:#27221b;margin-bottom:1.15em;}
-body.pure-book-mode mark,body.pure-book-mode .reading-highlight,body.pure-book-mode strong.story-target-word{background:transparent !important;color:inherit !important;font-weight:400 !important;border-bottom:1px dotted rgba(24,78,61,0.32);}
+body.pure-book-mode .reading-highlight,body.pure-book-mode strong.story-target-word{background:transparent !important;color:inherit !important;font-weight:400 !important;border-bottom:1px dotted rgba(24,78,61,0.32);}
+body.pure-book-mode mark.reading-mark{background:rgba(217,119,6,0.20) !important;color:#1f1a14 !important;font-weight:500 !important;border-bottom:2px solid #b45309 !important;border-radius:4px;padding:0 3px;text-decoration:none !important;}
+.reading-paragraph{touch-action:manipulation;}
+.paper-mark-count-pill{color:#92400e !important;background:rgba(217,119,6,0.12) !important;border-color:rgba(180,83,9,0.28) !important;font-weight:600;}
 body.sentence-focus-mode #reading-article p.reading-paragraph{line-height:1.95;font-size:18px;letter-spacing:0.01em;}
 
 /* v20.0.5: Speech Chamber Compact Player & Synced Scrolling Subtitles */
@@ -4401,7 +4404,7 @@ button:disabled {
   color: inherit;
 }
 
-/* v20.8.40: 7-Day Phonics NotebookLM Sync Card */
+/* v20.8.41: 7-Day Phonics NotebookLM Sync Card */
 .phonics-7day-sync-card { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
 .phonics-7day-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
 .phonics-7day-title { font-size: 1.05rem; margin: 4px 0; line-height: 1.35; }
@@ -4417,7 +4420,7 @@ button:disabled {
 .phonics-7day-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 .phonics-7day-video-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; text-decoration: none; color: #0f766e; background: rgba(15, 118, 110, 0.1); border: 1px solid rgba(15, 118, 110, 0.2); }
 
-/* v20.8.40 Wakeup IPA Pill & Day 1 Short-Vowel Contrast Strip */
+/* v20.8.41 Wakeup IPA Pill & Day 1 Short-Vowel Contrast Strip */
 .yd-wakeup-ipa {
   display: inline-block;
   margin: 2px 0 6px;
