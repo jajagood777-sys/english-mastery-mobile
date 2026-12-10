@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.41 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.42 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4450,4 +4450,62 @@ button:disabled {
 }
 .phonics-contrast-label {
   font-weight: 600;
+}
+
+/* v20.8.42 — Per-Stage Checkpoint Battle Report Strip (Mobile-Safe Zero Overflow) */
+.stage-checkpoint-strip {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, 0.25);
+  background: rgba(15, 118, 110, 0.05);
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.stage-checkpoint-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+.stage-checkpoint-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink, #1f2937);
+}
+.stage-checkpoint-sub {
+  opacity: 0.78;
+}
+.stage-checkpoint-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+.stage-checkpoint-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.08));
+  max-width: 100%;
+  min-width: 0;
+}
+.stage-checkpoint-item.is-exported {
+  border-color: rgba(15, 118, 110, 0.35);
+}
+.stage-checkpoint-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.stage-checkpoint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
