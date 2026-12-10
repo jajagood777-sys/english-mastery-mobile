@@ -8,6 +8,20 @@
 const WORD_CHAR_RE = /[A-Za-z0-9'-]/;
 const HAS_LETTER_RE = /[A-Za-z]/;
 
+// Cross-render shared state so calling render() inside touchend cannot reset
+// the synthetic-dblclick dedupe window or scroll suppression timer on iOS Safari.
+let globalLastTouchFireAt = 0;
+let globalLastScrollAt = 0;
+
+export function resetDoubleTapGlobalState() {
+  globalLastTouchFireAt = 0;
+  globalLastScrollAt = 0;
+}
+
+export function notifyReadingScrolled(now = Date.now()) {
+  globalLastScrollAt = Number(now) || Date.now();
+}
+
 /**
  * Strip leading/trailing non-letter punctuation (apostrophes, hyphens, quotes)
  * while preserving internal apostrophes/hyphens like "don't" or "self-control".
@@ -79,17 +93,21 @@ export function findReadingMarkMatch(marks, { readingId, paragraphIndex, normali
 
 /**
  * Double-tap gesture detector for iOS Safari touch + desktop dblclick.
- * Rejects scroll/drag gestures and deduplicates synthetic dblclick after touchend.
+ * Rejects scroll/drag gestures (including mid-touch move & recent scroll)
+ * and deduplicates synthetic dblclick across DOM re-renders.
  */
 export function createDoubleTapWordDetector({
-  maxIntervalMs = 360,
-  maxDistancePx = 30,
-  maxMovePx = 14,
-  dedupeMs = 450
+  maxIntervalMs = 320,
+  maxDistancePx = 22,
+  maxMovePx = 10,
+  dedupeMs = 650,
+  scrollSuppressMs = 300,
+  useGlobalDedupe = true
 } = {}) {
   let touchStartX = 0;
   let touchStartY = 0;
   let touchActive = false;
+  let touchMoved = false;
   let lastTapTime = 0;
   let lastTapX = 0;
   let lastTapY = 0;
@@ -100,26 +118,50 @@ export function createDoubleTapWordDetector({
       touchStartX = Number(x) || 0;
       touchStartY = Number(y) || 0;
       touchActive = true;
+      touchMoved = false;
+    },
+    onTouchMove(x, y) {
+      if (!touchActive) return;
+      const moveDist = Math.hypot((Number(x) || 0) - touchStartX, (Number(y) || 0) - touchStartY);
+      if (moveDist > maxMovePx) {
+        touchMoved = true;
+        lastTapTime = 0;
+      }
     },
     onTouchCancel() {
       touchActive = false;
+      touchMoved = false;
+      lastTapTime = 0;
+    },
+    onScroll(now = Date.now()) {
+      touchActive = false;
+      touchMoved = false;
+      lastTapTime = 0;
+      if (useGlobalDedupe) notifyReadingScrolled(now);
     },
     onTouchEnd(x, y, now = Date.now()) {
       const endX = Number(x) || 0;
       const endY = Number(y) || 0;
+      const wasMoved = touchMoved;
       if (touchActive) {
         const moveDist = Math.hypot(endX - touchStartX, endY - touchStartY);
         touchActive = false;
-        if (moveDist > maxMovePx) {
+        touchMoved = false;
+        if (wasMoved || moveDist > maxMovePx) {
           lastTapTime = 0;
           return { isDoubleTap: false, reason: 'drag' };
         }
+      }
+      if (useGlobalDedupe && globalLastScrollAt > 0 && (now - globalLastScrollAt) >= 0 && (now - globalLastScrollAt) <= scrollSuppressMs) {
+        lastTapTime = 0;
+        return { isDoubleTap: false, reason: 'scroll' };
       }
       const dt = now - lastTapTime;
       const tapDist = Math.hypot(endX - lastTapX, endY - lastTapY);
       if (lastTapTime > 0 && dt > 0 && dt <= maxIntervalMs && tapDist <= maxDistancePx) {
         lastTapTime = 0;
         lastFiredAt = now;
+        if (useGlobalDedupe) globalLastTouchFireAt = now;
         return { isDoubleTap: true, x: endX, y: endY };
       }
       lastTapTime = now;
@@ -128,7 +170,9 @@ export function createDoubleTapWordDetector({
       return { isDoubleTap: false, reason: 'first_tap' };
     },
     onDblClick(now = Date.now()) {
-      if (now - lastFiredAt <= dedupeMs) {
+      const recentLocal = lastFiredAt > 0 && (now - lastFiredAt) >= 0 && (now - lastFiredAt) <= dedupeMs;
+      const recentGlobal = useGlobalDedupe && globalLastTouchFireAt > 0 && (now - globalLastTouchFireAt) >= 0 && (now - globalLastTouchFireAt) <= dedupeMs;
+      if (recentLocal || recentGlobal) {
         return { isDoubleTap: false, reason: 'deduped' };
       }
       lastFiredAt = now;
@@ -188,8 +232,16 @@ export function resolveWordFromPointInParagraph(paragraphEl, paragraphText, x, y
   if (!paragraphEl) return null;
   const cleanParaText = String(paragraphText || '').replace(/\*\*([^*\n]{1,60})\*\*/g, '$1');
 
-  // 1. Direct hit on an already-marked <mark class="reading-mark">
-  const markEl = targetEl?.closest?.('mark.reading-mark') || null;
+  // 1. Direct hit on an already-marked <mark class="reading-mark"> (via targetEl or elementsFromPoint)
+  let markEl = targetEl?.closest?.('mark.reading-mark') || null;
+  if (!markEl && typeof document !== 'undefined' && typeof document.elementsFromPoint === 'function' && Number.isFinite(x) && Number.isFinite(y)) {
+    try {
+      const stack = document.elementsFromPoint(x, y) || [];
+      markEl = stack.find(el => el && el.matches && el.matches('mark.reading-mark') && paragraphEl.contains(el)) || null;
+    } catch {
+      markEl = null;
+    }
+  }
   if (markEl && paragraphEl.contains(markEl)) {
     const word = String(markEl.textContent || '').trim();
     if (word && HAS_LETTER_RE.test(word)) {
@@ -226,6 +278,21 @@ export function resolveWordFromPointInParagraph(paragraphEl, paragraphText, x, y
     }
 
     if (caretNode) {
+      const parentMark = caretNode.nodeType === 1
+        ? caretNode.closest?.('mark.reading-mark')
+        : caretNode.parentElement?.closest?.('mark.reading-mark');
+      if (parentMark && paragraphEl.contains(parentMark)) {
+        const word = String(parentMark.textContent || '').trim();
+        if (word && HAS_LETTER_RE.test(word)) {
+          const pos = computeCleanOffsetInParagraph(paragraphEl, parentMark, 0);
+          return {
+            word,
+            position: pos >= 0 ? pos : Math.max(0, cleanParaText.toLowerCase().indexOf(word.toLowerCase())),
+            existingMarkId: parentMark.dataset?.markId || null,
+            isExistingMark: true
+          };
+        }
+      }
       const charOffset = computeCleanOffsetInParagraph(paragraphEl, caretNode, caretOffset);
       if (charOffset >= 0) {
         const extracted = extractWordAtOffset(cleanParaText, charOffset);
