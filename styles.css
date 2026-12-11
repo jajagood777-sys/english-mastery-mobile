@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.45 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.46 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4511,7 +4511,7 @@ button:disabled {
 }
 
 
-/* v20.8.45: Inline Stage Battle Report Drawer inside Journey Flow Ribbon */
+/* v20.8.46: Inline Stage Battle Report Drawer inside Journey Flow Ribbon */
 .ribbon-stage-report-drawer {
   margin-top: 8px;
   max-width: 100%;
