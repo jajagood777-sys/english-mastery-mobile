@@ -128,6 +128,11 @@ export function validateVocabularyTask(raw, index = 0) {
       explanationEn,
       productionPrompt: cleanVocab(raw.production_prompt || raw.productionPrompt || ''),
       audioUrl: cleanVocab(raw.audio_url || raw.audioUrl || ''),
+      ipa: cleanVocab(raw.ipa || raw.usIpa || raw.us_ipa || raw.phonetic || raw.pronunciation || ''),
+      secondExample: cleanVocab(raw.second_example || raw.secondExample || ''),
+      wakeupDialogues: Array.isArray(raw.wakeup_dialogues || raw.wakeupDialogues || raw.dialogues)
+        ? (raw.wakeup_dialogues || raw.wakeupDialogues || raw.dialogues)
+        : [],
       archivedExample: cleanVocab(raw.archived_example || raw.archivedExample || ''),
       commuteMode: cleanVocab(raw.commute_mode || raw.commuteMode || ''),
       batchGroup: cleanVocab(raw.batch_group || raw.batchGroup || ''),
@@ -192,6 +197,7 @@ export function normalizeVocabularyPractice(rawList = [], archiveWords = [], pac
     if (archivedWord) {
       if (!task.target) task.target = cleanVocab(archivedWord.target || archivedWord.word);
       if (!task.targetSense) task.targetSense = cleanVocab(archivedWord.definition_en || archivedWord.definitionEn || archivedWord.target_sense || archivedWord.targetSense);
+      if (!task.ipa) task.ipa = cleanVocab(archivedWord.ipa || archivedWord.usIpa || archivedWord.us_ipa || archivedWord.phonetic || '');
       if (!task.archivedExample) task.archivedExample = cleanVocab(archivedWord.example || '');
       task.postAnswerExample = cleanVocab(task.archivedExample || archivedWord.example_en || archivedWord.exampleEn || '');
       task.archivedAdditionalContexts = Array.isArray(archivedWord.additional_contexts)

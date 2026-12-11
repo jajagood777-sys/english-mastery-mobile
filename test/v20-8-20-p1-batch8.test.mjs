@@ -12,19 +12,19 @@ const root = process.cwd();
 const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v20.8.44 #058: toggleSlowDrillRate toggles cleanly between 0.85x and 1.0x', () => {
+test('v20.8.45 #058: toggleSlowDrillRate toggles cleanly between 0.85x and 1.0x', () => {
   assert.equal(toggleSlowDrillRate(1.0), 0.85);
   assert.equal(toggleSlowDrillRate(0.85), 1.0);
 });
 
-test('v20.8.44 #068: computeCompanionCompletion deduplicates doneIds and calculates pct', () => {
+test('v20.8.45 #068: computeCompanionCompletion deduplicates doneIds and calculates pct', () => {
   const c = computeCompanionCompletion(['b1', 'b2', 'b1'], 4);
   assert.equal(c.done, 2);
   assert.equal(c.total, 4);
   assert.equal(c.pct, 50);
 });
 
-test('v20.8.44 #090: summarizeLoadedPackForLibrary formats active pack counts', () => {
+test('v20.8.45 #090: summarizeLoadedPackForLibrary formats active pack counts', () => {
   const info = summarizeLoadedPackForLibrary({
     dailyPack: { title: 'Day 05', vocabularyPractice: [1, 2, 3], readingIds: ['r1', 'r2'], speechIds: ['s1'] },
     packHistory: [{ packId: 'p1' }, { packId: 'p2' }]
@@ -35,8 +35,8 @@ test('v20.8.44 #090: summarizeLoadedPackForLibrary formats active pack counts', 
   assert.match(info.summaryText, /词汇 3 题/);
 });
 
-test('v20.8.44 static wiring preserves sw precache and all Batch 8 hooks', () => {
-  assert.match(swSrc, /english-cultivation-static-v20\.8\.44/);
+test('v20.8.45 static wiring preserves sw precache and all Batch 8 hooks', () => {
+  assert.match(swSrc, /english-cultivation-static-v20\.8\.45/);
   assert.match(swSrc, /\.\/p1-immersion-companion-polish\.mjs/);
   assert.match(appSrc, /createRadioSlowDrillToggle/);
   assert.match(appSrc, /createCompanionProgressBar/);
