@@ -6,7 +6,7 @@ import {
   formatSleepPresetLabel
 } from '../p1-atomic-kvn-and-sleeptimer.mjs';
 
-test('v20.8.45: computeAtomicNextDueBjt advances K independently and resets V/N to +1d', () => {
+test('v20.8.46: computeAtomicNextDueBjt advances K independently and resets V/N to +1d', () => {
   const k1 = computeAtomicNextDueBjt({ grade: 'K', currentStreak: 0, todayBjt: '2026-12-08' });
   assert.equal(k1.intervalDays, 3);
   assert.equal(k1.nextDueBjt, '2026-12-11');
@@ -25,7 +25,7 @@ test('v20.8.45: computeAtomicNextDueBjt advances K independently and resets V/N 
   assert.equal(n1.nextDueBjt, '2026-12-09');
 });
 
-test('v20.8.45: sleep timer preset cycle & labels work cleanly', () => {
+test('v20.8.46: sleep timer preset cycle & labels work cleanly', () => {
   assert.equal(nextSleepPresetValue(0), -1);
   assert.equal(nextSleepPresetValue(-1), 15);
   assert.equal(nextSleepPresetValue(15), 30);

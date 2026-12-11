@@ -830,3 +830,76 @@ export function highlightLookAlikeDiff(baseWord = '', otherWord = '') {
   if (suffix > 0) segs.push({ text: b.slice(midEnd), diff: false });
   return segs.length ? segs : [{ text: b, diff: false }];
 }
+
+
+export function hydrateDailyPackVocab(dailyPack) {
+  if (!dailyPack || typeof dailyPack !== 'object') return dailyPack;
+  const tasks = Array.isArray(dailyPack.vocabularyPractice) ? dailyPack.vocabularyPractice : [];
+  if (!tasks.length) return dailyPack;
+  const needsHydrate = tasks.some(t => t && (!t.ipa || !t.secondExample || !(Array.isArray(t.wakeupDialogues) && t.wakeupDialogues.length)));
+  if (!needsHydrate) return dailyPack;
+
+  const byId = new Map();
+  const byTarget = new Map();
+  const registerRow = (row) => {
+    if (!row || typeof row !== 'object') return;
+    const id = cleanVocab(row.id || row.source_item_id || row.sourceItemId || '');
+    const target = cleanVocab(row.target || row.word || '').toLowerCase();
+    if (id && !byId.has(id)) byId.set(id, row);
+    if (target && !byTarget.has(target)) byTarget.set(target, row);
+  };
+
+  // Source 1: sourcePack.raw (if still present before load() clears it)
+  try {
+    const rawStr = dailyPack.sourcePack?.raw;
+    if (typeof rawStr === 'string' && rawStr.trim().startsWith('{')) {
+      const parsed = JSON.parse(rawStr);
+      const rawVp = parsed.vocabulary_practice || parsed.vocabularyPractice || [];
+      if (Array.isArray(rawVp)) rawVp.forEach(registerRow);
+      const rawArchive = parsed.original_word_archive || parsed.originalWordArchive || [];
+      if (Array.isArray(rawArchive)) rawArchive.forEach(registerRow);
+    }
+  } catch {}
+
+  // Source 2: originalWordArchive (persisted in localStorage)
+  if (Array.isArray(dailyPack.originalWordArchive)) {
+    dailyPack.originalWordArchive.forEach(registerRow);
+  }
+
+  let changed = false;
+  const hydrated = tasks.map((task) => {
+    if (!task || typeof task !== 'object') return task;
+    const match = byId.get(cleanVocab(task.id || ''))
+      || byId.get(cleanVocab(task.sourceItemId || ''))
+      || byTarget.get(cleanVocab(task.target || '').toLowerCase());
+    if (!match) return task;
+    const next = { ...task };
+    if (!next.ipa) {
+      const ipa = cleanVocab(match.ipa || match.usIpa || match.us_ipa || match.phonetic || match.pronunciation || '');
+      if (ipa) { next.ipa = ipa; changed = true; }
+    }
+    if (!next.secondExample) {
+      const sec = cleanVocab(match.second_example || match.secondExample || '');
+      if (sec) { next.secondExample = sec; changed = true; }
+    }
+    if (!(Array.isArray(next.wakeupDialogues) && next.wakeupDialogues.length)) {
+      const rawDlgs = match.wakeup_dialogues || match.wakeupDialogues || match.dialogues;
+      if (Array.isArray(rawDlgs) && rawDlgs.length) {
+        const cleaned = rawDlgs.slice(0, 2).map((d) => ({
+          title: cleanVocab(d?.title || ''),
+          lines: (Array.isArray(d?.lines) ? d.lines : [])
+            .map((ln) => ({
+              speaker: cleanVocab(ln?.speaker || ''),
+              gender: cleanVocab(ln?.gender || ''),
+              text: cleanVocab(ln?.text || ''),
+            }))
+            .filter((ln) => ln.text),
+        })).filter((d) => d.lines.length);
+        if (cleaned.length) { next.wakeupDialogues = cleaned; changed = true; }
+      }
+    }
+    return next;
+  });
+
+  return changed ? { ...dailyPack, vocabularyPractice: hydrated } : dailyPack;
+}
