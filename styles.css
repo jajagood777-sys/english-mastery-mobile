@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.46 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.49 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4511,7 +4511,7 @@ button:disabled {
 }
 
 
-/* v20.8.46: Inline Stage Battle Report Drawer inside Journey Flow Ribbon */
+/* v20.8.49: Inline Stage Battle Report Drawer inside Journey Flow Ribbon */
 .ribbon-stage-report-drawer {
   margin-top: 8px;
   max-width: 100%;
@@ -4521,4 +4521,99 @@ button:disabled {
 .ribbon-stage-report-drawer .stage-checkpoint-strip {
   margin-top: 0;
   padding: 10px 12px;
+}
+
+
+/* v20.8.49 Mobile One-Screen Vocab Compact Layout */
+.vocab-stage-header.is-compact-mobile {
+  margin: 0 0 6px !important;
+  padding: 0 !important;
+  gap: 4px !important;
+}
+.vocab-compact-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.vocab-stage-header.is-compact-mobile h1 {
+  font-size: 1.05rem !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  letter-spacing: -0.01em;
+}
+.vocab-stage-header.is-compact-mobile .chip,
+.vocab-stage-header.is-compact-mobile .yd-streak-pill,
+.vocab-stage-header.is-compact-mobile .yd-eta-pill {
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  min-height: 24px !important;
+}
+.vocab-drawer-meta-row {
+  margin-bottom: 6px;
+  gap: 6px;
+}
+.study-tools-drawer {
+  margin: 4px 0 8px !important;
+}
+.study-tools-summary {
+  padding: 7px 12px !important;
+  font-size: 12.5px !important;
+}
+.vocab-prompt-card {
+  padding: 12px 14px !important;
+  margin: 0 0 8px !important;
+  gap: 8px !important;
+}
+.vocab-word-header.is-compact-word-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 !important;
+}
+.vocab-word-header.is-compact-word-head .vocab-target-word {
+  font-size: 1.45rem !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
+}
+.vocab-word-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.vocab-word-actions .small-btn {
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  min-height: 32px !important;
+}
+.vocab-prompt-block {
+  padding: 9px 12px !important;
+  margin: 0 !important;
+}
+.vocab-prompt-block .vocab-prompt-chip {
+  font-size: 10.5px !important;
+  margin-bottom: 2px !important;
+}
+.vocab-prompt-text.is-sentence-text {
+  font-size: 15.5px !important;
+  line-height: 1.38 !important;
+  margin: 0 !important;
+}
+.v20-commute-bar {
+  margin: 2px 0 6px !important;
+  padding: 2px 4px !important;
+  gap: 8px !important;
+}
+.vocab-options-grid,
+.vocab-options {
+  gap: 8px !important;
+}
+.vocab-option-btn {
+  padding: 10px 12px !important;
+  min-height: 46px !important;
+  font-size: 14.5px !important;
+  line-height: 1.3 !important;
 }

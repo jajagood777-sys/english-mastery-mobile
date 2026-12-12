@@ -205,15 +205,18 @@ export function toggleStreamAQueueItem(state, entry) {
     state.streamAQueue = current.filter((_, i) => i !== idx);
     return { queued: false, count: state.streamAQueue.length };
   }
+  const activePackId = String(entry.packId || state?.dailyPack?.packId || '').trim();
   const next = {
     id: String(entry.id || `stream-a:${Date.now()}`),
     term,
     kind: String(entry.kind || 'word'),
     note: String(entry.note || '').trim().slice(0, 180),
     source: String(entry.source || 'web_app'),
+    packId: activePackId,
     addedAt: new Date().toISOString()
   };
   state.streamAQueue = [...current, next];
+  if (activePackId) state.streamAQueuePackId = activePackId;
   return { queued: true, count: state.streamAQueue.length };
 }
 
@@ -222,6 +225,24 @@ export function clearStreamAQueue(state) {
   const prev = getStreamAQueue(state).length;
   state.streamAQueue = [];
   return prev;
+}
+
+export function resetStreamAQueueForNewPack(state, nextPackId, prevPackId = null) {
+  if (!state || typeof state !== 'object') return { cleared: false, clearedCount: 0 };
+  const nextId = String(nextPackId || '').trim();
+  const prevId = String(prevPackId ?? state.streamAQueuePackId ?? state?.dailyPack?.packId ?? '').trim();
+  const queue = getStreamAQueue(state);
+  if (!nextId) return { cleared: false, clearedCount: 0 };
+  const hasForeignItem = queue.some(item => item?.packId && String(item.packId).trim() !== nextId);
+  const packChanged = Boolean(prevId && prevId !== nextId);
+  const legacyUnscopedOnNewPack = !prevId && queue.length > 0 && queue.every(item => !item?.packId);
+  if ((packChanged || hasForeignItem || legacyUnscopedOnNewPack) && queue.length > 0) {
+    const clearedCount = clearStreamAQueue(state);
+    state.streamAQueuePackId = nextId;
+    return { cleared: true, clearedCount };
+  }
+  state.streamAQueuePackId = nextId;
+  return { cleared: false, clearedCount: 0 };
 }
 
 export function formatStreamAQueueMarkdown(state) {
