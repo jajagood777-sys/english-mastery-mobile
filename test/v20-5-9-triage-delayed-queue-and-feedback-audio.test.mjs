@@ -8,12 +8,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 
-test('v20.8.51: vocabularyDelayedQueue only hijacks when vocabTriageFilter is all, and triage buttons jump cleanly from 0 or resume unanswered', () => {
+test('v20.8.54: vocabularyDelayedQueue only hijacks when vocabTriageFilter is all, and triage buttons jump cleanly from 0 or resume unanswered', () => {
   assert.match(appJs, /const dueDelayedIdx=vocabTriageFilter==='all'\?j\.vocabularyDelayedQueue\.findIndex/);
   assert.match(appJs, /vocabTriageFilter = 'wakeup';\s*const idxWake = findNextTriageIndex\(0\);/);
   assert.match(appJs, /vocabTriageFilter = 'all';\s*const idxAll = findNextUnansweredVocabIndex/);
 });
 
-test('v20.8.51: speakFeedback uses unlocked naturalSpeechPlayer on exact Kokoro clips [targetWord, ex] instead of concatenated line', () => {
+test('v20.8.54: speakFeedback uses unlocked naturalSpeechPlayer on exact Kokoro clips [targetWord, ex] instead of concatenated line', () => {
   assert.match(appJs, /const segs=\[targetWord,ex\]\.filter\(Boolean\);\s*if\(segs\.length\)\{\s*await speakNaturalOrDevice\(segs\[0\],segs\);/);
 });
