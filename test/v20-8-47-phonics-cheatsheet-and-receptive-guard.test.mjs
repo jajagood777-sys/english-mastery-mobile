@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PHONICS_DAYS1TO3_CHEAT_SHEET } from '../p1-phonics-7day-sync.mjs';
 import { computeAtomicNextDueBjt, isReceptiveOnlyGrade } from '../p1-atomic-kvn-and-sleeptimer.mjs';
 
-test('v20.8.49: PHONICS_DAYS1TO3_CHEAT_SHEET covers 3 Vowel Team buckets and 3-step syllable cut rules', () => {
+test('v20.8.51: PHONICS_DAYS1TO3_CHEAT_SHEET covers 3 Vowel Team buckets and 3-step syllable cut rules', () => {
   assert.equal(PHONICS_DAYS1TO3_CHEAT_SHEET.length, 4);
   const combined = PHONICS_DAYS1TO3_CHEAT_SHEET.map(x => `${x.label} ${x.cue}`).join(' ');
   assert.match(combined, /ai\/ay/i);
@@ -13,7 +13,7 @@ test('v20.8.49: PHONICS_DAYS1TO3_CHEAT_SHEET covers 3 Vowel Team buckets and 3-s
   assert.match(combined, /C-le/);
 });
 
-test('v20.8.49: R18.4 receptive-only ✓(0) guard never graduates or advances K streak', () => {
+test('v20.8.51: R18.4 receptive-only ✓(0) guard never graduates or advances K streak', () => {
   assert.equal(isReceptiveOnlyGrade('✓(0)'), true);
   assert.equal(isReceptiveOnlyGrade('RECEPTIVE_OK_PRODUCTIVE_GAP'), true);
   assert.equal(isReceptiveOnlyGrade('K', true), true);

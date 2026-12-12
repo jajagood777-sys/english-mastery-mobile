@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.49 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v20.8.51 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4511,7 +4511,7 @@ button:disabled {
 }
 
 
-/* v20.8.49: Inline Stage Battle Report Drawer inside Journey Flow Ribbon */
+/* v20.8.51: Inline Stage Battle Report Drawer inside Journey Flow Ribbon */
 .ribbon-stage-report-drawer {
   margin-top: 8px;
   max-width: 100%;
@@ -4524,7 +4524,7 @@ button:disabled {
 }
 
 
-/* v20.8.49 Mobile One-Screen Vocab Compact Layout */
+/* v20.8.51 Mobile One-Screen Vocab Compact Layout */
 .vocab-stage-header.is-compact-mobile {
   margin: 0 0 6px !important;
   padding: 0 !important;
@@ -4617,3 +4617,31 @@ button:disabled {
   font-size: 14.5px !important;
   line-height: 1.3 !important;
 }
+
+/* v20.8.51 Vocab Word-Type Pill + Clean Minimal Complex Imitation Lab */
+.vocab-kind-pill-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.vocab-kind-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1.4;background:rgba(15,118,110,.08);color:#0f766e;border:1px solid rgba(15,118,110,.16)}
+.vocab-kind-pill.is-wakeup{background:rgba(217,119,6,.12);color:#b45309;border-color:rgba(217,119,6,.28)}
+.vocab-kind-pill.is-mistake,.vocab-kind-pill.is-retry{background:rgba(220,38,38,.09);color:#b91c1c;border-color:rgba(220,38,38,.22)}
+.vocab-kind-pill.is-type{background:rgba(100,116,139,.09);color:#475569;border-color:rgba(100,116,139,.18);font-weight:500}
+
+.complex-imitation-lab.is-clean-mobile{padding:14px 14px 16px;gap:10px}
+.complex-clean-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.complex-clean-title-wrap{display:flex;flex-direction:column;gap:2px;min-width:0}
+.complex-clean-title{margin:0;font-size:18px;line-height:1.25;letter-spacing:-0.01em}
+.complex-clean-sub{font-size:12px;color:var(--muted,#64748b)}
+.complex-clean-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.complex-tools-drawer{margin:4px 0 8px;border:1px solid var(--border,rgba(15,23,42,.1));border-radius:12px;background:rgba(15,23,42,.02);overflow:hidden}
+.complex-tools-summary{list-style:none;cursor:pointer;padding:8px 12px;font-size:12.5px;font-weight:600;color:var(--muted,#475569);display:flex;align-items:center;justify-content:space-between}
+.complex-tools-summary::-webkit-details-marker{display:none}
+.complex-tools-summary::after{content:'▾';font-size:11px;opacity:.65}
+.complex-tools-drawer[open] .complex-tools-summary::after{content:'▴'}
+.complex-tools-body{padding:8px 10px 10px;border-top:1px solid var(--border,rgba(15,23,42,.07));display:flex;flex-direction:column;gap:8px}
+.complex-imitation-lab.is-clean-mobile .complex-stage-tabs{margin:2px 0 8px;gap:6px}
+.complex-imitation-lab.is-clean-mobile .complex-display-card{margin:0 0 8px;padding:14px 14px 12px}
+.complex-imitation-lab.is-clean-mobile .complex-ab-bar{gap:6px;margin:0 0 8px}
+.complex-imitation-lab.is-clean-mobile .recorder-box{padding:10px 12px;gap:6px}
+.complex-imitation-lab.is-clean-mobile .recorder-box > .eyebrow,
+.complex-imitation-lab.is-clean-mobile .recorder-box > p.subtle,
+.complex-imitation-lab.is-clean-mobile .recorder-box .recording-mime,
+.complex-imitation-lab.is-clean-mobile .recorder-box > .row > .tiny{display:none}

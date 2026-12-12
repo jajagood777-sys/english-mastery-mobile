@@ -1,4 +1,4 @@
-// v20.8.49: Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v20.8.51: Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
 import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,resetStreamAQueueForNewPack,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
@@ -6293,6 +6293,15 @@ function renderVocabularyStage(){
   }
 
   const promptCard=section('vocab-prompt-card');
+  const vocabKindRow=div('vocab-kind-pill-row');
+  const _isWakeup=Boolean(isDormantWakeupTask(task)||isDialogueDiscoveryTask(task)||task.fromWakeupDiscovery||task.antiSpoilerTransformed||task.antiSpoilerDelayed);
+  if(_isWakeup)vocabKindRow.append(el('span','⚡ 唤醒词','vocab-kind-pill is-wakeup'));
+  if(task.isDelayedRetry)vocabKindRow.append(el('span','🔄 隔题回马枪','vocab-kind-pill is-retry'));
+  else if(task.isReviewMistake)vocabKindRow.append(el('span','🔁 历史错题','vocab-kind-pill is-mistake'));
+  if(task.batchGroup)vocabKindRow.append(el('span',`🏷️ ${task.batchGroup}`,'vocab-kind-pill is-batch'));
+  const _typeShort=String(task.typeLabel||VOCAB_TYPE_LABELS[task.type]||'').split('·')[0].trim();
+  if(_typeShort)vocabKindRow.append(el('span',_typeShort,'vocab-kind-pill is-type'));
+  if(vocabKindRow.childNodes.length)promptCard.append(vocabKindRow);
   const streamABtn=createStreamAQueueButton(data,{id:task.id,term:task.target||task.word||'',kind:'word',note:task.meaningZh||'',source:'vocabulary_stage'},{onChange:r=>{save();notify(r.queued?`已将“${task.target||''}”送入今晚 Stream A（共 ${r.count} 项）。`:`已从今晚 Stream A 移出（剩 ${r.count} 项）。`);}});
   if(task.target&&!hideTargetNow){
     const wordHead=div('vocab-word-header is-compact-word-head');
@@ -6303,6 +6312,9 @@ function renderVocabularyStage(){
     promptCard.append(wordHead);
   }else if(streamABtn){
     topRow.append(streamABtn);
+  }
+  if(!hideTargetNow&&task.target&&/choose\s+the\s+meaning\b/i.test(String(task.prompt||''))&&/"_{2,}"/.test(String(task.prompt||''))){
+    task.prompt=String(task.prompt).replace(/"_{2,}"/g,`"${task.target}"`);
   }
   const promptParts=parseVocabPromptParts(task.prompt);
   const isRoutineDefPrompt=/^(choose|select|pick)\s+the\s+(clearest|best|most\s+accurate|correct)\s+(plain-english\s+)?meaning/i.test(String(promptParts.instruction||'').trim());
@@ -7168,9 +7180,6 @@ function renderComplexImitationPage() {
   }
   app.append(
     topBar,
-    el('div', '独立专练 · COMPLEX IMITATION LAB 2.0', 'eyebrow'),
-    h('h1', '口语复杂句仿说工坊'),
-    p('按 8 大雅思 Band 7.5+ 口语骨架专项打磨：先听慢→常速连播 → 骨架脱稿 → 换入你的已学词造句并让 AI 秒评升级。', 'lead'),
     renderComplexImitationLab({ standalone: true })
   );
   if (inJourneyStage) {
@@ -7233,21 +7242,18 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   const weaknessId = `complex-imitation:${drill.id}`;
   const isDone = Array.isArray(data.complexLabProgress?.doneIds) && data.complexLabProgress.doneIds.includes(drill.id);
 
-  const card = section('complex-imitation-lab');
-  const headTop = div('journey-flow-top');
+  const card = section('complex-imitation-lab is-clean-mobile');
+  const headTop = div('complex-clean-header');
   const complexLinkStrip = renderCrossModuleLinkStrip(`${drill?.model||''} ${drill?.prompt||''} ${(linkedWords||[]).join(' ')}`, '本句', { fallbackTop: true });
-  headTop.append(
-    el('div', '🧩 口语复杂句仿说工坊 · COMPLEX IMITATION LAB', 'eyebrow'),
-    standalone
-      ? el('span', isDone ? '✓ 本句已练熟' : `今日已练熟 ${getComplexLabTodayCount()} 句`, 'tiny')
-      : btn('↗ 独立大屏专练', () => setPage('complexLab'), 'btn ghost small-btn')
+  const headLeft = div('complex-clean-title-wrap');
+  headLeft.append(
+    h('h2', frame.label, 'complex-clean-title'),
+    el('span', `${topic.label} · ${isDone ? '✓ 已练熟' : `今日 ${getComplexLabTodayCount()} 句`}`, 'complex-clean-sub')
   );
-  card.append(
-    headTop,
-    h('h2', `${topic.label} · ${frame.label}`),
-    p(frame.tip, 'tiny')
-  );
-  if (complexLinkStrip) card.append(complexLinkStrip);
+  const headRight = div('complex-clean-actions');
+  if (!standalone) headRight.append(btn('↗ 大屏', () => setPage('complexLab'), 'btn ghost small-btn'));
+  headTop.append(headLeft, headRight);
+  card.append(headTop);
 
   // Top controls: topic select + 8-frame direct filter + next sentence + AI custom generator
   const ctrlRow = div('complex-lab-controls');
@@ -7333,12 +7339,12 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     }
   }, 'btn ghost small-btn', complexAiBusy);
 
-  ctrlRow.append(topicSel, frameSel, nextBtn, aiBtn);
-  card.append(ctrlRow);
+  headRight.append(nextBtn);
+  ctrlRow.append(topicSel, frameSel, aiBtn);
 
   // Learned-word linkage chips (in Stage 3, tapping inserts word into draft; otherwise opens lexicon)
   const wordRow = div('complex-word-chips');
-  wordRow.append(el('span', complexStage === 'swap' ? '点词直接塞进造句框：' : (learnedPool.length ? '已学词联动：' : '本句锚点词：'), 'tiny'));
+  wordRow.append(el('span', complexStage === 'swap' ? '点词塞进造句框：' : '联动词：', 'tiny'));
   for (const lw of linkedWords) {
     const chip = el('button', `${lw.word}${lw.inModel ? ' ✓' : ''}`, 'badge complex-word-chip');
     chip.type = 'button';
@@ -7353,7 +7359,19 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     });
     wordRow.append(chip);
   }
-  card.append(wordRow);
+
+  // Single collapsible drawer for topic/frame filters + merged vocab linkage (open automatically only in Stage 3 swap)
+  const toolsDrawer = document.createElement('details');
+  toolsDrawer.className = 'complex-tools-drawer';
+  if (complexStage === 'swap') toolsDrawer.open = true;
+  const toolsSum = document.createElement('summary');
+  toolsSum.className = 'complex-tools-summary';
+  toolsSum.textContent = `⚙️ 切换场景与骨架 · 联动词 (${linkedWords.length})`;
+  const toolsBody = div('complex-tools-body');
+  toolsBody.append(ctrlRow, wordRow);
+  if (complexLinkStrip) toolsBody.append(complexLinkStrip);
+  toolsDrawer.append(toolsSum, toolsBody);
+  card.append(toolsDrawer);
 
   // 3-Stage Progressive Fading Tabs
   const tabRow = div('complex-stage-tabs');
@@ -7432,7 +7450,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     }
     displayBox.append(swapBox);
   }
-  displayBox.append(p(stageMeta.hint, 'tiny'));
+  displayBox.append(p(complexStage === 'imitate' ? frame.tip : stageMeta.hint, 'tiny complex-stage-tip'));
   card.append(displayBox);
 
   // Audio & 1-Tap A/B Compare + Slow->Normal Loop + Mastered Bar

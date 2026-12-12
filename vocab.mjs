@@ -427,6 +427,14 @@ export function scheduleInSessionDelayedRetry(queue = [], currentIndex = 0, task
   const retryId = `${task.id}__retry`;
   if (list.some(item => item && item.id === retryId)) return list;
   const insertAt = Math.min(list.length, Math.max(currentIndex + 1, currentIndex + 1 + delayGap));
+  const targetNorm = String(task.target || '').trim().toLowerCase();
+  const opts = Array.isArray(task.options) ? task.options : [];
+  const optionsLeakTarget = Boolean(targetNorm && opts.some(o => String(o?.text || '').trim().toLowerCase() === targetNorm));
+  const isWordToMeaningTask = !optionsLeakTarget && (
+    ['meaning_match', 'definition_match', 'synonym_match', 'context_meaning'].includes(String(task.type || '').trim())
+    || Boolean(task.antiSpoilerTransformed)
+    || /choose\s+the\s+meaning\b/i.test(String(task.prompt || ''))
+  );
   const maskedPrompt = task.target
     ? String(task.prompt || '').replace(new RegExp(task.target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '______')
     : String(task.prompt || '');
@@ -436,9 +444,11 @@ export function scheduleInSessionDelayedRetry(queue = [], currentIndex = 0, task
     isDelayedRetry: true,
     originalTaskId: task.id,
     typeLabel: '🔄 隔题回马枪 · 错词巩固',
-    prompt: task.archivedExample
-      ? `还记得刚才错过的词吗？根据语境选出正确词条：${String(task.archivedExample).replace(new RegExp((task.target || '___').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '______')}`
-      : maskedPrompt
+    prompt: isWordToMeaningTask
+      ? (String(task.prompt || '').replace(/"_{2,}"/g, `"${task.target || ''}"`) || `Choose the meaning that accurately matches "${task.target || ''}".`)
+      : (task.archivedExample
+          ? `还记得刚才错过的词吗？根据语境选出正确词条：${String(task.archivedExample).replace(new RegExp((task.target || '___').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '______')}`
+          : maskedPrompt)
   };
   list.splice(insertAt, 0, retryTask);
   return list;

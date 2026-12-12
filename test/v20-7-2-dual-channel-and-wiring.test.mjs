@@ -9,11 +9,11 @@ import {
   buildBattleReport
 } from '../core.mjs';
 
-test('v20.8.49: APP_VERSION is 20.8.49', () => {
-  assert.equal(APP_VERSION, '20.8.49');
+test('v20.8.51: APP_VERSION is 20.8.51', () => {
+  assert.equal(APP_VERSION, '20.8.51');
 });
 
-test('v20.8.49: importDualChannelBridgePayload imports items without suppressing existing web items', () => {
+test('v20.8.51: importDualChannelBridgePayload imports items without suppressing existing web items', () => {
   const state = {
     items: [{ id: 'w1', kind: 'word', target: 'ephemeral', status: 'N', dueAt: '2026-12-05' }],
     attempts: [],
@@ -37,7 +37,7 @@ test('v20.8.49: importDualChannelBridgePayload imports items without suppressing
   assert.equal(state.dualChannelBridge.items.every(x => x.suppress_on_web === false), true);
 });
 
-test('v20.8.49: migrateBackupPayload & mergeBackupState preserve deferredSpeakingChecks and dualChannelBridge', () => {
+test('v20.8.51: migrateBackupPayload & mergeBackupState preserve deferredSpeakingChecks and dualChannelBridge', () => {
   const state = {
     items: [{ id: 'w1', kind: 'word', target: 'tenuous' }],
     attempts: [],

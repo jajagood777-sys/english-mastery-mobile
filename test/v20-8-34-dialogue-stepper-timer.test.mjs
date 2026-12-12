@@ -19,7 +19,7 @@ import {
 import { APP_VERSION, migrateBackupPayload, mergeBackupState, homeSummary } from '../core.mjs';
 import { computeStateProgressScore } from '../state-mirror.mjs';
 
-test('v20.8.49 Bug 1: wakeup dialogue card uses sequential onSpeakSequence with stop toggle', async () => {
+test('v20.8.51 Bug 1: wakeup dialogue card uses sequential onSpeakSequence with stop toggle', async () => {
   const task = {
     id: 'w_test_1',
     target: 'alleviate',
@@ -42,7 +42,7 @@ test('v20.8.49 Bug 1: wakeup dialogue card uses sequential onSpeakSequence with 
   assert.match(appSrc, /onStopSpeech:[\s\S]{0,40}stopSpeech/);
 });
 
-test('v20.8.49 Bug 2: Journey stepper ribbon only marks genuinely completed stages as done (no idx < j.index)', () => {
+test('v20.8.51 Bug 2: Journey stepper ribbon only marks genuinely completed stages as done (no idx < j.index)', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const start = appSrc.indexOf('function renderJourneyFlowRibbon');
   assert.ok(start > 0, 'renderJourneyFlowRibbon should exist');
@@ -52,8 +52,8 @@ test('v20.8.49 Bug 2: Journey stepper ribbon only marks genuinely completed stag
   assert.match(snippet, /yd-live-study-timer/);
 });
 
-test('v20.8.49 Upgrade 3: study timer engine covers all study pages, clamps mobile ticks to 5s, and aggregates BJT Mon-Sun weekly totals', () => {
-  assert.equal(APP_VERSION, '20.8.49');
+test('v20.8.51 Upgrade 3: study timer engine covers all study pages, clamps mobile ticks to 5s, and aggregates BJT Mon-Sun weekly totals', () => {
+  assert.equal(APP_VERSION, '20.8.51');
   for (const p of ['vocabulary', 'spelling', 'reading', 'speech', 'complexLab', 'transfer', 'companion', 'storyPractice', 'practice']) {
     assert.equal(isStudyActivePage(p), true, `expected ${p} to be active study page`);
   }
@@ -88,7 +88,7 @@ test('v20.8.49 Upgrade 3: study timer engine covers all study pages, clamps mobi
   assert.match(formatStudyDurationZh(summary.weekMs), /15\s*分/);
 });
 
-test('v20.8.49 persistence: studyTimeByDay, spellingMs, complexLabMs survive migrateBackupPayload, mergeBackupState, homeSummary, and computeStateProgressScore', () => {
+test('v20.8.51 persistence: studyTimeByDay, spellingMs, complexLabMs survive migrateBackupPayload, mergeBackupState, homeSummary, and computeStateProgressScore', () => {
   const now = new Date('2026-12-09T11:00:00Z');
   const raw = {
     version: 4.3,
@@ -127,6 +127,6 @@ test('v20.8.49 persistence: studyTimeByDay, spellingMs, complexLabMs survive mig
   assert.ok(withTimeScore > baseScore, 'studyTimeByDay should contribute to IDB recovery progress score');
 
   const swSrc = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /english-cultivation-static-v20\.8\.49/);
+  assert.match(swSrc, /english-cultivation-static-v20\.8\.51/);
   assert.match(swSrc, /\.\/p1-study-timer-engine\.mjs/);
 });
