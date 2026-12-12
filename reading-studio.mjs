@@ -1,4 +1,4 @@
-// v20.8.54 Reading Studio 2.0: Editorial Typography, Instant Offline Word Popover, Inline Saved-Word Gloss, & Live Progress Resume
+// v20.8.55 Reading Studio 2.1: Instant English-English Dictionary + Local Cache + Longman/Cambridge Direct Links + Editorial Typography: Editorial Typography, Instant Offline Word Popover, Inline Saved-Word Gloss, & Live Progress Resume
 
 export const READING_THEMES = [
   { id: 'white', label: '☀️ 晨白' },
@@ -135,4 +135,223 @@ export function resolveInlineWordGloss(word, { marks = [], items = [], originalW
     isMarked: Boolean(matchedMark),
     markId: matchedMark?.id || null
   };
+}
+export const EN_DICT_CACHE_KEY = 'yd_en_dict_cache_v1';
+export const EN_DICT_CACHE_MAX = 250;
+
+export function buildLearnerDictionaryLinks(word) {
+  const cleanWord = String(word || '').replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g, '').trim();
+  const slug = cleanWord.toLowerCase().replace(/\s+/g, '-');
+  if (!slug) return { word: '', slug: '', longman: '', cambridge: '' };
+  return {
+    word: cleanWord,
+    slug,
+    longman: `https://www.ldoceonline.com/dictionary/${encodeURIComponent(slug)}`,
+    cambridge: `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(slug)}`
+  };
+}
+
+export function buildWordLookupCandidates(word) {
+  const cleanWord = String(word || '').replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g, '').trim().toLowerCase();
+  if (!cleanWord) return [];
+  const out = [];
+  const push = (w) => {
+    const t = String(w || '').trim().toLowerCase();
+    if (t && t.length >= 2 && !out.includes(t)) out.push(t);
+  };
+  push(cleanWord);
+  if (cleanWord.length > 4 && cleanWord.endsWith('ies')) {
+    push(cleanWord.slice(0, -3) + 'y');
+  }
+  if (cleanWord.length > 4 && cleanWord.endsWith('ied')) {
+    push(cleanWord.slice(0, -3) + 'y');
+  }
+  if (cleanWord.length > 5 && cleanWord.endsWith('ing')) {
+    const stem = cleanWord.slice(0, -3);
+    push(stem);
+    push(stem + 'e');
+    if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2]) {
+      push(stem.slice(0, -1));
+    }
+  }
+  if (cleanWord.length > 4 && cleanWord.endsWith('ed')) {
+    const stem = cleanWord.slice(0, -2);
+    push(stem);
+    push(stem + 'e');
+    if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2]) {
+      push(stem.slice(0, -1));
+    }
+  }
+  if (cleanWord.length > 4 && cleanWord.endsWith('es')) {
+    push(cleanWord.slice(0, -2));
+    push(cleanWord.slice(0, -1));
+  } else if (cleanWord.length > 3 && cleanWord.endsWith('s') && !cleanWord.endsWith('ss')) {
+    push(cleanWord.slice(0, -1));
+  }
+  return out.slice(0, 4);
+}
+
+function compactPosLabel(pos) {
+  const p = String(pos || '').trim().toLowerCase();
+  const map = {
+    noun: 'n.',
+    verb: 'v.',
+    adjective: 'adj.',
+    adverb: 'adv.',
+    preposition: 'prep.',
+    conjunction: 'conj.',
+    pronoun: 'pron.',
+    interjection: 'interj.'
+  };
+  return map[p] || (p ? `${p}.` : '');
+}
+
+export function parseFreeDictionaryResponse(payload, fallbackWord = '') {
+  if (!Array.isArray(payload) || !payload.length) return null;
+  let headword = String(fallbackWord || '').trim();
+  let ipa = '';
+  const senses = [];
+  const seenDefs = new Set();
+
+  for (const entry of payload) {
+    if (!entry || typeof entry !== 'object') continue;
+    if (!headword && entry.word) headword = String(entry.word).trim();
+    if (!ipa) {
+      const direct = String(entry.phonetic || '').trim();
+      if (direct) ipa = direct;
+      else if (Array.isArray(entry.phonetics)) {
+        const hit = entry.phonetics.find(ph => ph && String(ph.text || '').trim());
+        if (hit) ipa = String(hit.text).trim();
+      }
+    }
+    const meanings = Array.isArray(entry.meanings) ? entry.meanings : [];
+    for (const m of meanings) {
+      const pos = compactPosLabel(m?.partOfSpeech);
+      const defs = Array.isArray(m?.definitions) ? m.definitions : [];
+      for (const d of defs) {
+        const rawDef = String(d?.definition || '').replace(/\s+/g, ' ').trim();
+        if (!rawDef) continue;
+        const normDef = rawDef.toLowerCase();
+        if (seenDefs.has(normDef)) continue;
+        seenDefs.add(normDef);
+        const defText = rawDef.length > 155 ? rawDef.slice(0, 152).trim() + '…' : rawDef;
+        const rawEx = String(d?.example || '').replace(/\s+/g, ' ').trim();
+        const exText = rawEx ? (rawEx.length > 140 ? rawEx.slice(0, 137).trim() + '…' : rawEx) : '';
+        senses.push({ pos, definition: defText, example: exText });
+        if (senses.length >= 2) break;
+      }
+      if (senses.length >= 2) break;
+    }
+    if (senses.length >= 2) break;
+  }
+
+  if (!senses.length) return null;
+  return {
+    word: headword || String(fallbackWord || '').trim(),
+    ipa,
+    senses,
+    source: 'en-dict'
+  };
+}
+
+function resolveDictStorage(storage) {
+  if (storage && typeof storage.getItem === 'function' && typeof storage.setItem === 'function') return storage;
+  try {
+    if (typeof globalThis !== 'undefined' && globalThis.localStorage) return globalThis.localStorage;
+  } catch {}
+  return null;
+}
+
+export function readCachedEnglishDictionary(word, storage = null) {
+  const norm = String(word || '').replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g, '').trim().toLowerCase();
+  if (!norm) return null;
+  const st = resolveDictStorage(storage);
+  if (!st) return null;
+  try {
+    const raw = st.getItem(EN_DICT_CACHE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw);
+    const hit = map && typeof map === 'object' ? map[norm] : null;
+    if (!hit || !Array.isArray(hit.senses) || !hit.senses.length) return null;
+    return { ...hit, fromCache: true };
+  } catch {
+    return null;
+  }
+}
+
+export function writeCachedEnglishDictionary(word, entry, storage = null) {
+  const norm = String(word || '').replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g, '').trim().toLowerCase();
+  if (!norm || !entry || !Array.isArray(entry.senses) || !entry.senses.length) return false;
+  const st = resolveDictStorage(storage);
+  if (!st) return false;
+  try {
+    let map = {};
+    try {
+      const raw = st.getItem(EN_DICT_CACHE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (parsed && typeof parsed === 'object') map = parsed;
+    } catch { map = {}; }
+    const cleanEntry = {
+      word: String(entry.word || norm),
+      matchedLemma: String(entry.matchedLemma || entry.word || norm),
+      ipa: String(entry.ipa || ''),
+      senses: entry.senses.slice(0, 2).map(s => ({
+        pos: String(s.pos || ''),
+        definition: String(s.definition || ''),
+        example: String(s.example || '')
+      })),
+      source: 'en-dict',
+      ts: Date.now()
+    };
+    map[norm] = cleanEntry;
+    const lemmaKey = String(cleanEntry.matchedLemma || '').trim().toLowerCase();
+    if (lemmaKey && lemmaKey !== norm) map[lemmaKey] = cleanEntry;
+    const keys = Object.keys(map);
+    if (keys.length > EN_DICT_CACHE_MAX) {
+      keys.sort((a, b) => (Number(map[a]?.ts) || 0) - (Number(map[b]?.ts) || 0));
+      const dropCount = keys.length - EN_DICT_CACHE_MAX;
+      for (let i = 0; i < dropCount; i++) delete map[keys[i]];
+    }
+    st.setItem(EN_DICT_CACHE_KEY, JSON.stringify(map));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchEnglishDictionaryEntry(word, { fetchImpl = undefined, storage = null, timeoutMs = 4500 } = {}) {
+  const cleanWord = String(word || '').replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g, '').trim();
+  const norm = cleanWord.toLowerCase();
+  if (!norm) return null;
+
+  const cached = readCachedEnglishDictionary(norm, storage);
+  if (cached) return cached;
+
+  const fetcher = typeof fetchImpl === 'function'
+    ? fetchImpl
+    : (typeof globalThis !== 'undefined' && typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null);
+  if (!fetcher) return null;
+
+  const candidates = buildWordLookupCandidates(norm);
+  for (const cand of candidates) {
+    let timer = null;
+    try {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      if (controller && timeoutMs > 0) timer = setTimeout(() => { try { controller.abort(); } catch {} }, timeoutMs);
+      const url = `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cand)}`;
+      const res = await fetcher(url, controller ? { signal: controller.signal } : undefined);
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (!res || !res.ok) continue;
+      const json = await res.json();
+      const parsed = parseFreeDictionaryResponse(json, cleanWord);
+      if (parsed && parsed.senses.length) {
+        const result = { ...parsed, matchedLemma: cand, fromCache: false };
+        writeCachedEnglishDictionary(norm, result, storage);
+        return result;
+      }
+    } catch {
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+  }
+  return null;
 }

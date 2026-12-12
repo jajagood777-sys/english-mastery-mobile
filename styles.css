@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v20.8.54 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v21.0.0 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4524,7 +4524,7 @@ button:disabled {
 }
 
 
-/* v20.8.54 Mobile One-Screen Vocab Compact Layout */
+/* v21.0.0 Mobile One-Screen Vocab Compact Layout */
 .vocab-stage-header.is-compact-mobile {
   margin: 0 0 6px !important;
   padding: 0 !important;
@@ -4696,3 +4696,645 @@ button:disabled {
 .reading-popover-gloss{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--muted,#475569)}
 .reading-popover-actions{display:flex;flex-wrap:wrap;gap:8px}
 .reading-popover-actions .btn{min-height:40px;flex:1 1 auto}
+/* v20.8.55 Reading Popover English-English Dictionary & Combined Longman/Cambridge Bar */
+.reading-popover-lemma{font-size:12px;color:#64748b;font-weight:500}
+.reading-popover-body{margin:0 0 10px;display:flex;flex-direction:column;gap:5px}
+.reading-popover-sense{display:flex;align-items:baseline;gap:6px;font-size:13.5px;line-height:1.45;color:var(--ink,#0f172a)}
+.reading-popover-pos{flex:0 0 auto;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;color:#0f766e;background:rgba(15,118,110,.11)}
+.reading-popover-def{flex:1 1 auto}
+.reading-popover-example{margin:0;padding-left:2px;font-size:12.5px;line-height:1.4;font-style:italic;color:var(--muted,#64748b)}
+.reading-popover-deck-note{margin:2px 0 0;font-size:12px;line-height:1.35;color:#0f766e}
+.reading-popover-loading{margin:0;font-size:12.5px;color:var(--muted,#64748b)}
+.reading-dict-jump-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:6px 10px;border-radius:11px;background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.14)}
+.reading-dict-jump-label{font-size:11.5px;font-weight:600;color:#0f766e;white-space:nowrap}
+.reading-dict-jump-group{display:inline-flex;align-items:center;border-radius:999px;overflow:hidden;border:1px solid rgba(15,118,110,.26);background:#ffffff}
+.reading-dict-jump-link{display:inline-flex;align-items:center;padding:5px 11px;font-size:12px;font-weight:600;color:#0f766e;text-decoration:none;line-height:1.2;transition:background .15s ease}
+.reading-dict-jump-link+.reading-dict-jump-link{border-left:1px solid rgba(15,118,110,.22)}
+.reading-dict-jump-link:active,.reading-dict-jump-link:hover{background:rgba(15,118,110,.12)}
+/* v21.0.0 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
+#reading-article.reading-article.font-sm p.reading-paragraph,
+body.pure-book-mode #reading-article.font-sm p.reading-paragraph,
+body.sentence-focus-mode #reading-article.font-sm p.reading-paragraph{font-size:14.5px !important;line-height:1.72 !important}
+#reading-article.reading-article.font-md p.reading-paragraph,
+body.pure-book-mode #reading-article.font-md p.reading-paragraph,
+body.sentence-focus-mode #reading-article.font-md p.reading-paragraph{font-size:17px !important;line-height:1.84 !important}
+#reading-article.reading-article.font-lg p.reading-paragraph,
+body.pure-book-mode #reading-article.font-lg p.reading-paragraph,
+body.sentence-focus-mode #reading-article.font-lg p.reading-paragraph{font-size:20px !important;line-height:1.92 !important}
+#reading-article.reading-article.font-xl p.reading-paragraph,
+body.pure-book-mode #reading-article.font-xl p.reading-paragraph,
+body.sentence-focus-mode #reading-article.font-xl p.reading-paragraph{font-size:23.5px !important;line-height:1.96 !important}
+
+body.reading-night-surface{background:#0f1218 !important;color:#e8e3d9 !important}
+body.reading-night-surface header,
+body.reading-night-surface .topbar,
+body.reading-night-surface nav.bottom-nav,
+body.reading-night-surface .bottom-nav{background:#141821 !important;border-color:#262d3a !important;color:#e8e3d9 !important}
+body.reading-night-surface .daily-journey-card,
+body.reading-night-surface .reading-more-tools,
+body.reading-night-surface .reading-retelling-panel,
+body.reading-night-surface .reading-word-popover,
+body.reading-night-surface .journey-flow-ribbon,
+body.reading-night-surface .clean-more-drawer,
+body.reading-night-surface .reading-target-strip{background:#161b24 !important;border-color:#2a3242 !important;color:#e8e3d9 !important}
+body.reading-night-surface .reading-popover-word,
+body.reading-night-surface .reading-popover-sense,
+body.reading-night-surface h1,
+body.reading-night-surface h2,
+body.reading-night-surface h3{color:#f1ede4 !important}
+body.reading-night-surface .reading-progress-pill{background:rgba(22,27,36,.92) !important;color:#5eead4 !important;border-color:rgba(94,234,212,.24) !important}
+
+.reading-popover-mini-links{display:inline-flex;align-items:center;gap:6px;margin-left:4px}
+.reading-dict-mini-link{font-size:11.5px;font-weight:600;color:#0f766e;text-decoration:none;padding:2px 7px;border-radius:999px;background:rgba(15,118,110,.09);line-height:1.25}
+.reading-dict-mini-link:hover,.reading-dict-mini-link:active{background:rgba(15,118,110,.18)}
+body.reading-night-surface .reading-dict-mini-link{color:#5eead4;background:rgba(94,234,212,.14)}
+
+.reading-ai-sentence-wrap{margin-top:10px;display:flex;flex-direction:column;gap:8px;width:100%}
+.reading-ai-sentence-wrap .reading-ai-sent-select{width:100%;font-size:13px}
+.reading-ai-sentence-wrap .ai-tutor-widget,
+.reading-ai-sentence-wrap .ai-tutor-output{width:100%;max-width:100%;box-sizing:border-box}
+
+.speech-quick-row-single{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.speech-quick-row-single::-webkit-scrollbar{display:none}
+.speech-quick-row-single .btn{flex:0 0 auto !important;white-space:nowrap !important;padding:6px 9px !important;font-size:12px !important;min-height:34px !important}
+
+/* === v21.0.0 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
+.lexicon-instant-dict-box{background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.18);border-radius:14px;padding:12px 14px;margin:10px 0 6px}
+.lexicon-instant-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.lexicon-instant-title-group{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.lexicon-instant-def{font-size:14.5px;line-height:1.55;margin:4px 0 0;color:var(--ink)}
+.lexicon-instant-ex{font-size:13px;line-height:1.45;margin:5px 0 0;color:var(--muted);font-style:italic}
+
+/* Reading Screen-1 Prose Priority: collapsed cross-link & single-row horizontal target strip */
+details.cross-link-collapsible{padding:8px 12px;margin:6px 0 10px;border-radius:12px}
+details.cross-link-collapsible>summary.cross-link-title{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;margin:0;font-weight:600;font-size:12.5px}
+details.cross-link-collapsible>summary.cross-link-title::-webkit-details-marker{display:none}
+details.cross-link-collapsible>summary.cross-link-title::after{content:'▾';opacity:.6;font-size:12px;transition:transform .18s ease}
+details.cross-link-collapsible[open]>summary.cross-link-title::after{transform:rotate(180deg)}
+details.cross-link-collapsible[open] .cross-link-chips{margin-top:8px}
+
+.reading-target-strip{padding:8px 10px !important;margin:6px 0 10px !important}
+.reading-target-strip .reading-target-pills,
+.reading-target-strip .row{flex-wrap:nowrap !important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.reading-target-strip .reading-target-pills::-webkit-scrollbar,
+.reading-target-strip .row::-webkit-scrollbar{display:none}
+.reading-target-strip button{flex:0 0 auto;white-space:nowrap}
+
+/* Reading Scroll-to-Top Floating Pill */
+.reading-top-fab{position:fixed;right:16px;bottom:84px;z-index:42;width:36px;height:36px;border-radius:999px;border:1px solid rgba(15,118,110,.25);background:rgba(255,255,255,.92);color:var(--accent,#0f766e);font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,23,42,.12);backdrop-filter:blur(8px);cursor:pointer;padding:0}
+.reading-top-fab[hidden]{display:none !important}
+
+/* Speech Chamber Subtitle Quick Lookup Pill */
+.radio-sub-lookup-btn{margin-left:auto;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--accent,#0f766e);background:rgba(15,118,110,.1);cursor:pointer;white-space:nowrap}
+.radio-sub-lookup-btn:active{opacity:.7}
+
+/* Compact Practice Top Bar */
+.practice-top-compact{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 8px}
+.practice-top-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.practice-stage-title{font-size:16px;font-weight:700;color:var(--ink)}
+.practice-count-pill{padding:2px 8px;border-radius:999px;background:rgba(15,118,110,.1);color:var(--accent,#0f766e);font-weight:600}
+
+/* Cohesive Night Surface across Drawers, Modals, Inputs & Controls */
+body.reading-night-surface .lexicon-drawer-panel,
+body.reading-night-surface .ai-tutor-output,
+body.reading-night-surface .lexicon-hit-card,
+body.reading-night-surface .cross-link-strip,
+body.reading-night-surface .reading-mode-banner,
+body.reading-night-surface .reading-ai-sentence-box,
+body.reading-night-surface .reading-mode-compact-strip{background:#161b24 !important;border-color:#2a3242 !important;color:#e8e3d9 !important}
+body.reading-night-surface .lexicon-instant-dict-box{background:rgba(94,234,212,.08) !important;border-color:rgba(94,234,212,.22) !important;color:#e8e3d9 !important}
+body.reading-night-surface .lexicon-instant-def{color:#f1ede4 !important}
+body.reading-night-surface .lexicon-instant-ex{color:#a8b3c7 !important}
+body.reading-night-surface input,
+body.reading-night-surface select,
+body.reading-night-surface textarea,
+body.reading-night-surface .reading-ai-sentence-select{background:#1c2330 !important;border-color:#323d52 !important;color:#f1ede4 !important}
+body.reading-night-surface .btn.secondary,
+body.reading-night-surface .btn.ghost{background:#1e2533 !important;border-color:#313b4e !important;color:#e8e3d9 !important}
+body.reading-night-surface .reading-top-fab{background:rgba(22,27,36,.92) !important;border-color:rgba(94,234,212,.28) !important;color:#5eead4 !important}
+
+/* ==========================================================================
+   YanDao v21.0.0 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
+   ========================================================================== */
+
+:root {
+  --yd-ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --yd-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tabular numerals across all counters, timers, and stats */
+.stat strong, .timer, .yd-ring-center-text, .yd-combo-pill, .yd-fsrs-r-meta {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native iOS pointer-driven tactile micro-scale */
+.btn, .mode-card, .mobile-nav button, .yd-hud-chip {
+  transition: transform 130ms var(--yd-ease-spring), opacity 130ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.is-pressed {
+  transform: scale(0.965) !important;
+  opacity: 0.88;
+}
+
+/* Sticky frosted header on scroll */
+.site-header.is-scrolled {
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 1px 0 rgba(120, 120, 128, 0.16);
+}
+
+/* Floating Liquid-Glass Bottom Navigation Capsule on iPhone / Mobile */
+@media (max-width: 760px) {
+  .mobile-nav {
+    left: 14px !important;
+    right: 14px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 999px !important;
+    padding: 5px 6px !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
+    backdrop-filter: blur(22px) saturate(190%) !important;
+    border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.9),
+      0 10px 30px rgba(0, 0, 0, 0.12) !important;
+  }
+  body[data-theme="night"] .mobile-nav,
+  body.reading-night-surface .mobile-nav {
+    background: rgba(28, 28, 30, 0.78) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.18),
+      0 12px 32px rgba(0, 0, 0, 0.55) !important;
+  }
+  .mobile-nav button {
+    border-radius: 999px !important;
+    padding: 6px 4px !important;
+  }
+  .mobile-nav button.active,
+  .mobile-nav button[aria-current="page"] {
+    background: rgba(10, 132, 255, 0.14) !important;
+  }
+  body[data-theme="night"] .mobile-nav button.active,
+  body[data-theme="night"] .mobile-nav button[aria-current="page"],
+  body.reading-night-surface .mobile-nav button.active {
+    background: rgba(96, 165, 250, 0.22) !important;
+  }
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Smooth GPU-composited card entrance */
+#app > section, #app > .panel {
+  animation: ydCardRise 280ms var(--yd-ease-spring) both;
+}
+@keyframes ydCardRise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Vaul-style Swipe-to-Dismiss Bottom Sheet Grabber */
+.yd-sheet-grabber {
+  width: 38px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.38);
+  margin: 4px auto 10px;
+  touch-action: none;
+  cursor: grab;
+}
+.yd-swipe-sheet {
+  transition: transform 280ms var(--yd-ease-ios);
+  will-change: transform;
+  overscroll-behavior: contain;
+}
+
+/* Apple Fitness 3-Ring Home Widget + 7-Day Conic Momentum Strip */
+.yd-rings-card {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(120, 120, 128, 0.08);
+  border: 0.5px solid rgba(120, 120, 128, 0.16);
+  margin: 10px 0;
+}
+body[data-theme="night"] .yd-rings-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.yd-activity-rings {
+  width: 96px;
+  height: 96px;
+  display: block;
+}
+.yd-ring-track { opacity: 0.18; }
+.yd-ring-arc {
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - clamp(0, var(--p, 0), 100));
+  transition: stroke-dashoffset 680ms var(--yd-ease-spring);
+}
+.yd-ring-center-text {
+  font: 700 17px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  fill: currentColor;
+}
+.yd-rings-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.yd-momentum-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.yd-consistency-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(48, 209, 88, 0.15);
+  color: #15803d;
+}
+body[data-theme="night"] .yd-consistency-pill {
+  color: #4ade80;
+  background: rgba(48, 209, 88, 0.2);
+}
+.yd-rings-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.yd-ring-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.yd-ring-pill.is-rev { background: rgba(255, 55, 95, 0.14); color: #e11d48; }
+.yd-ring-pill.is-in  { background: rgba(48, 209, 88, 0.14); color: #15803d; }
+.yd-ring-pill.is-out { background: rgba(10, 132, 255, 0.14); color: #0369a1; }
+body[data-theme="night"] .yd-ring-pill.is-rev { color: #fb7185; }
+body[data-theme="night"] .yd-ring-pill.is-in  { color: #4ade80; }
+body[data-theme="night"] .yd-ring-pill.is-out { color: #60a5fa; }
+
+.yd-week-micro-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.yd-micro-day { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.yd-micro-ring {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: conic-gradient(#30d158 calc(var(--p, 0) * 1%), rgba(120, 120, 128, 0.2) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent 60%, #000 62%);
+          mask: radial-gradient(farthest-side, transparent 60%, #000 62%);
+}
+.yd-micro-day[data-today="1"] .yd-micro-ring {
+  box-shadow: 0 0 0 2px #0a84ff;
+}
+.yd-micro-label { font-size: 10px; opacity: 0.7; }
+
+/* Progress Page: Past-to-Future Split Heatmap + FSRS Curve */
+.yd-flagship-card {
+  border-radius: 18px;
+}
+.yd-hm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.yd-hm-detail { font-size: 12px; opacity: 0.78; }
+.yd-hm-scroll {
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+  -webkit-overflow-scrolling: touch;
+}
+.yd-hm-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 13px);
+  grid-auto-columns: 13px;
+  gap: 3px;
+  width: max-content;
+}
+.yd-hm-cell {
+  border: 0;
+  padding: 0;
+  border-radius: 3px;
+  background: rgba(120, 120, 128, 0.16);
+  cursor: pointer;
+}
+.yd-hm-cell[data-kind="past"][data-lvl="1"] { background: #86efac; }
+.yd-hm-cell[data-kind="past"][data-lvl="2"] { background: #4ade80; }
+.yd-hm-cell[data-kind="past"][data-lvl="3"] { background: #16a34a; }
+.yd-hm-cell[data-kind="past"][data-lvl="4"] { background: #15803d; }
+body[data-theme="night"] .yd-hm-cell[data-kind="past"][data-lvl="1"] { background: #14532d; }
+body[data-theme="night"] .yd-hm-cell[data-kind="past"][data-lvl="2"] { background: #166534; }
+body[data-theme="night"] .yd-hm-cell[data-kind="past"][data-lvl="3"] { background: #22c55e; }
+body[data-theme="night"] .yd-hm-cell[data-kind="past"][data-lvl="4"] { background: #4ade80; }
+.yd-hm-cell[data-kind="future"][data-lvl="1"] { background: #bfdbfe; }
+.yd-hm-cell[data-kind="future"][data-lvl="2"] { background: #93c5fd; }
+.yd-hm-cell[data-kind="future"][data-lvl="3"] { background: #60a5fa; }
+.yd-hm-cell[data-kind="future"][data-lvl="4"] { background: #2563eb; }
+body[data-theme="night"] .yd-hm-cell[data-kind="future"][data-lvl="1"] { background: #1e3a5f; }
+body[data-theme="night"] .yd-hm-cell[data-kind="future"][data-lvl="2"] { background: #254e82; }
+body[data-theme="night"] .yd-hm-cell[data-kind="future"][data-lvl="3"] { background: #3b82f6; }
+body[data-theme="night"] .yd-hm-cell[data-kind="future"][data-lvl="4"] { background: #60a5fa; }
+.yd-hm-cell[data-today="1"] { outline: 1.5px solid #f59e0b; outline-offset: 1px; }
+.yd-hm-legend { margin-top: 6px; opacity: 0.72; }
+
+.yd-tier-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  margin-bottom: 8px;
+  background: rgba(120, 120, 128, 0.14);
+}
+.yd-tier-bar .is-master { background: #22c55e; }
+.yd-tier-bar .is-mid    { background: #0a84ff; }
+.yd-tier-bar .is-new    { background: #f59e0b; }
+.yd-tier-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  opacity: 0.82;
+  margin-bottom: 10px;
+}
+.yd-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.yd-dot.is-master { background: #22c55e; }
+.yd-dot.is-mid    { background: #0a84ff; }
+.yd-dot.is-new    { background: #f59e0b; }
+.yd-fsrs-curve {
+  width: 100%;
+  height: 76px;
+  display: block;
+}
+.yd-fsrs-target-line { stroke: rgba(245, 158, 11, 0.55); stroke-dasharray: 4 3; }
+.yd-fsrs-svg-note { font: 600 9px/1 system-ui; fill: #d97706; }
+body[data-theme="night"] .yd-fsrs-svg-note { fill: #fbbf24; }
+.yd-fsrs-curve-area { fill: rgba(10, 132, 255, 0.14); }
+.yd-fsrs-curve-line { fill: none; stroke: #0a84ff; stroke-width: 2.2; stroke-linecap: round; }
+body[data-theme="night"] .yd-fsrs-curve-line { stroke: #60a5fa; }
+
+/* Live Syllable-Grouped Spelling Letter Slots + Streak Combo */
+.yd-slot-board {
+  margin: 10px 0 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(120, 120, 128, 0.08);
+  border: 0.5px solid rgba(120, 120, 128, 0.18);
+}
+.yd-slot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.yd-combo-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #0284c7;
+  color: #fff;
+}
+.yd-combo-pill[data-tier="hot"]  { background: #ea580c; }
+.yd-combo-pill[data-tier="fire"] { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+.yd-combo-pill.is-pop { animation: ydPop 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes ydPop { 0% { transform: scale(0.75); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
+
+.yd-word-chunks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.yd-syl-group {
+  display: inline-flex;
+  gap: 4px;
+  padding-bottom: 5px;
+  border-bottom: 3px solid var(--yd-syl, #38bdf8);
+}
+.yd-syl-group[data-syl="0"] { --yd-syl: #38bdf8; }
+.yd-syl-group[data-syl="1"] { --yd-syl: #a78bfa; }
+.yd-syl-group[data-syl="2"] { --yd-syl: #34d399; }
+.yd-syl-group[data-syl="3"] { --yd-syl: #fbbf24; }
+.yd-slot-space { width: 10px; display: inline-block; }
+.yd-letter-slot {
+  width: 28px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font: 700 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  border-radius: 8px;
+  border: 1.5px solid rgba(120, 120, 128, 0.35);
+  background: var(--surface, #fff);
+  transition: transform 110ms ease, border-color 110ms ease, background-color 110ms ease;
+}
+.yd-letter-slot[data-state="active"] {
+  border-color: #0a84ff;
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.2);
+}
+.yd-letter-slot[data-state="ok"] {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.14);
+  transform: scale(1.05);
+}
+.yd-letter-slot[data-state="err"] {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.18);
+  animation: ydShake 220ms ease;
+}
+@keyframes ydShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* Practice FSRS Retrievability Bar */
+.yd-fsrs-r-wrap {
+  margin: 6px 0 10px;
+}
+.yd-fsrs-r-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.yd-fsrs-r-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.yd-fsrs-r-tag.is-fragile { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+.yd-fsrs-r-tag.is-due     { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+.yd-fsrs-r-tag.is-strong  { background: rgba(34, 197, 94, 0.14); color: #15803d; }
+body[data-theme="night"] .yd-fsrs-r-tag.is-fragile { color: #f87171; }
+body[data-theme="night"] .yd-fsrs-r-tag.is-due     { color: #fbbf24; }
+body[data-theme="night"] .yd-fsrs-r-tag.is-strong  { color: #4ade80; }
+.yd-fsrs-r-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.18);
+  overflow: hidden;
+}
+.yd-fsrs-r-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 320ms var(--yd-ease-spring);
+}
+.yd-fsrs-r-fill[data-zone="fragile"] { background: #ef4444; }
+.yd-fsrs-r-fill[data-zone="due"]     { background: #f59e0b; }
+.yd-fsrs-r-fill[data-zone="strong"]  { background: #22c55e; }
+
+/* Reading Coverage HUD */
+.yd-read-hud {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(120, 120, 128, 0.08);
+  border: 0.5px solid rgba(120, 120, 128, 0.16);
+}
+.yd-read-hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.yd-read-hud-text { font-size: 12px; font-weight: 600; }
+.yd-read-hud-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.yd-hud-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 0.5px solid rgba(120, 120, 128, 0.28);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.yd-hud-chip.is-on {
+  background: rgba(10, 132, 255, 0.14);
+  border-color: rgba(10, 132, 255, 0.4);
+  color: #0a84ff;
+}
+.yd-read-hud-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.18);
+  overflow: hidden;
+}
+.yd-read-hud-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0a84ff, #30d158);
+  transition: width 320ms var(--yd-ease-spring);
+}
+
+/* Dictionary Enriched Extras (Datamuse + Tatoeba) */
+.yd-dict-extras-slot {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0.5px solid rgba(120, 120, 128, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.yd-dict-meta-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+.yd-dict-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(10, 132, 255, 0.14);
+  color: #0369a1;
+}
+body[data-theme="night"] .yd-dict-badge { color: #60a5fa; }
+.yd-dict-tatoeba { font-style: italic; opacity: 0.85; }
+
+/* Echo-Shadowing Strip */
+.yd-echo-strip {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(10, 132, 255, 0.08);
+  border: 0.5px solid rgba(10, 132, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.yd-echo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.yd-echo-status { opacity: 0.86; }
+
+/* Word-Level Upgrade Diff Visualizer */
+.yd-diff-card {
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(120, 120, 128, 0.08);
+  border: 0.5px solid rgba(120, 120, 128, 0.2);
+}
+.yd-diff-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.yd-diff-body {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.yd-diff-del {
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.12);
+  padding: 1px 4px;
+  border-radius: 4px;
+  text-decoration: line-through;
+}
+.yd-diff-ins {
+  color: #15803d;
+  background: rgba(34, 197, 94, 0.16);
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.yd-diff-ins.is-masked {
+  cursor: pointer;
+  background: rgba(10, 132, 255, 0.18);
+  color: #0a84ff;
+}
+body[data-theme="night"] .yd-diff-del { color: #f87171; }
+body[data-theme="night"] .yd-diff-ins { color: #4ade80; }
+
+@media (prefers-reduced-motion: reduce) {
+  #app > section, #app > .panel, .yd-ring-arc, .yd-combo-pill.is-pop, .yd-letter-slot[data-state="err"] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

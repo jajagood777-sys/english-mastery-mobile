@@ -732,7 +732,7 @@ export async function testAiTutorConnection(config = null, fetchImpl = undefined
 }
 
 export async function askAiDictionary({ query = '', context = '' } = {}, config = null, fetchImpl = undefined) {
-  const sys = 'You are an English-to-English learner dictionary (like Oxford/Longman). Respond IN CLEAR, NATURAL ENGLISH ONLY (no Chinese). Format concisely: 1) Part of speech & plain-English definition 2) 3 natural collocations 3) 2 vivid example sentences 4) 1 easily confused synonym and how it differs.';
+  const sys = 'You are an English-to-English learner dictionary combining Collins COBUILD and Longman LDOCE style. Respond IN CLEAR, NATURAL ENGLISH ONLY (no Chinese). Format concisely: 1) Part of speech & COBUILD whole-sentence definition using simple everyday English (Longman 2000-word clarity), tailored to the given context if provided 2) 3 high-frequency natural collocations 3) 2 vivid example sentences 4) 1 easily confused near-synonym and the exact nuance difference.';
   const usr = `Look up: "${cleanAi(query)}"${context ? `\nContext: ${cleanAi(context).slice(0, 300)}` : ''}`;
   return runAiPrompt(sys, usr, config, fetchImpl);
 }
