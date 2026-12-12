@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '20.8.51';
+export const APP_VERSION = '20.8.54';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -619,6 +619,17 @@ export function persistState(storage, key, state, previousRaw=null) {
     return {ok:false, error:error instanceof Error ? error.message : String(error), serialized};
   }
 }
+export function sanitizeReadingScrollProgress(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const key = String(k || '').trim();
+    const num = Number(v);
+    if (!key || !Number.isFinite(num)) continue;
+    out[key] = Math.max(0, Math.min(100, Math.round(num)));
+  }
+  return out;
+}
 export function mergeBackupState(current={}, restored={}) {
   const mergedItems = mergeItems(Array.isArray(current.items) ? current.items : [], Array.isArray(restored.items) ? restored.items : []);
   const uniqueBy = (rows, key) => {
@@ -676,6 +687,7 @@ export function mergeBackupState(current={}, restored={}) {
         v19:{disputes:uniqueBy([...(current.v19?.disputes||[]),...(restored.v19?.disputes||[])],'dispute_id'),confidenceLogs:uniqueBy([...(current.v19?.confidenceLogs||[]),...(restored.v19?.confidenceLogs||[])],'attemptId'),lifeTasks:uniqueBy([...(current.v19?.lifeTasks||[]),...(restored.v19?.lifeTasks||[])],'taskId'),exactResume:current.v19?.exactResume||restored.v19?.exactResume||null,stopCheckpoint:current.v19?.stopCheckpoint||restored.v19?.stopCheckpoint||null,prefs:{largeText:false,oneHandMode:false,aiOutboundPreview:true,...(restored.v19?.prefs||{}),...(current.v19?.prefs||{})},speechRecallMode:current.v19?.speechRecallMode||restored.v19?.speechRecallMode||'full_text'},
     dailyPack:current.dailyPack || restored.dailyPack || null,
     packHistory,
+    readingScrollProgress:(()=>{const a=sanitizeReadingScrollProgress(restored.readingScrollProgress),b=sanitizeReadingScrollProgress(current.readingScrollProgress);const out={...a};for(const [k,v] of Object.entries(b))out[k]=Math.max(Number(out[k]||0),Number(v||0));return out;})(),
     dailyJourney: current.dailyJourney || restored.dailyJourney || null,
     settings:{...(restored.settings||{}),...(current.settings||{})}
   };
@@ -1259,6 +1271,7 @@ export function validateBackup(value){
         streamAQueue:Array.isArray(value.streamAQueue)?value.streamAQueue.filter(it=>it&&typeof it==='object'&&typeof it.id==='string'):[],
         mutedWordsUntil:sanitizeMutedWordsMap(value.mutedWordsUntil),
         studyTimeByDay:sanitizeStudyTimeByDay(value.studyTimeByDay),
+        readingScrollProgress:sanitizeReadingScrollProgress(value.readingScrollProgress),
         radioQueue:Array.isArray(value.radioQueue)?value.radioQueue:[],
         radioBookmarksV2:value.radioBookmarksV2&&typeof value.radioBookmarksV2==='object'&&!Array.isArray(value.radioBookmarksV2)?value.radioBookmarksV2:{},
         fsrsState:value.fsrsState&&typeof value.fsrsState==='object'&&!Array.isArray(value.fsrsState)?value.fsrsState:{},

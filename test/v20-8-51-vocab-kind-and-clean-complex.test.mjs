@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v20.8.51: vocab card shows visible word-type pill row and Complex Imitation Lab uses clean single-drawer layout', () => {
+test('v20.8.54: vocab card shows visible word-type pill row and Complex Imitation Lab uses clean single-drawer layout', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(appSrc, /vocab-kind-pill-row/);
