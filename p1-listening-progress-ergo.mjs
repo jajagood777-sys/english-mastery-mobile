@@ -41,7 +41,7 @@ export function createQuietConsolidationBanner(lastActivityMs, { nowMs = Date.no
   return box;
 }
 
-export function createStreamAQueueDrawerCard(state, { onRemove, onCopy, onExport } = {}) {
+export function createStreamAQueueDrawerCard(state, { onRemove, onCopy, onExport, onClear } = {}) {
   if (typeof document === 'undefined') return null;
   const queue = Array.isArray(state?.streamAQueue) ? state.streamAQueue.filter(Boolean) : [];
   if (!queue.length) return null;
@@ -87,6 +87,14 @@ export function createStreamAQueueDrawerCard(state, { onRemove, onCopy, onExport
   expBtn.textContent = '导出 JSON';
   expBtn.addEventListener('click', () => { if (typeof onExport === 'function') onExport(); });
   actions.append(copyBtn, expBtn);
+  if (typeof onClear === 'function') {
+    const clrBtn = document.createElement('button');
+    clrBtn.type = 'button';
+    clrBtn.className = 'btn ghost small-btn yd-streama-clear';
+    clrBtn.textContent = '🧹 一键清空';
+    clrBtn.addEventListener('click', () => onClear());
+    actions.append(clrBtn);
+  }
   details.append(actions);
   return details;
 }

@@ -9,12 +9,23 @@ export const R180_LADDER_DAYS = [1, 3, 7, 14, 30];
 /**
  * Computes the next independent review date (BJT YYYY-MM-DD) for a single atomic item.
  */
-export function computeAtomicNextDueBjt({ grade = 'K', currentStreak = 0, todayBjt = '' } = {}) {
+export function isReceptiveOnlyGrade(grade = '', receptiveOnly = false) {
+  if (receptiveOnly) return true;
+  const raw = String(grade || '').trim();
+  const up = raw.toUpperCase();
+  return raw === '✓(0)' || up === 'R' || up === 'RECEPTIVE' || up.includes('RECEPTIVE_OK') || up.includes('PRODUCTIVE_GAP');
+}
+
+export function computeAtomicNextDueBjt({ grade = 'K', currentStreak = 0, todayBjt = '', receptiveOnly = false } = {}) {
   const g = String(grade || '').trim().toUpperCase();
   const base = /^\d{4}-\d{2}-\d{2}$/.test(String(todayBjt || ''))
     ? new Date(`${todayBjt}T00:00:00Z`)
     : new Date(Date.now() + 8 * 3600 * 1000);
   const safeStreak = Math.max(0, Number(currentStreak) || 0);
+  if (isReceptiveOnlyGrade(grade, receptiveOnly)) {
+    const dt = new Date(base.getTime() + 86400000);
+    return { grade: '✓(0)', nextStreak: 0, intervalDays: 1, nextDueBjt: dt.toISOString().slice(0, 10), receptiveOnly: true };
+  }
   if (g === 'K') {
     const nextStreak = safeStreak + 1;
     const idx = Math.max(0, Math.min(nextStreak, R180_LADDER_DAYS.length - 1));
@@ -29,14 +40,16 @@ export function computeAtomicNextDueBjt({ grade = 'K', currentStreak = 0, todayB
 /**
  * Formats a compact atomic-code pill (e.g. "#V014 · 下次 +3天") for WebApp/Paper parity.
  */
-export function createAtomicCodeBadge({ atomicCode = '', streak = 0, grade = '' } = {}) {
+export function createAtomicCodeBadge({ atomicCode = '', streak = 0, grade = '', receptiveOnly = false } = {}) {
   if (typeof document === 'undefined' || !atomicCode) return null;
   const span = document.createElement('span');
   span.className = 'chip tiny yd-atomic-code-chip';
   const code = String(atomicCode).trim().toUpperCase();
-  if (grade) {
-    const info = computeAtomicNextDueBjt({ grade, currentStreak: streak });
-    span.textContent = `#${code} · ${info.grade} → +${info.intervalDays}天`;
+  if (grade || receptiveOnly) {
+    const info = computeAtomicNextDueBjt({ grade, currentStreak: streak, receptiveOnly });
+    span.textContent = info.receptiveOnly
+      ? `#${code} · ✓(0) 看懂不会说 → +${info.intervalDays}天`
+      : `#${code} · ${info.grade} → +${info.intervalDays}天`;
   } else {
     span.textContent = `#${code}`;
   }

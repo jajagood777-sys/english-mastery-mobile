@@ -30,6 +30,29 @@ export const PHONICS_DAY1_VOWEL_CONTRASTS = [
   },
 ];
 
+export const PHONICS_DAYS1TO3_CHEAT_SHEET = [
+  {
+    id: 'vt-long',
+    label: 'Bucket 1 · Long Vowel Teams (First Letter Says Name)',
+    cue: 'ai/ay (/eɪ/ rain · stay) · ee/ea (/iː/ feet · meal) · oa/ow (/oʊ/ boat · snow) · ie (/aɪ/ pie).',
+  },
+  {
+    id: 'vt-diphthongs',
+    label: 'Bucket 2 · Diphthongs (2 New Gliding Sounds)',
+    cue: 'oi/oy (/ɔɪ/ hoist · boy) · ou/ow (/aʊ/ loud · scowl) — never force first-vowel-long here.',
+  },
+  {
+    id: 'vt-double-o',
+    label: 'Bucket 3 · Double-O & R-Controlled',
+    cue: 'oo (/uː/ cool · gloom, /ʊ/ good) · Bossy R: ar/er/ir/or/ur (twirl · chirp · stern).',
+  },
+  {
+    id: 'cut-3step',
+    label: '3-Step Syllable Cut Rule (Count Consonants Between Vowels)',
+    cue: '1C → V|CV (pa|per) · 2C → VC|CV (rain|bow · oat|meal) · 3C → VC|CCV keep blend (ham|ster · lob|ster) · C-le (ma|ple · ta|ble).',
+  },
+];
+
 export const PHONICS_7DAY_PLAN = [
   {
     day: 1,
@@ -280,6 +303,25 @@ export function createPhonics7DaySyncCard({ onNotify, storage } = {}) {
       contrastDetails.append(box);
     }
     card.append(contrastDetails);
+
+    const cheatDetails = document.createElement('details');
+    cheatDetails.className = 'phonics-contrast-details phonics-cheat-details';
+    const cheatSum = document.createElement('summary');
+    cheatSum.textContent = '⚡ Days 1–3 Cheat Sheet (3 Vowel Team Buckets & 3-Step Cuts)';
+    cheatDetails.append(cheatSum);
+    for (const sec of PHONICS_DAYS1TO3_CHEAT_SHEET) {
+      const box = document.createElement('div');
+      box.className = 'phonics-contrast-group';
+      const lbl = document.createElement('div');
+      lbl.className = 'phonics-contrast-label';
+      lbl.textContent = sec.label;
+      const cue = document.createElement('div');
+      cue.className = 'tiny subtle';
+      cue.textContent = sec.cue;
+      box.append(lbl, cue);
+      cheatDetails.append(box);
+    }
+    card.append(cheatDetails);
 
     if (state.collapsed) return;
 

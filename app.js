@@ -1,7 +1,7 @@
-// v20.8.46: Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v20.8.49: Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {findConfusableTriplet,createTripletComparisonCard,createSpellingDiffPanel,attachLiveGrammarScanner,createThreeAnchorCueCard,createDeferredSelfCheckBar} from './p0-learning-enhancers.mjs';
-import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
+import {syncDailyPackDualChannelBridge,summarizeDualChannelTracks,findPaperExposureForItem,createPaperExposureBadge,toggleStreamAQueueItem,getStreamAQueue,clearStreamAQueue,resetStreamAQueueForNewPack,formatStreamAQueueMarkdown,appendStreamAToBattleReport,createStreamAQueueButton,createCarryoverBanner,createDualChannelBridgePanel} from './p0-dual-channel-bridge.mjs';
 import {PRON_RESCUE_CHANNEL,resolveRetrievalPauseMs,startRetrievalPauseCountdown,clearRetrievalPauseCountdown,createHandoverChecklistPanel,createStorageQuotaPanel,formatBytesCompact} from './p0-radio-storage-handover.mjs';
 import {syncScreenWakeLock,playFeedbackTone,applyFontScale,createErgonomicsSettingsPanel,createContrastFlashcardWidget} from './p1-mobile-ergonomics.mjs';
 import {createSpellingHintLadderBar,createWordFamilyCard,createFluency432Widget,createAntiSycophancyCard} from './p1-spelling-fluency.mjs';
@@ -4709,7 +4709,8 @@ function renderHome(){
     const streamADrawer = createStreamAQueueDrawerCard(data, {
       onRemove: id => { data.streamAQueue = (data.streamAQueue || []).filter(x => x && x.id !== id); if (save()) { notify('已从今晚 Stream A 队列移除。'); render(); } },
       onCopy: async () => { const md = formatStreamAQueueMarkdown(data); try { await navigator.clipboard.writeText(md); notify('今晚 Stream A 清单已复制。'); } catch { showHandoffCopyFallback(md); } },
-      onExport: () => { const payload = { exported_at: new Date().toISOString(), stream_a_queue: getStreamAQueue(data) }; download(`yandao-stream-a-queue-${shanghaiDateStamp()}.json`, JSON.stringify(payload, null, 2), 'application/json'); notify('已导出 Stream A 队列 JSON。'); }
+      onExport: () => { const payload = { exported_at: new Date().toISOString(), stream_a_queue: getStreamAQueue(data) }; download(`yandao-stream-a-queue-${shanghaiDateStamp()}.json`, JSON.stringify(payload, null, 2), 'application/json'); notify('已导出 Stream A 队列 JSON。'); },
+      onClear: () => { const n = clearStreamAQueue(data); if (save()) { notify(`已一键清空今晚 Stream A 队列（${n} 项）。`); render(); } }
     });
     if (streamADrawer) { const schedStrip = createReviewScheduleStrip(new Date()); if (schedStrip) streamADrawer.append(schedStrip); app.append(streamADrawer); }
   } catch {}
@@ -5795,9 +5796,9 @@ wrap.append(lines(btn(draft.pack?'确认导入一份文件并开始综合学习'
     readingIds.push(existing.id);
   }
   if(draft.reading&&!data.readings.some(r=>r.text===draft.reading.text))data.readings.push(draft.reading);
-  if(isPack){data.dailyPack={...packMeta,itemIds:merged.itemIds,readingIds,speechIds:[...new Set(speechIds)],transferTasks:packMeta.transferTasks||[],spellingTasks:packMeta.spellingTasks||[],vocabularyPractice:packMeta.vocabularyPractice||draft.vocabularyPractice||[],originalWordArchive:packMeta.originalWordArchive||draft.originalWordArchive||[],originalSpellingArchive:packMeta.originalSpellingArchive||draft.originalSpellingArchive||[],storyPractice:packMeta.storyPractice||null,microLessons:packMeta.microLessons||[],dialogueScenarios:packMeta.dialogueScenarios||[],listeningDiagnostics:packMeta.listeningDiagnostics||[],sourcePack:draft.sourcePack||null,sourcePackUnavailableReason:draft.sourcePackUnavailableReason||null};data.packHistory=[...(data.packHistory||[]).filter(x=>x&&x.packId!==packMeta.packId).map(slimPackHistoryEntry),slimPackHistoryEntry(data.dailyPack)].filter(Boolean).slice(-10);ensureVocabularyInActiveJourney();}
+  let _streamAReset={cleared:false,clearedCount:0};if(isPack){const _prevPackId=data.dailyPack?.packId||'';_streamAReset=resetStreamAQueueForNewPack(data,packMeta.packId,_prevPackId);data.dailyPack={...packMeta,itemIds:merged.itemIds,readingIds,speechIds:[...new Set(speechIds)],transferTasks:packMeta.transferTasks||[],spellingTasks:packMeta.spellingTasks||[],vocabularyPractice:packMeta.vocabularyPractice||draft.vocabularyPractice||[],originalWordArchive:packMeta.originalWordArchive||draft.originalWordArchive||[],originalSpellingArchive:packMeta.originalSpellingArchive||draft.originalSpellingArchive||[],storyPractice:packMeta.storyPractice||null,microLessons:packMeta.microLessons||[],dialogueScenarios:packMeta.dialogueScenarios||[],listeningDiagnostics:packMeta.listeningDiagnostics||[],sourcePack:draft.sourcePack||null,sourcePackUnavailableReason:draft.sourcePackUnavailableReason||null};data.packHistory=[...(data.packHistory||[]).filter(x=>x&&x.packId!==packMeta.packId).map(slimPackHistoryEntry),slimPackHistoryEntry(data.dailyPack)].filter(Boolean).slice(-10);ensureVocabularyInActiveJourney();}
   if(!save())return;
-  notify(`已识别并导入：词汇 ${words}、句子 ${sentences}、阅读 ${readings}、听力 ${listening}、演讲 ${(draft.speeches||[]).length}、弱项 ${weaknesses}。`);
+  notify(`已识别并导入：词汇 ${words}、句子 ${sentences}、阅读 ${readings}、听力 ${listening}、演讲 ${(draft.speeches||[]).length}、弱项 ${weaknesses}。${_streamAReset.clearedCount?`已自动清空上一包遗留的 ${_streamAReset.clearedCount} 条 Stream A 队列。`:''}`);
   draft=null;importRaw='';if(isPack)startDailyJourney();else render();
 },'btn primary'),btn('取消预览',()=>{draft=null;importRaw='';render();},'btn')));return wrap;}
 const preview=div();preview.id='import-preview';preview.append(createPreview());panel.append(preview);app.append(panel);
@@ -6146,20 +6147,19 @@ function renderVocabularyStage(){
     triggerVocabAutoPronounce(`vocab:${task.id}`,task.target,task.audioUrl);
   }
   const progressPct=Math.round(((j.vocabularyIndex)/Math.max(1,tasks.length))*100);
-  const topBar=div('vocab-stage-header');
-  topBar.append(
-    el('div',`今日完整学习 · 第一模块｜${task.typeLabel||VOCAB_TYPE_LABELS[task.type]||'触控词汇'}`,'eyebrow'),
-    div('row wrap')
-  );
-  try { const _stPill = createVocabStreakPill(j.vocabularyAttempts || []); if (_stPill) topBar.lastChild.append(_stPill); } catch {}
-  try { const _etaPill = createVocabEtaPill(j.vocabularyIndex || 0, tasks.length); if (_etaPill) topBar.lastChild.append(_etaPill); } catch {}
-  topBar.lastChild.append(
-    h('h1',`触控词汇 ${j.vocabularyIndex+1} / ${tasks.length}`),
+  const topBar=div('vocab-stage-header is-compact-mobile');
+  const topRow=div('row vocab-compact-head-row');
+  topRow.append(h('h1',`触控词汇 ${j.vocabularyIndex+1} / ${tasks.length}`));
+  try { const _stPill = createVocabStreakPill(j.vocabularyAttempts || []); if (_stPill) topRow.append(_stPill); } catch {}
+  try { const _etaPill = createVocabEtaPill(j.vocabularyIndex || 0, tasks.length); if (_etaPill) topRow.append(_etaPill); } catch {}
+  topBar.append(topRow);
+  const vocabMetaRow=div('row wrap vocab-drawer-meta-row');
+  vocabMetaRow.append(
+    el('span',`${task.typeLabel||VOCAB_TYPE_LABELS[task.type]||'触控词汇'}`,'chip'),
     task.batchGroup?el('span',`🏷️ ${task.batchGroup}`,'chip'):el('span',''),
     task.isReviewMistake?el('span','🔁 历史错题回炉','chip'):el('span',''),
     isVocabMastered(task.target)?el('span','✨ 白名单熟词（故事复现）','chip'):el('span',''),
-    (()=>{const _vc=el('span',`正向计时 ${fmtTime(journeyElapsedMs())}`,'chip');_vc.id='yd-vocab-journey-timer';_vc.dataset.liveJourneyTimer='正向计时 ';return _vc;})(),
-    createStreamAQueueButton(data,{id:task.id,term:task.target||task.word||'',kind:'word',note:task.meaningZh||'',source:'vocabulary_stage'},{onChange:r=>{save();notify(r.queued?`已将“${task.target||''}”送入今晚 Stream A（共 ${r.count} 项）。`:`已从今晚 Stream A 移出（剩 ${r.count} 项）。`);}})||el('span','')
+    (()=>{const _vc=el('span',`正向计时 ${fmtTime(journeyElapsedMs())}`,'chip');_vc.id='yd-vocab-journey-timer';_vc.dataset.liveJourneyTimer='正向计时 ';return _vc;})()
   );
   const barTrack=div('bar-track');const barFill=div('bar-fill');barFill.style.width=`${progressPct}%`;barTrack.append(barFill);
   const fastOn=Boolean(data.settings?.vocabFastFlow);
@@ -6277,6 +6277,7 @@ function renderVocabularyStage(){
   const remCount = Math.max(0, tasks.length - j.vocabularyIndex);
   toolsSummary.textContent = `⚙️ 筛选与快捷设置 · ${filterName} · 剩 ${remCount} 题${allMistakes.length ? ` · 错题 ${allMistakes.length}` : ''}`;
   const toolsBody = div('study-tools-body');
+  toolsBody.append(vocabMetaRow);
   toolsBody.append(triageBar, commuteBar);
   toolsDrawer.append(toolsSummary, toolsBody);
   box.append(topBar, barTrack, toolsDrawer);
@@ -6292,13 +6293,20 @@ function renderVocabularyStage(){
   }
 
   const promptCard=section('vocab-prompt-card');
+  const streamABtn=createStreamAQueueButton(data,{id:task.id,term:task.target||task.word||'',kind:'word',note:task.meaningZh||'',source:'vocabulary_stage'},{onChange:r=>{save();notify(r.queued?`已将“${task.target||''}”送入今晚 Stream A（共 ${r.count} 项）。`:`已从今晚 Stream A 移出（剩 ${r.count} 项）。`);}});
   if(task.target&&!hideTargetNow){
-    const wordHead=div('vocab-word-header');
-    wordHead.append(h('h2',task.target,'vocab-target-word'),btn('🔊 朗读词条',()=>speakEnglish(task.target),'btn secondary small-btn'));
+    const wordHead=div('vocab-word-header is-compact-word-head');
+    const wordActions=div('row vocab-word-actions');
+    wordActions.append(btn('🔊 朗读',()=>speakEnglish(task.target),'btn secondary small-btn'));
+    if(streamABtn)wordActions.append(streamABtn);
+    wordHead.append(h('h2',task.target,'vocab-target-word'),wordActions);
     promptCard.append(wordHead);
+  }else if(streamABtn){
+    topRow.append(streamABtn);
   }
   const promptParts=parseVocabPromptParts(task.prompt);
-  if(promptParts.instruction){
+  const isRoutineDefPrompt=/^(choose|select|pick)\s+the\s+(clearest|best|most\s+accurate|correct)\s+(plain-english\s+)?meaning/i.test(String(promptParts.instruction||'').trim());
+  if(promptParts.instruction&&!isRoutineDefPrompt){
     const instBar=div('vocab-prompt-instruction');
     instBar.append(el('span','题目要求','vocab-instruction-badge'),el('span',promptParts.instruction,'vocab-instruction-text'));
     promptCard.append(instBar);
