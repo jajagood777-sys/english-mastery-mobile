@@ -257,6 +257,16 @@ export function buildWeeklyThreePairHighlights(data = {}) {
 
 export function shouldHideVocabTargetHeader(task = {}) {
   if (!task || !task.target) return true;
+  const _targetNormEarly = String(task.target).trim().toLowerCase();
+  const _optsEarly = Array.isArray(task.options) ? task.options : [];
+  const _optsLeakEarly = _optsEarly.some(o => String(o?.text || '').trim().toLowerCase() === _targetNormEarly);
+  if (!_optsLeakEarly && (
+    ['meaning_match', 'definition_match', 'synonym_match', 'context_meaning'].includes(String(task.type || '').trim())
+    || Boolean(task.antiSpoilerTransformed)
+    || /choose\s+the\s+meaning\s+that\s+accurately\s+matches/i.test(String(task.prompt || ''))
+  )) {
+    return false;
+  }
   if ([
     'contextual_cloze', 'reverse_definition', 'collocation_challenge', 'collocation_choice',
     'confusable_words', 'confusable_pair', 'synonym_discrimination', 'phrasal_verb_selection',
