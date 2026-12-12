@@ -17,7 +17,7 @@ import {
 import { computeStateProgressScore } from '../state-mirror.mjs';
 
 test('v20.8.24 APP_VERSION and BJT review ladder calculate exact +1/+3/+7/+14/+30 dates', () => {
-  assert.equal(APP_VERSION, '20.8.51');
+  assert.equal(APP_VERSION, '20.8.54');
   const res = computeReviewLadderBjt('2026-12-06');
   assert.equal(res.baseDate, '2026-12-06');
   assert.equal(res.nextBlindCheck, '2026-12-07');
