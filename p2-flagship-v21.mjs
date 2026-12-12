@@ -1,5 +1,5 @@
 /**
- * YanDao Cultivation Palace v21.0.0 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
+ * YanDao Cultivation Palace v21.0.1 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
  * Zero-dependency vanilla ES module (iOS Safari standalone PWA hardened).
  * Synthesizes battle-tested patterns from:
  * - Apple HIG / dev-okazawa/liquid-glass-nav / emilkowalski/vaul / Framework7
@@ -205,45 +205,118 @@ export function createFsrsRetrievabilityBar(item = {}, fsrsCard = null) {
 // ---------------------------------------------------------------------------
 // 4. Apple Fitness 3-Ring Home Widget + 7-Day Conic Momentum Strip
 // ---------------------------------------------------------------------------
+
+// Real-time daily study check-in aggregator (counts ANY real study activity, NOT gated on exporting battle reports)
+export function collectDailyStudyActivityMap(data = {}, dateKeyFn = null) {
+  const keyOf = d => {
+    const dt = d instanceof Date ? d : new Date(d);
+    if (Number.isNaN(dt.getTime())) return '';
+    return dateKeyFn ? dateKeyFn(dt) : dt.toISOString().slice(0, 10);
+  };
+  const map = new Map(); // dateKey -> { ms, events }
+  const touch = (dk, ms = 0, events = 0) => {
+    if (!dk || !/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+    const cur = map.get(dk) || { ms: 0, events: 0 };
+    cur.ms += Math.max(0, Number(ms) || 0);
+    cur.events += Math.max(0, Number(events) || 0);
+    map.set(dk, cur);
+  };
+  const addBuckets = (buckets, fallbackDate, fallbackMs = 0) => {
+    let used = false;
+    if (buckets && typeof buckets === 'object') {
+      for (const [dk, ms] of Object.entries(buckets)) {
+        if (Number(ms) > 0) { touch(dk, Number(ms), 0); used = true; }
+      }
+    }
+    if (!used && Number(fallbackMs) > 0 && fallbackDate) {
+      touch(keyOf(fallbackDate), Number(fallbackMs), 0);
+    }
+  };
+
+  // 1) Direct live study page timer buckets (spelling / complexLab / companion / etc.)
+  if (data.studyTimeByDay && typeof data.studyTimeByDay === 'object') {
+    for (const [dk, ms] of Object.entries(data.studyTimeByDay)) {
+      if (Number(ms) > 0) touch(dk, Number(ms), 0);
+    }
+  }
+  // 2) Active & finished sessions
+  for (const s of (data.sessions || [])) {
+    if (!s) continue;
+    const ms = Number(s.activeMs || 0) || (Number(s.activeSeconds || 0) * 1000);
+    addBuckets(s.activeByDay, s.endedAt || s.startedAt, ms);
+    if (s.count > 0) touch(keyOf(s.endedAt || s.startedAt), 0, Number(s.count));
+  }
+  if (data.activeSession && typeof data.activeSession === 'object') {
+    addBuckets(data.activeSession.activeByDay, data.activeSession.startedAt || new Date(), Number(data.activeSession.activeMs || 0));
+  }
+  // 3) Live unfinished dailyJourney stages (vocabulary, reading, speech, transfer, spelling, complexLab)
+  const j = data.dailyJourney;
+  if (j && typeof j === 'object') {
+    const jFallback = j.startedAt || new Date();
+    for (const prefix of ['vocabulary', 'reading', 'speech', 'transfer', 'spelling', 'complexLab']) {
+      addBuckets(j[`${prefix}ActiveByDay`], jFallback, Number(j[`${prefix}Ms`] || 0));
+    }
+    for (const sp of (j.spellingAttempts || [])) {
+      const ts = sp?.firstSubmittedAt || sp?.completedAt;
+      if (ts && !sp.skipped) touch(keyOf(ts), 0, 1);
+    }
+  }
+  if (data.paperStoryPractice && typeof data.paperStoryPractice === 'object') {
+    addBuckets(data.paperStoryPractice.activeByDay, data.paperStoryPractice.startedAt || new Date(), Number(data.paperStoryPractice.activeMs || 0));
+  }
+  // 4) Fine-grained study interactions (attempts, vocab, reading marks, retelling, speech transfer, reports)
+  for (const list of [
+    data.attempts,
+    data.vocabularyAttempts,
+    data.readingMarks,
+    data.readingRetellingAttempts,
+    data.speechTransferAttempts,
+    data.listeningDiagnosticAttempts,
+    data.reports,
+  ]) {
+    for (const row of (list || [])) {
+      const ts = row?.at || row?.timestamp || row?.firstSubmittedAt || row?.createdAt || row?.generatedAt || row?.updatedAt;
+      if (ts) touch(keyOf(ts), 0, 1);
+    }
+  }
+  return map;
+}
+
 export function computeHomeRingMetrics(data = {}, summary = {}, dateKeyFn = null) {
   const todayKey = dateKeyFn ? dateKeyFn(new Date()) : new Date().toISOString().slice(0, 10);
-  const todayAttempts = (data.attempts || []).filter(a => {
-    const ts = a?.at || a?.timestamp;
-    if (!ts) return false;
-    const dk = dateKeyFn ? dateKeyFn(new Date(ts)) : String(ts).slice(0, 10);
-    return dk === todayKey;
-  }).length;
-  const vocabToday = (data.vocabularyAttempts || []).filter(a => {
-    const ts = a?.at || a?.timestamp;
-    if (!ts) return false;
-    const dk = dateKeyFn ? dateKeyFn(new Date(ts)) : String(ts).slice(0, 10);
-    return dk === todayKey;
-  }).length;
-  const reviewGoal = Math.max(10, Math.min(40, (Number(summary.due || 0) + todayAttempts + vocabToday) || 15));
-  const reviewPct = Math.min(100, Math.round(((todayAttempts + vocabToday) / reviewGoal) * 100));
+  const keyOf = ts => {
+    if (!ts) return '';
+    const dt = new Date(ts);
+    return Number.isNaN(dt.getTime()) ? '' : (dateKeyFn ? dateKeyFn(dt) : dt.toISOString().slice(0, 10));
+  };
+  const actMap = collectDailyStudyActivityMap(data, dateKeyFn);
+  const todayAct = actMap.get(todayKey) || { ms: 0, events: 0 };
+  const liveMinsToday = Math.max(Number(summary.todayMinutes || 0), Math.round(todayAct.ms / 60000));
+
+  const todayAttempts = (data.attempts || []).filter(a => keyOf(a?.at || a?.timestamp) === todayKey).length;
+  const vocabToday = (data.vocabularyAttempts || []).filter(a => keyOf(a?.at || a?.timestamp) === todayKey).length;
+  const spellToday = (data.dailyJourney?.spellingAttempts || []).filter(a => !a?.skipped && keyOf(a?.firstSubmittedAt || a?.completedAt) === todayKey).length;
+  const vocabMs = Number(data.dailyJourney?.vocabularyMs || 0) + Number(data.dailyJourney?.spellingMs || 0);
+  const reviewGoal = Math.max(10, Math.min(40, (Number(summary.due || 0) + todayAttempts + vocabToday + spellToday) || 15));
+  const reviewByCount = Math.round(((todayAttempts + vocabToday + spellToday) / reviewGoal) * 100);
+  const reviewByTime = Math.round((vocabMs / (10 * 60000)) * 100);
+  const reviewPct = Math.min(100, Math.max(reviewByCount, reviewByTime));
 
   const readDone = (data.dailyJourney?.readingDoneIds || []).length;
   const readTotal = Math.max(1, (data.dailyPack?.readings || data.readings || []).length);
   const maxScroll = Math.max(0, ...Object.values(data.readingScrollProgress || {}).map(v => Number(v?.pct ?? v ?? 0) || 0));
-  const inputPct = Math.min(100, Math.max(Math.round((readDone / readTotal) * 100), Math.round(maxScroll)));
+  const readingMs = Number(data.dailyJourney?.readingMs || 0);
+  const readMarksToday = (data.readingMarks || []).filter(m => keyOf(m?.createdAt || m?.at) === todayKey).length;
+  const inputByTime = Math.round((readingMs / (15 * 60000)) * 100);
+  const inputPct = Math.min(100, Math.max(Math.round((readDone / readTotal) * 100), Math.round(maxScroll), inputByTime, readMarksToday ? 25 : 0));
 
-  const retells = (data.readingRetellingAttempts || []).filter(a => {
-    const ts = a?.firstSubmittedAt;
-    if (!ts) return false;
-    const dk = dateKeyFn ? dateKeyFn(new Date(ts)) : String(ts).slice(0, 10);
-    return dk === todayKey;
-  }).length;
-  const speechTrans = (data.speechTransferAttempts || []).filter(a => {
-    const ts = a?.firstSubmittedAt;
-    if (!ts) return false;
-    const dk = dateKeyFn ? dateKeyFn(new Date(ts)) : String(ts).slice(0, 10);
-    return dk === todayKey;
-  }).length;
-  const minsToday = Number(summary.todayMinutes || 0);
-  const outputPct = Math.min(100, Math.max((retells + speechTrans) * 50, Math.round((minsToday / 25) * 100)));
+  const retells = (data.readingRetellingAttempts || []).filter(a => keyOf(a?.firstSubmittedAt) === todayKey).length;
+  const speechTrans = (data.speechTransferAttempts || []).filter(a => keyOf(a?.firstSubmittedAt) === todayKey).length;
+  const outputMs = Number(data.dailyJourney?.speechMs || 0) + Number(data.dailyJourney?.transferMs || 0) + Number(data.dailyJourney?.complexLabMs || 0);
+  const outputPct = Math.min(100, Math.max((retells + speechTrans) * 50, Math.round((outputMs / (10 * 60000)) * 100), Math.round((liveMinsToday / 25) * 100)));
 
   const overallPct = Math.round((reviewPct + inputPct + outputPct) / 3);
-  return { reviewPct, inputPct, outputPct, overallPct, minsToday };
+  return { reviewPct, inputPct, outputPct, overallPct, minsToday: liveMinsToday };
 }
 
 export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0, totalDays = 0 } = {}) {
@@ -374,18 +447,12 @@ export function buildPastFutureHeatmapCells(data = {}, dateKeyFn = null, { pastD
   const keyOf = d => (dateKeyFn ? dateKeyFn(d) : d.toISOString().slice(0, 10));
   const todayKey = keyOf(today);
 
+  const actMap = collectDailyStudyActivityMap(data, dateKeyFn);
   const pastMap = new Map();
-  for (const s of (data.sessions || [])) {
-    const ts = s?.endedAt || s?.startedAt;
-    if (!ts) continue;
-    const dk = keyOf(new Date(ts));
-    pastMap.set(dk, (pastMap.get(dk) || 0) + Math.max(1, Number(s.count || 0) || Math.round(Number(s.activeMs || 0) / 60000)));
-  }
-  for (const a of (data.attempts || [])) {
-    const ts = a?.at || a?.timestamp;
-    if (!ts) continue;
-    const dk = keyOf(new Date(ts));
-    pastMap.set(dk, (pastMap.get(dk) || 0) + 1);
+  for (const [dk, rec] of actMap.entries()) {
+    const mins = Math.round(rec.ms / 60000);
+    const score = Math.max(rec.events, mins, rec.ms > 0 ? 1 : 0);
+    if (score > 0) pastMap.set(dk, score);
   }
 
   const futureMap = new Map();

@@ -1,4 +1,4 @@
-// v21.0.0 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v21.0.1 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {READING_THEMES,READING_FONT_FAMILIES,READING_FONT_SIZES,normalizeReadingPrefs,computeReadingProgressStats,recordReadingScrollProgress,getResumeReadingPrompt,buildEditorialByline,compactInlineGloss,resolveInlineWordGloss,buildLearnerDictionaryLinks,readCachedEnglishDictionary,fetchEnglishDictionaryEntry} from './reading-studio.mjs';
 let readingPopoverState=null;let readingPopoverLookupSeq=0;
@@ -28,7 +28,7 @@ import {isStudyActivePage,computeSafeTickDeltaMs,addBjtDailyStudyMs,summarizeWee
 let dialogueSeqToken=0;
 let generalStudyLastTick=0;
 import {shouldAutoPauseAtSegmentEnd,appendStatusAnnotatedSubtitle,computeSpellingCharDiff} from './p1-oss-immersion-upgrades.mjs';
-import {tactileSynth,splitWordSyllables,createLiveSpellingSlotBoard,computeFsrsRetrievability,createFsrsRetrievabilityBar,computeHomeRingMetrics,createHomeRingsWidget,createProgressFlagshipAnalytics,buildFullLearnerDictionaryLinks,fetchEnrichedDictionaryExtras,buildWordStatusLookup,computePassageStatusStats,createReadingCoverageHud,analyzeOutputRichness,createUpgradeDiffCard,bindSwipeToDismissSheet,installFlagshipInteractions,createEchoShadowWidget} from './p2-flagship-v21.mjs';
+import {tactileSynth,splitWordSyllables,createLiveSpellingSlotBoard,computeFsrsRetrievability,createFsrsRetrievabilityBar,collectDailyStudyActivityMap,computeHomeRingMetrics,createHomeRingsWidget,createProgressFlagshipAnalytics,buildFullLearnerDictionaryLinks,fetchEnrichedDictionaryExtras,buildWordStatusLookup,computePassageStatusStats,createReadingCoverageHud,analyzeOutputRichness,createUpgradeDiffCard,bindSwipeToDismissSheet,installFlagshipInteractions,createEchoShadowWidget} from './p2-flagship-v21.mjs';
 let ydSpellingStreak=0; let ydReadingStatusCue=true;
 import {createOfflineStatusStrip,createReadingVocabQuickBar,createReportsMilestoneStrip} from './p1-offline-focus-polish.mjs';
 import {createPracticeProgressStrip,createComplexLabMasteryBadge,createHomeHealthFooter} from './p1-sentence-transfer-finish.mjs';
@@ -4756,17 +4756,23 @@ function renderHome(){
     weekStrip.append(cell);
   }
   const weekWrap=div('home-week-wrap');
+  const _actMap=collectDailyStudyActivityMap(data,dateKeyInTimeZone);
   const _allDays=new Set();
-  for(const s of (data.sessions||[])){const ts=s.endedAt||s.startedAt;if(ts&&Number(s.activeSeconds||0)>0)_allDays.add(dateKeyInTimeZone(new Date(ts)));}
-  for(const a of (data.attempts||[])){if(a.at||a.timestamp)_allDays.add(dateKeyInTimeZone(new Date(a.at||a.timestamp)));}
-  for(const v of (data.vocabularyAttempts||[])){if(v.at||v.timestamp)_allDays.add(dateKeyInTimeZone(new Date(v.at||v.timestamp)));}
-  for(const r of (data.reports||[])){if(r.generatedAt||r.createdAt)_allDays.add(dateKeyInTimeZone(new Date(r.generatedAt||r.createdAt)));}
-  const _totalDays=Math.max(activeDays7,_allDays.size);
+  for(const [dk,rec] of _actMap.entries()){if(rec.ms>0||rec.events>0)_allDays.add(dk);}
+  const _weekDaysV21=[];
+  let _activeDays7Real=0;
+  for(let d=6;d>=0;d--){
+    const dt=new Date(todayBase.getTime()-d*86400000);
+    const dk=dateKeyInTimeZone(dt);
+    const rec=_actMap.get(dk)||{ms:0,events:0};
+    const mins=Math.max(Math.round(summarizeSessionTime(data.sessions||[],dk,dk).knownMs/60000),Math.round(rec.ms/60000),rec.events>0?1:0);
+    if(mins>0)_activeDays7Real++;
+    _weekDaysV21.push({dateKey:dk,mins,label:d===0?'今':dk.slice(8),today:d===0});
+  }
+  const _totalDays=Math.max(_activeDays7Real,_allDays.size);
   let _streak=0;
   for(let k=0;k<3650;k++){const dk=dateKeyInTimeZone(new Date(todayBase.getTime()-k*86400000));if(_allDays.has(dk))_streak++;else if(k>0)break;}
-  weekWrap.append(el('span',`累计真实打卡 ${_totalDays} 天 · 连续 ${_streak} 天 · 近 7 天 ${activeDays7}/7`,'tiny'),weekStrip);
-  const _weekDaysV21=[];
-  for(let d=6;d>=0;d--){const dt=new Date(todayBase.getTime()-d*86400000);const dk=dateKeyInTimeZone(dt);const mins=Math.round(summarizeSessionTime(data.sessions||[],dk,dk).knownMs/60000);_weekDaysV21.push({dateKey:dk,mins,label:d===0?'今':dk.slice(8),today:d===0});}
+  weekWrap.append(el('span',`累计真实学习 ${_totalDays} 天 · 连续 ${_streak} 天 · 近 7 天 ${_activeDays7Real}/7`,'tiny'),weekStrip);
   const _ringsWidget=createHomeRingsWidget(computeHomeRingMetrics(data,s,dateKeyInTimeZone),_weekDaysV21,{streak:_streak,totalDays:_totalDays});
   hero.append(heroVisual,heroCopy,_ringsWidget||weekWrap,summary,heroActions);
   if(homeUx.draftPreview)hero.append(p(homeUx.draftPreview,'tiny subtle'));
