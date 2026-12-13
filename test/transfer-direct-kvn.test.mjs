@@ -14,8 +14,8 @@ test('daily transfer shows initial answer then reference, directly followed by K
   assert.match(ui,/你的初答：/);
   assert.match(ui,/参考表达：/);
   assert.ok(ui.indexOf('你的初答：') < ui.indexOf('参考表达：'));
-  assert.match(ui,/请根据真实回忆自评/);
-  assert.ok(ui.indexOf('参考表达：') < ui.indexOf('请根据真实回忆自评'));
+  assert.match(ui,/Rate Your Recall/);
+  assert.ok(ui.indexOf('参考表达：') < ui.indexOf('Rate Your Recall'));
   for(const obsolete of ['查看参考表达','自我修正 / 修改稿','暂不修改，保留初稿','保存自我修正','role:\'retry\''])
     assert.ok(!ui.includes(obsolete), 'obsolete post-submit control: '+obsolete);
   for(const rating of ["['K','本次自评掌握'","['V','模糊'","['N','不会'"])
@@ -43,7 +43,7 @@ test('first-answer evidence survives and the reference is marked displayed only 
   assert.equal((app.match(/referenceDisplayedAutomatically:true/g)||[]).length,4);
 });
 test('new app and PWA cache versions match',()=>{
-  assert.match(core,/APP_VERSION = '21\.0\.3'/);
+  assert.match(core,/APP_VERSION = '21\.1\.0'/);
   assert.match(core,/referencePrompted=Boolean\(attempt.referenceViewed&&!attempt.referenceDisplayedAutomatically\)/);
-  assert.match(sw,/english-cultivation-static-v21\.0\.3/);
+  assert.match(sw,/english-cultivation-static-v21\.1\.0/);
 });

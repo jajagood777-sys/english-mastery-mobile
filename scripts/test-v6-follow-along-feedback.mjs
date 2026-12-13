@@ -30,7 +30,7 @@ try{
   assert.equal(await page.locator('.listening-speaking-studio').count(),1);
   assert.ok(await page.getByRole('button',{name:/片段 1 · 朗读/}).count());
   assert.ok(await page.getByRole('button',{name:'听参考音频'}).count());
-  await page.getByRole('button',{name:'开始跟读录音'}).click();
+  await page.getByRole('button',{name:'Record Shadowing'}).click();
   await page.getByRole('button',{name:'停止录音'}).click();
   await page.waitForFunction(()=>document.body.innerText.includes('录音已保存在本机。'));
   await page.getByRole('button',{name:'听我的初答'}).click();
@@ -40,8 +40,8 @@ try{
   await page.getByRole('textbox',{name:'听写答案'}).fill('A short sentence for follow along practice.');
   await page.getByRole('button',{name:'查看原文并对照'}).click();
   await page.getByRole('button',{name:/^K/}).click();
-  await page.getByRole('button',{name:'完成并查看综合战报'}).click();
-  await page.getByRole('heading',{name:'本次修炼完成'}).waitFor();
+  await page.getByRole('button',{name:'Finish & View Report'}).click();
+  await page.getByRole('heading',{name:'Session Complete'}).waitFor();
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('central-english-mastery.v2')));
   const report=stored.reports.at(-1),attempt=report?.attempts?.find(row=>row.item_id==='listening-v6');
   assert.ok(attempt?.recording_ids?.length,'recording ID missing from report');

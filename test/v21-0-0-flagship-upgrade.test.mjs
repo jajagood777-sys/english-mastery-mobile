@@ -23,14 +23,14 @@ import {
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-test('v21.0.3 syllable splitter groups multi-syllable words cleanly', () => {
+test('v21.1.0 syllable splitter groups multi-syllable words cleanly', () => {
   const parts = splitWordSyllables('conspicuous');
   assert.ok(Array.isArray(parts) && parts.length >= 2);
   assert.equal(parts.join(''), 'conspicuous');
   assert.deepEqual(splitWordSyllables('take off'), ['take', ' ', 'off']);
 });
 
-test('v21.0.3 FSRS retrievability curve decays monotonically from 1.0 to 0.9 at t=S', () => {
+test('v21.1.0 FSRS retrievability curve decays monotonically from 1.0 to 0.9 at t=S', () => {
   const r0 = computeFsrsRetrievability(0, 10);
   const rAtS = computeFsrsRetrievability(10, 10);
   const rLater = computeFsrsRetrievability(30, 10);
@@ -39,7 +39,7 @@ test('v21.0.3 FSRS retrievability curve decays monotonically from 1.0 to 0.9 at 
   assert.ok(rLater < rAtS && rLater > 0);
 });
 
-test('v21.0.3 home rings & split heatmap + stability tiers compute bounded metrics', () => {
+test('v21.1.0 home rings & split heatmap + stability tiers compute bounded metrics', () => {
   const now = new Date();
   const futureDate = new Date(now.getTime() + 3 * 86400000).toISOString();
   const mockData = {
@@ -72,7 +72,7 @@ test('v21.0.3 home rings & split heatmap + stability tiers compute bounded metri
   assert.equal(tiers.medianStability, 12);
 });
 
-test('v21.0.3 zero-backend dictionary links, frequency tier, and mock CORS fetch pipeline', async () => {
+test('v21.1.0 zero-backend dictionary links, frequency tier, and mock CORS fetch pipeline', async () => {
   const links = buildFullLearnerDictionaryLinks('resilient');
   assert.ok(links.oxford.includes('oxfordlearnersdictionaries.com'));
   assert.ok(links.longman.includes('ldoceonline.com'));
@@ -102,7 +102,7 @@ test('v21.0.3 zero-backend dictionary links, frequency tier, and mock CORS fetch
   assert.equal(extras.sentences.length, 1);
 });
 
-test('v21.0.3 reading status lookup, coverage stats, output richness & word upgrade diff', () => {
+test('v21.1.0 reading status lookup, coverage stats, output richness & word upgrade diff', () => {
   const lookup = buildWordStatusLookup({
     masteredVocabWords: ['approach', 'strategy'],
     items: [{ kind: 'word', target: 'resilient', status: 'V' }],
@@ -124,11 +124,11 @@ test('v21.0.3 reading status lookup, coverage stats, output richness & word upgr
   assert.equal(typeof tactileSynth.wordClear, 'function');
 });
 
-test('v21.0.3 release assets, sw.js cache registration, and CSS liquid glass rules are wired', () => {
+test('v21.1.0 release assets, sw.js cache registration, and CSS liquid glass rules are wired', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
-  assert.ok(sw.includes('english-cultivation-static-v21.0.3'));
+  assert.ok(sw.includes('english-cultivation-static-v21.1.0'));
   assert.ok(sw.includes('./p2-flagship-v21.mjs'));
   assert.ok(sw.includes('./release-safety.mjs'));
   assert.ok(sw.includes('english-cultivation-static-v19.5.1'));
@@ -140,14 +140,14 @@ test('v21.0.3 release assets, sw.js cache registration, and CSS liquid glass rul
   assert.ok(css.includes('.yd-sheet-grabber'));
 });
 
-test('v21.0.3 regression lock: .site-header.is-scrolled never sets backdrop-filter (prevents iOS fixed bottom-nav disappearing)', () => {
+test('v21.1.0 regression lock: .site-header.is-scrolled never sets backdrop-filter (prevents iOS fixed bottom-nav disappearing)', () => {
   const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
   const m = css.match(/\.site-header\.is-scrolled\s*\{[^}]*\}/);
   assert.ok(m, '.site-header.is-scrolled rule should exist');
   assert.ok(!/backdrop-filter|transform|filter/i.test(m[0]), 'site-header.is-scrolled must not create a containing block');
 });
 
-test('v21.0.3 daily check-in counts live study activity without needing completed sessions or exported reports', () => {
+test('v21.1.0 daily check-in counts live study activity without needing completed sessions or exported reports', () => {
   const today = new Date().toISOString().slice(0, 10);
   const liveOnlyData = {
     sessions: [],

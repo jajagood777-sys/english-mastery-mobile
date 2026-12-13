@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v21.0.3 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v21.1.0 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4524,7 +4524,7 @@ button:disabled {
 }
 
 
-/* v21.0.3 Mobile One-Screen Vocab Compact Layout */
+/* v21.1.0 Mobile One-Screen Vocab Compact Layout */
 .vocab-stage-header.is-compact-mobile {
   margin: 0 0 6px !important;
   padding: 0 !important;
@@ -4711,7 +4711,7 @@ button:disabled {
 .reading-dict-jump-link{display:inline-flex;align-items:center;padding:5px 11px;font-size:12px;font-weight:600;color:#0f766e;text-decoration:none;line-height:1.2;transition:background .15s ease}
 .reading-dict-jump-link+.reading-dict-jump-link{border-left:1px solid rgba(15,118,110,.22)}
 .reading-dict-jump-link:active,.reading-dict-jump-link:hover{background:rgba(15,118,110,.12)}
-/* v21.0.3 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
+/* v21.1.0 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
 #reading-article.reading-article.font-sm p.reading-paragraph,
 body.pure-book-mode #reading-article.font-sm p.reading-paragraph,
 body.sentence-focus-mode #reading-article.font-sm p.reading-paragraph{font-size:14.5px !important;line-height:1.72 !important}
@@ -4758,7 +4758,7 @@ body.reading-night-surface .reading-dict-mini-link{color:#5eead4;background:rgba
 .speech-quick-row-single::-webkit-scrollbar{display:none}
 .speech-quick-row-single .btn{flex:0 0 auto !important;white-space:nowrap !important;padding:6px 9px !important;font-size:12px !important;min-height:34px !important}
 
-/* === v21.0.3 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
+/* === v21.1.0 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
 .lexicon-instant-dict-box{background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.18);border-radius:14px;padding:12px 14px;margin:10px 0 6px}
 .lexicon-instant-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .lexicon-instant-title-group{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
@@ -4814,7 +4814,7 @@ body.reading-night-surface .btn.ghost{background:#1e2533 !important;border-color
 body.reading-night-surface .reading-top-fab{background:rgba(22,27,36,.92) !important;border-color:rgba(94,234,212,.28) !important;color:#5eead4 !important}
 
 /* ==========================================================================
-   YanDao v21.0.3 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
+   YanDao v21.1.0 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
    ========================================================================== */
 
 :root {
@@ -5339,5 +5339,469 @@ body[data-theme="night"] .yd-diff-ins { color: #4ade80; }
   #app > section, #app > .panel, .yd-ring-arc, .yd-combo-pill.is-pop, .yd-letter-slot[data-state="err"] {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+
+/* ==========================================================================
+ * v21.1.0 Flagship Fortune-500 Luxury Design System
+ * Synthesized from open-source GitHub design systems:
+ *   - Vercel Geist Design System (three-weight precision, negative headline
+ *     tracking, dual radius scale, ghost-first & double focus ring)
+ *   - Apple Spatial Liquid Glass (porcelain daylight, specular rim highlights,
+ *     centered editorial hierarchy, capsule primary CTAs)
+ *   - Linear Obsidian & shadcn/ui (layered micro-borders, subtle elevation,
+ *     balanced single-line button bars, zero horizontal overflow on iOS)
+ * ========================================================================== */
+
+:root {
+  --lux-canvas: #fafafa;
+  --lux-surface: rgba(255, 255, 255, 0.92);
+  --lux-surface-solid: #ffffff;
+  --lux-surface-subtle: #f4f4f6;
+  --lux-ink: #0a0a0c;
+  --lux-muted: #5b616e;
+  --lux-border: rgba(15, 23, 42, 0.08);
+  --lux-border-strong: rgba(15, 23, 42, 0.16);
+  --lux-shadow-card:
+    0 0 0 1px rgba(15, 23, 42, 0.055),
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -14px rgba(15, 23, 42, 0.10);
+  --lux-shadow-btn:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --lux-shadow-btn-hover:
+    0 4px 12px -4px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --lux-primary-bg: linear-gradient(180deg, #1f2430 0%, #0d1017 100%);
+  --lux-primary-bg-hover: linear-gradient(180deg, #2a3140 0%, #151923 100%);
+  --lux-primary-ink: #ffffff;
+  --lux-primary-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.24),
+    0 10px 24px -10px rgba(15, 23, 42, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --lux-focus-ring: 0 0 0 2px var(--lux-canvas), 0 0 0 4px var(--accent);
+  --lux-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --theme-bg: var(--lux-canvas);
+  --theme-card: var(--lux-surface);
+  --theme-text: var(--lux-ink);
+  --theme-muted: var(--lux-muted);
+  --theme-border: var(--lux-border);
+  --quiet-line-strong: var(--lux-border-strong);
+}
+
+html[data-theme="night"] {
+  --lux-canvas: #09090b;
+  --lux-surface: rgba(20, 21, 26, 0.86);
+  --lux-surface-solid: #14151a;
+  --lux-surface-subtle: rgba(255, 255, 255, 0.055);
+  --lux-ink: #f8f9fb;
+  --lux-muted: #98a0b0;
+  --lux-border: rgba(255, 255, 255, 0.09);
+  --lux-border-strong: rgba(255, 255, 255, 0.18);
+  --lux-shadow-card:
+    0 0 0 1px rgba(255, 255, 255, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 42px -18px rgba(0, 0, 0, 0.72);
+  --lux-shadow-btn:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --lux-shadow-btn-hover:
+    0 6px 18px -6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --lux-primary-bg: linear-gradient(180deg, #ffffff 0%, #e9ecf2 100%);
+  --lux-primary-bg-hover: linear-gradient(180deg, #ffffff 0%, #f4f6fa 100%);
+  --lux-primary-ink: #09090b;
+  --lux-primary-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 10px 26px -10px rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --lux-focus-ring: 0 0 0 2px #09090b, 0 0 0 4px #818cf8;
+
+  --theme-bg: var(--lux-canvas);
+  --theme-card: var(--lux-surface);
+  --theme-text: var(--lux-ink);
+  --theme-muted: var(--lux-muted);
+  --theme-border: var(--lux-border);
+  --quiet-line-strong: var(--lux-border-strong);
+}
+
+/* Studio Canvas & Architectural Surface Depth */
+body {
+  background-color: var(--lux-canvas);
+  background-image:
+    radial-gradient(960px 460px at 50% -12%, rgba(79, 70, 229, 0.075), transparent 64%),
+    radial-gradient(640px 340px at 88% 6%, rgba(14, 165, 233, 0.05), transparent 60%);
+  background-attachment: fixed;
+  color: var(--lux-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-theme="night"] body {
+  background-image:
+    radial-gradient(960px 480px at 50% -14%, rgba(99, 102, 241, 0.14), transparent 64%),
+    radial-gradient(620px 320px at 85% 4%, rgba(56, 189, 248, 0.07), transparent 60%);
+}
+
+/* Centered Premium Header & Brand Wordmark */
+.site-header {
+  background: var(--lux-canvas);
+  border-bottom: 1px solid var(--lux-border);
+}
+
+.site-header .brand {
+  justify-content: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  background: var(--lux-primary-bg);
+  color: var(--lux-primary-ink);
+  box-shadow: var(--lux-primary-shadow);
+  border-radius: 11px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.brand-name {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.brand-tag {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.72;
+}
+
+/* Flagship Centered Editorial Titles (Vercel Geist + Apple Typography) */
+#app > section > h1,
+#app > .panel > h1,
+.home-hero h1,
+.home-hero .eyebrow,
+.home-hero .subtle,
+.panel > h1,
+.panel > h2,
+#app > section > h2,
+#app > section > .eyebrow,
+.daily-overview h2,
+.reading-check-panel h2,
+.mastery-evidence-panel h2,
+.report-head h1,
+.report-head h2 {
+  text-align: center;
+  text-wrap: balance;
+}
+
+h1 {
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.16;
+}
+
+h2 {
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  line-height: 1.24;
+}
+
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  line-height: 1.3;
+}
+
+.eyebrow {
+  letter-spacing: 0.11em;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--lux-muted);
+}
+
+/* Keep long-form reading passages & study answers cleanly left-aligned */
+.reading-body,
+.reading-paragraph,
+.reading-article,
+.reading-article p,
+.answer-input,
+textarea,
+.prompt-text,
+.yd-diff-body {
+  text-align: left;
+}
+
+/* Architectural Glass Panels & Cards */
+.panel,
+#app > section {
+  background: var(--lux-surface);
+  border: 1px solid var(--lux-border);
+  border-radius: 22px;
+  box-shadow: var(--lux-shadow-card);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+}
+
+/* ==========================================================================
+ * Flagship Luxury Button System — Crisp Single-Line Rhythm & Tactile Craft
+ * ========================================================================== */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.actions > .btn {
+  flex: 0 1 auto;
+}
+
+/* Balanced single-line button bars on mobile (no jagged 2-line wrap!) */
+@media (max-width: 640px) {
+  .actions {
+    gap: 8px;
+  }
+  .actions > .btn:not(.small-btn):not(.ghost) {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 132px;
+  }
+  .actions > .btn.primary:only-child,
+  .actions > .btn.full {
+    flex: 1 1 100%;
+  }
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--lux-border);
+  background: linear-gradient(180deg, var(--lux-surface-solid) 0%, var(--lux-surface-subtle) 100%);
+  color: var(--lux-ink);
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  box-shadow: var(--lux-shadow-btn);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.18s var(--lux-ease),
+    border-color 0.18s var(--lux-ease),
+    box-shadow 0.2s var(--lux-ease),
+    transform 0.16s var(--lux-ease),
+    color 0.16s var(--lux-ease);
+}
+
+html[data-theme="night"] .btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.04) 100%);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--lux-border-strong);
+  box-shadow: var(--lux-shadow-btn-hover);
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.975);
+  box-shadow: var(--lux-shadow-btn);
+}
+
+.btn:focus-visible,
+.theme-toggle:focus-visible,
+.mobile-nav button:focus-visible {
+  outline: none;
+  box-shadow: var(--lux-focus-ring);
+}
+
+/* Primary CTA — Apple / Vercel Capsule Pill */
+.btn.primary {
+  background: var(--lux-primary-bg);
+  color: var(--lux-primary-ink);
+  border-color: transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 11px 22px;
+  box-shadow: var(--lux-primary-shadow);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--lux-primary-bg-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.24),
+    0 14px 28px -10px rgba(15, 23, 42, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Secondary Architectural Button */
+.btn.secondary {
+  background: var(--lux-surface-solid);
+  color: var(--lux-ink);
+  border-color: var(--lux-border-strong);
+  box-shadow: var(--lux-shadow-btn);
+}
+
+html[data-theme="night"] .btn.secondary {
+  background: rgba(255, 255, 255, 0.075);
+}
+
+/* Ghost-First Minimal Button */
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--lux-muted);
+  font-weight: 520;
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: var(--lux-surface-subtle);
+  color: var(--lux-ink);
+  box-shadow: none;
+  transform: none;
+}
+
+/* Restrained Semantic Danger Button */
+.btn.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+  box-shadow: none;
+  border-radius: 999px;
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 42%, transparent);
+}
+
+/* Compact Capsule Utility Buttons */
+.btn.small-btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 560;
+  border-radius: 999px;
+}
+
+/* Full-width hero / action buttons allow balanced wrap only if long */
+.btn.full,
+.home-hero-actions .home-primary {
+  width: 100%;
+  white-space: normal;
+  text-wrap: balance;
+  text-align: center;
+  border-radius: 999px;
+  min-height: 50px;
+  font-size: 15px;
+  letter-spacing: -0.012em;
+}
+
+/* Home Hero Action Grid — Symmetrical 2-Column + Full Capsule Primary */
+.home-hero-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.home-hero-actions .btn {
+  width: 100%;
+  min-height: 46px;
+}
+
+/* Refined Floating Glass Bottom Dock (preserves exact 4-col grid geometry) */
+@media (max-width: 760px) {
+  .mobile-nav {
+    background: color-mix(in srgb, var(--lux-surface-solid) 86%, transparent);
+    -webkit-backdrop-filter: saturate(190%) blur(24px);
+    backdrop-filter: saturate(190%) blur(24px);
+    border-top: 1px solid var(--lux-border);
+    box-shadow: 0 -8px 28px -12px rgba(15, 23, 42, 0.14);
+  }
+  html[data-theme="night"] .mobile-nav {
+    background: rgba(16, 17, 22, 0.88);
+    box-shadow: 0 -10px 32px -12px rgba(0, 0, 0, 0.7);
+  }
+}
+
+.mobile-nav button {
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  transition: background 0.18s var(--lux-ease), color 0.18s var(--lux-ease), transform 0.14s var(--lux-ease);
+}
+
+.mobile-nav button.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Footer Polish */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: var(--lux-muted);
+  font-size: 12px;
+}
+
+.theme-toggle {
+  border-radius: 999px;
+  border: 1px solid var(--lux-border);
+  background: var(--lux-surface-solid);
+  color: var(--lux-ink);
+  font-weight: 540;
+  padding: 5px 12px;
+  box-shadow: var(--lux-shadow-btn);
+  transition: border-color 0.16s var(--lux-ease), transform 0.14s var(--lux-ease);
+}
+
+html[data-theme="night"] .theme-toggle {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.theme-toggle:hover {
+  border-color: var(--lux-border-strong);
+}
+
+/* Chips & Stage Pills — Single-Line Precision */
+.chip,
+.stage-pill {
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .mobile-nav button,
+  .theme-toggle {
+    transition: none !important;
+    transform: none !important;
   }
 }
