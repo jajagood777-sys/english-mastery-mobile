@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v21.0.1 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v21.0.2 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4524,7 +4524,7 @@ button:disabled {
 }
 
 
-/* v21.0.1 Mobile One-Screen Vocab Compact Layout */
+/* v21.0.2 Mobile One-Screen Vocab Compact Layout */
 .vocab-stage-header.is-compact-mobile {
   margin: 0 0 6px !important;
   padding: 0 !important;
@@ -4711,7 +4711,7 @@ button:disabled {
 .reading-dict-jump-link{display:inline-flex;align-items:center;padding:5px 11px;font-size:12px;font-weight:600;color:#0f766e;text-decoration:none;line-height:1.2;transition:background .15s ease}
 .reading-dict-jump-link+.reading-dict-jump-link{border-left:1px solid rgba(15,118,110,.22)}
 .reading-dict-jump-link:active,.reading-dict-jump-link:hover{background:rgba(15,118,110,.12)}
-/* v21.0.1 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
+/* v21.0.2 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
 #reading-article.reading-article.font-sm p.reading-paragraph,
 body.pure-book-mode #reading-article.font-sm p.reading-paragraph,
 body.sentence-focus-mode #reading-article.font-sm p.reading-paragraph{font-size:14.5px !important;line-height:1.72 !important}
@@ -4758,7 +4758,7 @@ body.reading-night-surface .reading-dict-mini-link{color:#5eead4;background:rgba
 .speech-quick-row-single::-webkit-scrollbar{display:none}
 .speech-quick-row-single .btn{flex:0 0 auto !important;white-space:nowrap !important;padding:6px 9px !important;font-size:12px !important;min-height:34px !important}
 
-/* === v21.0.1 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
+/* === v21.0.2 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
 .lexicon-instant-dict-box{background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.18);border-radius:14px;padding:12px 14px;margin:10px 0 6px}
 .lexicon-instant-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .lexicon-instant-title-group{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
@@ -4814,7 +4814,7 @@ body.reading-night-surface .btn.ghost{background:#1e2533 !important;border-color
 body.reading-night-surface .reading-top-fab{background:rgba(22,27,36,.92) !important;border-color:rgba(94,234,212,.28) !important;color:#5eead4 !important}
 
 /* ==========================================================================
-   YanDao v21.0.1 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
+   YanDao v21.0.2 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
    ========================================================================== */
 
 :root {
