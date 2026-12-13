@@ -73,7 +73,7 @@ test('buildStageCheckpointReport builds non-destructive partial report and packa
     buildBattleReportFn: buildBattleReport,
     journeyReadings: data.readings,
     journeyReadingMarks: data.readingMarks,
-    appVersion: '21.0.1',
+    appVersion: '21.0.2',
   });
 
   assert.equal(journey.finishedAt, null, 'Journey must remain open after stage checkpoint');

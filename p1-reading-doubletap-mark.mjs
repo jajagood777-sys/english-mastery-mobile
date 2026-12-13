@@ -185,7 +185,32 @@ export function createDoubleTapWordDetector({
  * Compute visible text offset inside a paragraph element, ignoring decorative
  * prosody annotations (.weak-form-ipa, .link-arc, .thought-slash).
  */
-function computeCleanOffsetInParagraph(paragraphEl, targetNode, targetOffset) {
+export function extractCleanMarkWord(markEl) {
+  if (!markEl) return '';
+  const dataWord = String(markEl.dataset?.word || '').trim();
+  if (dataWord && HAS_LETTER_RE.test(dataWord)) return dataWord;
+  let text = '';
+  const walk = (node) => {
+    if (!node) return;
+    if (node.nodeType === 1) {
+      const cls = node.classList;
+      if (cls && (cls.contains('reading-inline-gloss') || cls.contains('weak-form-ipa') || cls.contains('link-arc') || cls.contains('thought-slash'))) {
+        return;
+      }
+    }
+    if (node.nodeType === 3) {
+      text += node.nodeValue || '';
+      return;
+    }
+    if (node.childNodes) {
+      for (const child of node.childNodes) walk(child);
+    }
+  };
+  walk(markEl);
+  return text.trim();
+}
+
+export function computeCleanOffsetInParagraph(paragraphEl, targetNode, targetOffset) {
   if (!paragraphEl || !targetNode) return -1;
   let offset = 0;
   let found = false;
@@ -193,7 +218,7 @@ function computeCleanOffsetInParagraph(paragraphEl, targetNode, targetOffset) {
     if (found || !node) return;
     if (node.nodeType === 1) {
       const cls = node.classList;
-      if (cls && (cls.contains('weak-form-ipa') || cls.contains('link-arc') || cls.contains('thought-slash'))) {
+      if (cls && (cls.contains('reading-inline-gloss') || cls.contains('weak-form-ipa') || cls.contains('link-arc') || cls.contains('thought-slash'))) {
         return;
       }
     }
@@ -243,7 +268,7 @@ export function resolveWordFromPointInParagraph(paragraphEl, paragraphText, x, y
     }
   }
   if (markEl && paragraphEl.contains(markEl)) {
-    const word = String(markEl.textContent || '').trim();
+    const word = extractCleanMarkWord(markEl);
     if (word && HAS_LETTER_RE.test(word)) {
       const pos = computeCleanOffsetInParagraph(paragraphEl, markEl, 0);
       return {
@@ -282,7 +307,7 @@ export function resolveWordFromPointInParagraph(paragraphEl, paragraphText, x, y
         ? caretNode.closest?.('mark.reading-mark')
         : caretNode.parentElement?.closest?.('mark.reading-mark');
       if (parentMark && paragraphEl.contains(parentMark)) {
-        const word = String(parentMark.textContent || '').trim();
+        const word = extractCleanMarkWord(parentMark);
         if (word && HAS_LETTER_RE.test(word)) {
           const pos = computeCleanOffsetInParagraph(paragraphEl, parentMark, 0);
           return {

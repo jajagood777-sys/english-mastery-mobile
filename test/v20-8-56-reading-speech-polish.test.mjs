@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v21.0.1 Reading & Speech polish removes clutter and fixes night/font/AI/retelling UX', () => {
-  assert.equal(APP_VERSION, '21.0.1');
+test('v21.0.2 Reading & Speech polish removes clutter and fixes night/font/AI/retelling UX', () => {
+  assert.equal(APP_VERSION, '21.0.2');
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 

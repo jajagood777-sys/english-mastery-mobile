@@ -1,5 +1,5 @@
 /**
- * YanDao Cultivation Palace v21.0.1 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
+ * YanDao Cultivation Palace v21.0.2 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
  * Zero-dependency vanilla ES module (iOS Safari standalone PWA hardened).
  * Synthesizes battle-tested patterns from:
  * - Apple HIG / dev-okazawa/liquid-glass-nav / emilkowalski/vaul / Framework7
@@ -1033,6 +1033,7 @@ export function bindSwipeToDismissSheet(panelEl, onDismiss) {
   let startY = 0, lastY = 0, lastT = 0, dy = 0, dragging = false;
 
   const onStart = e => {
+    if (e.target?.closest?.('button, a, input, textarea, select, label')) return;
     const touch = e.touches ? e.touches[0] : e;
     const inGrabber = Boolean(e.target?.closest?.('.yd-sheet-grabber, .journey-flow-top, .reading-popover-head'));
     if (!inGrabber && panelEl.scrollTop > 2) return;
@@ -1052,6 +1053,7 @@ export function bindSwipeToDismissSheet(panelEl, onDismiss) {
       panelEl.style.transform = '';
       return;
     }
+    if (dy <= 8) return;
     if (e.cancelable) e.preventDefault();
     panelEl.style.transform = `translate3d(0, ${dy}px, 0)`;
     lastY = touch.clientY;
