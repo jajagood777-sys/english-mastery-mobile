@@ -14,7 +14,7 @@ test('V5.1.1 006 fixture keeps the speaking → reading-to-speaking → writing 
 
 test('V5.1.1 routes every transfer advance through the safe boundary function',()=>{
   assert.match(app,/function advanceTransferTask\(/);
-  assert.match(app,/btn\('跳过本题',\(\)=>advanceTransferTask\(\{action:'skip'\}\)/);
+  assert.match(app,/btn\('Skip',\(\)=>advanceTransferTask\(\{action:'skip'\}\)/);
   assert.match(app,/function finishTransferStage\(/);
   assert.match(app,/j\.transferIndex=tasks\.length/);
   assert.match(app,/j\.transferSkippedTaskIds/);

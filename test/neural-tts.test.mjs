@@ -25,13 +25,13 @@ test('native speech preserves explicit stop, pause, resume and speed controls',(
  assert.match(app,/window\.speechSynthesis\.pause\(\)/);
  assert.match(app,/window\.speechSynthesis\.resume\(\)/);
  assert.match(app,/speechRate/);
- assert.match(app,/btn\('停止朗读'/);
+ assert.match(app,/btn\('Stop Audio'/);
 });
 
 test('learner storage contract remains unchanged while speech is native',()=>{
  const core=load('core.mjs'),app=load('app.js');
  assert.match(core,/VERSION = 4\.3/);
- assert.match(core,/APP_VERSION = '21\.0\.2'/);
+ assert.match(core,/APP_VERSION = '21\.0\.3'/);
  assert.match(app,/const STORE='central-english-mastery\.v2'/);
  assert.match(app,/function save\(\)/);
 });

@@ -1,5 +1,5 @@
 /**
- * YanDao Cultivation Palace v21.0.2 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
+ * YanDao Cultivation Palace v21.0.3 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
  * Zero-dependency vanilla ES module (iOS Safari standalone PWA hardened).
  * Synthesizes battle-tested patterns from:
  * - Apple HIG / dev-okazawa/liquid-glass-nav / emilkowalski/vaul / Framework7
