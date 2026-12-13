@@ -11,7 +11,7 @@ const visuals = fs.readFileSync(new URL('../visuals.mjs', import.meta.url), 'utf
 const visualReadme = fs.readFileSync(new URL('../assets/visuals/README.md', import.meta.url), 'utf8');
 
 test('VNext shell exposes four clear Chinese mobile destinations', () => {
-  for (const label of ['首页', '阅读', '进度', '我的']) assert.match(index, new RegExp(`>${label}<`));
+  for (const label of ['Home', 'Reading', 'Progress', 'Me']) assert.match(index, new RegExp(`>${label}<`));
   assert.doesNotMatch(index, /data-page="training"/);
   assert.match(index, /class="mobile-nav"/);
   assert.match(app, /function renderTrainingHub/);
@@ -90,7 +90,7 @@ test('V4.2 settings page owns duration, backup and theme controls',()=>{
 });
 
 test('V5 PWA cache marker is versioned for safe resource refresh',()=>{
- assert.match(sw,/english-cultivation-static-v21\.0\.2/);
+ assert.match(sw,/english-cultivation-static-v21\.0\.3/);
 });
 
 test('V18.0.1 Gemini TTS voice settings replace system voice picker while keeping offline fallback',()=>{
@@ -162,7 +162,7 @@ test('V4.3.1 visual layer is optional, lazy, and does not enter the reading surf
 test('V5 authorized visual bundle contains all nine WebP resources',()=>{
  const files=['calligraphy-01.webp','calligraphy-02.webp','archive-03.webp','calligraphy-04.webp','quote-05.webp','archive-06.webp','portrait-07.webp','portrait-08.webp','hero-09.webp'];
  for(const file of files){const path=new URL(`../assets/visuals/${file}`,import.meta.url);assert.ok(fs.existsSync(path),`missing ${file}`);assert.ok(fs.statSync(path).size>1000,`empty ${file}`);assert.match(visuals,new RegExp(file.replace('.','\\.')));}
- assert.match(sw,/english-cultivation-static-v21\.0\.2/);assert.match(sw,/assets\/visuals\/hero-09\.webp/);
+ assert.match(sw,/english-cultivation-static-v21\.0\.3/);assert.match(sw,/assets\/visuals\/hero-09\.webp/);
 });
 
 test('V6.2 visual polish keeps the existing asset layer and mobile-safe rhythm',()=>{
@@ -183,7 +183,7 @@ test('V10 reading completion keeps unfinished comprehension partial',()=>{
  assert.match(app,/readingPartialIds/);assert.match(app,/check\?\.status!=='completed'/);assert.match(app,/status:partial\?'partial':'completed'/);
 });
 test('V10 reading checks reject blank submissions and allow explicit skip/resume',()=>{
- assert.match(app,/请填写答案，或明确点击跳过本题/);assert.match(app,/跳过本题/);assert.match(app,/status==='partial'/);assert.match(app,/prior&&prior.status==='partial'/);
+ assert.match(app,/请填写答案，或明确点击跳过本题/);assert.match(app,/btn\('Skip',\(\)=>submitReadingCheck/);assert.match(app,/status==='partial'/);assert.match(app,/prior&&prior.status==='partial'/);
 });
 test('V10 Journey schedules bounded delayed correction attempts and preserves linkage',()=>{
  assert.match(app,/baseQueueLength/);assert.match(app,/correctionIds/);assert.match(app,/Math\.min\(5/);assert.match(app,/correction_attempt/);assert.match(app,/correction_of/);
@@ -256,7 +256,7 @@ test('V10.0.1 finished-summary prioritizes only two visible actions while retain
  const summary=app.slice(app.indexOf('function renderSummary(){'),app.indexOf('function renderReports(){'));
  assert.match(summary,/report-primary-actions/);
  assert.match(summary,/btn\('下载完整交接包 ZIP',\(\)=>exportCentralHandover\(true\)/);
- assert.match(summary,/btn\('返回首页',\(\)=>setPage\('home'\)/);
+ assert.match(summary,/btn\('Back Home',\(\)=>setPage\('home'\)/);
  assert.match(summary,/report-export-options/);
  assert.match(summary,/el\('summary','其他导出方式（备用）'\)/);
  for(const label of ['交接包 ZIP（不含录音）','复制文字战报','生成下次学习依据','导出反馈 JSON','分享文字战报','下载 Markdown','下载 JSON']){

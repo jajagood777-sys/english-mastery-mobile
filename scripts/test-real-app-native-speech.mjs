@@ -35,7 +35,7 @@ try{
  await page.getByRole('button',{name:'打开设置'}).click();
  await page.getByRole('heading',{name:'学习设置'}).waitFor();
  const selector=page.locator('#gemini-voice-select');assert.equal(await selector.count(),1);const optionCount=await selector.locator('option').count();assert.ok(optionCount>=2);await page.getByRole('button',{name:/试听 Gemini 声音/}).click();await page.waitForFunction(()=>window.__nativeSpeechCalls?.some(row=>row.text),{timeout:3000});const first=await page.evaluate(()=>window.__nativeSpeechCalls.find(row=>row.text));assert.ok(first.text.includes('Hello!'));assert.ok(first.text.includes('practice English'));
- await page.getByRole('button',{name:'停止朗读'}).click();
+ await page.getByRole('button',{name:'Stop Audio'}).click();
  await page.locator('nav button[data-page="reading"]').click();await page.getByRole('heading',{name:'阅读英语材料'}).waitFor();await page.getByRole('button',{name:/朗读英文/}).click();
  await page.waitForFunction(()=>window.__nativeSpeechCalls.filter(row=>row.text).length>=2);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('central-english-mastery.v2')||'{}'));assert.equal(saved.items[0].id,'w:native-regression');assert.equal(saved.readings[0].id,'reading:native-regression');

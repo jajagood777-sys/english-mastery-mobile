@@ -21,7 +21,7 @@ try{
   assert.match(firstText,/Context: Could you _____ your point/);
   assert.doesNotMatch(firstText,/Meaning:.*clarify/i);
   await page.locator('input[type="text"]').fill('clarify');
-  await page.getByRole('button',{name:'检查答案'}).click();
+  await page.getByRole('button',{name:'Check Answer'}).click();
   assert.match(await page.locator('#app').innerText(),/答案正确|答案符合允许表达/);
   await page.getByRole('button',{name:/K/}).last().click();
   let stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('central-english-mastery.v2')));
