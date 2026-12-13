@@ -26,7 +26,7 @@ try{
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
   await page.locator('nav button[data-page="more"]').click();
-  await page.getByRole('button',{name:'资料库'}).click();
+  await page.getByRole('button',{name:'Library'}).click();
   const input=page.locator('input[type="file"]').first();await input.setInputFiles(zipPath);
   await page.getByRole('heading',{name:'导入与管理英语资料'}).waitFor();
   await page.getByText(/自然语音 2\/2 段/).waitFor({timeout:5000});
@@ -36,7 +36,7 @@ try{
   const originalPack=await page.evaluate(()=>JSON.parse(localStorage.getItem('central-english-mastery.v2')||'{}'));
   assert.equal(Boolean(originalPack.dailyPack),false);
   await page.getByRole('button',{name:'确认导入一份文件并开始综合学习'}).click();
-  await page.getByRole('heading',{name:'英文阅读'}).waitFor({timeout:5000});
+  await page.getByRole('heading',{name:'Reading'}).waitFor({timeout:5000});
   const speechButton=page.getByRole('button',{name:'朗读英文'}).first();await speechButton.evaluate(button=>button.click());
   try{await page.waitForSelector('#imported-speech-tray audio',{timeout:5000});}catch(error){const appText=await page.locator('#app').innerText();console.error('PLAYBACK_DEBUG',JSON.stringify({text:appText.slice(-900),notice:await page.locator('#notice').innerText().catch(()=>''),plays:await page.evaluate(()=>window.__audioPlays),errors}));throw error;}
   await page.waitForFunction(expected=>window.__audioPlays.length>=expected,clips.length,{timeout:5000});

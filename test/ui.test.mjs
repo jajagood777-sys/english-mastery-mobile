@@ -90,7 +90,7 @@ test('V4.2 settings page owns duration, backup and theme controls',()=>{
 });
 
 test('V5 PWA cache marker is versioned for safe resource refresh',()=>{
- assert.match(sw,/english-cultivation-static-v21\.0\.3/);
+ assert.match(sw,/english-cultivation-static-v21\.1\.0/);
 });
 
 test('V18.0.1 Gemini TTS voice settings replace system voice picker while keeping offline fallback',()=>{
@@ -122,7 +122,7 @@ test('V4.3 keeps full backup restore separate from daily pack import',()=>{
 });
 
 test('V4.3 marks the last journey module as the combined-report handoff',()=>{
- assert.match(app,/完成并查看综合战报/);
+ assert.match(app,/Finish & View Report/);
  assert.match(app,/if\(!s\.journeyStage\)\{data\.reports/);
 });
 
@@ -133,7 +133,7 @@ test('real-user repair keeps journey attempts and listening evidence in the comb
 });
 
 test('English-first new cards hide Chinese until a per-card action records the hint',()=>{
- assert.match(app,/显示中文释义/);
+ assert.match(app,/Show Meaning/);
  assert.match(app,/s\.viewedChinese=true/);
  assert.match(app,/promptEvents/);
  assert.match(app,/s\.meaningShown=false/);
@@ -162,7 +162,7 @@ test('V4.3.1 visual layer is optional, lazy, and does not enter the reading surf
 test('V5 authorized visual bundle contains all nine WebP resources',()=>{
  const files=['calligraphy-01.webp','calligraphy-02.webp','archive-03.webp','calligraphy-04.webp','quote-05.webp','archive-06.webp','portrait-07.webp','portrait-08.webp','hero-09.webp'];
  for(const file of files){const path=new URL(`../assets/visuals/${file}`,import.meta.url);assert.ok(fs.existsSync(path),`missing ${file}`);assert.ok(fs.statSync(path).size>1000,`empty ${file}`);assert.match(visuals,new RegExp(file.replace('.','\\.')));}
- assert.match(sw,/english-cultivation-static-v21\.0\.3/);assert.match(sw,/assets\/visuals\/hero-09\.webp/);
+ assert.match(sw,/english-cultivation-static-v21\.1\.0/);assert.match(sw,/assets\/visuals\/hero-09\.webp/);
 });
 
 test('V6.2 visual polish keeps the existing asset layer and mobile-safe rhythm',()=>{
@@ -240,7 +240,7 @@ test('V6 listening follow-along keeps reference and local recording evidence sep
  assert.match(app,/听我的重答/);
  assert.match(app,/recording_ids/);
  assert.match(app,/stopActiveRecording\(\{renderAfter:false\}\)/);
- assert.match(app,/开始跟读录音/);
+ assert.match(app,/Record Shadowing/);
  assert.match(app,/录音只保存在本机/);
 });
 
@@ -249,7 +249,7 @@ test('V7 Listening & Speaking Studio stays inside the existing listening Journey
 });
 
 test('V7 progress page exposes evidence analytics without changing the existing trend view',()=>{
- assert.match(app,/function renderMasteryAnalytics/);assert.match(app,/buildMasteryAnalytics/);assert.match(app,/真实掌握证据/);assert.match(css,/\.mastery-evidence-panel/);
+ assert.match(app,/function renderMasteryAnalytics/);assert.match(app,/buildMasteryAnalytics/);assert.match(app,/Mastery Evidence/);assert.match(css,/\.mastery-evidence-panel/);
 });
 
 test('V10.0.1 finished-summary prioritizes only two visible actions while retaining advanced exports',()=>{
@@ -259,7 +259,7 @@ test('V10.0.1 finished-summary prioritizes only two visible actions while retain
  assert.match(summary,/btn\('Back Home',\(\)=>setPage\('home'\)/);
  assert.match(summary,/report-export-options/);
  assert.match(summary,/el\('summary','其他导出方式（备用）'\)/);
- for(const label of ['交接包 ZIP（不含录音）','复制文字战报','生成下次学习依据','导出反馈 JSON','分享文字战报','下载 Markdown','下载 JSON']){
+ for(const label of ['交接包 ZIP（不含录音）','复制文字战报','生成下次学习依据','Export JSON','分享文字战报','Download Markdown','下载 JSON']){
    assert.ok(summary.includes(label),label);
  }
  assert.doesNotMatch(summary,/btn\('复制战报给中央仙窍'/);
@@ -274,7 +274,7 @@ test('V6 central feedback export is distinct from daily-pack import and legacy h
  assert.match(app,/function exportCentralFeedback/);
  assert.match(app,/central-english-feedback-/);
  assert.match(app,/生成下次学习依据/);
- assert.match(app,/导出反馈 JSON/);
+ assert.match(app,/Export JSON/);
 });
 
 test('V6 reading marks are scoped to the current Journey and copied with the report',()=>{
@@ -307,13 +307,13 @@ test('paper-first story practice stays inside the existing training shell withou
 });
 test('V20 dialogue and listening diagnostics reuse existing transfer and studio surfaces',()=>{
  assert.match(core,/normalizeDialogueScenarios/);assert.match(core,/normalizeListeningDiagnostics/);
- assert.match(app,/Scenario dialogue · Round/);assert.match(app,/听力盲区定位/);assert.match(app,/listeningDiagnosticAttempts/);assert.match(app,/referenceViewed:false/);
+ assert.match(app,/Scenario dialogue · Round/);assert.match(app,/Listening Blind Spots/);assert.match(app,/listeningDiagnosticAttempts/);assert.match(app,/referenceViewed:false/);
 });
 test('V20.1 word hints avoid repeating the main context and sentence mode remains selectable',()=>{
  assert.match(app,/additionalContexts/);assert.match(app,/No additional context was supplied/);assert.match(app,/s\.sentenceStyle=value/);assert.doesNotMatch(app,/if\(s\.journeyStage==='listening'\)s\.sentenceStyle='listening'/);
 });
 test('V10.3.9 adds one-question retrieval and paper-safe reading retelling without scoring speech',()=>{
- assert.match(app,/Quick Retrieval/);assert.match(app,/英文复述/);assert.match(app,/readingRetellingAttempts/);assert.match(core,/retelling_attempts/);assert.match(app,/speech_transfer/);assert.doesNotMatch(app,/IELTS.*pronunciation.*score/);
+ assert.match(app,/Quick Retrieval/);assert.match(app,/English Retelling/);assert.match(app,/readingRetellingAttempts/);assert.match(core,/retelling_attempts/);assert.match(app,/speech_transfer/);assert.doesNotMatch(app,/IELTS.*pronunciation.*score/);
 });
 
 test('transfer recording submission is idempotent after the first tap',()=>{
@@ -341,7 +341,7 @@ test('V5.8 offers explicit local-only handoff and separates JSON from IndexedDB 
  assert.match(app,/centralLearningHandoff\(\{report,readingWords:words/);
  assert.match(app,/function dataSafetyPanel/);
  assert.match(app,/listRecordings\(\)\.then\(rows/);
- assert.match(app,/btn\('导出录音',\(\)=>exportLocalRecording\(row\.id\)/);
+ assert.match(app,/btn\('Export Audio',\(\)=>exportLocalRecording\(row\.id\)/);
  assert.match(app,/JSON备份只包含结构化学习数据，不包含 IndexedDB/);
  assert.match(app,/lastBackupExportAttemptAt/);
  assert.match(app,/navigator\.storage\.estimate\(\)/);

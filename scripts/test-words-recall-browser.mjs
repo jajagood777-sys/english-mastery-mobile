@@ -13,7 +13,7 @@ try{
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await page.addInitScript(value=>localStorage.setItem('central-english-mastery.v2',JSON.stringify(value)),state);
   await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
-  await page.getByRole('button',{name:/一键开始今日完整学习/}).click();
+  await page.getByRole('button',{name:/Start Today's Session/}).click();
   await page.getByRole('button',{name:'开始回忆'}).click();
   const firstText=await page.locator('#app').innerText();
   assert.match(firstText,/Meaning: to make something easier to understand/);
