@@ -23,7 +23,7 @@ try{
  await page.addInitScript(({key,data})=>{if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify(data));},
  {key:'central-english-mastery.v2',data:state});
  await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
- await page.getByRole('button',{name:'开始／继续今日完整学习'}).click();
+ await page.getByRole('button',{name:"Start / Resume Today's Session"}).click();
  await page.getByText('第 1 / 3 题').waitFor();
  await page.locator('.answer-input').fill('scramble');
  await page.getByRole('button',{name:'提交首次拼写'}).click();
@@ -70,7 +70,7 @@ try{
    localStorage.setItem(key,JSON.stringify(saved));
  },{first:tasks[0]});
  await page.reload({waitUntil:'domcontentloaded'});
- await page.getByRole('button',{name:'开始／继续今日完整学习'}).click();
+ await page.getByRole('button',{name:"Start / Resume Today's Session"}).click();
  await page.getByText('你的首次拼写：scramble').waitFor();
  assert.equal(await page.locator('.answer-input').count(),0);
  await page.getByRole('button',{name:'进入下一题（首次作答已保存）'}).click();

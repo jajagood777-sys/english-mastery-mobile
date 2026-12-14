@@ -47,7 +47,7 @@ export function buildHomeHealthFooterText({ appVersion = '', itemCount = 0, stre
   const ver = String(appVersion || '').trim() || 'v20.8.36';
   const items = Math.max(0, Number(itemCount) || 0);
   const sa = Math.max(0, Number(streamACount) || 0);
-  return `言道修炼殿 v${ver.replace(/^v/i, '')} · 本机双保险已启用 · 词句库 ${items} 张${sa ? ` · Stream A ${sa} 项` : ''}`;
+  return `YanDao v${ver.replace(/^v/i, '')} · Local backup active · ${items} items${sa ? ` · Stream A: ${sa}` : ''}`;
 }
 
 export function createHomeHealthFooter({ appVersion = '', itemCount = 0, streamACount = 0 } = {}) {

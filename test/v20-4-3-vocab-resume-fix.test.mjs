@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import { APP_VERSION } from '../core.mjs';
 import { buildHomeResumeBanner } from '../ux-100.mjs';
 
-test('v21.2.0 bumps APP_VERSION and sw.js CACHE', () => {
+test('v21.3.3 bumps APP_VERSION and sw.js CACHE', () => {
   assert.match(APP_VERSION, /^(?:20\.(4\.[3-9]|[5-9]\.[0-9]+)|21\.[0-9]+\.[0-9]+)$/);
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.match(sw, /english-cultivation-static-v(?:20\.(4\.[3-9]|[5-9]\.[0-9]+)|21\.[0-9]+\.[0-9]+)/);
 });
 
-test('v21.2.0 ux-100 Home CTA uses vocabularyIndex & skips already-answered tasks instead of sticking on #1', () => {
+test('v21.3.3 ux-100 Home CTA uses vocabularyIndex & skips already-answered tasks instead of sticking on #1', () => {
   const tasks = [
     { id: 'v1', target: 'excessive' },
     { id: 'v2', target: 'ferry' },
@@ -27,7 +27,7 @@ test('v21.2.0 ux-100 Home CTA uses vocabularyIndex & skips already-answered task
       vocabularyAttempts: [{ taskId: 'v1', packId: 'P1' }, { taskId: 'v2', packId: 'P1' }]
     }
   });
-  assert.equal(resA.primaryLabel, '继续词汇阶段 · 第 3 题');
+  assert.equal(resA.primaryLabel, 'Resume Vocab · #3');
 
   // Case B: all tasks attempted -> should offer completion transition
   const resB = buildHomeResumeBanner({
@@ -40,10 +40,10 @@ test('v21.2.0 ux-100 Home CTA uses vocabularyIndex & skips already-answered task
       vocabularyAttempts: tasks.map(t => ({ taskId: t.id, packId: 'P1' }))
     }
   });
-  assert.equal(resB.primaryLabel, '完成词汇收尾 → 进入下一模块');
+  assert.equal(resB.primaryLabel, 'Finish Vocab → Next Stage');
 });
 
-test('v21.2.0 app.js advances vocabularyIndex to first unanswered task on resume', () => {
+test('v21.3.3 app.js advances vocabularyIndex to first unanswered task on resume', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /function findNextUnansweredVocabIndex\(tasks, journey, globalAttempts = \[\]\)/);
   assert.match(app, /j\.vocabularyIndex=findNextUnansweredVocabIndex\(tasks,j,data\.vocabularyAttempts\);/);

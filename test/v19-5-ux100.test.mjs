@@ -21,8 +21,8 @@ import {
 import { APP_VERSION, mergeTransferAttempts, validateBackup, mergeBackupState } from '../core.mjs';
 import { checkVocabularyTaskLeak, scheduleInSessionDelayedRetry } from '../vocab.mjs';
 
-test('v21.2.0 Batch 1: Unclear mark, cross-episode replay queue, scrubber undo, natural sort & interruption resume', () => {
-  assert.equal(APP_VERSION, '21.2.0');
+test('v21.3.3 Batch 1: Unclear mark, cross-episode replay queue, scrubber undo, natural sort & interruption resume', () => {
+  assert.equal(APP_VERSION, '21.3.3');
 
   const sorted = naturalSortTracks([
     { title: '第10集_Travel' },
@@ -77,7 +77,7 @@ test('v21.2.0 Batch 1: Unclear mark, cross-episode replay queue, scrubber undo, 
   assert.match(readiness.summaryText, /2\/3 集已就绪，第 2 集需要重导/);
 });
 
-test('v21.2.0 Batch 2: Cursor dictation, minimal word diff, home env/deferred card & real continuation cue', () => {
+test('v21.3.3 Batch 2: Cursor dictation, minimal word diff, home env/deferred card & real continuation cue', () => {
   const ins = insertDictationAtCursor('First sentence. Third sentence.', 'Second sentence.', 16, 16);
   assert.equal(ins.value, 'First sentence. Second sentence. Third sentence.');
 
@@ -105,10 +105,10 @@ test('v21.2.0 Batch 2: Cursor dictation, minimal word diff, home env/deferred ca
     deferredSpeaking: [{ id: 'd1', status: 'deferred_speaking' }],
     myAudioTracks: [{ id: 'a1' }, { id: 'a2' }]
   });
-  assert.equal(home.primaryLabel, '继续综合输出 · 第 3 题');
+  assert.equal(home.primaryLabel, 'Resume Transfer · #3');
   assert.match(home.draftPreview, /Regarding the schedule change/);
-  assert.match(home.deferredSummary, /还有 1 段待开口复述/);
-  assert.match(home.lastLeaveReceipt, /初答已保存，录音仍在本机，重答尚未提交/);
+  assert.match(home.deferredSummary, /1 speaking retell queued/);
+  assert.match(home.lastLeaveReceipt, /first attempt saved with local audio; retry pending/);
 
   const cue = buildEndOfDayContinuationCue({
     radioUnclearMarks: [{
@@ -131,7 +131,7 @@ test('v21.2.0 Batch 2: Cursor dictation, minimal word diff, home env/deferred ca
   assert.equal(pairs.length, 3);
 });
 
-test('v21.2.0 Six Legacy Regression Routes & Accident Guards remain intact', () => {
+test('v21.3.3 Six Legacy Regression Routes & Accident Guards remain intact', () => {
   // Route 1: Idempotent backup merge (restored twice -> no duplicates)
   const att = [{ id: 'ta1', taskId: 't1', firstAnswer: 'orig', retryAnswer: '' }];
   const merged1 = mergeTransferAttempts([], att);
@@ -163,7 +163,7 @@ test('v21.2.0 Six Legacy Regression Routes & Accident Guards remain intact', () 
   assert.match(app, /insertDictationAtCursor/);
 });
 
-test('v21.2.0 Bugfix Guards: validateBackup/mergeBackupState persist unclearMarks & deferredSpeaking, manual pause never triggers BT banner, replay exits cleanly', () => {
+test('v21.3.3 Bugfix Guards: validateBackup/mergeBackupState persist unclearMarks & deferredSpeaking, manual pause never triggers BT banner, replay exits cleanly', () => {
   const s1 = validateBackup({
     version: 4.3,
     items: [{ id: "i1", kind: "word", target: "test", meaning: "测试" }],
@@ -185,7 +185,7 @@ test('v21.2.0 Bugfix Guards: validateBackup/mergeBackupState persist unclearMark
   assert.match(app, /d\.status='completed';d\.completedAt=submittedAt;/);
 });
 
-test('v21.2.0 Vocab Anti-Leak & Compact Zero-Scroll Feedback: hides target when options contain target word or blank', () => {
+test('v21.3.3 Vocab Anti-Leak & Compact Zero-Scroll Feedback: hides target when options contain target word or blank', () => {
   assert.equal(shouldHideVocabTargetHeader({
     type: 'collocation_choice',
     target: 'subdue',
@@ -211,7 +211,7 @@ test('v21.2.0 Vocab Anti-Leak & Compact Zero-Scroll Feedback: hides target when 
   assert.match(app, /vocab-feedback-top-bar/);
 });
 
-test('v21.2.0 Commute Quiz System: anti-leak pack gate, 3-item delayed retry interleaving & fast-flow toggle', () => {
+test('v21.3.3 Commute Quiz System: anti-leak pack gate, 3-item delayed retry interleaving & fast-flow toggle', () => {
   const leakCheck = checkVocabularyTaskLeak({
     type: 'collocation_challenge',
     target: 'subdue',

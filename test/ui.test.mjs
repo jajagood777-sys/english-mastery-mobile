@@ -28,7 +28,7 @@ test('four-item iPhone bottom navigation occupies four equal columns, not a stal
 test('V4.5 navigation uses a consistent inline SVG icon system',()=>{
   assert.equal((index.match(/class="nav-icon"/g)||[]).length,4);
   assert.equal((index.match(/<svg[^>]+viewBox="0 0 24 24"/g)||[]).length,4);
-  assert.match(index,/aria-label="主导航"/);
+  assert.match(index,/aria-label="Main Navigation"/);
 });
 
 test('V4.5 night theme protects helper contrast and desktop nav clearance',()=>{
@@ -90,7 +90,7 @@ test('V4.2 settings page owns duration, backup and theme controls',()=>{
 });
 
 test('V5 PWA cache marker is versioned for safe resource refresh',()=>{
- assert.match(sw,/english-cultivation-static-v21\.2\.0/);
+ assert.match(sw,/english-cultivation-static-v21\.3\.3/);
 });
 
 test('V18.0.1 Gemini TTS voice settings replace system voice picker while keeping offline fallback',()=>{
@@ -162,7 +162,7 @@ test('V4.3.1 visual layer is optional, lazy, and does not enter the reading surf
 test('V5 authorized visual bundle contains all nine WebP resources',()=>{
  const files=['calligraphy-01.webp','calligraphy-02.webp','archive-03.webp','calligraphy-04.webp','quote-05.webp','archive-06.webp','portrait-07.webp','portrait-08.webp','hero-09.webp'];
  for(const file of files){const path=new URL(`../assets/visuals/${file}`,import.meta.url);assert.ok(fs.existsSync(path),`missing ${file}`);assert.ok(fs.statSync(path).size>1000,`empty ${file}`);assert.match(visuals,new RegExp(file.replace('.','\\.')));}
- assert.match(sw,/english-cultivation-static-v21\.2\.0/);assert.match(sw,/assets\/visuals\/hero-09\.webp/);
+ assert.match(sw,/english-cultivation-static-v21\.3\.3/);assert.match(sw,/assets\/visuals\/hero-09\.webp/);
 });
 
 test('V6.2 visual polish keeps the existing asset layer and mobile-safe rhythm',()=>{
@@ -230,7 +230,7 @@ test('V5.1 external audio CSP and player validation stay HTTPS-only',()=>{
 });
 
 test('V5.1 daily overview exposes independent pack modules and task-specific writing/recording UI',()=>{
- assert.match(app,/function renderDailyOverview/);assert.match(app,/口语训练/);assert.match(app,/写作训练/);assert.match(app,/语法练习/);assert.match(app,/仅保存录音并提交初答/);assert.match(app,/建议 80–100 词/);assert.match(app,/阅读理解/);
+ assert.match(app,/function renderDailyOverview/);assert.match(app,/Speaking/);assert.match(app,/Writing/);assert.match(app,/Grammar/);assert.match(app,/仅保存录音并提交初答/);assert.match(app,/建议 80–100 词/);assert.match(app,/Reading Check/);
 });
 
 test('V6 listening follow-along keeps reference and local recording evidence separate',()=>{
