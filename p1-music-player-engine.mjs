@@ -263,12 +263,12 @@ export function createMusicAppNowPlayingHero({
   const keepAliveBadge = document.createElement('span');
   keepAliveBadge.className = `yd-music-keepalive-pill${isPlaying || isSilentHold ? ' is-live' : ''}`;
   keepAliveBadge.textContent = isPlaying
-    ? '🔒 锁屏防断连已护航'
-    : (isSilentHold ? '⏸ 锁屏保活待机中' : '🎵 离线音乐模式');
+    ? '🔒 锁屏护航'
+    : (isSilentHold ? '⏸ 待机' : '● 离线');
   topMeta.append(chBadge, keepAliveBadge);
   hero.append(topMeta);
 
-  if (viewMode === 'cover' || !hasLyrics) {
+  if (viewMode === 'cover') {
     const discWrap = document.createElement('button');
     discWrap.type = 'button';
     discWrap.className = 'yd-music-disc-stage';
@@ -279,10 +279,13 @@ export function createMusicAppNowPlayingHero({
     core.className = 'yd-music-vinyl-core';
     core.textContent = isPlaying ? '♫' : '🎧';
     disc.append(core);
-    const hint = document.createElement('span');
-    hint.className = 'yd-music-flip-hint';
-    hint.textContent = hasLyrics ? '轻点唱片切换同步歌词' : '锁屏后可在通知栏直接切歌 / 暂停';
-    discWrap.append(disc, hint);
+    discWrap.append(disc);
+    if (hasLyrics) {
+      const hint = document.createElement('span');
+      hint.className = 'yd-music-flip-hint';
+      hint.textContent = '轻点唱片切换同步歌词';
+      discWrap.append(hint);
+    }
     if (hasLyrics && typeof onToggleView === 'function') {
       discWrap.addEventListener('click', () => onToggleView('lyrics'));
     }
@@ -302,13 +305,14 @@ export function createMusicAppNowPlayingHero({
   textCol.append(hTitle, pSub);
   infoRow.append(textCol);
 
-  if (hasLyrics && typeof onToggleView === 'function') {
+  if (typeof onToggleView === 'function' && (hasLyrics || viewMode === 'playlist')) {
     const flipBtn = document.createElement('button');
     flipBtn.type = 'button';
     flipBtn.className = 'yd-music-mode-pill';
-    flipBtn.textContent = viewMode === 'lyrics' ? '💿 封面' : '📜 歌词';
-    flipBtn.setAttribute('aria-label', viewMode === 'lyrics' ? '切换到唱片封面' : '切换到同步歌词');
-    flipBtn.addEventListener('click', () => onToggleView(viewMode === 'lyrics' ? 'cover' : 'lyrics'));
+    const showCoverBtn = viewMode === 'lyrics' || viewMode === 'playlist';
+    flipBtn.textContent = showCoverBtn ? '💿 封面' : '📜 歌词';
+    flipBtn.setAttribute('aria-label', showCoverBtn ? '切换到唱片封面' : '切换到同步歌词');
+    flipBtn.addEventListener('click', () => onToggleView(showCoverBtn ? 'cover' : 'lyrics'));
     infoRow.append(flipBtn);
   }
   hero.append(infoRow);

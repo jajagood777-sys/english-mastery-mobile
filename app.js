@@ -1,4 +1,4 @@
-// v21.1.0 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v21.1.2 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {READING_THEMES,READING_FONT_FAMILIES,READING_FONT_SIZES,normalizeReadingPrefs,computeReadingProgressStats,recordReadingScrollProgress,getResumeReadingPrompt,buildEditorialByline,compactInlineGloss,resolveInlineWordGloss,buildLearnerDictionaryLinks,readCachedEnglishDictionary,fetchEnglishDictionaryEntry} from './reading-studio.mjs';
 let readingPopoverState=null;let readingPopoverLookupSeq=0;
@@ -2545,6 +2545,7 @@ function renderPocketRadioDrawer() {
       radioCoverageTracker = null;
       radioPlaylistFilter = "";
       radioPlayerTab = "lyrics";
+      radioMusicViewMode = "cover";
       refreshRadioTracks();
       if (wasPlaying) {
         if (radioPlayMode === "podcast") playRadioPodcastAt(0);
@@ -2624,6 +2625,7 @@ function renderPocketRadioDrawer() {
       onToggleView: (nextView) => {
         radioMusicViewMode = nextView;
         if (nextView === "lyrics") radioPlayerTab = "lyrics";
+        if (nextView === "playlist") radioPlayerTab = "playlist";
         render();
       }
     });
@@ -2776,7 +2778,7 @@ function renderPocketRadioDrawer() {
         tList.addEventListener("click", () => { radioPlayerTab = "playlist"; render(); });
         viewTabs.append(tList);
       }
-      if (radioMusicViewMode !== "cover") nowCard.append(viewTabs);
+      if (radioMusicViewMode !== "cover" && viewTabs.childElementCount > 1) nowCard.append(viewTabs);
     }
 
     // View A: Music-Player Style Vertical Playlist (in-place search: never dismisses iOS keyboard!)
@@ -2822,6 +2824,7 @@ function renderPocketRadioDrawer() {
           rowBtn.append(idxBadge, info, right);
           rowBtn.addEventListener("click", () => {
             radioPlayerTab = "lyrics";
+            radioMusicViewMode = hasSyncedSegments ? "lyrics" : "cover";
             playRadioPodcastAt(epIdx);
           });
           plList.append(rowBtn);
@@ -3340,8 +3343,6 @@ function renderPocketRadioDrawer() {
     }, "btn ghost small-btn")
   );
   radioToolsNodes.unshift(quickBar);
-  const toolsDrawer = createCleanMoreDrawer("⋯ 更多模式、已下载、待听队列与精听工具", radioToolsNodes, { open: false });
-  if (toolsDrawer) panel.append(toolsDrawer);
 
   // Intensive listening panel (A-B loop, single-episode loop, blind listen)
   const intensiveDetails = el("details", "", "radio-more-details");
@@ -3384,7 +3385,7 @@ function renderPocketRadioDrawer() {
     }, "btn ghost small-btn")
   );
   intensiveDetails.append(abRow);
-  panel.append(intensiveDetails);
+  radioToolsNodes.push(intensiveDetails);
 
   // Advanced options collapsed by default
   const moreDetails = el("details", "", "radio-more-details");
@@ -3430,7 +3431,9 @@ function renderPocketRadioDrawer() {
     }, "btn ghost small-btn"));
   }
   moreDetails.append(moreOpts);
-  panel.append(moreDetails);
+  radioToolsNodes.push(moreDetails);
+  const toolsDrawer = createCleanMoreDrawer("⋯ More Tools · 精听 / 队列 / 选项", radioToolsNodes, { open: false });
+  if (toolsDrawer) panel.append(toolsDrawer);
 
   overlay.append(panel);
   overlay.addEventListener("click", e => { if (e.target === overlay) stopPocketRadio(false); });
@@ -4197,7 +4200,7 @@ function setTheme(theme){const previous=data.settings.theme;data.settings.theme=
 function node(tag,cls='',text=''){return el(tag,text,cls)}
 function p(text,cls=''){return el('p',text,cls)}
 function h(tag,text,cls=''){return el(tag,text,cls)}
-function btn(label,fn,cls='btn',disabled=false){const b=el('button',label,cls);b.type='button';b.disabled=disabled;enhanceButtonA11y(b,label);b.addEventListener('click',wrapAsyncClickGuard(fn));return b;}
+function btn(label,fn,cls='btn',disabled=false){const fullCls=String(label||'').trim().length>=14&&!String(cls||'').includes('is-long-label')?`${cls} is-long-label`:cls;const b=el('button',label,fullCls);b.type='button';b.disabled=disabled;enhanceButtonA11y(b,label);b.addEventListener('click',wrapAsyncClickGuard(fn));return b;}
 function div(cls=''){return node('div',cls)}
 function section(cls='panel'){const x=div(cls);return x;}
 function lines(...nodes){const x=div('actions');x.append(...nodes);return x;}
