@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { hydrateDailyPackVocab } from '../vocab.mjs';
 
-test('v21.1.2 hydrateDailyPackVocab backfills ipa, secondExample, and wakeupDialogues from sourcePack.raw', () => {
+test('v21.2.0 hydrateDailyPackVocab backfills ipa, secondExample, and wakeupDialogues from sourcePack.raw', () => {
   const rawPack = {
     vocabulary_practice: [
       {
@@ -37,7 +37,7 @@ test('v21.1.2 hydrateDailyPackVocab backfills ipa, secondExample, and wakeupDial
   assert.equal(hydrated.vocabularyPractice[0].wakeupDialogues[0].lines.length, 2);
 });
 
-test('v21.1.2 hydrateDailyPackVocab also backfills ipa from persisted originalWordArchive when sourcePack is null', () => {
+test('v21.2.0 hydrateDailyPackVocab also backfills ipa from persisted originalWordArchive when sourcePack is null', () => {
   const stalePack = {
     packId: 'EN-DAILY-20261211',
     vocabularyPractice: [
@@ -53,7 +53,7 @@ test('v21.1.2 hydrateDailyPackVocab also backfills ipa from persisted originalWo
   assert.equal(hydrated.vocabularyPractice[0].secondExample, 'The mountain lake stayed pristine.');
 });
 
-test('v21.1.2 app.js calls hydrateDailyPackVocab inside load() before clearing sourcePack', () => {
+test('v21.2.0 app.js calls hydrateDailyPackVocab inside load() before clearing sourcePack', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(appSrc, /hydrateDailyPackVocab\(safe\.dailyPack\)/);
   const idxHydrate = appSrc.indexOf('hydrateDailyPackVocab(safe.dailyPack)');

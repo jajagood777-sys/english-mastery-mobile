@@ -1,4 +1,4 @@
-// v21.1.2 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v21.2.0 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {READING_THEMES,READING_FONT_FAMILIES,READING_FONT_SIZES,normalizeReadingPrefs,computeReadingProgressStats,recordReadingScrollProgress,getResumeReadingPrompt,buildEditorialByline,compactInlineGloss,resolveInlineWordGloss,buildLearnerDictionaryLinks,readCachedEnglishDictionary,fetchEnglishDictionaryEntry} from './reading-studio.mjs';
 let readingPopoverState=null;let readingPopoverLookupSeq=0;
@@ -2239,18 +2239,35 @@ function renderPocketRadioDrawer() {
   const track = radioTracks[radioIndex] || null;
   const speedPreset = RADIO_SPEED_PRESETS.find(p => Math.abs(p.rate - radioRate) < 0.01) || RADIO_SPEED_PRESETS[1];
   const overlay = div("lexicon-drawer-backdrop");
-  const panel = section(`lexicon-drawer-panel pocket-radio-panel is-music-app${data?.settings?.radioLeftHand ? " is-left-hand" : ""}`);
-  const head = div("journey-flow-top yd-music-topbar");
-  const headActions = div("yd-music-topbar-actions");
-  headActions.append(
-    btn("➕ Import", () => triggerOfflineRadioZipPicker(), "btn secondary small-btn"),
-    btn("✕", () => stopPocketRadio(false), "btn secondary icon-circle-btn")
-  );
-  headActions.lastChild.setAttribute("aria-label", "关闭随身电台");
-  head.append(
-    el("span", "🎧 随身听 · POCKET RADIO", "eyebrow"),
-    headActions
-  );
+  const isPlaylistOpen = radioSubView === "player" && radioMusicViewMode === "playlist";
+  const panel = section(`lexicon-drawer-panel pocket-radio-panel is-music-app${isPlaylistOpen ? " is-playlist-open" : ""}${data?.settings?.radioLeftHand ? " is-left-hand" : ""}`);
+  panel.setAttribute("aria-label", "🎧 随身听 · POCKET RADIO");
+  const grabber = div("yd-apple-grabber");
+  panel.append(grabber);
+  const allChannelsPre = [
+    { id: "my_audio", label: "我的音频" },
+    { id: "youtube_speeches", label: "励志演讲" },
+    { id: "speaking_qa", label: "口语问答" },
+    { id: "all_stories", label: `故事连播(${(data.readings || []).length})` },
+    ...RADIO_CHANNELS.filter(c => c.id !== "youtube_speeches" && c.id !== "speaking_qa"),
+    PRON_RESCUE_CHANNEL,
+    ...(Array.isArray(data.customRadioPacks) && data.customRadioPacks.length ? [{ id: "custom_offline", label: "离线电台" }] : [])
+  ];
+  const curChMeta = allChannelsPre.find(c => c.id === radioChannel) || { label: "随身听" };
+  const curChClean = String(curChMeta.label || "随身听").replace(/^[🎧📚🎵🎙️📦🗣️💬⚡🔥✨🎯📝]+\s*/u, "").trim();
+  const head = div("journey-flow-top yd-music-topbar yd-apple-topbar");
+  const closeCircle = btn("⌄", () => stopPocketRadio(false), "yd-apple-top-icon");
+  closeCircle.setAttribute("aria-label", "关闭随身电台");
+  const chSwitcherPill = btn(`${curChClean} ⌄`, () => {
+    radioSubView = "player";
+    radioMusicViewMode = radioMusicViewMode === "playlist" ? "cover" : "playlist";
+    if (radioMusicViewMode === "playlist") radioPlayerTab = "playlist";
+    render();
+  }, `yd-apple-channel-trigger${isPlaylistOpen ? " is-open" : ""}`);
+  chSwitcherPill.setAttribute("aria-label", "切换歌单与分类");
+  const importCircle = btn("+", () => triggerOfflineRadioZipPicker(), "yd-apple-top-icon");
+  importCircle.setAttribute("aria-label", "导入本地音频");
+  head.append(closeCircle, chSwitcherPill, importCircle);
   panel.append(head);
 
   // Collect secondary tools into the collapsible bottom sheet so main player fits 100% on ONE iPhone screen
@@ -2518,18 +2535,14 @@ function renderPocketRadioDrawer() {
     return overlay;
   }
 
-  // Channel selector row (always includes 我的音频 + optional custom_offline)
-  const chRow = div("radio-channel-grid");
-  const allChannels = [
-    { id: "all_stories", label: `📚 故事连播(${(data.readings || []).length})` },
-    ...RADIO_CHANNELS,
-    PRON_RESCUE_CHANNEL,
-    { id: "my_audio", label: "🎵 我的音频" },
-    ...(Array.isArray(data.customRadioPacks) && data.customRadioPacks.length ? [{ id: "custom_offline", label: "📦 我的离线电台" }] : [])
-  ];
+  // Apple Music Library category pills (kept cleanly inside the Queue/Library view instead of cluttering the top nav)
+  const chRow = div("radio-channel-grid yd-apple-library-cats");
+  const allChannels = allChannelsPre;
   allChannels.forEach(ch => {
-    const b = btn(ch.label, () => {
+    const cleanLabel = String(ch.label || "").replace(/^[🎧📚🎵🎙️📦🗣️💬⚡🔥✨🎯📝]+\s*/u, "").trim();
+    const b = btn(cleanLabel || ch.label, () => {
       const wasPlaying = Boolean(radioPlaying);
+      const stayInLibrary = radioMusicViewMode === "playlist";
       stopAllRadioPlayback();
       radioPaused = false;
       radioChannel = ch.id;
@@ -2544,10 +2557,10 @@ function renderPocketRadioDrawer() {
       radioActiveSourceLabel = "";
       radioCoverageTracker = null;
       radioPlaylistFilter = "";
-      radioPlayerTab = "lyrics";
-      radioMusicViewMode = "cover";
+      radioPlayerTab = stayInLibrary ? "playlist" : "lyrics";
+      radioMusicViewMode = stayInLibrary ? "playlist" : "cover";
       refreshRadioTracks();
-      if (wasPlaying) {
+      if (wasPlaying && !stayInLibrary) {
         if (radioPlayMode === "podcast") playRadioPodcastAt(0);
         else playRadioTrackAt(0);
       } else {
@@ -2556,7 +2569,6 @@ function renderPocketRadioDrawer() {
     }, radioChannel === ch.id ? "btn primary small-btn" : "btn secondary small-btn");
     chRow.append(b);
   });
-  panel.append(chRow);
   if (radioChannel === "youtube_speeches" || radioChannel === "my_audio") {
     const mp3Banner = createMp3UploadBanner({
       onUploadMp3: () => triggerOfflineRadioZipPicker(),
@@ -2638,7 +2650,7 @@ function renderPocketRadioDrawer() {
     if (covSnap && covSnap.actualListeningSec > 0) {
       radioToolsNodes.push(p(`实际收听 ${formatDurationZh(covSnap.actualListeningSec)} · 本集已听范围 ${covSnap.coveragePct}%（${formatDurationZh(covSnap.coveredSec)}）`, "tiny"));
     }
-    nowCard.append(buildAudioScrubberBar("radio", radioAudioEl, radioAudioStatus));
+    if (radioMusicViewMode !== "playlist") nowCard.append(buildAudioScrubberBar("radio", radioAudioEl, radioAudioStatus));
     if (radioScrubberUndo) {
       const undoBar = div("radio-scrubber-undo-bar");
       const fromLabel = fmtAudioClock(radioScrubberUndo.fromSec);
@@ -2749,7 +2761,7 @@ function renderPocketRadioDrawer() {
     const allQuestions = radioChannel === "speaking_qa" && radioAllQuestionsBank.length > 0
       ? radioAllQuestionsBank
       : currentEpQuestions;
-    const hasPlaylist = radioEpisodes.length > 1;
+    const hasPlaylist = radioEpisodes.length > 0;
     let effectiveTab = radioPlayerTab;
     if (effectiveTab === "questions" && allQuestions.length === 0) effectiveTab = hasSyncedSegments ? "lyrics" : "playlist";
     if (effectiveTab === "lyrics" && !hasSyncedSegments && (allQuestions.length > 0 || hasPlaylist)) {
@@ -2836,7 +2848,7 @@ function renderPocketRadioDrawer() {
         populatePlaylistRows();
       });
       populatePlaylistRows();
-      plBox.append(searchInp, plList);
+      plBox.append(chRow, searchInp, plList);
       nowCard.append(plBox);
     }
 
@@ -3208,7 +3220,7 @@ function renderPocketRadioDrawer() {
       }
     },
     onOpenPlaylist: () => {
-      if (isPodcast && radioEpisodes.length > 1) {
+      if (isPodcast) {
         radioMusicViewMode = radioMusicViewMode === "playlist" ? "cover" : "playlist";
         if (radioMusicViewMode === "playlist") radioPlayerTab = "playlist";
       } else {
