@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v21.1.2 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v21.2.0 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4524,7 +4524,7 @@ button:disabled {
 }
 
 
-/* v21.1.2 Mobile One-Screen Vocab Compact Layout */
+/* v21.2.0 Mobile One-Screen Vocab Compact Layout */
 .vocab-stage-header.is-compact-mobile {
   margin: 0 0 6px !important;
   padding: 0 !important;
@@ -4711,7 +4711,7 @@ button:disabled {
 .reading-dict-jump-link{display:inline-flex;align-items:center;padding:5px 11px;font-size:12px;font-weight:600;color:#0f766e;text-decoration:none;line-height:1.2;transition:background .15s ease}
 .reading-dict-jump-link+.reading-dict-jump-link{border-left:1px solid rgba(15,118,110,.22)}
 .reading-dict-jump-link:active,.reading-dict-jump-link:hover{background:rgba(15,118,110,.12)}
-/* v21.1.2 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
+/* v21.2.0 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
 #reading-article.reading-article.font-sm p.reading-paragraph,
 body.pure-book-mode #reading-article.font-sm p.reading-paragraph,
 body.sentence-focus-mode #reading-article.font-sm p.reading-paragraph{font-size:14.5px !important;line-height:1.72 !important}
@@ -4758,7 +4758,7 @@ body.reading-night-surface .reading-dict-mini-link{color:#5eead4;background:rgba
 .speech-quick-row-single::-webkit-scrollbar{display:none}
 .speech-quick-row-single .btn{flex:0 0 auto !important;white-space:nowrap !important;padding:6px 9px !important;font-size:12px !important;min-height:34px !important}
 
-/* === v21.1.2 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
+/* === v21.2.0 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
 .lexicon-instant-dict-box{background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.18);border-radius:14px;padding:12px 14px;margin:10px 0 6px}
 .lexicon-instant-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .lexicon-instant-title-group{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
@@ -4814,7 +4814,7 @@ body.reading-night-surface .btn.ghost{background:#1e2533 !important;border-color
 body.reading-night-surface .reading-top-fab{background:rgba(22,27,36,.92) !important;border-color:rgba(94,234,212,.28) !important;color:#5eead4 !important}
 
 /* ==========================================================================
-   YanDao v21.1.2 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
+   YanDao v21.2.0 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
    ========================================================================== */
 
 :root {
@@ -5344,7 +5344,7 @@ body[data-theme="night"] .yd-diff-ins { color: #4ade80; }
 
 
 /* ==========================================================================
- * v21.1.2 Flagship Fortune-500 Luxury Design System
+ * v21.2.0 Flagship Fortune-500 Luxury Design System
  * Synthesized from open-source GitHub design systems:
  *   - Vercel Geist Design System (three-weight precision, negative headline
  *     tracking, dual radius scale, ghost-first & double focus ring)
@@ -5808,7 +5808,7 @@ html[data-theme="night"] .theme-toggle {
 
 
 /* ==========================================================================
- * v21.1.2 Mobile Anti-Clip Long-Label Guard & Luxury Form / Details Controls
+ * v21.2.0 Mobile Anti-Clip Long-Label Guard & Luxury Form / Details Controls
  * ========================================================================== */
 .btn.is-long-label {
   white-space: normal;
@@ -5882,7 +5882,7 @@ details > summary {
 }
 
 /* ==========================================================================
-   v21.1.2 — Pocket Radio Flagship Clean UI & Dark-Native High-Contrast Playlist
+   v21.2.0 — Pocket Radio Flagship Clean UI & Dark-Native High-Contrast Playlist
    ========================================================================== */
 .pocket-radio-panel.is-music-app {
   gap: 10px;
@@ -6019,4 +6019,198 @@ details > summary {
 .pocket-radio-panel.is-music-app .radio-more-details summary {
   color: #e2e8f0 !important;
   font-weight: 600;
+}
+
+/* ==========================================================================
+   v21.2.0 — Apple Music Single-Screen Now Playing & Bulletproof iOS Playlist Scroll
+   ========================================================================== */
+.pocket-radio-panel.is-music-app {
+  background: linear-gradient(175deg, #1a1b26 0%, #11131c 48%, #0a0b10 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 26px !important;
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 10px !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65) !important;
+}
+
+.yd-apple-grabber {
+  width: 38px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  margin: 0 auto 2px;
+  flex: 0 0 auto;
+}
+
+.yd-apple-topbar {
+  display: grid !important;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  flex: 0 0 auto;
+}
+
+.yd-apple-top-icon {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.yd-apple-channel-trigger {
+  justify-self: center;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.yd-apple-channel-trigger.is-open {
+  background: rgba(250, 45, 72, 0.22);
+  border-color: rgba(250, 45, 72, 0.55);
+  color: #ffffff;
+}
+
+/* Apple Music Lush Rounded-Square Album Art */
+.pocket-radio-panel.is-music-app .radio-now-playing {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 4px 0 !important;
+  margin: 0 !important;
+}
+.pocket-radio-panel.is-music-app .yd-music-disc-stage {
+  padding: 10px 0 8px;
+}
+.pocket-radio-panel.is-music-app .yd-music-vinyl {
+  width: min(56vw, 224px);
+  height: min(56vw, 224px);
+  border-radius: 22px !important;
+  background: linear-gradient(135deg, #fa2d48 0%, #8b5cf6 52%, #1e293b 100%) !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  animation: none !important;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+.pocket-radio-panel.is-music-app .yd-music-vinyl.is-spinning {
+  transform: scale(1.03);
+  box-shadow: 0 28px 60px rgba(250, 45, 72, 0.28), 0 18px 40px rgba(0, 0, 0, 0.6) !important;
+}
+.pocket-radio-panel.is-music-app .yd-music-vinyl-core {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 32px;
+}
+.pocket-radio-panel.is-music-app .yd-music-track-title {
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  color: #ffffff !important;
+}
+.pocket-radio-panel.is-music-app .yd-music-track-sub {
+  color: rgba(255, 255, 255, 0.62) !important;
+  font-size: 13.5px !important;
+}
+
+/* Apple Music Active Accent */
+.pocket-radio-panel.is-music-app .radio-channel-grid .btn.primary {
+  background: rgba(250, 45, 72, 0.24) !important;
+  border-color: rgba(250, 45, 72, 0.62) !important;
+  color: #ffffff !important;
+}
+.pocket-radio-panel.is-music-app .radio-playlist-row.is-active {
+  background: rgba(250, 45, 72, 0.18) !important;
+  border-color: rgba(250, 45, 72, 0.52) !important;
+  color: #ffffff !important;
+}
+.pocket-radio-panel.is-music-app .radio-playlist-row.is-active .radio-playlist-index,
+.pocket-radio-panel.is-music-app .radio-playlist-row.is-active .radio-playlist-right {
+  color: #fb7185 !important;
+}
+
+/* ==========================================================================
+   BULLETPROOF iOS SAFARI PLAYLIST SCROLL (Zero Nested-Scroll Lockup!)
+   ========================================================================== */
+.pocket-radio-panel.is-music-app.is-playlist-open {
+  height: 92dvh !important;
+  max-height: 92dvh !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.pocket-radio-panel.is-music-app.is-playlist-open .radio-now-playing {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+.pocket-radio-panel.is-music-app.is-playlist-open .yd-music-hero.is-compact {
+  flex: 0 0 auto;
+  padding-bottom: 4px;
+}
+.pocket-radio-panel.is-music-app.is-playlist-open .radio-playlist-box {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  margin-top: 6px !important;
+  padding: 10px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+.pocket-radio-panel.is-music-app.is-playlist-open .yd-apple-library-cats,
+.pocket-radio-panel.is-music-app.is-playlist-open .radio-playlist-search {
+  flex: 0 0 auto !important;
+}
+.pocket-radio-panel.is-music-app.is-playlist-open .radio-playlist-list {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  display: block !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  touch-action: pan-y !important;
+  padding: 2px 2px 56px 0 !important;
+}
+.pocket-radio-panel.is-music-app.is-playlist-open .radio-playlist-row {
+  display: flex !important;
+  flex-shrink: 0 !important;
+  margin-bottom: 8px !important;
+}
+.pocket-radio-panel.is-music-app.is-playlist-open .radio-playlist-row:last-child {
+  margin-bottom: 0 !important;
+}
+.pocket-radio-panel.is-music-app.is-playlist-open .yd-music-transport,
+.pocket-radio-panel.is-music-app.is-playlist-open .yd-music-bottom-dock,
+.pocket-radio-panel.is-music-app.is-playlist-open .yd-more-drawer {
+  flex: 0 0 auto !important;
 }

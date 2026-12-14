@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { migrateBackupPayload } from '../core.mjs';
 import { computeStateProgressScore } from '../state-mirror.mjs';
 
-test('v21.1.2 P0 Critical Fix: migrateBackupPayload preserves dailyJourney containing complexLab, readingDoneIds, and spellingAttempts across app restarts', () => {
+test('v21.2.0 P0 Critical Fix: migrateBackupPayload preserves dailyJourney containing complexLab, readingDoneIds, and spellingAttempts across app restarts', () => {
   const saved = {
     version: 2,
     items: [],

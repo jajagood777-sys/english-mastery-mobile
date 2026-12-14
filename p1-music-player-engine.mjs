@@ -253,20 +253,22 @@ export function createMusicAppNowPlayingHero({
 } = {}) {
   if (typeof document === 'undefined') return null;
   const hero = document.createElement('div');
-  hero.className = `yd-music-hero${isPlaying ? ' is-playing' : ''}`;
+  hero.className = `yd-music-hero${isPlaying ? ' is-playing' : ''}${viewMode === 'playlist' ? ' is-compact' : ''}`;
 
-  const topMeta = document.createElement('div');
-  topMeta.className = 'yd-music-hero-top';
-  const chBadge = document.createElement('span');
-  chBadge.className = 'yd-music-channel-pill';
-  chBadge.textContent = [channelLabel, indexLabel].filter(Boolean).join(' · ') || '🎧 随身听';
-  const keepAliveBadge = document.createElement('span');
-  keepAliveBadge.className = `yd-music-keepalive-pill${isPlaying || isSilentHold ? ' is-live' : ''}`;
-  keepAliveBadge.textContent = isPlaying
-    ? '🔒 锁屏护航'
-    : (isSilentHold ? '⏸ 待机' : '● 离线');
-  topMeta.append(chBadge, keepAliveBadge);
-  hero.append(topMeta);
+  if (viewMode === 'cover') {
+    const topMeta = document.createElement('div');
+    topMeta.className = 'yd-music-hero-top';
+    const chBadge = document.createElement('span');
+    chBadge.className = 'yd-music-channel-pill';
+    chBadge.textContent = [channelLabel, indexLabel].filter(Boolean).join(' · ') || '🎧 随身听';
+    const keepAliveBadge = document.createElement('span');
+    keepAliveBadge.className = `yd-music-keepalive-pill${isPlaying || isSilentHold ? ' is-live' : ''}`;
+    keepAliveBadge.textContent = isPlaying
+      ? '🔒 锁屏护航'
+      : (isSilentHold ? '⏸ 待机' : '● 离线');
+    topMeta.append(chBadge, keepAliveBadge);
+    hero.append(topMeta);
+  }
 
   if (viewMode === 'cover') {
     const discWrap = document.createElement('button');
