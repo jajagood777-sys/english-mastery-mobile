@@ -8,15 +8,15 @@
 export const SESSION_PACING_MODES = [
   {
     id: 'sprint_10',
-    label: '⚡ 10分钟保底版',
-    desc: '忙碌/疲惫日专用：触控词汇自动切 15 题小段 + 聚焦核心输入与 1 题输出，不断档不内耗。',
+    label: '⚡ 10-Min Essential',
+    desc: 'For busy days: 15-word vocab sprints + core input & 1 output task to keep your streak alive.',
     vocabBatchCap: 15,
     targetMinutes: 10
   },
   {
     id: 'deep_25',
-    label: '🔥 25分钟标准精修',
-    desc: '完整 7 步全链路：词汇 → 阅读收割 → 炼字 → 炼句 → 听力解码 → 演讲仿说 → 综合输出。',
+    label: '🔥 25-Min Deep Session',
+    desc: 'Full 7-step flow: Vocab → Reading → Words → Sentences → Listening → Speech → Transfer.',
     vocabBatchCap: 0,
     targetMinutes: 25
   }

@@ -107,7 +107,7 @@ export function buildHomeResumeBanner(data = {}) {
   const deferred = (Array.isArray(data?.deferredSpeaking) ? data.deferredSpeaking : []).filter(x => x && x.status === 'deferred_speaking');
   const myAudioCount = Array.isArray(data?.myAudioTracks) ? data.myAudioTracks.length : 0;
 
-  let primaryLabel = pack ? '开始／继续今日完整学习' : '开始今日修炼';
+  let primaryLabel = pack ? "Start / Resume Today's Session" : "Start Today's Session";
   let draftPreview = '';
   let lastLeaveReceipt = '';
 
@@ -115,17 +115,17 @@ export function buildHomeResumeBanner(data = {}) {
     const stage = j.steps?.[j.index] || '';
     if (stage === 'reading') {
       const doneCount = Array.isArray(j.readingDoneIds) ? j.readingDoneIds.length : 0;
-      primaryLabel = `继续第 ${doneCount + 1} 篇阅读`;
+      primaryLabel = `Resume Reading #${doneCount + 1}`;
     } else if (stage === 'transfer') {
       const tIdx = Number(j.transferIndex) || 0;
-      primaryLabel = `继续综合输出 · 第 ${tIdx + 1} 题`;
+      primaryLabel = `Resume Transfer · #${tIdx + 1}`;
       if (String(j.transferDraft || '').trim()) {
         const clean = String(j.transferDraft).trim();
-        draftPreview = `上次草稿：「${clean.slice(0, 42)}${clean.length > 42 ? '…' : ''}」`;
+        draftPreview = `Saved draft: "${clean.slice(0, 42)}${clean.length > 42 ? '…' : ''}"`;
       }
       const lastAttempt = Array.isArray(j.transferAttempts) ? j.transferAttempts.at(-1) : null;
       if (lastAttempt && !lastAttempt.retryAnswer && (lastAttempt.firstAnswer || lastAttempt.recordingIds?.length)) {
-        lastLeaveReceipt = `上次离开前：初答已保存${lastAttempt.recordingIds?.length ? '，录音仍在本机' : ''}，重答尚未提交。`;
+        lastLeaveReceipt = `Last session: first attempt saved${lastAttempt.recordingIds?.length ? ' with local audio' : ''}; retry pending.`;
       }
     } else if (stage === 'vocabulary') {
       const vTasks = Array.isArray(pack?.vocabularyPractice) ? pack.vocabularyPractice : [];
@@ -140,29 +140,29 @@ export function buildHomeResumeBanner(data = {}) {
         else if (vTasks.every(t => attemptedIds.has(t?.id))) nextIdx = vTasks.length;
       }
       primaryLabel = vTasks.length && nextIdx >= vTasks.length
-        ? '完成词汇收尾 → 进入下一模块'
-        : `继续词汇阶段 · 第 ${nextIdx + 1} 题`;
+        ? 'Finish Vocab → Next Stage'
+        : `Resume Vocab · #${nextIdx + 1}`;
 
     } else if (stage === 'speech') {
-      primaryLabel = '继续演讲跟读';
+      primaryLabel = 'Resume Speech Shadowing';
     } else if (stage === 'complexLab') {
-      primaryLabel = '继续复杂句仿说';
+      primaryLabel = 'Resume Complex Imitation';
     } else if (stage === 'sentences') {
-      primaryLabel = '继续句子与听力训练';
+      primaryLabel = 'Resume Sentences & Listening';
     }
   } else if (data?.activeSession) {
-    primaryLabel = `继续上次训练（第 ${(Number(data.activeSession.index) || 0) + 1} 题）`;
+    primaryLabel = `Resume Session (#${(Number(data.activeSession.index) || 0) + 1})`;
   }
 
   const silentModules = [];
-  if (pack?.readings?.length || data?.readings?.length) silentModules.push('阅读');
-  if (pack?.vocabularyPractice?.length || data?.items?.length) silentModules.push('词汇/写作');
+  if (pack?.readings?.length || data?.readings?.length) silentModules.push('Reading');
+  if (pack?.vocabularyPractice?.length || data?.items?.length) silentModules.push('Vocab / Writing');
   const speakingNeeded = (Array.isArray(pack?.transferTasks) ? pack.transferTasks : [])
     .filter(t => ['speaking', 'reading_to_speaking', 'retelling'].includes(t?.taskType)).length + deferred.length;
-  const envSummary = `可静音完成：${silentModules.length ? silentModules.join('、') : '随身电台字幕'}｜需要开口：${speakingNeeded} 段｜本机音频：${myAudioCount} 集`;
+  const envSummary = `Silent-ready: ${silentModules.length ? silentModules.join(', ') : 'Pocket Radio captions'} · Speaking: ${speakingNeeded} · Local Audio: ${myAudioCount}`;
 
   const deferredSummary = deferred.length
-    ? `还有 ${deferred.length} 段待开口复述，约 ${Math.max(1, deferred.length)} 分钟`
+    ? `${deferred.length} speaking retell${deferred.length > 1 ? 's' : ''} queued (~${Math.max(1, deferred.length)} min)`
     : '';
 
   return {

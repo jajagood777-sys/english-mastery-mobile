@@ -1,5 +1,5 @@
 /**
- * YanDao Cultivation Palace v21.2.0 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
+ * YanDao Cultivation Palace v21.3.3 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
  * Zero-dependency vanilla ES module (iOS Safari standalone PWA hardened).
  * Synthesizes battle-tested patterns from:
  * - Apple HIG / dev-okazawa/liquid-glass-nav / emilkowalski/vaul / Framework7
@@ -334,7 +334,7 @@ export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0,
   svg.setAttribute('viewBox', '0 0 120 120');
   svg.setAttribute('class', 'yd-activity-rings');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `今日三环进度 ${overall}%`);
+  svg.setAttribute('aria-label', `Today's 3-ring progress ${overall}%`);
 
   const defs = document.createElementNS(svgNS, 'defs');
   const grads = [
@@ -394,9 +394,9 @@ export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0,
   const legend = document.createElement('div');
   legend.className = 'yd-rings-legend';
   const items = [
-    ['is-rev', '复习', `${metrics.reviewPct || 0}%`],
-    ['is-in', '输入', `${metrics.inputPct || 0}%`],
-    ['is-out', '输出', `${metrics.outputPct || 0}%`]
+    ['is-rev', 'Review', `${metrics.reviewPct || 0}%`],
+    ['is-in', 'Input', `${metrics.inputPct || 0}%`],
+    ['is-out', 'Output', `${metrics.outputPct || 0}%`]
   ];
   for (const [cls, label, val] of items) {
     const pill = document.createElement('span');
@@ -410,10 +410,10 @@ export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0,
   const head = document.createElement('div');
   head.className = 'yd-momentum-head';
   const st = document.createElement('strong');
-  st.textContent = `连续 ${streak} 天 · 累计 ${totalDays} 天`;
+  st.textContent = `${streak}-day streak · ${totalDays} total days`;
   const cp = document.createElement('span');
   cp.className = 'yd-consistency-pill';
-  cp.textContent = `近7天 ${active7}/7 (${pct7}%)`;
+  cp.textContent = `7d: ${active7}/7 (${pct7}%)`;
   head.append(st, cp);
 
   const row = document.createElement('div');
@@ -426,7 +426,7 @@ export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0,
     ringDot.className = 'yd-micro-ring';
     const pct = d.mins > 0 ? Math.min(100, Math.max(25, Math.round((d.mins / 20) * 100))) : 0;
     ringDot.style.setProperty('--p', String(pct));
-    ringDot.title = `${d.dateKey}：${d.mins} 分钟`;
+    ringDot.title = `${d.dateKey}: ${d.mins} min`;
     const lb = document.createElement('span');
     lb.className = 'yd-micro-label';
     lb.textContent = d.label;
@@ -775,16 +775,19 @@ export function computePassageStatusStats(text = '', { known = new Set(), learni
   return { totalUnique: unique.size, knownCount, learningCount, unknownCount: unknownWords.length, unknownWords, coveragePct };
 }
 
-export function createReadingCoverageHud(stats = {}, { onMarkRestKnown = null, showStatusCue = true, onToggleStatusCue = null } = {}) {
+export function createReadingCoverageHud(stats = {}, { onMarkRestKnown = null, showStatusCue = false, onToggleStatusCue = null } = {}) {
   if (typeof document === 'undefined') return null;
-  const bar = document.createElement('div');
-  bar.className = 'yd-read-hud';
+  const bar = document.createElement('details');
+  bar.className = 'yd-read-hud yd-read-hud-drawer';
+  bar.open = Boolean(showStatusCue);
 
-  const top = document.createElement('div');
-  top.className = 'yd-read-hud-row';
-  const info = document.createElement('span');
-  info.className = 'yd-read-hud-text';
-  info.textContent = `熟悉度 ${stats.coveragePct || 0}% · 巩固 ${stats.learningCount || 0} · 生词 ${stats.unknownCount || 0}`;
+  const summary = document.createElement('summary');
+  summary.className = 'yd-read-hud-summary';
+  summary.textContent = `Word Coverage · ${stats.coveragePct || 0}% tracked · ${stats.learningCount || 0} reviewing`;
+  bar.append(summary);
+
+  const body = document.createElement('div');
+  body.className = 'yd-read-hud-body';
 
   const actions = document.createElement('div');
   actions.className = 'yd-read-hud-actions';
@@ -793,7 +796,7 @@ export function createReadingCoverageHud(stats = {}, { onMarkRestKnown = null, s
     const cueBtn = document.createElement('button');
     cueBtn.type = 'button';
     cueBtn.className = showStatusCue ? 'yd-hud-chip is-on' : 'yd-hud-chip';
-    cueBtn.textContent = showStatusCue ? '词态色标：开' : '词态色标：关';
+    cueBtn.textContent = showStatusCue ? 'Status Highlight: On' : 'Status Highlight: Off';
     cueBtn.addEventListener('click', onToggleStatusCue);
     actions.append(cueBtn);
   }
@@ -801,11 +804,10 @@ export function createReadingCoverageHud(stats = {}, { onMarkRestKnown = null, s
     const markBtn = document.createElement('button');
     markBtn.type = 'button';
     markBtn.className = 'yd-hud-chip';
-    markBtn.textContent = `其余 ${stats.unknownCount} 词标为已知`;
+    markBtn.textContent = `Mark ${stats.unknownCount} Unmarked Known`;
     markBtn.addEventListener('click', onMarkRestKnown);
     actions.append(markBtn);
   }
-  top.append(info, actions);
 
   const track = document.createElement('div');
   track.className = 'yd-read-hud-track';
@@ -814,7 +816,8 @@ export function createReadingCoverageHud(stats = {}, { onMarkRestKnown = null, s
   fill.style.width = `${Math.max(4, Math.min(100, stats.coveragePct || 0))}%`;
   track.append(fill);
 
-  bar.append(top, track);
+  body.append(actions, track);
+  bar.append(body);
   return bar;
 }
 

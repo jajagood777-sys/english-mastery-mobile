@@ -136,7 +136,7 @@ export function resolveInlineWordGloss(word, { marks = [], items = [], originalW
     markId: matchedMark?.id || null
   };
 }
-export const EN_DICT_CACHE_KEY = 'yd_en_dict_cache_v1';
+export const EN_DICT_CACHE_KEY = 'yd_en_dict_cache_v2';
 export const EN_DICT_CACHE_MAX = 250;
 
 export function buildLearnerDictionaryLinks(word) {
@@ -206,11 +206,53 @@ function compactPosLabel(pos) {
   return map[p] || (p ? `${p}.` : '');
 }
 
+function scoreLearnerDefinition(rawDef, headword, pos, hasExample) {
+  const def = String(rawDef || '').trim();
+  const lower = def.toLowerCase();
+  const cleanHead = String(headword || '').replace(/^[^A-Za-z]+|[^A-Za-z'-]+$/g, '').toLowerCase();
+  const tokens = lower.match(/[a-z]+/g) || [];
+  let score = 50;
+
+  // 1. Heavy penalty for circular / self-referential definitions (e.g. "inner" -> "An inner part.")
+  if (cleanHead.length >= 3) {
+    const stem = cleanHead.length >= 5 ? cleanHead.slice(0, cleanHead.length - 1) : cleanHead;
+    const isCircular = tokens.some(t => t === cleanHead || (stem.length >= 4 && t.startsWith(stem) && Math.abs(t.length - cleanHead.length) <= 3));
+    if (isCircular) score -= 120;
+  }
+
+  // 2. Penalize obscure, archaic, regional, or meta-grammatical definitions
+  if (/\((archaic|obsolete|slang|dialect|heraldry|taxonomy|zoology|botany|dated|rare|uk|australia|new zealand|scottish|nautical|law|medicine|anatomy|chemistry|mathematics)\b/i.test(def)) {
+    score -= 65;
+  }
+  if (/^(alternative (spelling|form) of|plural of|past tense of|present participle of|simple past|third-person singular|clipping of|abbreviation of|a duvet\b)/i.test(lower)) {
+    score -= 70;
+  }
+  if (/\b(duvet|pertaining to|characterized by|of or relating to|denoting|heraldic|archaic|obsolete)\b/i.test(lower)) {
+    score -= 40;
+  }
+
+  // 3. Reward clear, plain-English learner definitions & penalize ultra-short stubs or C2 jargon walls
+  if (def.length < 20) score -= 35;
+  else if (def.length >= 26 && def.length <= 125) score += 20;
+
+  if (tokens.length >= 4) {
+    const avgLen = tokens.reduce((sum, w) => sum + w.length, 0) / tokens.length;
+    const hardWords = tokens.filter(w => w.length >= 11).length;
+    if (avgLen <= 5.6) score += 12;
+    else if (avgLen >= 7.2) score -= 14;
+    if (hardWords >= 3) score -= hardWords * 8;
+  }
+
+  if (hasExample) score += 30;
+  if (['adj.', 'v.', 'adv.'].includes(pos)) score += 6;
+  return score;
+}
+
 export function parseFreeDictionaryResponse(payload, fallbackWord = '') {
   if (!Array.isArray(payload) || !payload.length) return null;
   let headword = String(fallbackWord || '').trim();
   let ipa = '';
-  const senses = [];
+  const candidates = [];
   const seenDefs = new Set();
 
   for (const entry of payload) {
@@ -237,19 +279,24 @@ export function parseFreeDictionaryResponse(payload, fallbackWord = '') {
         const defText = rawDef.length > 155 ? rawDef.slice(0, 152).trim() + '…' : rawDef;
         const rawEx = String(d?.example || '').replace(/\s+/g, ' ').trim();
         const exText = rawEx ? (rawEx.length > 140 ? rawEx.slice(0, 137).trim() + '…' : rawEx) : '';
-        senses.push({ pos, definition: defText, example: exText });
-        if (senses.length >= 2) break;
+        const score = scoreLearnerDefinition(rawDef, headword || fallbackWord, pos, Boolean(exText));
+        candidates.push({ pos, definition: defText, example: exText, score, order: candidates.length });
       }
-      if (senses.length >= 2) break;
     }
-    if (senses.length >= 2) break;
   }
 
-  if (!senses.length) return null;
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => (b.score - a.score) || (a.order - b.order));
+  const senses = [candidates[0]];
+  // Prefer a second sense with a different POS if its quality is close; otherwise take the runner-up
+  const diffPos = candidates.slice(1).find(c => c.pos && c.pos !== senses[0].pos && c.score >= candidates[1].score - 18);
+  const second = diffPos || candidates[1];
+  if (second) senses.push(second);
+
   return {
     word: headword || String(fallbackWord || '').trim(),
     ipa,
-    senses,
+    senses: senses.map(({ pos, definition, example }) => ({ pos, definition, example })),
     source: 'en-dict'
   };
 }

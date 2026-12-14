@@ -9,8 +9,8 @@ import {
 } from '../p1-button-design-system.mjs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v21.2.0 icon buttons resolve explicit WAI-ARIA accessible labels and toggle aria-pressed states', () => {
-  assert.equal(APP_VERSION, '21.2.0');
+test('v21.3.3 icon buttons resolve explicit WAI-ARIA accessible labels and toggle aria-pressed states', () => {
+  assert.equal(APP_VERSION, '21.3.3');
   assert.equal(resolveIconButtonAriaLabel('↑'), '上移一项');
   assert.equal(resolveIconButtonAriaLabel('↓'), '下移一项');
   assert.equal(resolveIconButtonAriaLabel('🔄'), '刷新或重新生成');
@@ -29,7 +29,7 @@ test('v21.2.0 icon buttons resolve explicit WAI-ARIA accessible labels and toggl
   assert.equal(attrs['aria-label'], '刷新或重新生成');
 });
 
-test('v21.2.0 wrapAsyncClickGuard prevents duplicate concurrent async taps while keeping sync clicks instant', async () => {
+test('v21.3.3 wrapAsyncClickGuard prevents duplicate concurrent async taps while keeping sync clicks instant', async () => {
   let syncCalls = 0;
   const syncFn = wrapAsyncClickGuard(() => { syncCalls++; });
   syncFn();
@@ -53,7 +53,7 @@ test('v21.2.0 wrapAsyncClickGuard prevents duplicate concurrent async taps while
   await p2;
 });
 
-test('v21.2.0 app.js wires enhanceButtonA11y in global btn() factory and declutters Reading display modes', () => {
+test('v21.3.3 app.js wires enhanceButtonA11y in global btn() factory and declutters Reading display modes', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(appSrc.includes("from './p1-button-design-system.mjs'"));
   assert.ok(appSrc.includes('enhanceButtonA11y(b,label)'));

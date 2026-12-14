@@ -11,7 +11,7 @@ const root = process.cwd();
 const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v21.2.0 #043: summarizeReadingVocabByStatus tallies N, V, and untested words', () => {
+test('v21.3.3 #043: summarizeReadingVocabByStatus tallies N, V, and untested words', () => {
   const s = summarizeReadingVocabByStatus([
     { word: 'pervade', status: 'N' },
     { word: 'mitigate', status: 'V' },
@@ -24,7 +24,7 @@ test('v21.2.0 #043: summarizeReadingVocabByStatus tallies N, V, and untested wor
   assert.equal(s.untestedCount, 1);
 });
 
-test('v21.2.0 #088: summarizeReportsArchive totals real minutes and rated attempts', () => {
+test('v21.3.3 #088: summarizeReportsArchive totals real minutes and rated attempts', () => {
   const s = summarizeReportsArchive([
     { active_seconds: 600, total_rated_attempts: 15 },
     { active_seconds: 1200, total_rated_attempts: 25 }
@@ -34,8 +34,8 @@ test('v21.2.0 #088: summarizeReportsArchive totals real minutes and rated attemp
   assert.equal(s.totalRated, 40);
 });
 
-test('v21.2.0 static wiring preserves sw precache and all Batch 9 hooks', () => {
-  assert.match(swSrc, /english-cultivation-static-v21\.2\.0/);
+test('v21.3.3 static wiring preserves sw precache and all Batch 9 hooks', () => {
+  assert.match(swSrc, /english-cultivation-static-v21\.3\.3/);
   assert.match(swSrc, /\.\/p1-offline-focus-polish\.mjs/);
   assert.match(appSrc, /createOfflineStatusStrip/);
   assert.match(appSrc, /createReadingVocabQuickBar/);

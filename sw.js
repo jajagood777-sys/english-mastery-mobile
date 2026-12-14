@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v21.2.0';
+const CACHE='english-cultivation-static-v21.3.3';
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './discourse.mjs',
   './immersion.mjs',
