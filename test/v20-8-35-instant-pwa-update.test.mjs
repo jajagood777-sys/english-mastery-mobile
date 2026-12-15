@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v22.0.0 sw.js bypasses GitHub Pages max-age=600 HTTP cache on install and HTML/JS/CSS fetches', () => {
+test('v22.0.1 sw.js bypasses GitHub Pages max-age=600 HTTP cache on install and HTML/JS/CSS fetches', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /english-cultivation-static-v22\.0\.0/);
+  assert.match(sw, /english-cultivation-static-v22\.0\.1/);
   assert.match(sw, /fetch\(event\.request,\{cache:'no-cache'\}\)/);
 });
 
-test('v22.0.0 app.js checks for SW updates on foreground visibilitychange and styles.css styles .pwa-update-banner', () => {
+test('v22.0.1 app.js checks for SW updates on foreground visibilitychange and styles.css styles .pwa-update-banner', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(app, /if\(!document\.hidden\)\{initSpeechVoices\(\);refreshSpeechVoiceUi\(\);if\(typeof navigator!=='undefined'&&'serviceWorker'in navigator\)\{navigator\.serviceWorker\.getRegistration\?\.\(\)\.then\(r=>r\?\.update\?\.\(\)\)/);
