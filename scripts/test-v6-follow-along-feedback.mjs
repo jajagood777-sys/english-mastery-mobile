@@ -31,7 +31,7 @@ try{
   assert.ok(await page.getByRole('button',{name:/片段 1 · 朗读/}).count());
   assert.ok(await page.getByRole('button',{name:'听参考音频'}).count());
   await page.getByRole('button',{name:'Record Shadowing'}).click();
-  await page.getByRole('button',{name:'停止录音'}).click();
+  await page.getByRole('button',{name:/Stop Recording|停止录音/}).click();
   await page.waitForFunction(()=>document.body.innerText.includes('录音已保存在本机。'));
   await page.getByRole('button',{name:'听我的初答'}).click();
   await page.waitForFunction(()=>window.__audioEvents.some(event=>event.type==='pause'));

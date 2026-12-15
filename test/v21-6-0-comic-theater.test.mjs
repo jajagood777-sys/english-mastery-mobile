@@ -41,10 +41,10 @@ function makeSamplePrompt(overrides = {}) {
 }
 
 test('COMIC_MODE_META exposes all 4 modes with Chinese labels, subtitles, and icons', () => {
-  assert.equal(COMIC_MODE_META.missing_panel.label, '缺失格推理');
-  assert.equal(COMIC_MODE_META.aperture_gambit.label, '仙窍博弈局');
-  assert.equal(COMIC_MODE_META.silent_chain.label, '无声多米诺');
-  assert.equal(COMIC_MODE_META.boss_remix.label, '周日 Boss 番外');
+  assert.equal(COMIC_MODE_META.missing_panel.label, 'Missing-Panel Deduction');
+  assert.equal(COMIC_MODE_META.aperture_gambit.label, 'Aperture Gambit');
+  assert.equal(COMIC_MODE_META.silent_chain.label, 'Silent Chain');
+  assert.equal(COMIC_MODE_META.boss_remix.label, 'Weekly Boss Remix');
   for (const key of ['missing_panel', 'aperture_gambit', 'silent_chain', 'boss_remix']) {
     assert.ok(COMIC_MODE_META[key].subtitle.length > 0);
     assert.ok(COMIC_MODE_META[key].icon.length > 0);
@@ -133,7 +133,7 @@ test('renderComicTheaterMarkup hides model narration before recording and unlock
   // Escaped title & mission
   assert.doesNotMatch(preHtml, /<script>/);
   assert.match(preHtml, /&lt;script&gt;/);
-  assert.match(preHtml, /缺失格推理/);
+  assert.match(preHtml, /Missing-Panel Deduction/);
   assert.match(preHtml, /1\/2/);
   assert.match(preHtml, /data-comic-plan-toggle/);
   assert.match(preHtml, /data-comic-zoom/);
