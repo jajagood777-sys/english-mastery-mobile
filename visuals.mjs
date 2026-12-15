@@ -3,18 +3,18 @@
  * If a matching file is unavailable, the app falls back to a calm CSS placeholder.
  */
 export const VISUAL_ASSETS = [
-  {id:'01', file:'assets/visuals/calligraphy-01.webp', title:'书法并置', caption:'墨与金的书法细节', placement:'gallery'},
-  {id:'02', file:'assets/visuals/calligraphy-02.webp', title:'深色书法', caption:'深色背景上的金色笔触', placement:'training'},
-  {id:'03', file:'assets/visuals/archive-03.webp', title:'修炼典籍', caption:'典籍文字图像，仅作世界观画卷', placement:'gallery'},
-  {id:'04', file:'assets/visuals/calligraphy-04.webp', title:'水墨分隔', caption:'浅墨与留白', placement:'gallery'},
-  {id:'05', file:'assets/visuals/quote-05.webp', title:'阶段语录', caption:'阶段总结用语录图', placement:'progress'},
-  {id:'06', file:'assets/visuals/archive-06.webp', title:'前世经历', caption:'可展开查看的修炼故事', placement:'gallery'},
-  {id:'07', file:'assets/visuals/portrait-07.webp', title:'成长画像', caption:'进度页的安静人物装饰', placement:'progress'},
-  {id:'08', file:'assets/visuals/portrait-08.webp', title:'人物画卷', caption:'世界观画卷中的人物卡', placement:'gallery'},
-  {id:'09', file:'assets/visuals/hero-09.webp', title:'山水仙鹤', caption:'首页主视觉', placement:'hero'}
+  {id:'01', file:'assets/visuals/calligraphy-01.webp', title:'Calligraphy Pairing', caption:'Ink and gold brushwork detail', placement:'gallery'},
+  {id:'02', file:'assets/visuals/calligraphy-02.webp', title:'Dark Calligraphy', caption:'Gold strokes on a deep slate ground', placement:'training'},
+  {id:'03', file:'assets/visuals/archive-03.webp', title:'Cultivation Scroll', caption:'Archival script artwork for the gallery', placement:'gallery'},
+  {id:'04', file:'assets/visuals/calligraphy-04.webp', title:'Ink Wash Divider', caption:'Pale ink and negative space', placement:'gallery'},
+  {id:'05', file:'assets/visuals/quote-05.webp', title:'Milestone Quote', caption:'Reflective artwork for progress milestones', placement:'progress'},
+  {id:'06', file:'assets/visuals/archive-06.webp', title:'Chronicle Archive', caption:'Expandable cultivation lore artwork', placement:'gallery'},
+  {id:'07', file:'assets/visuals/portrait-07.webp', title:'Growth Portrait', caption:'Quiet figure accent for the progress view', placement:'progress'},
+  {id:'08', file:'assets/visuals/portrait-08.webp', title:'Character Scroll', caption:'Character card in the world gallery', placement:'gallery'},
+  {id:'09', file:'assets/visuals/hero-09.webp', title:'Mountain Crane', caption:'Home screen hero artwork', placement:'hero'}
 ];
 
-export const VISUAL_ASSET_NOTICE = '用户提供的素材仅在确认公开使用授权后部署；缺少文件时自动使用 CSS 水墨留白。';
+export const VISUAL_ASSET_NOTICE = 'User-supplied artwork is deployed only with confirmed usage rights; missing files fall back cleanly to CSS ink-wash styling.';
 
 export function visualAsset(id) {
   return VISUAL_ASSETS.find(asset => asset.id === id) || null;

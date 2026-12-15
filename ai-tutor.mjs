@@ -28,45 +28,45 @@ export const SILICONFLOW_TTS_DEFAULT_MODEL = 'FunAudioLLM/CosyVoice2-0.5B';
 export const SILICONFLOW_TTS_DEFAULT_VOICE = 'FunAudioLLM/CosyVoice2-0.5B:alex';
 
 export const SILICONFLOW_TTS_VOICES = Object.freeze([
-  { id: 'FunAudioLLM/CosyVoice2-0.5B:alex', label: 'Alex · 沉稳男声（推荐）' },
-  { id: 'FunAudioLLM/CosyVoice2-0.5B:anna', label: 'Anna · 沉稳女声' },
-  { id: 'FunAudioLLM/CosyVoice2-0.5B:bella', label: 'Bella · 激情女声' },
-  { id: 'FunAudioLLM/CosyVoice2-0.5B:claire', label: 'Claire · 温柔女声' },
-  { id: 'FunAudioLLM/CosyVoice2-0.5B:charles', label: 'Charles · 磁性男声' },
-  { id: 'FunAudioLLM/CosyVoice2-0.5B:david', label: 'David · 欢快男声' },
-  { id: 'FunAudioLLM/CosyVoice2-0.5B:diana', label: 'Diana · 欢快女声' },
-  { id: 'FunAudioLLM/CosyVoice2-0.5B:benjamin', label: 'Benjamin · 低沉男声' }
+  { id: 'FunAudioLLM/CosyVoice2-0.5B:alex', label: 'Alex · Steady Male (Recommended)' },
+  { id: 'FunAudioLLM/CosyVoice2-0.5B:anna', label: 'Anna · Calm Female' },
+  { id: 'FunAudioLLM/CosyVoice2-0.5B:bella', label: 'Bella · Expressive Female' },
+  { id: 'FunAudioLLM/CosyVoice2-0.5B:claire', label: 'Claire · Gentle Female' },
+  { id: 'FunAudioLLM/CosyVoice2-0.5B:charles', label: 'Charles · Warm Male' },
+  { id: 'FunAudioLLM/CosyVoice2-0.5B:david', label: 'David · Upbeat Male' },
+  { id: 'FunAudioLLM/CosyVoice2-0.5B:diana', label: 'Diana · Upbeat Female' },
+  { id: 'FunAudioLLM/CosyVoice2-0.5B:benjamin', label: 'Benjamin · Deep Male' }
 ]);
 
 export const GEMINI_TTS_VOICES = Object.freeze([
-  { id: 'Kore', label: 'Kore · 清晰沉稳（推荐）' },
-  { id: 'Aoede', label: 'Aoede · 自然轻快' },
-  { id: 'Sadaltager', label: 'Sadaltager · 学术朗读' },
-  { id: 'Charon', label: 'Charon · 播音男声' },
-  { id: 'Puck', label: 'Puck · 活力口语' },
-  { id: 'Zephyr', label: 'Zephyr · 明亮清晰' },
-  { id: 'Sulafat', label: 'Sulafat · 温暖柔和' },
-  { id: 'Fenrir', label: 'Fenrir · 富有表现力' }
+  { id: 'Kore', label: 'Kore · Clear & Steady (Recommended)' },
+  { id: 'Aoede', label: 'Aoede · Natural & Breezy' },
+  { id: 'Sadaltager', label: 'Sadaltager · Academic Reader' },
+  { id: 'Charon', label: 'Charon · Broadcast Male' },
+  { id: 'Puck', label: 'Puck · Lively Conversational' },
+  { id: 'Zephyr', label: 'Zephyr · Bright & Crisp' },
+  { id: 'Sulafat', label: 'Sulafat · Warm & Soft' },
+  { id: 'Fenrir', label: 'Fenrir · Expressive' }
 ]);
 
 export const AI_PROVIDERS = Object.freeze({
   openrouter: {
     id: 'openrouter',
-    label: 'OpenRouter 免费路由（推荐，免绑卡）',
+    label: 'OpenRouter Free Router (Recommended, No Card)',
     defaultModel: 'openrouter/free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     keyHint: 'sk-or-v1-...'
   },
   google_ai: {
     id: 'google_ai',
-    label: 'Google AI Studio（免费层 / 付费层）',
+    label: 'Google AI Studio (Free / Paid Tier)',
     defaultModel: 'gemini-flash-latest',
     endpoint: 'https://generativelanguage.googleapis.com/v1beta/models',
-    keyHint: 'AQ.Ab8... 或 AIzaSy...'
+    keyHint: 'AQ.Ab8... or AIzaSy...'
   },
   openai_compatible: {
     id: 'openai_compatible',
-    label: '自定义 OpenAI 兼容接口（国内直连可用）',
+    label: 'Custom OpenAI-Compatible Endpoint',
     defaultModel: 'deepseek-chat',
     endpoint: 'https://api.deepseek.com/v1/chat/completions',
     keyHint: 'sk-...'
@@ -498,11 +498,11 @@ export function pcm16ToWavBytes(pcmBytes, sampleRate = 24000, channels = 1) {
 export function buildGeminiTtsRequestSpec(text, config = null, modelOverride = '') {
   const cfg = config || loadAiConfig();
   const apiKey = cleanAi(cfg?.apiKey);
-  if (!apiKey) throw Error('尚未配置 Google AI Studio API Key，无法调用 Gemini 语音。');
+  if (!apiKey) throw Error('Google AI Studio API key is not configured for Gemini TTS.');
   const voiceName = validVoiceId(cfg?.ttsVoice);
   const model = cleanAi(modelOverride) || cleanAi(cfg?.ttsModel) || GEMINI_TTS_DEFAULT_MODEL;
   const cleanText = cleanAi(text).slice(0, GEMINI_TTS_MAX_CHARS);
-  if (!cleanText) throw Error('没有可朗读的文本。');
+  if (!cleanText) throw Error('No text available to read aloud.');
   const url = `${AI_PROVIDERS.google_ai.endpoint}/${encodeURIComponent(model)}:generateContent`;
   return {
     url,
@@ -551,7 +551,7 @@ export async function fetchWithTimeoutAndRetry(
       return resp;
     } catch (err) {
       if (timer) clearTimeout(timer);
-      lastErr = err?.name === 'AbortError' ? Error('网络请求超时，请检查网络或稍后重试。') : err;
+      lastErr = err?.name === 'AbortError' ? Error('Network request timed out. Check your connection and try again.') : err;
       if (attempt < retries) {
         await new Promise(r => setTimeout(r, retryDelayMs * (attempt + 1)));
         continue;
@@ -559,7 +559,7 @@ export async function fetchWithTimeoutAndRetry(
       throw lastErr;
     }
   }
-  throw lastErr || Error('网络请求失败。');
+  throw lastErr || Error('Network request failed.');
 }
 
 function hasRiffWavHeader(bytes) {
@@ -573,7 +573,7 @@ function hasRiffWavHeader(bytes) {
  */
 export async function synthesizeGeminiSpeech(text, config = null, fetchImpl = typeof fetch !== 'undefined' ? fetch : null) {
   const cfg = config || loadAiConfig();
-  if (!fetchImpl) throw Error('当前环境不支持网络请求。');
+  if (!fetchImpl) throw Error('Network requests are not supported in this environment.');
   const rawPrimary = cleanAi(cfg?.ttsModel) || GEMINI_TTS_DEFAULT_MODEL;
   const primaryModel = rawPrimary === 'gemini-2.5-flash-preview-tts' ? GEMINI_TTS_DEFAULT_MODEL : rawPrimary;
   const modelsToTry = primaryModel === GEMINI_TTS_FALLBACK_MODEL
@@ -592,7 +592,7 @@ export async function synthesizeGeminiSpeech(text, config = null, fetchImpl = ty
     if (!resp.ok) {
       let errText = '';
       try { errText = (await resp.text()).slice(0, 180); } catch {}
-      lastError = Error(`Gemini 语音接口返回 ${resp.status}${errText ? `：${errText}` : ''}`);
+      lastError = Error(`Gemini TTS API returned ${resp.status}${errText ? `: ${errText}` : ''}`);
       if (i + 1 < modelsToTry.length && (resp.status === 429 || resp.status === 404 || resp.status === 400 || resp.status === 503)) {
         continue;
       }
@@ -602,7 +602,7 @@ export async function synthesizeGeminiSpeech(text, config = null, fetchImpl = ty
     const parts = json?.candidates?.[0]?.content?.parts || [];
     const audioPart = parts.find(p => p?.inlineData?.data);
     if (!audioPart?.inlineData?.data) {
-      throw Error('Gemini 语音接口未返回音频数据。');
+      throw Error('Gemini TTS API returned no audio data.');
     }
     const rawBytes = base64ToBytes(audioPart.inlineData.data);
     const rawMime = String(audioPart.inlineData.mimeType || 'audio/wav');
@@ -618,7 +618,7 @@ export async function synthesizeGeminiSpeech(text, config = null, fetchImpl = ty
       finalMime = 'audio/wav';
     }
     if (finalMime === 'audio/wav' && isLikelyStaticNoiseWav(finalBytes)) {
-      lastError = Error('检测到云端语音输出异常噪音（已拦截，不写入缓存）');
+      lastError = Error('Abnormal noise detected in cloud TTS audio (blocked and not cached).');
       if (i + 1 < modelsToTry.length) continue;
       throw lastError;
     }
@@ -629,7 +629,7 @@ export async function synthesizeGeminiSpeech(text, config = null, fetchImpl = ty
       voiceUsed: spec.voiceName
     };
   }
-  throw lastError || Error('Gemini 语音合成失败。');
+  throw lastError || Error('Gemini TTS synthesis failed.');
 }
 
 /**
@@ -639,7 +639,7 @@ export function buildAiRequestSpec(config, { systemPrompt, userPrompt }) {
   const provider = AI_PROVIDERS[config?.provider] ? config.provider : 'google_ai';
   const apiKey = cleanAi(config?.apiKey);
   const model = cleanAi(config?.model) || AI_PROVIDERS[provider].defaultModel;
-  if (!apiKey) throw Error('尚未配置 API Key。请先前往「设置 → 随身 AI 导师」粘贴你的免费 Key。');
+  if (!apiKey) throw Error('API key not configured. Go to Settings → AI Tutor to paste your key.');
 
   if (provider === 'google_ai') {
     const url = `${AI_PROVIDERS.google_ai.endpoint}/${encodeURIComponent(model)}:generateContent`;
@@ -690,35 +690,35 @@ export function buildAiRequestSpec(config, { systemPrompt, userPrompt }) {
 
 async function runAiPrompt(systemPrompt, userPrompt, config = null, fetchImpl = typeof fetch !== 'undefined' ? fetch : null) {
   const cfg = config || loadAiConfig();
-  if (!fetchImpl) throw Error('当前环境不支持网络请求。');
+  if (!fetchImpl) throw Error('Network requests are not supported in this environment.');
   const spec = buildAiRequestSpec(cfg, { systemPrompt, userPrompt });
   const resp = await fetchWithTimeoutAndRetry(fetchImpl, spec.url, spec.init, { timeoutMs: 22000, retries: 1 });
   if (!resp.ok) {
     let errText = '';
     try { errText = (await resp.text()).slice(0, 180); } catch {}
-    throw Error(`AI 接口返回状态 ${resp.status}${errText ? `：${errText}` : ''}`);
+    throw Error(`AI API returned status ${resp.status}${errText ? `: ${errText}` : ''}`);
   }
   const json = await resp.json();
   const reply = spec.parser(json);
-  if (!reply) throw Error('AI 接口返回了空内容，请检查模型名称或稍后重试。');
+  if (!reply) throw Error('AI API returned an empty response. Check the model name or try again.');
   return reply;
 }
 
 export async function askAiCritiqueOutput({ prompt = '', userAnswer = '', referenceAnswer = '' } = {}, config = null, fetchImpl = undefined) {
   const sys = 'You are an encouraging IELTS Band 8+ English coach. Teach English IN ENGLISH (concise, crystal-clear English, no Chinese unless asked). Never fabricate an official IELTS band score. Structure: 1) Key Strength 2) Exact Grammar & Word-Choice Fixes (max 3) 3) Two Natural Band-8 Upgrades.';
-  const usr = `题目：${cleanAi(prompt)}\n学生英文初答：${cleanAi(userAnswer)}\n参考表达：${cleanAi(referenceAnswer) || '无'}`;
+  const usr = `Prompt: ${cleanAi(prompt)}\nLearner draft: ${cleanAi(userAnswer)}\nReference expression: ${cleanAi(referenceAnswer) || 'None'}`;
   return runAiPrompt(sys, usr, config, fetchImpl);
 }
 
 export async function askAiExplainSentence({ sentence = '', context = '' } = {}, config = null, fetchImpl = undefined) {
   const sys = 'You are a concise English reading coach. Explain IN CLEAR ENGLISH ONLY (English-to-English immersion): 1) Core Clause Skeleton 2) Key Vocabulary & Collocations in Context 3) Plain-English Paraphrase + 1 Fresh Model Sentence.';
-  const usr = `选中英文句子：${cleanAi(sentence)}\n所在段落语境：${cleanAi(context).slice(0, 500)}`;
+  const usr = `Selected sentence: ${cleanAi(sentence)}\nParagraph context: ${cleanAi(context).slice(0, 500)}`;
   return runAiPrompt(sys, usr, config, fetchImpl);
 }
 
 export async function askAiContrastWords({ target = '', distractor = '', context = '' } = {}, config = null, fetchImpl = undefined) {
   const sys = 'You are a lexical nuance coach. Explain IN CLEAR ENGLISH ONLY: 1) Core Meaning Boundary 2) Typical Collocations 3) Two Contrasting Example Sentences.';
-  const usr = `目标词：${cleanAi(target)}\n误选干扰词：${cleanAi(distractor)}\n原题语境：${cleanAi(context)}`;
+  const usr = `Target word: ${cleanAi(target)}\nChosen distractor: ${cleanAi(distractor)}\nOriginal context: ${cleanAi(context)}`;
   return runAiPrompt(sys, usr, config, fetchImpl);
 }
 
@@ -830,10 +830,10 @@ export function clearAudioBookmark(id, storage = typeof localStorage !== 'undefi
 export function buildSiliconFlowTtsRequestSpec(text, config = null) {
   const cfg = config || loadAiConfig();
   const apiKey = cleanAi(cfg?.siliconflowApiKey);
-  if (!apiKey) throw Error('尚未配置硅基流动 API Key，无法调用 CosyVoice2 语音。');
+  if (!apiKey) throw Error('SiliconFlow API key is not configured for CosyVoice2 TTS.');
   const voice = cleanAi(cfg?.siliconflowVoice) || SILICONFLOW_TTS_DEFAULT_VOICE;
   const cleanText = cleanAi(text).slice(0, GEMINI_TTS_MAX_CHARS);
-  if (!cleanText) throw Error('没有可朗读的文本。');
+  if (!cleanText) throw Error('No text available to read aloud.');
   return {
     url: SILICONFLOW_TTS_ENDPOINT,
     model: SILICONFLOW_TTS_DEFAULT_MODEL,
@@ -857,7 +857,7 @@ export function buildSiliconFlowTtsRequestSpec(text, config = null) {
 
 export async function synthesizeSiliconFlowSpeech(text, config = null, fetchImpl = typeof fetch !== 'undefined' ? fetch : null) {
   const cfg = config || loadAiConfig();
-  if (!fetchImpl) throw Error('当前环境不支持网络请求。');
+  if (!fetchImpl) throw Error('Network requests are not supported in this environment.');
   const spec = buildSiliconFlowTtsRequestSpec(text, cfg);
   const resp = await fetchWithTimeoutAndRetry(fetchImpl, spec.url, spec.init, {
     timeoutMs: 55000,
@@ -867,11 +867,11 @@ export async function synthesizeSiliconFlowSpeech(text, config = null, fetchImpl
   if (!resp.ok) {
     let errText = '';
     try { errText = (await resp.text()).slice(0, 180); } catch {}
-    throw Error(`硅基流动语音接口返回 ${resp.status}${errText ? `：${errText}` : ''}`);
+    throw Error(`SiliconFlow TTS API returned ${resp.status}${errText ? `: ${errText}` : ''}`);
   }
   const buf = await resp.arrayBuffer();
   const bytes = new Uint8Array(buf);
-  if (!bytes.byteLength) throw Error('硅基流动语音接口未返回音频数据。');
+  if (!bytes.byteLength) throw Error('SiliconFlow TTS API returned no audio data.');
   return {
     bytes,
     mimeType: 'audio/mpeg',

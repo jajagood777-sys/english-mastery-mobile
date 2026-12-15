@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { buildIntraSessionRehearsalQueue, normalizeVocabularyPractice } from '../vocab.mjs';
 import { extractAudioTasks } from '../audio-tasks.mjs';
 
-test('v21.7.2 Micro-Rehearsal marks definition-option tasks as optionsAreDefinitions and shuffles deterministically', () => {
+test('v22.0.0 Micro-Rehearsal marks definition-option tasks as optionsAreDefinitions and shuffles deterministically', () => {
   const tasks = [
     {
       id: 'V-DEF-1',
@@ -60,7 +60,7 @@ test('v21.7.2 Micro-Rehearsal marks definition-option tasks as optionsAreDefinit
   assert.equal(clozeCorrectOpt.text, 'corroborate');
 });
 
-test('v21.7.2 normalizeVocabularyPractice preserves isReviewMistake and batchGroup', () => {
+test('v22.0.0 normalizeVocabularyPractice preserves isReviewMistake and batchGroup', () => {
   const { tasks, errors } = normalizeVocabularyPractice([
     {
       id: 'REV-1',
@@ -87,7 +87,7 @@ test('v21.7.2 normalizeVocabularyPractice preserves isReviewMistake and batchGro
   assert.equal(tasks[0].batchGroup, '错题回炉');
 });
 
-test('v21.7.2 audio-tasks extracts vocabulary_practice target + archived_example and speaking Q+A', () => {
+test('v22.0.0 audio-tasks extracts vocabulary_practice target + archived_example and speaking Q+A', () => {
   const pack = {
     schema_version: '2.0',
     pack_id: 'TEST-V1970-AUDIO',
@@ -130,14 +130,14 @@ test('v21.7.2 audio-tasks extracts vocabulary_practice target + archived_example
   );
 });
 
-test('v21.7.2 app.js contains Maimemo auto-pronounce, zero-leak rehearsal, and wrong-word review UI', () => {
+test('v22.0.0 app.js contains Maimemo auto-pronounce, zero-leak rehearsal, and wrong-word review UI', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /function isVocabAutoPronounceOn/);
   assert.match(app, /function triggerVocabAutoPronounce/);
-  assert.match(app, /进题自动读词:开/);
+  assert.match(app, /Auto-Read Word: On/);
   assert.match(app, /vocab-reveal:/);
-  assert.match(app, /错词回炉/);
-  assert.match(app, /🔁 历史错题回炉/);
-  assert.match(app, /🔁 错题本/);
+  assert.match(app, /vocab-mistake-drawer/);
+  assert.match(app, /🔁 Past Misses/);
+  assert.match(app, /🔁 Mistakes/);
   assert.doesNotMatch(app, /首次误选干扰项：/);
 });

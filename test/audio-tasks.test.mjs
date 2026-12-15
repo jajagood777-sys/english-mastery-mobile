@@ -33,7 +33,7 @@ test('spelling generation reports unusable English clues instead of silently dro
  const pack={schema_version:'2.0',pack_id:'spell-no-clue',items:[],spelling_tasks:[{id:'sp-empty',target:'ridge',cue_zh:'山脊',prompt_mode:'meaning_to_spelling'}]};
  const out=extractAudioTasks(pack);
  assert.equal(out.tasks.filter(x=>x.category==='spelling_clues').length,0);
- assert.ok(out.errors.some(x=>x.includes('sp-empty')&&x.includes('英文提示')));
+ assert.ok(out.errors.some(x=>x.includes('sp-empty')&&x.includes('English cue')));
 });
 test('V5.6 extractor reuses exact text and rejects no content without inventing audio',()=>{
  const first=extractAudioTasks(sample);const existing=first.tasks.slice(0,3).map(row=>({voice:row.voice,engine:row.engineVersion,sha256:row.textHash}));const second=extractAudioTasks(sample,{existingManifest:existing});assert.equal(second.summary.existing,3);assert.equal(second.summary.missing,26);const bad=extractAudioTasks({pack_id:'bad',items:[]});assert.equal(bad.tasks.length,0);assert.ok(bad.errors.length);

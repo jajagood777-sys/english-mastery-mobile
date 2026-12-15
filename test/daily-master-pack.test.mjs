@@ -51,5 +51,5 @@ test('same sentence as listening and sentence remain separate learning tasks',()
 });
 test('combined report markdown includes actual four-module completion and reading minutes',()=>{
  const md=battleReportMarkdown({report_id:'r1',session_id:'j1',created_at:'2026-10-31T00:00:00Z',timezone:'Asia/Shanghai',active_seconds:1800,mode:'journey',mode_breakdown:{words:2,sentences:3},ratings_summary:{K:1,V:2,N:2},attempts:[],prompt_stats:{},review_items:{},module_coverage:[{stage:'words',label:'炼词',status:'completed',count:2},{stage:'reading',label:'阅读',status:'partial',count:1}],reading_seconds:600,reading_completed:1,target_minutes:40});
- assert.match(md,/今日综合学习模块/);assert.match(md,/Actual reading time: 600 seconds/);assert.match(md,/炼词: completed/);assert.match(md,/阅读: partially completed/);
+ assert.match(md,/Daily Integrated Study Modules/);assert.match(md,/Actual reading time: 600 seconds/);assert.match(md,/炼词: completed/);assert.match(md,/阅读: partially completed/);
 });

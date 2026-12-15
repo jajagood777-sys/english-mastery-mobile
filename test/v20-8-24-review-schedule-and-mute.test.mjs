@@ -17,7 +17,7 @@ import {
 import { computeStateProgressScore } from '../state-mirror.mjs';
 
 test('v20.8.24 APP_VERSION and BJT review ladder calculate exact +1/+3/+7/+14/+30 dates', () => {
-  assert.equal(APP_VERSION, '21.7.2');
+  assert.equal(APP_VERSION, '22.0.0');
   const res = computeReviewLadderBjt('2026-12-06');
   assert.equal(res.baseDate, '2026-12-06');
   assert.equal(res.nextBlindCheck, '2026-12-07');
@@ -70,6 +70,6 @@ test('v20.8.24 mutedWordsUntil survives backup migrate/merge, IDB progress score
   assert.deepEqual(report.muted_words_until, { enormous: '2026-12-20' });
   const md = battleReportMarkdown(report);
   assert.ok(md.includes('Stream A Nightly Print Queue'));
-  assert.ok(md.includes('下次盲测'));
+  assert.ok(md.includes('Next blind check'));
   assert.ok(md.includes('enormous'));
 });

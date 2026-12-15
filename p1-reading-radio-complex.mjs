@@ -57,7 +57,7 @@ export function createReadingTargetPillStrip(paragraphs = [], matchedPackWords =
   box.className = 'p1-reading-target-strip';
   const head = document.createElement('div');
   head.className = 'tiny';
-  head.textContent = `🎯 本章目标词追踪（${targets.length} 词，点词直跳对应段落）`;
+  head.textContent = `🎯 Chapter Target Words (${targets.length} words — tap to jump to paragraph)`;
 
   const pills = document.createElement('div');
   pills.className = 'p1-target-pills';
@@ -66,7 +66,7 @@ export function createReadingTargetPillStrip(paragraphs = [], matchedPackWords =
     b.type = 'button';
     b.className = 'p1-target-pill';
     b.textContent = t.word;
-    b.title = `跳转到第 ${t.paragraphIndex + 1} 段`;
+    b.title = `Jump to paragraph ${t.paragraphIndex + 1}`;
     b.addEventListener('click', () => {
       const targetPara = document.querySelector(`#reading-article .reading-paragraph[data-paragraph-index="${t.paragraphIndex}"]`)
         || document.querySelectorAll('#reading-article .reading-paragraph')[t.paragraphIndex];
@@ -140,7 +140,7 @@ export function createRadioSleepAndYouglishBar({ currentTerm = '', onSleepExpire
   sleepRow.className = 'row wrap';
   const lbl = document.createElement('span');
   lbl.className = 'tiny';
-  lbl.textContent = leftMin > 0 ? `🌙 休眠倒计时：约 ${leftMin} 分钟后自动暂停` : '🌙 睡前定时休眠：';
+  lbl.textContent = leftMin > 0 ? `🌙 Sleep timer: pausing in ~${leftMin} min` : '🌙 Sleep timer:';
   sleepRow.append(lbl);
 
   for (const m of [10, 15, 20]) {
@@ -150,7 +150,7 @@ export function createRadioSleepAndYouglishBar({ currentTerm = '', onSleepExpire
     b.textContent = `${m}m`;
     b.addEventListener('click', () => {
       scheduleRadioSleepTimer(m, onSleepExpire);
-      if (typeof onUpdate === 'function') onUpdate(`已设定 ${m} 分钟后自动暂停电台。`);
+      if (typeof onUpdate === 'function') onUpdate(`Sleep timer set: radio will pause in ${m} min.`);
     });
     sleepRow.append(b);
   }
@@ -158,10 +158,10 @@ export function createRadioSleepAndYouglishBar({ currentTerm = '', onSleepExpire
     const cancel = document.createElement('button');
     cancel.type = 'button';
     cancel.className = 'btn ghost small-btn';
-    cancel.textContent = '取消';
+    cancel.textContent = 'Cancel';
     cancel.addEventListener('click', () => {
       clearRadioSleepTimer();
-      if (typeof onUpdate === 'function') onUpdate('已取消睡前休眠定时。');
+      if (typeof onUpdate === 'function') onUpdate('Sleep timer canceled.');
     });
     sleepRow.append(cancel);
   }
@@ -176,7 +176,7 @@ export function createRadioSleepAndYouglishBar({ currentTerm = '', onSleepExpire
     a.href = ygUrl;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.textContent = '🎙 YouGlish 母语真实语调 A/B 校准 ↗';
+    a.textContent = '🎙 Check Native Intonation on YouGlish ↗';
     linkRow.append(a);
     wrap.append(linkRow);
   }
@@ -208,7 +208,7 @@ export function mountComplexSkeletonHelper(textareaEl) {
   const details = document.createElement('details');
   details.className = 'p1-skeleton-helper';
   const sum = document.createElement('summary');
-  sum.textContent = '🧩 三步骨架填空（引导词 + 从句 + 主句，降低下笔阻力）';
+  sum.textContent = '🧩 3-Step Clause Builder (Connector + Subordinate + Main Clause)';
   details.append(sum);
 
   const grid = document.createElement('div');
@@ -226,17 +226,17 @@ export function mountComplexSkeletonHelper(textareaEl) {
   const subIn = document.createElement('input');
   subIn.type = 'text';
   subIn.className = 'input';
-  subIn.placeholder = '2. 从句骨架（如 the schedule is tight）';
+  subIn.placeholder = '2. Subordinate clause (e.g., the schedule is tight)';
 
   const mainIn = document.createElement('input');
   mainIn.type = 'text';
   mainIn.className = 'input';
-  mainIn.placeholder = '3. 主句收尾（如 I still keep daily study steady）';
+  mainIn.placeholder = '3. Main clause (e.g., I still keep daily study steady)';
 
   const applyBtn = document.createElement('button');
   applyBtn.type = 'button';
   applyBtn.className = 'btn secondary small-btn';
-  applyBtn.textContent = '✨ 合成完整句填入输入框';
+  applyBtn.textContent = '✨ Combine & Fill Input';
   applyBtn.addEventListener('click', () => {
     const sentence = composeThreeStepSentence(sel.value, subIn.value, mainIn.value);
     if (!sentence) return;

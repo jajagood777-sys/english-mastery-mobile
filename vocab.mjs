@@ -1,7 +1,7 @@
 /**
  * Smart Vocabulary Touch Engine (11.0.0)
  * Supports 14 candidate vocabulary question types, strict schema 2.0 validation,
- * source-archive lookup, Intra-Journey Micro-Rehearsal (同轮错词微回炉),
+ * source-archive lookup, Intra-Journey Micro-Rehearsal,
  * and honest recognition-only evidence grading.
  *
  * CRITICAL RULE: Multiple-choice recognition is NEVER recorded as K or independent recall.
@@ -25,20 +25,20 @@ export const VOCAB_QUESTION_TYPES = Object.freeze([
 ]);
 
 export const VOCAB_TYPE_LABELS = Object.freeze({
-  contextual_inference: '语境词义推断 · Context Inference',
-  contextual_cloze: '语境选词填空 · Contextual Cloze',
-  reverse_definition: '释义选词 · Reverse Definition',
-  definition_recognition: '核心词义识别 · Definition Match',
-  synonym_discrimination: '近义词精析 · Synonym Nuance',
-  collocation_challenge: '地道搭配选择 · Collocation',
-  confusable_words: '形近/易混词辨析 · Confusable Words',
-  phrasal_verb_selection: '短语动词辨析 · Phrasal Verb',
-  register_appropriateness: '语域与正式度 · Register',
-  morphology_derivation: '词形与派生 · Word Family',
-  antonym_contrast: '反义语境对比 · Antonym Contrast',
-  idiom_in_context: '习语语境运用 · Idiom in Context',
-  audio_word_recognition: '听音辨词 · Audio Recognition',
-  sentence_paraphrase_match: '同轮同义转换 · Paraphrase Match'
+  contextual_inference: 'Context Inference',
+  contextual_cloze: 'Contextual Cloze',
+  reverse_definition: 'Reverse Definition',
+  definition_recognition: 'Definition Match',
+  synonym_discrimination: 'Synonym Nuance',
+  collocation_challenge: 'Collocation',
+  confusable_words: 'Confusable Words',
+  phrasal_verb_selection: 'Phrasal Verb',
+  register_appropriateness: 'Register',
+  morphology_derivation: 'Word Family',
+  antonym_contrast: 'Antonym Contrast',
+  idiom_in_context: 'Idiom in Context',
+  audio_word_recognition: 'Audio Recognition',
+  sentence_paraphrase_match: 'Paraphrase Match'
 });
 
 const cleanVocab = value => String(value ?? '').replace(/\r/g, '').trim();
@@ -47,19 +47,19 @@ const normVocab = value => cleanVocab(value).toLocaleLowerCase().replace(/\s+/g,
 export function validateVocabularyTask(raw, index = 0) {
   const errors = [];
   if (!raw || typeof raw !== 'object') {
-    return { valid: false, errors: [`词汇题第 ${index + 1} 项不是有效对象。`], task: null };
+    return { valid: false, errors: [`Vocabulary item #${index + 1} is not a valid object.`], task: null };
   }
   const id = cleanVocab(raw.id || raw.task_id || raw.question_id);
   const sourceItemId = cleanVocab(raw.source_item_id || raw.sourceItemId || id);
   const rawType = cleanVocab(raw.type || raw.question_type || 'definition_recognition').toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
   const type = VOCAB_QUESTION_TYPES.includes(rawType) ? rawType : 'definition_recognition';
   const prompt = cleanVocab(raw.prompt || raw.question);
-  if (!id) errors.push(`词汇题第 ${index + 1} 项缺少稳定 id。`);
-  if (!prompt || prompt.length < 6) errors.push(`词汇题 ${id || index + 1} 缺少有效题干 prompt。`);
+  if (!id) errors.push(`Vocabulary item #${index + 1} is missing a stable id.`);
+  if (!prompt || prompt.length < 6) errors.push(`Vocabulary item ${id || index + 1} is missing a valid prompt.`);
 
   const rawOptions = Array.isArray(raw.options) ? raw.options : [];
   if (rawOptions.length < 2 || rawOptions.length > 6) {
-    errors.push(`词汇题 ${id || index + 1} 选项数量必须为 2–6 个（当前 ${rawOptions.length} 个）。`);
+    errors.push(`Vocabulary item ${id || index + 1} must have 2–6 options (found ${rawOptions.length}).`);
   }
   const options = [];
   const optionIds = new Set();
@@ -68,16 +68,16 @@ export function validateVocabularyTask(raw, index = 0) {
     const optId = cleanVocab(typeof opt === 'object' ? (opt.id || opt.key || String.fromCharCode(65 + optIdx)) : String.fromCharCode(65 + optIdx));
     const optText = cleanVocab(typeof opt === 'object' ? (opt.text || opt.label || opt.value) : opt);
     if (!optText) {
-      errors.push(`词汇题 ${id || index + 1} 选项 ${optId} 内容为空。`);
+      errors.push(`Vocabulary item ${id || index + 1} option ${optId} is empty.`);
       return;
     }
     if (optionIds.has(optId)) {
-      errors.push(`词汇题 ${id || index + 1} 存在重复选项 ID: ${optId}。`);
+      errors.push(`Vocabulary item ${id || index + 1} has duplicate option ID: ${optId}.`);
       return;
     }
     const textKey = normVocab(optText);
     if (optionTexts.has(textKey)) {
-      errors.push(`词汇题 ${id || index + 1} 存在重复选项文本: "${optText}"。`);
+      errors.push(`Vocabulary item ${id || index + 1} has duplicate option text: "${optText}".`);
       return;
     }
     optionIds.add(optId);
@@ -95,18 +95,18 @@ export function validateVocabularyTask(raw, index = 0) {
         : [];
   const correctOptionIds = rawCorrect.map(cleanVocab).filter(Boolean);
   if (!correctOptionIds.length) {
-    errors.push(`词汇题 ${id || index + 1} 缺少正确答案 correct_option_ids。`);
+    errors.push(`Vocabulary item ${id || index + 1} is missing correct_option_ids.`);
   } else {
     for (const cid of correctOptionIds) {
       if (!optionIds.has(cid)) {
-        errors.push(`词汇题 ${id || index + 1} 正确答案 "${cid}" 不在选项列表中。`);
+        errors.push(`Vocabulary item ${id || index + 1} correct answer "${cid}" is not in the options list.`);
       }
     }
   }
 
   const explanationEn = cleanVocab(raw.explanation_en || raw.explanationEn || raw.explanation);
   if (!explanationEn) {
-    errors.push(`词汇题 ${id || index + 1} 缺少英文解析 explanation_en。`);
+    errors.push(`Vocabulary item ${id || index + 1} is missing explanation_en.`);
   }
 
   if (errors.length) return { valid: false, errors, task: null };
@@ -190,7 +190,7 @@ export function normalizeVocabularyPractice(rawList = [], archiveWords = [], pac
     }
     const task = checked.task;
     if (seenIds.has(task.id)) {
-      errors.push(`重复的触控词汇题 ID：${task.id}`);
+      errors.push(`Duplicate vocabulary task ID: ${task.id}`);
       return;
     }
     seenIds.add(task.id);
@@ -254,7 +254,7 @@ export function evaluateVocabularyChoice(task, selectedOptionId) {
 }
 
 /**
- * Builds an Intra-Journey Micro-Rehearsal queue (同轮错词末端微回炉)
+ * Builds an Intra-Journey Micro-Rehearsal queue
  * grounded in Retrieval Practice + Corrective Feedback research (Roediger & Karpicke 2006).
  * Selects up to `maxItems` tasks that were missed on the first attempt and not yet rehearsed.
  */
@@ -372,7 +372,7 @@ export function summarizeVocabularyPractice(tasks = [], attempts = []) {
     remaining: Math.max(0, validTasks.length - answered - skipped),
     productionSubmitted,
     rehearsedCorrect,
-    recognitionOnlyNotice: '触控选择题与同轮微回炉仅代表语境识别与短时修正，不自动计为 K 或独立无提示掌握。'
+    recognitionOnlyNotice: 'Tap-choice items and micro-rehearsal measure contextual recognition and short-term recovery only — they never auto-promote to independent mastery (K).'
   };
 }
 
@@ -410,10 +410,10 @@ export function checkVocabularyTaskLeak(task = {}) {
 
   if (isMaskedType) {
     if (promptLower.includes(targetLower) && !/_{2,}/.test(promptLower)) {
-      leaks.push(`题干 prompt 直接暴露了目标词 "${target}"`);
+      leaks.push(`Prompt directly exposes target word "${target}"`);
     }
     if (exampleLower && exampleLower.includes(targetLower)) {
-      leaks.push(`例句 archivedExample 直接暴露了目标词 "${target}"`);
+      leaks.push(`archivedExample directly exposes target word "${target}"`);
     }
   }
   return {
@@ -445,11 +445,11 @@ export function scheduleInSessionDelayedRetry(queue = [], currentIndex = 0, task
     id: retryId,
     isDelayedRetry: true,
     originalTaskId: task.id,
-    typeLabel: '🔄 隔题回马枪 · 错词巩固',
+    typeLabel: '🔄 Delayed Echo · Miss Recovery',
     prompt: isWordToMeaningTask
       ? (String(task.prompt || '').replace(/"_{2,}"/g, `"${task.target || ''}"`) || `Choose the meaning that accurately matches "${task.target || ''}".`)
       : (task.archivedExample
-          ? `还记得刚才错过的词吗？根据语境选出正确词条：${String(task.archivedExample).replace(new RegExp((task.target || '___').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '______')}`
+          ? `Remember the word you missed earlier? Pick the word that fits this context: ${String(task.archivedExample).replace(new RegExp((task.target || '___').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '______')}`
           : maskedPrompt)
   };
   list.splice(insertAt, 0, retryTask);
@@ -473,9 +473,9 @@ export function parseVocabPromptParts(prompt = '') {
       const text = raw.slice(start, end).trim();
       if (!text) continue;
       if (key === 'meaning' || key === 'definition') {
-        blocks.push({ kind: 'meaning', label: key === 'definition' ? '英文释义 · DEFINITION' : '核心释义 · MEANING', text });
+        blocks.push({ kind: 'meaning', label: key === 'definition' ? 'DEFINITION' : 'MEANING', text });
       } else {
-        blocks.push({ kind: 'sentence', label: key === 'example' ? '例句语境 · EXAMPLE' : '语境原句 · SENTENCE', text });
+        blocks.push({ kind: 'sentence', label: key === 'example' ? 'EXAMPLE' : 'SENTENCE', text });
       }
     }
     if (blocks.length > 0) return { instruction, blocks };
@@ -489,7 +489,7 @@ export function parseVocabPromptParts(prompt = '') {
     const isSentence = /_{2,}|sentence|example|语境|词条/i.test(inst) || /_{2,}/.test(body);
     return {
       instruction: inst,
-      blocks: [{ kind: isSentence ? 'sentence' : 'meaning', label: isSentence ? '语境原句 · CONTEXT' : '目标释义 · MEANING', text: body }]
+      blocks: [{ kind: isSentence ? 'sentence' : 'meaning', label: isSentence ? 'CONTEXT' : 'MEANING', text: body }]
     };
   }
 
@@ -500,7 +500,7 @@ export function parseVocabPromptParts(prompt = '') {
     const isSentence = /_{2,}/.test(body);
     return {
       instruction: inst,
-      blocks: [{ kind: isSentence ? 'sentence' : 'meaning', label: isSentence ? '语境原句 · CONTEXT' : '英文释义 · DEFINITION', text: body }]
+      blocks: [{ kind: isSentence ? 'sentence' : 'meaning', label: isSentence ? 'CONTEXT' : 'DEFINITION', text: body }]
     };
   }
 

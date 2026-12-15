@@ -46,7 +46,7 @@ export function collectCrossModuleLexicon(data = {}) {
     const isMiss = wrongIds.has(t.id);
     const isHist = Boolean(t.is_review_mistake || t.isReviewMistake || t.batch_group || t.wakeup_cohort);
     upsert(t.target, {
-      badge: isMiss ? '错词复现' : isHist ? '历史复现' : '今日词',
+      badge: isMiss ? 'Missed Recall' : isHist ? 'Prior Review' : 'Today\'s Word',
       source: isMiss ? 'vocab_miss' : isHist ? 'historical_review' : 'vocab_today',
       gloss: t.gloss || t.meaning || t.hint || '',
       priority: isMiss ? 100 : isHist ? 85 : 70
@@ -61,7 +61,7 @@ export function collectCrossModuleLexicon(data = {}) {
     const st = String(m?.status || 'N').toUpperCase();
     if (st === 'K') continue;
     upsert(w, {
-      badge: '阅读生词',
+      badge: 'Reading Word',
       source: 'reading_mark',
       gloss: m?.savedGloss?.en || m?.savedGloss?.zh || m?.note || '',
       priority: 95
@@ -72,7 +72,7 @@ export function collectCrossModuleLexicon(data = {}) {
   for (const s of Array.isArray(pack?.spellingTasks) ? pack.spellingTasks : []) {
     if (!s?.target) continue;
     upsert(s.target, {
-      badge: '拼写重点',
+      badge: 'Spelling Focus',
       source: 'spelling',
       gloss: s.meaning || s.hint || '',
       priority: 90
@@ -84,15 +84,15 @@ export function collectCrossModuleLexicon(data = {}) {
     ? data.masteredVocabWords
     : Object.keys(data?.masteredVocabWords || {});
   for (const w of mastered) {
-    upsert(w, { badge: '✨ 白名单复现', source: 'mastered_whitelist', gloss: '', priority: 65 });
+    upsert(w, { badge: '✨ Mastered Echo', source: 'mastered_whitelist', gloss: '', priority: 65 });
   }
   for (const w of Object.keys(data?.fsrsState || {})) {
-    upsert(w, { badge: '已学复用', source: 'fsrs_pool', gloss: '', priority: 45 });
+    upsert(w, { badge: 'Learned Reuse', source: 'fsrs_pool', gloss: '', priority: 45 });
   }
   for (const item of Array.isArray(data?.items) ? data.items : []) {
     if (item?.kind === 'word' && item?.target) {
       upsert(item.target, {
-        badge: item.status === 'K' ? '已学复用' : '历史待固',
+        badge: item.status === 'K' ? 'Learned Reuse' : 'Review Due',
         source: 'items_bank',
         gloss: item.meaning || '',
         priority: item.status === 'K' ? 42 : 75

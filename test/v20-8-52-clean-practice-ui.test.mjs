@@ -6,8 +6,8 @@ import { APP_VERSION } from '../core.mjs';
 const appJs = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 
-test('v21.7.2: APP_VERSION is 21.7.2 and global practice UI strips verbose instruction clutter', () => {
-  assert.equal(APP_VERSION, '21.7.2');
+test('v22.0.0: APP_VERSION is 22.0.0 and global practice UI strips verbose instruction clutter', () => {
+  assert.equal(APP_VERSION, '22.0.0');
 
   // 1. Recorder controls: no privacy/instruction wall or raw MIME string
   assert.equal(appJs.includes('录音只在你点击开始后请求麦克风权限；不提供发音分数。文字答案始终可用。'), false);
@@ -27,7 +27,7 @@ test('v21.7.2: APP_VERSION is 21.7.2 and global practice UI strips verbose instr
   assert.equal(appJs.includes('语境填空 · COMPLETE THE SENTENCE'), false);
 
   // 4. Listening Studio & Practice: concise P2 label and no diagnostic disclaimer walls
-  assert.ok(appJs.includes('🔤 P2 句前口腔热身'));
+  assert.ok(appJs.includes('🔤 P2 Oral Warmup'));
   assert.equal(appJs.includes('首次回答前不显示原文；困难类别是你的自我诊断，不是自动语音分析。'), false);
   assert.equal(appJs.includes('先盲听，再定位困难；录音只保存在本机，不进行未经验证的机器语音分析。'), false);
 

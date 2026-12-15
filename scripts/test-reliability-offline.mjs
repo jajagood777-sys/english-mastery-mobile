@@ -18,12 +18,12 @@ try {
     const cache = await caches.open(keys[0]);
     return {keys, hasApp: Boolean(await cache.match('./app.js')), hasCore: Boolean(await cache.match('./core.mjs'))};
   });
-  assert.deepEqual(cacheState.keys, ['english-cultivation-static-v10.3.0']);
+  assert.deepEqual(cacheState.keys, ['english-cultivation-static-v22.0.0']);
   assert.equal(cacheState.hasApp, true);
   assert.equal(cacheState.hasCore, true);
   await context.setOffline(true);
   await page.reload({waitUntil: 'domcontentloaded'});
-  assert.match(await page.locator('#app').innerText(), /今日修炼/);
+  assert.match(await page.locator('#app').innerText(), /DAILY CULTIVATION/);
   console.log('SERVICE WORKER OFFLINE APP-SHELL PASS');
 } finally {
   await browser.close();

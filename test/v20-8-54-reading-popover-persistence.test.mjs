@@ -8,8 +8,8 @@ import {
   migrateBackupPayload
 } from '../core.mjs';
 
-test('v21.7.2: sanitizeReadingScrollProgress clamps 0..100 and ignores invalid entries', () => {
-  assert.equal(APP_VERSION, '21.7.2');
+test('v22.0.0: sanitizeReadingScrollProgress clamps 0..100 and ignores invalid entries', () => {
+  assert.equal(APP_VERSION, '22.0.0');
   assert.deepEqual(sanitizeReadingScrollProgress(null), {});
   assert.deepEqual(sanitizeReadingScrollProgress(['bad']), {});
   assert.deepEqual(
@@ -18,7 +18,7 @@ test('v21.7.2: sanitizeReadingScrollProgress clamps 0..100 and ignores invalid e
   );
 });
 
-test('v21.7.2: mergeBackupState & migrateBackupPayload preserve readingScrollProgress', () => {
+test('v22.0.0: mergeBackupState & migrateBackupPayload preserve readingScrollProgress', () => {
   const merged = mergeBackupState(
     { items: [], attempts: [], sessions: [], readings: [], readingMarks: [], readingScrollProgress: { r1: 35, r2: 80 } },
     { items: [], attempts: [], sessions: [], readings: [], readingMarks: [], readingScrollProgress: { r1: 65, r3: 22 } }
@@ -37,12 +37,12 @@ test('v21.7.2: mergeBackupState & migrateBackupPayload preserve readingScrollPro
   assert.deepEqual(migrated.readingScrollProgress, { r1: 74, rBad: 100 });
 });
 
-test('v21.7.2: app.js clears reading popover & pending tap timer on double-tap, page switch, and article change', () => {
+test('v22.0.0: app.js clears reading popover & pending tap timer on double-tap, page switch, and article change', () => {
   const src = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(src.includes('let readingTapLookupTimer=null;'), 'hoisted readingTapLookupTimer');
-  assert.ok(src.includes("阅读英语材料"), 'preserves E2E reading heading for real-app CI');
-  assert.ok(src.includes('拼写强化 · 第 ${j.spellingIndex+1} / ${tasks.length} 题'), 'preserves E2E spelling question counter');
-  assert.ok(src.includes('完成阅读，进入下一模块'), 'preserves E2E reading completion button label');
+  assert.ok(src.includes("Read English Material"), 'preserves E2E reading heading for real-app CI');
+  assert.ok(src.includes('Spelling · Item ${j.spellingIndex+1} / ${tasks.length}'), 'preserves E2E spelling question counter');
+  assert.ok(src.includes('Finish Reading & Next Stage'), 'preserves E2E reading completion button label');
   assert.ok(src.includes('function clearReadingPopoverGuard()'), 'clearReadingPopoverGuard helper');
   assert.ok(src.includes("activeReadingBookmarkId='';clearReadingPopoverGuard();"), 'setPage clears popover guard');
   assert.ok(src.includes("select.addEventListener('change',()=>{stopSpeech();clearReadingPopoverGuard();"), 'article switch clears popover guard');

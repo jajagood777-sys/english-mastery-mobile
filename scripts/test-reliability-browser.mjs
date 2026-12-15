@@ -27,12 +27,12 @@ try {
     localStorage.setItem('central-english-mastery.v2', JSON.stringify(initial));
   }, {state});
   await page.goto('http://127.0.0.1:4175/', {waitUntil: 'domcontentloaded'});
-  assert.match(await page.locator('#app').innerText(), /继续上次训练/);
+  assert.match(await page.locator('#app').innerText(), /RESUME SESSION/);
   const afterLoad = await page.evaluate(() => JSON.parse(localStorage.getItem('central-english-mastery.v2')));
   assert.equal(afterLoad.items[0].status, 'K');
   assert.equal(afterLoad.attempts[0].answer, 'recovery');
   await page.reload({waitUntil: 'domcontentloaded'});
-  assert.match(await page.locator('#app').innerText(), /继续上次训练/);
+  assert.match(await page.locator('#app').innerText(), /RESUME SESSION/);
   const afterReload = await page.evaluate(() => JSON.parse(localStorage.getItem('central-english-mastery.v2')));
   assert.equal(afterReload.attempts.length, 1);
   assert.equal(afterReload.reports.length, 0);
@@ -45,7 +45,7 @@ try {
 
   await page.addInitScript(() => localStorage.setItem('central-english-mastery.v2', '{invalid-json'));
   await page.goto('http://127.0.0.1:4175/', {waitUntil: 'domcontentloaded'});
-  assert.match(await page.locator('#app').innerText(), /把今天的英语/);
+  assert.match(await page.locator('#app').innerText(), /Turn today's friction into real fluency/);
   assert.deepEqual(errors, []);
   console.log('MALFORMED LOCAL STORAGE FALLBACK PASS');
 } finally {

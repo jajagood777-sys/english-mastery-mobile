@@ -91,7 +91,7 @@ export function buildFsrsForecast(attempts = [], items = [], { horizonDays = 7, 
   const buckets = [];
   for (let d = 0; d < horizonDays; d++) {
     const dayKey = dateKeyInTimeZone(new Date(nowMs + d * 86400000), timeZone);
-    buckets.push({ dayOffset: d, date: dayKey, label: d === 0 ? '今天/已到期' : `+${d}天`, dueCount: 0 });
+    buckets.push({ dayOffset: d, date: dayKey, label: d === 0 ? 'Today / Due' : `+${d}d`, dueCount: 0 });
   }
 
   const riskCards = [];
@@ -151,7 +151,7 @@ export function lookupOfflineLexicon(query = '', { items = [], vocabularyPractic
     const def = cleanOs(w?.definition_en || w?.definitionEn || w?.target_sense || w?.targetSense);
     const ex = cleanOs(w?.example || w?.example_en || w?.exampleEn);
     if (normOs(`${hw} ${def} ${ex}`).includes(needle)) {
-      pushEntry({ headword: hw, senseEn: def, meaningZh: cleanOs(w?.meaning_zh || w?.cue), example: ex, source: '学习包词库归档', status: 'ARCHIVE' });
+      pushEntry({ headword: hw, senseEn: def, meaningZh: cleanOs(w?.meaning_zh || w?.cue), example: ex, source: 'Pack Archive', status: 'ARCHIVE' });
     }
   }
 
@@ -160,7 +160,7 @@ export function lookupOfflineLexicon(query = '', { items = [], vocabularyPractic
     const def = cleanOs(v?.targetSense);
     const ex = cleanOs(v?.archivedExample || v?.postAnswerExample || v?.prompt);
     if (hw && normOs(`${hw} ${def} ${ex}`).includes(needle)) {
-      pushEntry({ headword: hw, senseEn: def, meaningZh: '', example: ex, source: '今日触控词包', status: 'PACK' });
+      pushEntry({ headword: hw, senseEn: def, meaningZh: '', example: ex, source: 'Today\'s Vocab Pack', status: 'PACK' });
     }
   }
 
@@ -170,7 +170,7 @@ export function lookupOfflineLexicon(query = '', { items = [], vocabularyPractic
     const def = cleanOs(item.definitionEn || item.cue || item.meaningZh);
     const ex = cleanOs(item.example);
     if (hw && normOs(`${hw} ${def} ${ex}`).includes(needle)) {
-      pushEntry({ headword: hw, senseEn: cleanOs(item.definitionEn), meaningZh: cleanOs(item.meaningZh || item.cue), example: ex, source: cleanOs(item.source) || '本机词库', status: item.status || 'UNTESTED' });
+      pushEntry({ headword: hw, senseEn: cleanOs(item.definitionEn), meaningZh: cleanOs(item.meaningZh || item.cue), example: ex, source: cleanOs(item.source) || 'Local Lexicon', status: item.status || 'UNTESTED' });
     }
   }
 
@@ -212,7 +212,7 @@ export function evaluateBackupFreshness(settings = {}, itemCount = 0, attemptCou
     return {
       needsReminder: true,
       daysSinceBackup: null,
-      message: '你尚未导出过本机 JSON 备份。建议定期备份到 iPhone“文件”或 Google Drive，防止 Safari 意外清理数据。'
+      message: 'You have not exported a local JSON backup yet. Back up regularly to iPhone Files or Google Drive to protect against Safari clearing storage.'
     };
   }
   const days = Math.floor(((now instanceof Date ? now : new Date(now)).getTime() - new Date(last).getTime()) / 86400000);
@@ -220,7 +220,7 @@ export function evaluateBackupFreshness(settings = {}, itemCount = 0, attemptCou
     return {
       needsReminder: true,
       daysSinceBackup: days,
-      message: `距离上次主动备份已过去 ${days} 天。建议点击「设置 → 导出本机 JSON 备份」留一份安全快照。`
+      message: `It has been ${days} days since your last backup. Go to Settings → Export Local JSON Backup to save a fresh snapshot.`
     };
   }
   return { needsReminder: false, daysSinceBackup: days, message: '' };

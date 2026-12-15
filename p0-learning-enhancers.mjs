@@ -11,90 +11,90 @@ export const CONFUSABLE_TRIPLETS = [
   {
     words: ['pervade', 'permeate', 'penetrate'],
     distinctions: [
-      { word: 'pervade', core: '弥漫、笼罩整个空间/氛围（抽象情绪、气息为主）' },
-      { word: 'permeate', core: '渗透、浸润进多孔介质或思想文化（缓慢渗入内部）' },
-      { word: 'penetrate', core: '穿透、刺入、打入市场（突破物理屏障或阻力）' }
+      { word: 'pervade', core: 'spread through an entire space or atmosphere (mood, scent, feeling)' },
+      { word: 'permeate', core: 'seep gradually through porous material, culture, or ideas' },
+      { word: 'penetrate', core: 'pierce through a barrier or break into a market with force' }
     ],
     contrast: 'A sense of unease pervaded the hall, while dampness permeated the walls and noise penetrated the closed doors.'
   },
   {
     words: ['affect', 'effect', 'afflict'],
     distinctions: [
-      { word: 'affect', core: 'v. 影响（动作）；n. 情感' },
-      { word: 'effect', core: 'n. 效果/影响；v. 促成实现' },
-      { word: 'afflict', core: 'v. 折磨、使痛苦（疾病、灾祸）' }
+      { word: 'affect', core: 'v. to influence (action); n. emotion/mood' },
+      { word: 'effect', core: 'n. result/outcome; v. to bring about' },
+      { word: 'afflict', core: 'v. to cause pain or suffering (illness, hardship)' }
     ],
     contrast: 'Chronic stress can affect sleep, produce a lasting effect on memory, and afflict people of all ages.'
   },
   {
     words: ['elicit', 'illicit', 'explicit'],
     distinctions: [
-      { word: 'elicit', core: 'v. 引出、套出（回应、信息）' },
-      { word: 'illicit', core: 'adj. 非法的、违禁的' },
-      { word: 'explicit', core: 'adj. 明确的、直截了当的' }
+      { word: 'elicit', core: 'v. to draw out a response, reaction, or information' },
+      { word: 'illicit', core: 'adj. illegal, forbidden, or unlawful' },
+      { word: 'explicit', core: 'adj. clear, direct, and stated plainly' }
     ],
     contrast: 'Her explicit question elicited an awkward silence regarding the illicit transaction.'
   },
   {
     words: ['compliment', 'complement', 'implement'],
     distinctions: [
-      { word: 'compliment', core: '称赞、赞美（i = I like you）' },
-      { word: 'complement', core: '互补、相辅相成（e = complete）' },
-      { word: 'implement', core: 'v. 实施、落实（政策/方案）' }
+      { word: 'compliment', core: 'praise or flattery (i = I like you)' },
+      { word: 'complement', core: 'complete or enhance well together (e = complete)' },
+      { word: 'implement', core: 'v. put a plan, policy, or system into action' }
     ],
     contrast: 'The two skills complement each other well, earning compliments after we implemented the new plan.'
   },
   {
     words: ['eminent', 'imminent', 'prominent'],
     distinctions: [
-      { word: 'eminent', core: '杰出的、德高望重的（学者）' },
-      { word: 'imminent', core: '迫在眉睫的、即将发生的' },
-      { word: 'prominent', core: '显眼的、重要的、突出的' }
+      { word: 'eminent', core: 'distinguished and respected (e.g., an eminent scholar)' },
+      { word: 'imminent', core: 'about to happen very soon' },
+      { word: 'prominent', core: 'noticeable, well-known, or standing out' }
     ],
     contrast: 'An eminent scientist warned from a prominent stage that an energy shortage was imminent.'
   },
   {
     words: ['adapt', 'adopt', 'adept'],
     distinctions: [
-      { word: 'adapt', core: 'v. 适应、改编（adapt to）' },
-      { word: 'adopt', core: 'v. 采纳、收养（adopt a policy）' },
-      { word: 'adept', core: 'adj. 熟练的、擅长的（adept at）' }
+      { word: 'adapt', core: 'v. adjust to new conditions or modify (adapt to)' },
+      { word: 'adopt', core: 'v. take on a policy, idea, or child (adopt a policy)' },
+      { word: 'adept', core: 'adj. highly skilled or proficient (adept at)' }
     ],
     contrast: 'Teams that are adept at learning quickly adopt new tools and adapt to shifting markets.'
   },
   {
     words: ['precede', 'proceed', 'exceed'],
     distinctions: [
-      { word: 'precede', core: 'v. 先于、在……之前' },
-      { word: 'proceed', core: 'v. 继续进行（proceed with）' },
-      { word: 'exceed', core: 'v. 超过、超出预期' }
+      { word: 'precede', core: 'v. come before in time or order' },
+      { word: 'proceed', core: 'v. move forward or continue (proceed with)' },
+      { word: 'exceed', core: 'v. go beyond a limit or expectation' }
     ],
     contrast: 'A brief warm-up precedes the speech before we proceed to tasks that exceed our comfort zone.'
   },
   {
     words: ['discrete', 'discreet', 'decree'],
     distinctions: [
-      { word: 'discrete', core: 'adj. 离散的、彼此独立的' },
-      { word: 'discreet', core: 'adj. 谨慎的、低调的' },
-      { word: 'decree', core: 'n./v. 法令、颁布命令' }
+      { word: 'discrete', core: 'adj. separate, distinct, and individual' },
+      { word: 'discreet', core: 'adj. careful, tactful, and low-key' },
+      { word: 'decree', core: 'n./v. an official order; to rule formally' }
     ],
     contrast: 'Keep the two discrete files separate and remain discreet until the official decree is issued.'
   },
   {
     words: ['principal', 'principle', 'discipline'],
     distinctions: [
-      { word: 'principal', core: 'adj. 主要的；n. 校长、本金' },
-      { word: 'principle', core: 'n. 原则、原理' },
-      { word: 'discipline', core: 'n. 自律、学科、纪律' }
+      { word: 'principal', core: 'adj. main/chief; n. school head or loan capital' },
+      { word: 'principle', core: 'n. fundamental rule, belief, or law' },
+      { word: 'discipline', core: 'n. self-control, field of study, or training' }
     ],
     contrast: 'The principal reason for progress is sticking to one principle with daily discipline.'
   },
   {
     words: ['stationary', 'stationery', 'sanctuary'],
     distinctions: [
-      { word: 'stationary', core: 'adj. 静止不动的（a = at rest）' },
-      { word: 'stationery', core: 'n. 文具、信纸（e = envelope）' },
-      { word: 'sanctuary', core: 'n. 避难所、保护区' }
+      { word: 'stationary', core: 'adj. not moving (a = at rest)' },
+      { word: 'stationery', core: 'n. writing paper and supplies (e = envelope)' },
+      { word: 'sanctuary', core: 'n. a safe refuge or protected reserve' }
     ],
     contrast: 'The train stayed stationary while I packed my stationery inside a quiet wildlife sanctuary.'
   }
@@ -112,7 +112,7 @@ export function findConfusableTriplet(word, item = null) {
       words,
       distinctions: words.map((w, idx) => ({
         word: w,
-        core: idx === 0 ? (item?.cue || item?.meaning || '本题目标词') : '高危形近干扰词，注意词根与搭配差异'
+        core: idx === 0 ? (item?.cue || item?.meaning || 'Target word') : 'High-risk look-alike distractor—watch the root and collocation'
       })),
       contrast: item?.example || `Compare ${words.join(' / ')} carefully in context.`
     };
@@ -126,7 +126,7 @@ export function createTripletComparisonCard(triplet) {
   box.className = 'yd-triplet-card';
   const title = document.createElement('div');
   title.className = 'yd-triplet-title';
-  title.textContent = `形近 / 近义三胞胎辨析：${triplet.words.join(' · ')}`;
+  title.textContent = `Confusable Triplet Contrast: ${triplet.words.join(' · ')}`;
   box.append(title);
 
   const grid = document.createElement('div');
@@ -198,21 +198,21 @@ export function detectSpellingMorphRule(expectedRaw = '', typedRaw = '') {
   const typ = String(typedRaw || '').trim().toLowerCase();
   if (!exp) return null;
   if (/(?:ing|ed|able|ible|ation)$/.test(exp) && /e(?:ing|ed|able)/.test(typ)) {
-    return '形态口诀 1（哑音 -e 脱落）：词尾不发音的 -e 遇元音后缀通常先去 e 再加后缀。';
+    return 'Spelling Rule 1 (Silent -e Drop): drop a final silent -e before adding a vowel suffix.';
   }
   if (/([bcdfghjklmnpqrstvwxyz])\1(?:ed|ing|er|en|ance|ence)/.test(exp)) {
-    return '形态口诀 2（重读闭音节双写）：短元音 + 单辅音结尾且重音在尾音节时双写尾辅音（occur → occurred）。';
+    return 'Spelling Rule 2 (CVC Doubling): double the final consonant in a stressed short-vowel syllable (occur → occurred).';
   }
   if (/(?:ies|ied|ier|iest|ily)$/.test(exp)) {
-    return '形态口诀 3（辅音 + y 变 i）：辅音加 y 结尾变复数/过去式/副词时把 y 改为 i 再加后缀。';
+    return 'Spelling Rule 3 (Consonant + y → i): change final y after a consonant to i before adding most suffixes.';
   }
   if (/cei|ie|ei/.test(exp) && (/ie/.test(typ) || /ei/.test(typ))) {
-    return '形态口诀 4（i 在 e 前，c 后除外）：常规拼 ie（achieve），紧跟在 c 后拼 ei（receive / perceive）。';
+    return 'Spelling Rule 4 (i before e, except after c): use ie normally (achieve), but ei right after c (receive / perceive).';
   }
   if (/^(?:ac|af|ag|al|ap|ar|as|at|col|com|con|cor|il|im|in|ir|oc|of|op|sub|suc|suf|sup|sur)/.test(exp) && /([a-z])\1/.test(exp.slice(0, 4))) {
-    return '形态口诀 5（前缀同化双字母）：拉丁前缀遇同源词根首辅音会同化双写（accommodate / irresistible）。';
+    return 'Spelling Rule 5 (Assimilated Prefix): Latin prefixes often double to match the root\'s first consonant (accommodate / irresistible).';
   }
-  return '拼写建议：把红/橙标出的音节慢读 2 遍，再用音节对应字母重写。';
+  return 'Tip: sound out the red/orange syllable slowly twice, then rewrite chunk by chunk.';
 }
 
 export function createSpellingDiffPanel(typed, expected) {
@@ -235,7 +235,7 @@ export function createSpellingDiffPanel(typed, expected) {
   }
   const legend = document.createElement('div');
   legend.className = 'yd-spell-diff-legend';
-  legend.textContent = '绿字＝正确 · 红删＝多打 · 橙标＝漏字/错字/换位';
+  legend.textContent = 'Green = correct · Red = extra letter · Orange = missing / swapped';
   const hint = document.createElement('div');
   hint.className = 'yd-spell-diff-rule';
   hint.textContent = rule;
@@ -258,33 +258,33 @@ export function scanChineseEnglishErrors(rawText = '') {
   if (!text.trim()) return [];
   const findings = [];
   if (/\bdespite\s+of\b/i.test(text)) {
-    findings.push({ code: 'FEI23_DESPITE_OF', severity: 'warn', title: '误用 despite of', suggestion: '直接用 despite + 名词/动名词，或改为 in spite of。' });
+    findings.push({ code: 'FEI23_DESPITE_OF', severity: 'warn', title: 'Avoid "despite of"', suggestion: 'Use "despite" + noun/gerund directly, or switch to "in spite of".' });
   } else if (/\bdespite\b/i.test(text) && !/\bdespite\s+the\s+fact\s+that\b/i.test(text)) {
     if (/\bdespite\s+(?:he|she|it|they|we|i|there|this|that)\s+(?:is|are|was|were|has|have|had|can|could|will|would|did|does|do|[a-z]+ed)\b/i.test(text)) {
-      findings.push({ code: 'FEI23_DESPITE_CLAUSE', severity: 'warn', title: 'despite 后误接完整从句', suggestion: 'despite 后只能接名词/动名词；接从句请改用 although / even though。' });
+      findings.push({ code: 'FEI23_DESPITE_CLAUSE', severity: 'warn', title: 'Full clause after "despite"', suggestion: '"Despite" takes a noun or gerund; use "although" or "even though" before a full clause.' });
     }
   }
   if (/\b(?:although|though|even\s+though)\b[^.?!;\n]{1,120}\bbut\b/i.test(text)) {
-    findings.push({ code: 'FEI23_ALTHOUGH_BUT', severity: 'warn', title: 'although / though 与 but 连用', suggestion: '英文中 although/though 与 but 不能同句连用，去掉 but。' });
+    findings.push({ code: 'FEI23_ALTHOUGH_BUT', severity: 'warn', title: '"although / though" paired with "but"', suggestion: 'Never use both "although/though" and "but" in the same sentence—drop "but".' });
   }
   if (/,\s*(?:therefore|however|moreover|furthermore|consequently|nevertheless)\s*,/i.test(text)) {
-    findings.push({ code: 'ERRANT_COMMA_SPLICE', severity: 'warn', title: '逗号拼接（, therefore/however/moreover,）', suggestion: '把连接副词前的逗号改为分号（;）或句号（.）。' });
+    findings.push({ code: 'ERRANT_COMMA_SPLICE', severity: 'warn', title: 'Comma splice (, therefore / however / moreover,)', suggestion: 'Replace the comma before the conjunctive adverb with a semicolon (;) or period (.).' });
   }
   if (/\brender(?:s|ed|ing)?\s+(?:it|them|us|people|students|users|every\s+\w+|the\s+\w+)\s+(?:to\s+)?(?:cannot|can't|look|do|make|go|get|have|become|work|fail|lose|gain)\b/i.test(text)) {
-    findings.push({ code: 'FEI23_RENDER_VERB', severity: 'warn', title: 'render + 宾语后误接动词', suggestion: 'render + O 后只能接形容词/名词（如 rendered them attentive/unable），接动词请改用 make / prompt。' });
+    findings.push({ code: 'FEI23_RENDER_VERB', severity: 'warn', title: 'Verb after "render + object"', suggestion: '"Render + O" takes an adjective or noun (e.g., rendered them unable); use "make" or "prompt" before a verb.' });
   }
   if (/\b(?:discuss\s+about|emphasize\s+on|mention\s+about|marry\s+with)\b/i.test(text)) {
-    findings.push({ code: 'ERRANT_PREP_REDUNDANT', severity: 'warn', title: '及物动词后多加了介词', suggestion: 'discuss / emphasize / mention / marry 直接接宾语，不加 about / on / with。' });
+    findings.push({ code: 'ERRANT_PREP_REDUNDANT', severity: 'warn', title: 'Redundant preposition after transitive verb', suggestion: 'Use discuss / emphasize / mention / marry directly with an object—no about / on / with.' });
   }
   if (/\bsuggest\s+(?:him|her|them|us|me|people|students)\s+to\b/i.test(text)) {
-    findings.push({ code: 'FEI23_SUGGEST_TO', severity: 'warn', title: '误用 suggest sb to do', suggestion: '请改用 suggest that sb (should) do 或 advise sb to do。' });
+    findings.push({ code: 'FEI23_SUGGEST_TO', severity: 'warn', title: 'Avoid "suggest sb to do"', suggestion: 'Use "suggest that sb (should) do" or "advise sb to do" instead.' });
   }
   const words = text.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
   const seen = new Set();
   for (const w of words) {
     if (COMMON_TYPOS[w] && !seen.has(w)) {
       seen.add(w);
-      findings.push({ code: `SPELLING_${w.toUpperCase()}`, severity: 'info', title: `疑似拼写笔误：${w} → ${COMMON_TYPOS[w]}`, suggestion: `建议改为 ${COMMON_TYPOS[w]}。` });
+      findings.push({ code: `SPELLING_${w.toUpperCase()}`, severity: 'info', title: `Possible typo: ${w} → ${COMMON_TYPOS[w]}`, suggestion: `Consider changing to "${COMMON_TYPOS[w]}".` });
     }
   }
   return findings;
@@ -302,7 +302,7 @@ export function attachLiveGrammarScanner(textareaEl, hostEl) {
     box.hidden = false;
     const head = document.createElement('div');
     head.className = 'yd-grammar-head';
-    head.textContent = `本地实时语病预检（发现 ${issues.length} 处可立即自改）`;
+    head.textContent = `Live Grammar Pre-Check (${issues.length} quick fix${issues.length === 1 ? '' : 'es'} found)`;
     box.append(head);
     for (const issue of issues) {
       const chip = document.createElement('div');
@@ -310,7 +310,7 @@ export function attachLiveGrammarScanner(textareaEl, hostEl) {
       const strong = document.createElement('strong');
       strong.textContent = issue.title;
       const msg = document.createElement('span');
-      msg.textContent = `：${issue.suggestion}`;
+      msg.textContent = `: ${issue.suggestion}`;
       chip.append(strong, msg);
       box.append(chip);
     }
@@ -329,7 +329,7 @@ export function createThreeAnchorCueCard(cueObj = null) {
   box.className = 'yd-three-anchor-card';
   const head = document.createElement('div');
   head.className = 'yd-three-anchor-head';
-  head.textContent = `三锚点脱稿提示（共 ${Number(cueObj.totalWords || anchors.join(' ').split(/\s+/).length)} 词 · 严禁念稿）`;
+  head.textContent = `3-Anchor Off-Script Cues (${Number(cueObj.totalWords || anchors.join(' ').split(/\s+/).length)} words · No reading aloud)`;
   const row = document.createElement('div');
   row.className = 'yd-three-anchor-pills';
   anchors.forEach((a, idx) => {
@@ -353,7 +353,7 @@ export function createDeferredSelfCheckBar({ taskId, existing = null, onSave } =
   wrap.dataset.taskId = String(taskId);
   const title = document.createElement('div');
   title.className = 'yd-deferred-check-title';
-  title.textContent = '录后 2 项延时自检（自动写入持久化战报）';
+  title.textContent = 'Post-Recording 2-Point Self-Check (saved to Battle Report)';
   const mkCheck = (labelText, key) => {
     const lbl = document.createElement('label');
     lbl.className = 'yd-deferred-check-item';
@@ -371,7 +371,7 @@ export function createDeferredSelfCheckBar({ taskId, existing = null, onSave } =
   };
   const row = document.createElement('div');
   row.className = 'yd-deferred-check-row';
-  row.append(mkCheck('用了 3 个锚点脱稿展开', 'usedThreeAnchors'), mkCheck('主动复用了今日目标词/搭配', 'reusedTargetWords'));
+  row.append(mkCheck('Expanded off-script from 3 anchors', 'usedThreeAnchors'), mkCheck('Reused today\'s target words/collocations', 'reusedTargetWords'));
   wrap.append(title, row);
   return wrap;
 }

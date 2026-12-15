@@ -32,7 +32,7 @@ export function appendStatusAnnotatedSubtitle(container, text = '', { weakWords 
     if (/^[a-z]/.test(lower) && weakWords && weakWords.has(lower)) {
       const span = document.createElement('span');
       span.className = 'yd-sub-word-weak';
-      span.title = '待巩固/错词';
+      span.title = 'Needs review / missed word';
       span.textContent = tok;
       container.append(span);
     } else if (/^[a-z]/.test(lower) && knownWords && knownWords.has(lower)) {

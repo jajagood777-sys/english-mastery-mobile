@@ -1,4 +1,4 @@
-// YanDao v20.3.0 — Full-Pipeline Mastery Engine (全链路闭环引擎)
+// YanDao v20.3.0 — Full-Pipeline Mastery Engine
 // Closes the 4 highest-leverage structural gaps across the 7-stage daily workflow:
 //   1. Mission Words (Passive -> Active pushed-output threading across Vocab/Reading -> Transfer/Retelling)
 //   2. 3-Step Connected-Speech Listening Decoding Loop (Blind -> Weak-Form/Linking -> Transcript + 2-4x Shadow)
@@ -23,16 +23,16 @@ export const SESSION_PACING_MODES = [
 ];
 
 export const LISTENING_DECODE_STEPS = [
-  { id: 'blind', label: '1. 盲听抓大意', hint: '先不看原文，只凭耳朵抓主旨并留意哪里糊成一团。' },
-  { id: 'weakform', label: '2. 弱读连读拆解', hint: '先看功能词弱读（如 to→tə）与连读 ‿，定位是生词还是语音变形。' },
-  { id: 'shadow', label: '3. 原文跟读 2–4 遍', hint: '亮出完整原文对照，对卡顿句跟读 2–4 遍即止（超过 5 遍收益趋平）。' }
+  { id: 'blind', label: '1. Blind Gist Listen', hint: 'Listen without the script first to catch the gist and spot where sounds blur.' },
+  { id: 'weakform', label: '2. Weak Forms & Linking', hint: 'Check reduced function words (e.g., to → tə) and linking ‿ to separate unknown words from sound shifts.' },
+  { id: 'shadow', label: '3. Script Shadow (2–4x)', hint: 'Reveal the full script and shadow sticky lines 2–4 times (diminishing returns past 5).' }
 ];
 
 const COMPLEX_EXIT_FRAMES = [
-  { label: 'Wh-Cleft 强调句', pattern: 'What really matters is ...' },
-  { label: '让步转折句', pattern: 'Even though ..., ...' },
-  { label: 'Which 评论尾句', pattern: '..., which makes it ...' },
-  { label: '对比平衡句', pattern: 'While ..., ...' }
+  { label: 'Wh-Cleft Emphasis', pattern: 'What really matters is ...' },
+  { label: 'Concession Frame', pattern: 'Even though ..., ...' },
+  { label: 'Which-Comment Clause', pattern: '..., which makes it ...' },
+  { label: 'Balanced Contrast', pattern: 'While ..., ...' }
 ];
 
 function cleanToken(raw) {
@@ -53,7 +53,7 @@ function escapeRegExp(str) {
 export function selectTodayMissionWords(data = {}, maxCount = 4) {
   const seen = new Set();
   const list = [];
-  const push = (rawWord, { source = '今日词包', cue = '', sentence = '', priority = 2 } = {}) => {
+  const push = (rawWord, { source = 'Today\'s Pack', cue = '', sentence = '', priority = 2 } = {}) => {
     const word = cleanToken(rawWord);
     if (!word) return;
     const key = word.toLowerCase();
@@ -78,14 +78,14 @@ export function selectTodayMissionWords(data = {}, maxCount = 4) {
   for (const att of vAttempts) {
     if (packId && att?.packId && att.packId !== packId) continue;
     if (att && !att.correct && !att.skipped && att.target) {
-      push(att.target, { source: '今日错词', priority: 0 });
+      push(att.target, { source: 'Today\'s Miss', priority: 0 });
     }
   }
 
   // 2. Promoted Reading Harvest words
   for (const mark of (Array.isArray(data?.readingMarks) ? data.readingMarks : [])) {
     if (mark?.harvestTier === 'promote') {
-      push(mark.wordText || mark.word, { source: '阅读必考', sentence: mark.originalSentence || '', priority: 0 });
+      push(mark.wordText || mark.word, { source: 'Reading Must-Test', sentence: mark.originalSentence || '', priority: 0 });
     }
   }
 
@@ -94,7 +94,7 @@ export function selectTodayMissionWords(data = {}, maxCount = 4) {
   if (Array.isArray(vp)) {
     for (const row of vp) {
       push(row?.target || row?.word, {
-        source: row?.isReviewMistake ? '回炉词' : '今日新词',
+        source: row?.isReviewMistake ? 'Review Word' : 'Today\'s Word',
         cue: row?.targetSense || row?.cue || '',
         sentence: row?.archivedExample || '',
         priority: row?.isReviewMistake ? 1 : 2
@@ -105,7 +105,7 @@ export function selectTodayMissionWords(data = {}, maxCount = 4) {
   // 4. Fallback to recent items
   for (const it of (Array.isArray(data?.items) ? data.items : [])) {
     if (it?.kind === 'word' && it.target) {
-      push(it.target, { source: '词库', cue: it.cue || '', sentence: it.example || '', priority: 3 });
+      push(it.target, { source: 'Lexicon', cue: it.cue || '', sentence: it.example || '', priority: 3 });
     }
   }
 
@@ -118,7 +118,7 @@ export function selectTodayMissionWords(data = {}, maxCount = 4) {
     for (let offset = 0; offset < masteredList.length; offset++) {
       const cand = String(masteredList[(daySeed + offset) % masteredList.length] || '').trim();
       if (cand && !seen.has(cand.toLowerCase())) {
-        masteredPick = { id: cand.toLowerCase(), word: cand, source: '白名单复现', cue: '', sentence: '', priority: 1 };
+        masteredPick = { id: cand.toLowerCase(), word: cand, source: 'Mastered Echo', cue: '', sentence: '', priority: 1 };
         seen.add(cand.toLowerCase());
         break;
       }
@@ -171,7 +171,7 @@ export function detectActivatedMissionWords(userText = '', missionWords = [], ma
 export function buildOpeningWarmupQueue(data = {}, maxCount = 4) {
   const seen = new Set();
   const queue = [];
-  const push = (rawWord, { cue = '', sentence = '', reason = '昨日脆弱词', priority = 2 } = {}) => {
+  const push = (rawWord, { cue = '', sentence = '', reason = 'Fragile Yesterday', priority = 2 } = {}) => {
     const word = cleanToken(rawWord);
     if (!word) return;
     const key = word.toLowerCase();
@@ -183,7 +183,7 @@ export function buildOpeningWarmupQueue(data = {}, maxCount = 4) {
   // 1. Reading Harvest promoted words
   for (const mark of (Array.isArray(data?.readingMarks) ? data.readingMarks : [])) {
     if (mark?.harvestTier === 'promote') {
-      push(mark.wordText || mark.word, { sentence: mark.originalSentence || '', reason: '阅读必考收割', priority: 0 });
+      push(mark.wordText || mark.word, { sentence: mark.originalSentence || '', reason: 'Reading Harvest', priority: 0 });
     }
   }
 
@@ -193,21 +193,21 @@ export function buildOpeningWarmupQueue(data = {}, maxCount = 4) {
       .filter(([k, v]) => !k.includes(':') && !k.includes('_') && v && !v.suspended && Number.isFinite(Number(v.s)))
       .sort((a, b) => Number(a[1].s) - Number(b[1].s));
     for (const [k, v] of fsrsEntries.slice(0, 6)) {
-      push(k, { reason: `稳定度 ${Number(v.s).toFixed(1)} 天`, priority: 1 });
+      push(k, { reason: `Stability ${Number(v.s).toFixed(1)}d`, priority: 1 });
     }
   }
 
   // 3. Recent missed vocab attempts
   for (const att of (Array.isArray(data?.vocabularyAttempts) ? [...data.vocabularyAttempts].reverse() : [])) {
     if (att && !att.correct && !att.skipped && att.target) {
-      push(att.target, { reason: '近期错词回炉', priority: 1 });
+      push(att.target, { reason: 'Recent Miss', priority: 1 });
     }
   }
 
   // 4. Weak/V/N items
   for (const it of (Array.isArray(data?.items) ? data.items : [])) {
     if (it?.kind === 'word' && (it.status === 'N' || it.status === 'V')) {
-      push(it.target, { cue: it.cue || '', sentence: it.example || '', reason: it.status === 'N' ? '不会词回炉' : '模糊词巩固', priority: 2 });
+      push(it.target, { cue: it.cue || '', sentence: it.example || '', reason: it.status === 'N' ? 'Forgotten Review' : 'Vague Consolidation', priority: 2 });
     }
   }
 
@@ -238,7 +238,7 @@ export function buildClosingExitTicket(data = {}, maxCount = 4) {
     items.push({
       id: `exit-vocab:${key}`,
       kind: 'vocab_cloze',
-      badge: '错词快闪',
+      badge: 'Miss Flash',
       prompt: cloze,
       answer: att.target,
       detail: task?.targetSense || ex || '',
@@ -259,7 +259,7 @@ export function buildClosingExitTicket(data = {}, maxCount = 4) {
     items.push({
       id: `exit-reading:${key}`,
       kind: 'reading_cloze',
-      badge: '阅读收割',
+      badge: 'Reading Harvest',
       prompt: cloze,
       answer: w,
       detail: sent,
@@ -274,8 +274,8 @@ export function buildClosingExitTicket(data = {}, maxCount = 4) {
   items.push({
     id: `exit-frame:${targetW.toLowerCase()}`,
     kind: 'complex_frame',
-    badge: '口语造句',
-    prompt: `用「${frame.label}」（${frame.pattern}）把今天的核心词「${targetW}」口头造 1 句话（心中默念或出声说一遍即可）。`,
+    badge: 'Spoken Build',
+    prompt: `Use "${frame.label}" (${frame.pattern}) to build 1 spoken sentence with today's core word "${targetW}" (say it aloud or rehearse mentally).`, 
     answer: `${frame.pattern} (+ ${targetW})`,
     detail: mission[0]?.sentence || `Try weaving "${targetW}" naturally into "${frame.pattern}".`,
     audioText: mission[0]?.sentence || targetW
@@ -289,6 +289,6 @@ export function clampShadowRepCount(count) {
   return {
     count: n,
     inSweetSpot: n >= 2 && n <= 4,
-    label: n === 0 ? '跟读计数 0/3' : n < 2 ? `已跟读 ${n}/3 遍（建议再来 1 遍）` : n <= 4 ? `✓ 已跟读 ${n} 遍（黄金区间）` : `已跟读 ${n} 遍（足够了，可进下一句）`
+    label: n === 0 ? 'Shadow Count 0/3' : n < 2 ? `Shadowed ${n}/3 (try 1 more pass)` : n <= 4 ? `✓ Shadowed ${n}x (sweet spot)` : `Shadowed ${n}x (ready for next line)`
   };
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { autoSentenceClozeParts, sentenceClozeParts } from '../core.mjs';
 
-test('v21.7.2 autoSentenceClozeParts falls back to strongest content word when no explicit target is set', () => {
+test('v22.0.0 autoSentenceClozeParts falls back to strongest content word when no explicit target is set', () => {
   const s = 'She suggested checking the original record before making an accusation.';
   assert.equal(sentenceClozeParts(s, ''), null);
   const auto = autoSentenceClozeParts(s, '');
@@ -16,10 +16,10 @@ test('v21.7.2 autoSentenceClozeParts falls back to strongest content word when n
   assert.equal(explicit.answer, 'checking');
 });
 
-test('v21.7.2 app.js enables cloze listen-and-fill, mode switch in listening, and hides false no-audio banner', () => {
+test('v22.0.0 app.js enables cloze listen-and-fill, mode switch in listening, and hides false no-audio banner', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /autoSentenceClozeParts\(item\.text/);
-  assert.match(app, /听英文原句，只填写缺少的单词。/);
-  assert.match(app, /先听英文，再写出你听到的内容。'\),sentenceStyleOptions\(s\)/);
+  assert.match(app, /Listen to the sentence and fill in only the missing word\./);
+  assert.match(app, /Listen to the English first, then write what you heard\."\),sentenceStyleOptions\(s\)/);
   assert.doesNotMatch(app, /没有真实音频；普通朗读可继续使用设备语音，精确 AB 循环不可用。/);
 });

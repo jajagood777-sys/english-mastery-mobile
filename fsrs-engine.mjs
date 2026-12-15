@@ -136,9 +136,9 @@ export function evaluateThreeDayCriterion(card) {
 
 export function selectDifficultyTierByStability(stabilityDays = 0) {
   const s = Number(stabilityDays) || 0;
-  if (s < 7) return { tier: 1, mode: 'recognition_choice', label: 'Tier 1 · 识别建通路' };
-  if (s < 30) return { tier: 2, mode: 'chunk_or_cloze', label: 'Tier 2 · 语块/完形巩固' };
-  return { tier: 3, mode: 'audio_or_free_recall', label: 'Tier 3 · 听音/自由提取' };
+  if (s < 7) return { tier: 1, mode: 'recognition_choice', label: 'Tier 1 · Recognition Pathway' };
+  if (s < 30) return { tier: 2, mode: 'chunk_or_cloze', label: 'Tier 2 · Chunk & Cloze Consolidation' };
+  return { tier: 3, mode: 'audio_or_free_recall', label: 'Tier 3 · Audio & Free Recall' };
 }
 
 export function sortByDescendingRetrievability(cards = [], nowMs = Date.now(), { dailyCap = 80 } = {}) {

@@ -73,7 +73,7 @@ test('buildStageCheckpointReport builds non-destructive partial report and packa
     buildBattleReportFn: buildBattleReport,
     journeyReadings: data.readings,
     journeyReadingMarks: data.readingMarks,
-    appVersion: '21.7.2',
+    appVersion: '22.0.0',
   });
 
   assert.equal(journey.finishedAt, null, 'Journey must remain open after stage checkpoint');
@@ -88,7 +88,7 @@ test('buildStageCheckpointReport builds non-destructive partial report and packa
   assert.equal(journey.stageCheckpoints.vocabulary.seq, 1);
 
   const md = appendCheckpointHeaderToMarkdown(battleReportMarkdown(report), report);
-  assert.match(md, /分环节即时战报 #1/);
+  assert.match(md, /Stage Checkpoint Report #1/);
   assert.match(md, /is_partial_journey/);
 
   const pkg = handoverEntries({ report, feedback: { ok: true }, pack: data.dailyPack });

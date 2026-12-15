@@ -119,7 +119,7 @@ test('daily learning pack JSON imports words and sentences with stable pack IDs'
 
 test('answer comparison distinguishes exact, case punctuation, typo, and incorrect',()=>{assert.equal(compareAnswer('Address','address').status,'case_or_punctuation');assert.equal(compareAnswer('address.','address').status,'case_or_punctuation');assert.equal(compareAnswer('adress','address').status,'minor_spelling');assert.equal(compareAnswer('avoid','address').status,'incorrect');assert.equal(compareAnswer('','address').status,'blank');});
 test('adaptive review scheduling stays explainable and bounded',()=>{const first=scheduleReview('K',{} ,new Date('2026-10-30T00:00:00Z'));assert.equal(first.intervalDays,7);const later=scheduleReview('K',{intervalDays:14},new Date('2026-10-30T00:00:00Z'));assert.equal(later.intervalDays,25);const vague=scheduleReview('V',{intervalDays:14},new Date('2026-10-30T00:00:00Z'));assert.equal(vague.intervalDays,5);assert.equal(scheduleReview('N',{intervalDays:30}).intervalDays,1);});
-test('daily pack quality check reports duplicate normalized content without duplicating cards',()=>{const out=recordsFromLearningPack({pack_id:'q',items:[{id:'1',type:'sentence',text:'Practice every day with focus.'},{id:'2',type:'sentence',text:' practice every day with focus. '},{id:'3',type:'word',target:'address',example:'We address the problem.'}]});assert.equal(out.items.length,2);assert.equal(out.errors.length,1);assert.match(out.errors[0],/重复/);});
+test('daily pack quality check reports duplicate normalized content without duplicating cards',()=>{const out=recordsFromLearningPack({pack_id:'q',items:[{id:'1',type:'sentence',text:'Practice every day with focus.'},{id:'2',type:'sentence',text:' practice every day with focus. '},{id:'3',type:'word',target:'address',example:'We address the problem.'}]});assert.equal(out.items.length,2);assert.equal(out.errors.length,1);assert.match(out.errors[0],/Duplicate/);});
 test('V10 reading parser preserves IELTS question groups up to forty with typed metadata',()=>{const types=['multiple_choice','true_false_not_given','yes_no_not_given','matching_headings','matching_information','matching_features','sentence_completion','summary_completion','note_completion','table_completion','short_answer'];const questions=Array.from({length:40},(_,i)=>({id:`q${i+1}`,type:types[i%types.length],prompt:`Question ${i+1}`,options:i%3===0?[{text:'A'},{text:'B'}]:[],answer:i%3===0?'A':'text',answer_constraints:'NO MORE THAN TWO WORDS',source_reference:'synthetic passage'}));const out=recordsFromLearningPack({schema_version:'2.0',pack_id:'reading-v10',items:[{id:'w',type:'word',target:'focus',example:'Focus supports learning.'}],readings:[{id:'passage-1',title:'Synthetic IELTS passage',text:'This synthetic passage is long enough to validate the extended reading question engine without using copyrighted material.',questions}]});assert.equal(out.readings[0].questions.length,40);assert.equal(out.readings[0].questions[0].type,'choice');assert.equal(out.readings[0].questions[1].type,'true_false_not_given');assert.equal(out.readings[0].questions[8].type,'summary_completion');assert.equal(out.readings[0].questions[10].type,'short_answer');assert.equal(out.readings[0].questions[0].options[0],'A');assert.equal(out.readings[0].questions[0].answerConstraints,'NO MORE THAN TWO WORDS');});
 test('CSV tags are preserved for local filters',()=>{const x=recordsFromCSV('Item_ID,Group,English_Target,Diagnostic_Cue_ZH,Original_Example_EN,Tags\nA1,Vocabulary,address,,We address the issue.,IELTS;Daily');assert.deepEqual(x.items[0].tags,['IELTS','Daily']);});
 test('new learning metadata stays explicit and does not imply mastery',()=>{const out=recordsFromLearningPack({pack_id:'learn-1',items:[{id:'w1',type:'word',target:'address',example:'We address the issue.',meaning_zh:'处理',definition_en:'deal with a problem',part_of_speech:'verb',collocations:['address a problem'],accepted_answers:['deal with']}]});const item=out.items[0];assert.equal(item.learningStage,'new');assert.equal(item.status,'UNTESTED');assert.equal(item.meaningZh,'处理');assert.deepEqual(item.acceptedAnswers,['deal with']);});
@@ -129,7 +129,7 @@ test('explicit sentence target is required for cloze and Beijing date keys cross
 
 test('V4.3 release markers and honest home summary are available',()=>{
  const summary=homeSummary({items:[{id:'due',kind:'word',status:'V',dueAt:'2026-10-01T00:00:00Z'},{id:'new',kind:'word',status:'UNTESTED',dueAt:null}],sessions:[{startedAt:'2026-10-30T04:50:00Z',endedAt:'2026-10-30T05:00:00Z',activeMs:600000}],dailyPack:{title:'Today',itemIds:['new']}},new Date('2026-10-30T06:00:00Z'));
- assert.equal(VERSION,4.3);assert.equal(APP_VERSION,'21.7.2');
+ assert.equal(VERSION,4.3);assert.equal(APP_VERSION,'22.0.0');
  assert.deepEqual(summary,{due:1,newItems:1,weak:1,todayMinutes:10,unallocatedActiveMs:0,packItems:1});
 });
 
@@ -259,7 +259,7 @@ test('V5.7 migrates legacy journey answer fields without losing the original dra
  const row=normalizeTransferAttempt({id:'legacy-writing',pack_id:'EN-DAILY-20261102-006',journey_id:'journey:EN-DAILY-20261102-006:1',taskId:'TASK-W',task_type:'writing',prompt:'Write about a useful habit.',answer:draft,selfCorrection:'',modelAnswerViewed:true,modelAnswer:'A reference answer.',rating:'V',at:'2026-11-02T01:02:03Z'});
  assert.equal(row.taskId,'TASK-W');assert.equal(row.taskType,'writing');assert.equal(row.firstAnswer,draft);assert.equal(row.firstSubmittedAt,'2026-11-02T01:02:03Z');assert.equal(row.referenceViewed,true);assert.equal(row.referenceAnswer,'A reference answer.');assert.equal(row.retryAnswer,'');
  const report=buildBattleReport({session:{id:'journey:EN-DAILY-20261102-006:1',startedAt:'2026-11-02T01:00:00Z',endedAt:'2026-11-02T01:10:00Z',activeMs:600000,mode:'journey',packId:'EN-DAILY-20261102-006'},attempts:[],transferAttempts:[row]});
- const md=battleReportMarkdown(report);assert.equal(report.transfer_attempts[0].taskId,'TASK-W');assert.match(md,/TASK-W/);assert.match(md,/Write about a useful habit/);assert.match(md,/word1 word2/);assert.match(md,/修改稿：未提交/);assert.doesNotMatch(md,/undefined/);
+ const md=battleReportMarkdown(report);assert.equal(report.transfer_attempts[0].taskId,'TASK-W');assert.match(md,/TASK-W/);assert.match(md,/Write about a useful habit/);assert.match(md,/word1 word2/);assert.match(md,/Revision: Not submitted/);assert.doesNotMatch(md,/undefined/);
 });
 
 test('V5.7 keeps non-empty first and retry answers across repeated merge and backup migration',()=>{
@@ -305,7 +305,7 @@ test('VNext preserves review provenance and does not duplicate repeated pack imp
  const review={id:'review-card',type:'sentence',text:'Yesterday I visited the museum.',practice_role:'review',review_id:'review:past-tense:1',review_of:'grammar:past-tense',previous_report_id:'report:old',previous_attempt_id:'attempt:old',previous_date:'2026-11-02',previous_status:'N',evidence_type:'objective_error',weakness_type:'grammar',review_round:2,review_instruction:'Retell a different past event.'};
  const first=recordsFromLearningPack({schema_version:'2.0',pack_id:'review-pack',items:[review]});assert.equal(first.items[0].practiceRole,'review');assert.equal(first.items[0].reviewId,'review:past-tense:1');
  const merged=mergeDailyPackItems(first.items,first.items);assert.equal(merged.items.length,1);assert.equal(merged.skipped,1);
- const attempt=normalizeTransferAttempt({id:'review-attempt',taskId:'review:past-tense:1',practice_role:'review',review_of:'grammar:past-tense',previous_report_id:'report:old',previous_date:'2026-11-02',previous_status:'N',evidence_type:'objective_error',first_answer:'Yesterday I visit the museum.',rating:'V'});const report=buildBattleReport({session:{id:'s-review',startedAt:'2026-11-05T00:00:00Z',endedAt:'2026-11-05T00:05:00Z',activeMs:300000,mode:'journey'},attempts:[],transferAttempts:[attempt]});const md=battleReportMarkdown(report);assert.match(md,/回炉来源/);assert.match(md,/grammar:past-tense/);assert.match(md,/2026-11-02/);assert.match(md,/objective_error/);
+ const attempt=normalizeTransferAttempt({id:'review-attempt',taskId:'review:past-tense:1',practice_role:'review',review_of:'grammar:past-tense',previous_report_id:'report:old',previous_date:'2026-11-02',previous_status:'N',evidence_type:'objective_error',first_answer:'Yesterday I visit the museum.',rating:'V'});const report=buildBattleReport({session:{id:'s-review',startedAt:'2026-11-05T00:00:00Z',endedAt:'2026-11-05T00:05:00Z',activeMs:300000,mode:'journey'},attempts:[],transferAttempts:[attempt]});const md=battleReportMarkdown(report);assert.match(md,/Review Source/);assert.match(md,/grammar:past-tense/);assert.match(md,/2026-11-02/);assert.match(md,/objective_error/);
 });
 
 test('V5.0 listening packs preserve safe audio URLs for real-player controls',()=>{
@@ -371,7 +371,7 @@ test('reading vocabulary share uses saved cards, true KVN and original reading p
  const exported=readingVocabularyHandoff(rows,{exportedAt:'2026-11-02T01:00:00Z'});
  assert.match(exported,/The Notebook/);
  assert.match(exported,/The students strive for accuracy/);
- assert.match(exported,/未测试（UNTESTED）/);
+ assert.match(exported,/K\/V\/N: UNTESTED/);
  assert.match(exported,/EN-DAILY-20261102-006/);
  assert.doesNotMatch(exported,/regular:1/);
  assert.equal(items[0].status,'UNTESTED');
@@ -381,21 +381,21 @@ test('reading vocabulary share uses saved cards, true KVN and original reading p
 
 test('answer text difference points to one changed word but never claims a semantic verdict',()=>{
  const diff=describeReferenceDifference('In older to reduce confusion, Mira stayed.', 'In order to reduce confusion, Mira stayed.');
- assert.match(diff,/older/);assert.match(diff,/order/);assert.match(diff,/第2个词/);
+ assert.match(diff,/older/);assert.match(diff,/order/);assert.match(diff,/Word #2/);
  assert.match(compareAnswer('In older to reduce confusion, Mira stayed.','In order to reduce confusion, Mira stayed.').message,/older/);
  assert.match(compareAnswer('adress','address').message,/adress/);
  assert.equal(compareAnswer('Hello.','hello').status,'case_or_punctuation');
  assert.match(describeReferenceDifference('I write it yesterday.', 'I wrote it yesterday.'),/write/);
- assert.match(describeReferenceDifference('The cat likes the rain.','We saw a movie yesterday.'),/多处/);
+ assert.match(describeReferenceDifference('The cat likes the rain.','We saw a movie yesterday.'),/Multiple/);
 });
 test('central handoff retains original report, reading words and honest evidence limits',()=>{
  const report={report_id:'report:fiction',session_id:'session:fiction',created_at:'2026-11-02T04:00:00Z',timezone:'Asia/Shanghai',active_seconds:240,mode:'journey',ratings_summary:{K:1,V:0,N:0},attempts:[],transfer_attempts:[{taskType:'writing',taskId:'task:1',firstAnswer:'I write what I really think.\nIt is my original answer.',referenceViewed:true,retryAnswer:''}]};
  const words=[{id:'card:1',target:'strive',sourceTitle:'A real story',originalSentence:'They strive to improve.',readingId:'read:1',status:'UNTESTED'}];
  const before=JSON.stringify({report,words});
  const value=centralLearningHandoff({report,readingWords:words,generatedAt:'2026-11-02T05:00:00Z'});
- for(const phrase of ['report:fiction','I write what I really think.','It is my original answer.','strive','A real story','UNTESTED','复制不等于外部同步'])assert.ok(value.includes(phrase),'Missing '+phrase);
+ for(const phrase of ['report:fiction','I write what I really think.','It is my original answer.','strive','A real story','UNTESTED','copying does not auto-sync externally'])assert.ok(value.includes(phrase),'Missing '+phrase);
  assert.equal(JSON.stringify({report,words}),before);
- assert.match(centralLearningHandoff({report:null,readingWords:[],generatedAt:''}),/本机暂无已生成的战报/);
+ assert.match(centralLearningHandoff({report:null,readingWords:[],generatedAt:''}),/No battle report generated on this device yet/);
 });
 
 test('V6.0 reading marks enter the current report even when cards were not saved',()=>{
@@ -408,14 +408,14 @@ test('V6.0 reading marks enter the current report even when cards were not saved
  ];
  const evidence=collectReadingMarkEvidence(marks,readings,items);assert.equal(evidence.length,3);assert.equal(evidence.find(row=>row.markId==='mark:one').status,'V');assert.equal(evidence.find(row=>row.markId==='mark:two').status,'UNTESTED');assert.equal(evidence.find(row=>row.markId==='mark:three').sourceTitle,'The Second Story');
  const report=buildBattleReport({session:{id:'journey:marks',startedAt:'2026-11-05T00:00:00Z',endedAt:'2026-11-05T01:10:00Z',activeMs:600000,mode:'journey',packId:'pack:today'},attempts:[],items,readings,readingMarks:marks,now:new Date('2026-11-05T01:10:00Z')});
- assert.equal(report.reading_analysis.mark_count,3);assert.match(battleReportMarkdown(report),/本次阅读标记生词：3条/);assert.match(battleReportMarkdown(report),/derive/);assert.match(battleReportMarkdown(report),/The Second Story/);
+ assert.equal(report.reading_analysis.mark_count,3);assert.match(battleReportMarkdown(report),/Words marked during reading: 3/);assert.match(battleReportMarkdown(report),/derive/);assert.match(battleReportMarkdown(report),/The Second Story/);
  const feedback=buildCentralLearningFeedback({report,generatedAt:'2026-11-05T01:11:00Z'});assert.equal(feedback.reading_vocabulary_evidence.count,3);assert.equal(feedback.evidence.ratings.N,0);assert.equal(feedback.review_candidates.p0.length,0);
- const handoff=centralLearningHandoff({report,readingWords:[{id:'card:saved',target:'nuance',sourceTitle:'The First Story',originalSentence:'The nuance mattered.',readingId:'read:one',status:'V'}],generatedAt:'2026-11-05T01:11:00Z'});assert.match(handoff,/mark:two/);assert.match(handoff,/仅标记未保存/);assert.doesNotMatch(handoff.split('## 阅读生词（设备原始记录）')[1],/card:saved/);
+ const handoff=centralLearningHandoff({report,readingWords:[{id:'card:saved',target:'nuance',sourceTitle:'The First Story',originalSentence:'The nuance mattered.',readingId:'read:one',status:'V'}],generatedAt:'2026-11-05T01:11:00Z'});assert.match(handoff,/mark:two/);assert.match(handoff,/Marked only/);assert.doesNotMatch(handoff.split('## Reading Vocabulary (Raw Device Log)')[1],/card:saved/);
 });
 
 test('V6.0 empty reading marks are explicit and do not pull historical vocabulary into the report',()=>{
  const report=buildBattleReport({session:{id:'journey:no-marks',startedAt:'2026-11-05T00:00:00Z',endedAt:'2026-11-05T00:01:00Z',activeMs:60000,mode:'journey',packId:'pack:today'},attempts:[],readings:[{id:'read:one',title:'Today'}],readingMarks:[],now:new Date('2026-11-05T00:01:00Z')});
- assert.equal(report.reading_analysis.mark_count,0);assert.match(battleReportMarkdown(report),/本次阅读标记生词：0条/);assert.match(centralLearningHandoff({report,readingWords:[],generatedAt:'2026-11-05T00:01:00Z'}),/本次没有标记阅读生词/);
+ assert.equal(report.reading_analysis.mark_count,0);assert.match(battleReportMarkdown(report),/Words marked during reading: 0/);assert.match(centralLearningHandoff({report,readingWords:[],generatedAt:'2026-11-05T00:01:00Z'}),/No reading words marked in this session/);
 });
 
 test('V1.0 four-in-one pack extensions remain schema 2.0 compatible',()=>{
@@ -425,5 +425,5 @@ test('V1.0 four-in-one pack extensions remain schema 2.0 compatible',()=>{
 
 test('V1.0 immediate recall normalizes report evidence and preserves completed story sections',()=>{
  const report=buildBattleReport({session:{id:'journey:v1',startedAt:'2026-11-02T00:00:00Z',endedAt:'2026-11-02T00:05:00Z',activeMs:300000,mode:'journey',packId:'four-in-one'},attempts:[],readings:[{id:'story-03',title:'The Quiet Room',storyId:'quiet-room',sectionId:'03'}],readingCompletedIds:['story-03'],readingRecallAttempts:[{markId:'mark:composure',readingId:'story-03',word:'composure',sourceTitle:'The Quiet Room',userAnswer:'composure',rating:'K',independent:true}]});
- assert.equal(report.reading_analysis.articles[0].completed,true);assert.equal(report.reading_analysis.immediate_recall[0].status,'K');assert.equal(report.reading_analysis.immediate_recall[0].user_answer,'composure');assert.match(battleReportMarkdown(report),/composure · K · 原答：composure/);
+ assert.equal(report.reading_analysis.articles[0].completed,true);assert.equal(report.reading_analysis.immediate_recall[0].status,'K');assert.equal(report.reading_analysis.immediate_recall[0].user_answer,'composure');assert.match(battleReportMarkdown(report),/composure · K · Answer: composure/);
 });

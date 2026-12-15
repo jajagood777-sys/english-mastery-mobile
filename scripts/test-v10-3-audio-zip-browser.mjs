@@ -27,17 +27,14 @@ try{
   await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
   await page.locator('nav button[data-page="more"]').click();
   await page.getByRole('button',{name:'Library'}).click();
+  await page.getByRole('heading',{name:'Library',exact:true}).waitFor();
   const input=page.locator('input[type="file"]').first();await input.setInputFiles(zipPath);
-  await page.getByRole('heading',{name:'导入与管理英语资料'}).waitFor();
-  await page.getByText(/自然语音 2\/2 段/).waitFor({timeout:5000});
-  const imported=await page.evaluate(()=>new Promise((resolve,reject)=>{const req=indexedDB.open('english-cultivation-audio-v1');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('clips','readonly'),get=tx.objectStore('clips').getAll();get.onsuccess=()=>{resolve(get.result.map(row=>({key:row.key,size:row.blob?.size||0,text:row.text})));};get.onerror=()=>reject(get.error);};}));
+  await page.getByText(/2\/2 natural voice clips ready/).waitFor({timeout:5000});
+  await page.getByRole('heading',{name:/Read English/}).waitFor({timeout:5000});
+  const imported=await page.evaluate(()=>new Promise((resolve,reject)=>{const req=indexedDB.open('english-cultivation-audio-v1');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('clips','readonly'),get=tx.objectStore('clips').getAll();get.onsuccess=()=>{resolve(get.result.map(row=>({key:row.key,size:row.bytes?.byteLength||row.blob?.size||0,text:row.text})));};get.onerror=()=>reject(get.error);};}));
   assert.deepEqual(imported.map(row=>row.text),clips.map(row=>row.text));
   assert.deepEqual(imported.map(row=>row.size),clips.map(row=>row.bytes));
-  const originalPack=await page.evaluate(()=>JSON.parse(localStorage.getItem('central-english-mastery.v2')||'{}'));
-  assert.equal(Boolean(originalPack.dailyPack),false);
-  await page.getByRole('button',{name:'确认导入一份文件并开始综合学习'}).click();
-  await page.getByRole('heading',{name:'Reading'}).waitFor({timeout:5000});
-  const speechButton=page.getByRole('button',{name:'朗读英文'}).first();await speechButton.evaluate(button=>button.click());
+  const speechButton=page.getByRole('button',{name:/Read English passage|Read Aloud/}).first();await speechButton.evaluate(button=>button.click());
   try{await page.waitForSelector('#imported-speech-tray audio',{timeout:5000});}catch(error){const appText=await page.locator('#app').innerText();console.error('PLAYBACK_DEBUG',JSON.stringify({text:appText.slice(-900),notice:await page.locator('#notice').innerText().catch(()=>''),plays:await page.evaluate(()=>window.__audioPlays),errors}));throw error;}
   await page.waitForFunction(expected=>window.__audioPlays.length>=expected,clips.length,{timeout:5000});
   assert.ok(await page.evaluate(()=>window.__audioPlays.every(src=>src.startsWith('blob:'))),'natural audio blob was not played');

@@ -17,7 +17,7 @@ export function createRadioSlowDrillToggle(currentRate = 1.0, { onToggle } = {})
   const b = document.createElement('button');
   b.type = 'button';
   b.className = isSlow ? 'btn primary small-btn yd-slow-drill-btn' : 'btn ghost small-btn yd-slow-drill-btn';
-  b.textContent = isSlow ? '🐢 0.85x 慢速中（点此恢复 1.0x）' : '🐢 0.85x 慢速精听';
+  b.textContent = isSlow ? '🐢 0.85x Slow Active (tap for 1.0x)' : '🐢 0.85x Slow Listen';
   b.addEventListener('click', () => {
     const next = toggleSlowDrillRate(currentRate);
     if (typeof onToggle === 'function') onToggle(next);
@@ -40,7 +40,7 @@ export function createCompanionProgressBar(doneIds = [], totalBlocks = 0) {
   wrap.className = 'yd-companion-prog-wrap';
   const label = document.createElement('div');
   label.className = 'tiny';
-  label.textContent = `伴学模块进度：${done} / ${total} 项（${pct}%）`;
+  label.textContent = `Companion Progress: ${done} / ${total} (${pct}%)`;
   const track = document.createElement('div');
   track.className = 'yd-writing-goal-track';
   const fill = document.createElement('div');
@@ -59,12 +59,12 @@ export function summarizeLoadedPackForLibrary(data = {}) {
   const speechCount = Array.isArray(pack.speechIds) ? pack.speechIds.length : 0;
   const historyCount = Array.isArray(data.packHistory) ? data.packHistory.length : 0;
   return {
-    title: String(pack.title || pack.packId || '当前学习包'),
+    title: String(pack.title || pack.packId || 'Active Study Pack'),
     vocabCount,
     readingCount,
     speechCount,
     historyCount,
-    summaryText: `词汇 ${vocabCount} 题 · 阅读 ${readingCount} 篇 · 演讲 ${speechCount} 篇 · 历史已导入 ${historyCount} 包`
+    summaryText: `${vocabCount} vocab · ${readingCount} reading · ${speechCount} speech · ${historyCount} pack(s) imported`
   };
 }
 
@@ -76,7 +76,7 @@ export function createLibraryPackStatusCard(data = {}) {
   card.className = 'panel soft yd-library-pack-status';
   const eb = document.createElement('div');
   eb.className = 'eyebrow';
-  eb.textContent = '当前已加载学习包 · ACTIVE PACK';
+  eb.textContent = 'ACTIVE STUDY PACK';
   const h3 = document.createElement('strong');
   h3.textContent = info.title;
   const sub = document.createElement('p');

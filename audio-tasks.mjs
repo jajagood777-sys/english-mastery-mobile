@@ -23,9 +23,9 @@ export function extractAudioTasks(pack,{voice=DEFAULT_AUDIO_VOICE,engineVersion=
  for(const spelling of normalized.spellingTasks||[]){
   const cue=englishSpellingCue(spelling);
   if(cue.audioText)add({sourceId:spelling.id,category:'spelling_clues',text:cue.audioText,refs:[`${spelling.id}:audio_text`]});
-  else errors.push(`拼写任务 ${spelling.id} 缺少可朗读英文提示；请补充可验证的 cue_en 或含目标词的例句。`);
+  else errors.push(`Spelling task ${spelling.id} is missing a speakable English cue; add a verified cue_en or an example containing the target word.`);
  }
- for(const reading of normalized.readings){const segments=splitSpeechSegments(reading.text);segments.forEach((text,index)=>add({sourceId:reading.sourceId||reading.id,category:'reading',text,readingId:reading.id,segmentIndex:index,segmentCount:segments.length,refs:[`${reading.id}:segment:${index}`]}));if(!segments.length)errors.push(`阅读 ${reading.id} 没有可朗读段落。`);}
+ for(const reading of normalized.readings){const segments=splitSpeechSegments(reading.text);segments.forEach((text,index)=>add({sourceId:reading.sourceId||reading.id,category:'reading',text,readingId:reading.id,segmentIndex:index,segmentCount:segments.length,refs:[`${reading.id}:segment:${index}`]}));if(!segments.length)errors.push(`Reading ${reading.id} has no speakable segments.`);}
  // Full-speech MP3 is a single seekable asset, not a set of separate sentence clips.
  // The website requests the exact same text through getSpeechClip(scriptEn, voice).
  for(const speech of normalized.speeches||[]){

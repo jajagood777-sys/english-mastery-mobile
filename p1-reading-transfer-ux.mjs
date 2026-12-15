@@ -18,7 +18,7 @@ export function createReadingEstimateBadge(text = '') {
   if (!words) return null;
   const badge = document.createElement('div');
   badge.className = 'tiny yd-reading-estimate-badge';
-  badge.textContent = `⏱ 约 ${minutes} 分钟 · ${words} 词（建议先畅读抓主线，遇生词双击标词）`;
+  badge.textContent = `⏱ ~${minutes} min · ${words} words (read for flow first; double-tap unfamiliar words)`;
   return badge;
 }
 
@@ -32,18 +32,18 @@ export function createSpellingMissesPill(attempts = []) {
   if (misses <= 0) return null;
   const pill = document.createElement('div');
   pill.className = 'chip tiny yd-spelling-misses-pill';
-  pill.textContent = `🔁 本轮首错 ${misses} 词（将自动回传战报并升级纸面手写）`;
+  pill.textContent = `🔁 ${misses} first-try miss${misses === 1 ? '' : 'es'} (auto-logged to Battle Report & Stream A)`;
   return pill;
 }
 
 export function buildHandoverContentsSummary({ report = null, streamACount = 0, recordingCount = 0, hasPack = false } = {}) {
-  const parts = ['战报 JSON', '结构化反馈 JSON'];
-  if (hasPack) parts.push('原始学习包');
-  if (Number(streamACount) > 0) parts.push(`Stream A ${Number(streamACount)} 项`);
-  if (Number(recordingCount) > 0) parts.push(`本机录音 ${Number(recordingCount)} 段`);
+  const parts = ['Battle Report JSON', 'Structured Feedback JSON'];
+  if (hasPack) parts.push('Source Pack');
+  if (Number(streamACount) > 0) parts.push(`Stream A (${Number(streamACount)})`);
+  if (Number(recordingCount) > 0) parts.push(`${Number(recordingCount)} local recording(s)`);
   return {
     parts,
-    text: `📦 交接包将包含：${parts.join(' · ')}`
+    text: `📦 Handoff ZIP includes: ${parts.join(' · ')}`
   };
 }
 

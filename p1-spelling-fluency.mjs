@@ -44,16 +44,16 @@ export const WORD_FAMILIES = Object.freeze([
 ]);
 
 export const PART3_PRESSURE_PROMPTS = Object.freeze([
-  { en: 'What if the local budget is cut in half—would your solution still work?', zh: '如果地方预算砍半，你的方案还成立吗？' },
-  { en: 'Some critics argue this only benefits major cities while leaving rural areas behind. How do you respond?', zh: '批评者认为这只利好大城市、忽略偏远地区，你怎么回应？' },
-  { en: 'Isn’t that just a short-term fix that ignores the deeper root cause?', zh: '这难道不是治标不治本的短期办法吗？' },
-  { en: 'What unintended side effect could happen if everyone followed your advice?', zh: '如果人人都照你的建议做，可能引发什么副作用？' },
-  { en: 'Why shouldn’t individuals—rather than the government—take full responsibility here?', zh: '为什么不是个人、而是政府来承担主要责任？' },
-  { en: 'How would an older generation push back against your view?', zh: '老一辈人会怎么反驳你的观点？' },
-  { en: 'Can you give one concrete case from your own city or work that actually failed?', zh: '能举一个你身边真实失败过的具体例子吗？' },
-  { en: 'If technology makes this effortless, won’t people lose the underlying skill?', zh: '如果技术让这件事毫不费力，人们会不会反而丧失底层能力？' },
-  { en: 'Where do you draw the line between helpful guidance and excessive control?', zh: '有益引导和过度控制之间的界线画在哪里？' },
-  { en: 'Would you still hold this stance five years from now?', zh: '五年后你还会坚持这个立场吗？' }
+  { en: 'What if the local budget is cut in half—would your solution still work?', zh: 'Angle: defend feasibility under severe budget constraints.' },
+  { en: 'Some critics argue this only benefits major cities while leaving rural areas behind. How do you respond?', zh: 'Angle: address urban–rural equity directly.' },
+  { en: 'Isn’t that just a short-term fix that ignores the deeper root cause?', zh: 'Angle: separate immediate relief from structural reform.' },
+  { en: 'What unintended side effect could happen if everyone followed your advice?', zh: 'Angle: weigh unintended consequences at scale.' },
+  { en: 'Why shouldn’t individuals—rather than the government—take full responsibility here?', zh: 'Angle: draw the line between personal and public duty.' },
+  { en: 'How would an older generation push back against your view?', zh: 'Angle: concede a generational concern, then counter it.' },
+  { en: 'Can you give one concrete case from your own city or work that actually failed?', zh: 'Angle: ground your claim in one concrete real-world setback.' },
+  { en: 'If technology makes this effortless, won’t people lose the underlying skill?', zh: 'Angle: balance convenience against skill atrophy.' },
+  { en: 'Where do you draw the line between helpful guidance and excessive control?', zh: 'Angle: define a clear threshold with an example.' },
+  { en: 'Would you still hold this stance five years from now?', zh: 'Angle: test whether your stance holds up long-term.' }
 ]);
 
 /**
@@ -74,7 +74,7 @@ export function buildSpellingHintLadder(word) {
     : (clean.length > 5 ? `${clean.slice(0, Math.ceil(clean.length / 2))} · ${clean.slice(Math.ceil(clean.length / 2))}` : clean);
 
   return {
-    boundary: `${boundary}（共 ${chars.length} 字母）`,
+    boundary: `${boundary} (${chars.length} letters)`,
     syllables,
     length: chars.length
   };
@@ -101,23 +101,23 @@ export function createSpellingHintLadderBar(word, { onSpeak } = {}) {
   const btn1 = document.createElement('button');
   btn1.type = 'button';
   btn1.className = 'btn ghost small-btn';
-  btn1.textContent = '💡 首尾字母提示';
+  btn1.textContent = '💡 First & Last Letters';
   btn1.addEventListener('click', () => {
     step = Math.max(step, 1);
     output.hidden = false;
-    output.textContent = `线索 1：${ladder.boundary}`;
+    output.textContent = `Hint 1: ${ladder.boundary}`;
     btn2.disabled = false;
   });
 
   const btn2 = document.createElement('button');
   btn2.type = 'button';
   btn2.className = 'btn ghost small-btn';
-  btn2.textContent = '🔊 音节拆解提示';
+  btn2.textContent = '🔊 Syllable Breakdown';
   btn2.disabled = true;
   btn2.addEventListener('click', () => {
     step = 2;
     output.hidden = false;
-    output.textContent = `线索 2：${ladder.boundary} ｜ 音节：${ladder.syllables}`;
+    output.textContent = `Hint 2: ${ladder.boundary} | Syllables: ${ladder.syllables}`;
     if (typeof onSpeak === 'function') onSpeak(word);
   });
 
@@ -152,7 +152,7 @@ export function createWordFamilyCard(word) {
   box.className = 'p1-word-family-card';
   const title = document.createElement('div');
   title.className = 'tiny';
-  title.textContent = '🌱 词族变形一网打尽（IELTS 词性转换）';
+  title.textContent = '🌱 Word Family Map (IELTS Part-of-Speech Shifts)';
   const pills = document.createElement('div');
   pills.className = 'p1-family-pills';
   for (const m of fam.members) {
@@ -169,9 +169,9 @@ export function createWordFamilyCard(word) {
  * #045: 4/3/2 Decreasing Fluency Timer Widget (60s -> 45s -> 30s).
  */
 export const FLUENCY_ROUNDS = Object.freeze([
-  { id: 1, seconds: 60, label: '第 1 轮 · 60s 搭框架' },
-  { id: 2, seconds: 45, label: '第 2 轮 · 45s 去卡顿' },
-  { id: 3, seconds: 30, label: '第 3 轮 · 30s 冲流利' }
+  { id: 1, seconds: 60, label: 'Round 1 · 60s Structure' },
+  { id: 2, seconds: 45, label: 'Round 2 · 45s Smooth Out' },
+  { id: 3, seconds: 30, label: 'Round 3 · 30s Peak Fluency' }
 ]);
 
 export function createFluency432Widget() {
@@ -205,18 +205,18 @@ export function createFluency432Widget() {
   const nextBtn = document.createElement('button');
   nextBtn.type = 'button';
   nextBtn.className = 'btn ghost small-btn';
-  nextBtn.textContent = '切下一轮';
+  nextBtn.textContent = 'Next Round';
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
   resetBtn.className = 'btn ghost small-btn';
-  resetBtn.textContent = '重置';
+  resetBtn.textContent = 'Reset';
 
   const sync = () => {
     const r = FLUENCY_ROUNDS[roundIdx];
-    title.textContent = `⏱ 4/3/2 递减流利度 · ${r.label}`;
+    title.textContent = `⏱ 4/3/2 Fluency Sprint · ${r.label}`;
     clock.textContent = `${remaining}s`;
     fill.style.width = `${Math.max(0, Math.min(100, (remaining / r.seconds) * 100)).toFixed(1)}%`;
-    startBtn.textContent = timer ? '暂停计时' : (remaining === 0 ? '重跑本轮' : '开始本轮');
+    startBtn.textContent = timer ? 'Pause' : (remaining === 0 ? 'Replay Round' : 'Start Round');
   };
 
   const stopTimer = () => {
@@ -279,7 +279,7 @@ export function createAntiSycophancyCard({ onSpeak } = {}) {
     box.innerHTML = '';
     const head = document.createElement('div');
     head.className = 'tiny';
-    head.textContent = '⚡ Part 3 抗讨好压力追问（3 步反击：让步 → 反驳 → 举实证）';
+    head.textContent = '⚡ Part 3 Pressure Follow-Up (Concede → Counter → Concrete Example)';
     const enEl = document.createElement('p');
     enEl.className = 'p1-pressure-en';
     enEl.textContent = item.en;
@@ -291,7 +291,7 @@ export function createAntiSycophancyCard({ onSpeak } = {}) {
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.className = 'btn secondary small-btn';
-    nextBtn.textContent = '换一条压力追问';
+    nextBtn.textContent = 'Next Pressure Question';
     nextBtn.addEventListener('click', () => {
       pressureCounter += 1;
       draw();
@@ -301,7 +301,7 @@ export function createAntiSycophancyCard({ onSpeak } = {}) {
       const spBtn = document.createElement('button');
       spBtn.type = 'button';
       spBtn.className = 'btn ghost small-btn';
-      spBtn.textContent = '▶ 听考官追问';
+      spBtn.textContent = '▶ Hear Examiner';
       spBtn.addEventListener('click', () => onSpeak(item.en));
       row.append(spBtn);
     }

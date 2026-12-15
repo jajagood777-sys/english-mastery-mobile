@@ -10,8 +10,8 @@ import {
 } from '../core.mjs';
 import { buildRadioPlaylist } from '../radio.mjs';
 
-test('v21.7.2 collectReadingMarkEvidence, buildBattleReport, battleReportMarkdown, and buildCentralLearningFeedback preserve Word Harvest Bridge triage fields', () => {
-  assert.equal(APP_VERSION, '21.7.2');
+test('v22.0.0 collectReadingMarkEvidence, buildBattleReport, battleReportMarkdown, and buildCentralLearningFeedback preserve Word Harvest Bridge triage fields', () => {
+  assert.equal(APP_VERSION, '22.0.0');
   const readings = [{ id: 'r1', title: 'Oasis Edge', text: 'Nadia was a new **apprentice** at the botanical station, and she walked the narrow aisle.' }];
   const readingMarks = [
     {
@@ -62,8 +62,8 @@ test('v21.7.2 collectReadingMarkEvidence, buildBattleReport, battleReportMarkdow
     readingMarks
   });
   const md = battleReportMarkdown(report);
-  assert.match(md, /收割分流：🔥明日必考（挖空回忆：未想起）/);
-  assert.match(md, /收割分流：🗑️略过（挖空回忆：想起来）/);
+  assert.match(md, /Harvest: 🔥 Test Tomorrow \(Cloze recall: Missed\)/);
+  assert.match(md, /Harvest: 🗑️ Skip \(Cloze recall: Recalled\)/);
 
   const feedback = buildCentralLearningFeedback({ report });
   assert.equal(feedback.reading_vocabulary_evidence.items[0].harvest_tier, 'promote');
@@ -71,7 +71,7 @@ test('v21.7.2 collectReadingMarkEvidence, buildBattleReport, battleReportMarkdow
   assert.equal(feedback.reading_vocabulary_evidence.items[1].harvest_tier, 'drop');
 });
 
-test('v21.7.2 buildRadioPlaylist excludes dropped reading marks while keeping promoted and untriaged marks', () => {
+test('v22.0.0 buildRadioPlaylist excludes dropped reading marks while keeping promoted and untriaged marks', () => {
   const tracks = buildRadioPlaylist({
     channel: 'sentences_listening',
     readingMarks: [
@@ -85,7 +85,7 @@ test('v21.7.2 buildRadioPlaylist excludes dropped reading marks while keeping pr
   assert.ok(!tracks.some(t => t.kind === 'reading_vocab' && t.title === 'clockwork'), 'dropped mark must not pollute radio flashcards');
 });
 
-test('v21.7.2 app.js renders reading marks across Sentence Focus and bold-markdown paragraphs and skips already-harvested marks in legacy recall queue', () => {
+test('v22.0.0 app.js renders reading marks across Sentence Focus and bold-markdown paragraphs and skips already-harvested marks in legacy recall queue', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /function resolveMarkStartInText\(/);
   assert.match(app, /function appendMarkedReadingSegment\(/);

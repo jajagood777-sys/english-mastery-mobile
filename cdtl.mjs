@@ -1,7 +1,7 @@
 /**
  * Contextual Discrimination & Transfer Lab (CDTL · 11.0.0)
  * Provides side-by-side semantic nuance comparison, collocation contrast,
- * Memory Anchors, and an Interference Radar (顽固易混词对雷达) when a learner
+ * Memory Anchors, and an Interference Radar when a learner
  * misses a vocabulary choice or requests deeper lexical discrimination.
  */
 
@@ -38,7 +38,7 @@ export function buildContrastAnchor(targetExpr = '', targetSense = '', distracto
   if (!t || !d) return '';
   const ts = cleanCdtl(targetSense).replace(/\.$/, '');
   const ds = cleanCdtl(distractorSense).replace(/\.$/, '');
-  return `区分锚点：「${t}」聚焦 "${ts || '目标语境义'}"，而「${d}」侧重 "${ds || '干扰项语义'}"。`;
+  return `Contrast Anchor: "${t}" focuses on "${ts || 'target contextual sense'}", whereas "${d}" emphasizes "${ds || 'distractor sense'}".`;
 }
 
 export function buildCdtlCard(task = {}, chosenOptionId = '', archiveWords = []) {
@@ -77,7 +77,7 @@ export function buildCdtlCard(task = {}, chosenOptionId = '', archiveWords = [])
     distractorDetail = {
       optionId: chosenOption.id,
       expression: chosenOption.text,
-      senseEn: cleanCdtl(distractorArchive?.definition_en || distractorArchive?.definitionEn || distractorArchive?.target_sense || distractorArchive?.targetSense || '与当前语境或核心语义不匹配的干扰项。'),
+      senseEn: cleanCdtl(distractorArchive?.definition_en || distractorArchive?.definitionEn || distractorArchive?.target_sense || distractorArchive?.targetSense || 'Distractor that does not match the current context or core meaning.'),
       exampleEn: cleanCdtl(distractorArchive?.example || distractorArchive?.example_en || distractorArchive?.exampleEn || '')
     };
   }
@@ -97,7 +97,7 @@ export function buildCdtlCard(task = {}, chosenOptionId = '', archiveWords = [])
     contrastAnchor,
     explanationEn: cleanCdtl(task.explanationEn),
     productionPrompt: cleanCdtl(task.productionPrompt || (targetWord ? `Use "${targetWord}" in your own original sentence.` : '')),
-    pedagogicalNote: 'CDTL 语境辨析：对比目标词与干扰项的核心搭配边界；选择正确仅记录识别，独立造句才构成主动产出证据。'
+    pedagogicalNote: 'CDTL Contrast: Compare the core collocation boundaries of the target word and distractor. Choosing correctly logs recognition only; independent production proves active mastery.'
   };
 }
 
@@ -124,7 +124,7 @@ export function buildCdtlBatchFromAttempts(tasks = [], attempts = [], archiveWor
 }
 
 /**
- * Builds an Interference Radar (顽固易混词对干扰雷达) from vocabulary attempts.
+ * Builds an Interference Radar from vocabulary attempts.
  * Groups recurring or first-attempt confusions into actionable pair cards for
  * the Battle Report and Central Immortal Aperture handoff.
  */

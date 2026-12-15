@@ -195,8 +195,8 @@ export function createSilentHoldController({ hardPauseTimeoutMs = 300000 } = {})
 /**
  * Generates an embedded dark-vinyl SVG artwork Data URI for iOS Lock Screen Now Playing card.
  */
-export function buildLockscreenArtworkDataUri(label = '言道随身听') {
-  const safe = String(label || '言道随身听').replace(/[<>&"']/g, '').slice(0, 12);
+export function buildLockscreenArtworkDataUri(label = 'Pocket Radio') {
+  const safe = String(label || 'Pocket Radio').replace(/[<>&"']/g, '').slice(0, 12);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="512" height="512" rx="96" fill="url(#g)"/><circle cx="256" cy="236" r="144" fill="#020617" stroke="#38bdf8" stroke-width="6"/><circle cx="256" cy="236" r="106" fill="none" stroke="#1e293b" stroke-width="3"/><circle cx="256" cy="236" r="72" fill="none" stroke="#1e293b" stroke-width="3"/><circle cx="256" cy="236" r="46" fill="#0ea5e9"/><circle cx="256" cy="236" r="14" fill="#0f172a"/><text x="256" y="446" text-anchor="middle" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="36" font-weight="700">${safe}</text></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -204,7 +204,7 @@ export function buildLockscreenArtworkDataUri(label = '言道随身听') {
 /**
  * Syncs MediaSession metadata + artwork + position state so iOS Lock Screen behaves like Apple Music / Spotify.
  */
-export function syncMusicAppMediaSession({ title = '言道随身听', artist = '言道修炼殿', album = 'Pocket Radio', duration = 0, position = 0, playbackRate = 1, isPlaying = true } = {}) {
+export function syncMusicAppMediaSession({ title = 'Pocket Radio', artist = 'YanDao', album = 'Pocket Radio', duration = 0, position = 0, playbackRate = 1, isPlaying = true } = {}) {
   try {
     if (typeof navigator !== 'undefined' && navigator.audioSession) {
       navigator.audioSession.type = 'playback';
@@ -214,11 +214,11 @@ export function syncMusicAppMediaSession({ title = '言道随身听', artist = '
     if (typeof navigator === 'undefined' || !navigator.mediaSession) return false;
     if (typeof MediaMetadata === 'function') {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: String(title || '言道随身听'),
-        artist: String(artist || '言道修炼殿'),
+        title: String(title || 'Pocket Radio'),
+        artist: String(artist || 'YanDao'),
         album: String(album || 'Pocket Radio'),
         artwork: [
-          { src: buildLockscreenArtworkDataUri(album || '言道随身听'), sizes: '512x512', type: 'image/svg+xml' }
+          { src: buildLockscreenArtworkDataUri(album || 'Pocket Radio'), sizes: '512x512', type: 'image/svg+xml' }
         ]
       });
     }
@@ -241,8 +241,8 @@ export function syncMusicAppMediaSession({ title = '言道随身听', artist = '
  * Builds the Music-App Now Playing Hero (spinning vinyl cover art + tap-to-flip Cover/Lyrics mode).
  */
 export function createMusicAppNowPlayingHero({
-  title = '未选择节目',
-  subtitle = '言道随身听',
+  title = 'No Episode Selected',
+  subtitle = 'Pocket Radio',
   channelLabel = '',
   indexLabel = '',
   isPlaying = false,
@@ -260,12 +260,12 @@ export function createMusicAppNowPlayingHero({
     topMeta.className = 'yd-music-hero-top';
     const chBadge = document.createElement('span');
     chBadge.className = 'yd-music-channel-pill';
-    chBadge.textContent = [channelLabel, indexLabel].filter(Boolean).join(' · ') || '🎧 随身听';
+    chBadge.textContent = [channelLabel, indexLabel].filter(Boolean).join(' · ') || '🎧 Pocket Radio';
     const keepAliveBadge = document.createElement('span');
     keepAliveBadge.className = `yd-music-keepalive-pill${isPlaying || isSilentHold ? ' is-live' : ''}`;
     keepAliveBadge.textContent = isPlaying
-      ? '🔒 锁屏护航'
-      : (isSilentHold ? '⏸ 待机' : '● 离线');
+      ? '🔒 Lock-Screen Ready'
+      : (isSilentHold ? '⏸ Standby' : '● Offline');
     topMeta.append(chBadge, keepAliveBadge);
     hero.append(topMeta);
   }
@@ -274,7 +274,7 @@ export function createMusicAppNowPlayingHero({
     const discWrap = document.createElement('button');
     discWrap.type = 'button';
     discWrap.className = 'yd-music-disc-stage';
-    discWrap.setAttribute('aria-label', hasLyrics ? '轻点切换到同步歌词视图' : '唱片封面');
+    discWrap.setAttribute('aria-label', hasLyrics ? 'Tap to switch to synced lyrics view' : 'Album cover');
     const disc = document.createElement('div');
     disc.className = `yd-music-vinyl${isPlaying ? ' is-spinning' : ''}`;
     const core = document.createElement('div');
@@ -285,7 +285,7 @@ export function createMusicAppNowPlayingHero({
     if (hasLyrics) {
       const hint = document.createElement('span');
       hint.className = 'yd-music-flip-hint';
-      hint.textContent = '轻点唱片切换同步歌词';
+      hint.textContent = 'Tap disc for synced lyrics';
       discWrap.append(hint);
     }
     if (hasLyrics && typeof onToggleView === 'function') {
@@ -300,10 +300,10 @@ export function createMusicAppNowPlayingHero({
   textCol.className = 'yd-music-track-texts';
   const hTitle = document.createElement('h3');
   hTitle.className = 'yd-music-track-title';
-  hTitle.textContent = title || '未选择节目';
+  hTitle.textContent = title || 'No Episode Selected';
   const pSub = document.createElement('p');
   pSub.className = 'yd-music-track-sub';
-  pSub.textContent = subtitle || '离线本地音频 · 0 流量消耗';
+  pSub.textContent = subtitle || 'Local offline audio · Zero data used';
   textCol.append(hTitle, pSub);
   infoRow.append(textCol);
 
@@ -312,8 +312,8 @@ export function createMusicAppNowPlayingHero({
     flipBtn.type = 'button';
     flipBtn.className = 'yd-music-mode-pill';
     const showCoverBtn = viewMode === 'lyrics' || viewMode === 'playlist';
-    flipBtn.textContent = showCoverBtn ? '💿 封面' : '📜 歌词';
-    flipBtn.setAttribute('aria-label', showCoverBtn ? '切换到唱片封面' : '切换到同步歌词');
+    flipBtn.textContent = showCoverBtn ? '💿 Cover' : '📜 Lyrics';
+    flipBtn.setAttribute('aria-label', showCoverBtn ? 'Switch to cover art' : 'Switch to synced lyrics');
     flipBtn.addEventListener('click', () => onToggleView(showCoverBtn ? 'cover' : 'lyrics'));
     infoRow.append(flipBtn);
   }
@@ -350,16 +350,16 @@ export function createMusicAppTransportBar({
   };
 
   const loopIcon = loopMode === 'single_loop' ? '🔂' : (loopMode === 'shuffle' ? '🔀' : '🔁');
-  const loopAria = loopMode === 'single_loop' ? '单曲循环' : (loopMode === 'shuffle' ? '随机播放' : '列表连播');
+  const loopAria = loopMode === 'single_loop' ? 'Repeat One' : (loopMode === 'shuffle' ? 'Shuffle' : 'Play All');
   const playIcon = isPlaying ? '⏸' : '▶';
-  const playAria = isPlaying ? '暂停播放' : (isPaused ? '继续播放' : '开始播放');
+  const playAria = isPlaying ? 'Pause' : (isPaused ? 'Resume' : 'Play');
 
   bar.append(
-    mkBtn(loopIcon, 'yd-music-ctrl-btn is-side', `切换循环模式：${loopAria}`, onLoopToggle),
-    mkBtn('⏮', 'yd-music-ctrl-btn is-skip', '上一首', onPrev),
+    mkBtn(loopIcon, 'yd-music-ctrl-btn is-side', `Toggle playback mode: ${loopAria}`, onLoopToggle),
+    mkBtn('⏮', 'yd-music-ctrl-btn is-skip', 'Previous track', onPrev),
     mkBtn(playIcon, `yd-music-play-circle${isPlaying ? ' is-playing' : ''}`, playAria, onPlayPause),
-    mkBtn('⏭', 'yd-music-ctrl-btn is-skip', '下一首', onNext),
-    mkBtn(trackCount > 0 ? `≡ ${trackCount}` : '≡', 'yd-music-ctrl-btn is-side', '打开播放列表与队列', onOpenPlaylist)
+    mkBtn('⏭', 'yd-music-ctrl-btn is-skip', 'Next track', onNext),
+    mkBtn(trackCount > 0 ? `≡ ${trackCount}` : '≡', 'yd-music-ctrl-btn is-side', 'Open playlist and queue', onOpenPlaylist)
   );
   return bar;
 }

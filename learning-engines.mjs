@@ -13,33 +13,33 @@ export const TRANSFER_TRIPLE_STAGES = Object.freeze([
 export const ERROR_CAUSE_TAXONOMY = Object.freeze({
   spelling_slip: {
     id: 'spelling_slip',
-    label: '拼写失误',
+    label: 'Spelling Slip',
     remedyMode: 'targeted_spelling_phonics',
-    remedyLabel: '音形拼写纠错'
+    remedyLabel: 'Phoneme-to-Spelling Fix'
   },
   meaning_confusion: {
     id: 'meaning_confusion',
-    label: '词义混淆',
+    label: 'Meaning Confusion',
     remedyMode: 'synonym_boundary_contrast',
-    remedyLabel: '近义词边界辨析'
+    remedyLabel: 'Synonym Boundary Contrast'
   },
   collocation_error: {
     id: 'collocation_error',
-    label: '搭配错误',
+    label: 'Collocation Error',
     remedyMode: 'collocation_frame_drill',
-    remedyLabel: '高频搭配骨架练'
+    remedyLabel: 'High-Frequency Collocation Drill'
   },
   prompt_misread: {
     id: 'prompt_misread',
-    label: '题意误读',
+    label: 'Prompt Misread',
     remedyMode: 'question_stem_evidence_check',
-    remedyLabel: '题干定位复核'
+    remedyLabel: 'Prompt & Evidence Recheck'
   },
   pending_confirmation: {
     id: 'pending_confirmation',
-    label: '待确认（证据不足）',
+    label: 'Needs Review (Low Evidence)',
     remedyMode: 'diagnostic_recheck',
-    remedyLabel: '补充复核'
+    remedyLabel: 'Follow-Up Check'
   }
 });
 
@@ -149,7 +149,7 @@ export function buildTransferTriplePlan({ weaknessId, target, originalSentence =
     stages: [
       {
         stage: 'original_fix',
-        label: '原句纠错',
+        label: 'Original Sentence Fix',
         prompt: String(originalSentence || ''),
         submitted: false,
         correct: null,
@@ -158,7 +158,7 @@ export function buildTransferTriplePlan({ weaknessId, target, originalSentence =
       },
       {
         stage: 'unfamiliar_cloze',
-        label: '陌生语境填空',
+        label: 'Fresh-Context Cloze',
         prompt: safeCloze.text,
         rawPrompt: String(freshClozeSentence || ''),
         submitted: false,
@@ -168,7 +168,7 @@ export function buildTransferTriplePlan({ weaknessId, target, originalSentence =
       },
       {
         stage: 'free_expression',
-        label: '自由表达',
+        label: 'Free Expression',
         prompt: String(freePrompt || 'Use the idea naturally in a short real-life sentence.'),
         submitted: false,
         correct: null,
@@ -293,7 +293,7 @@ export function createDisputeRecord({
     context: String(context || ''),
     first_answer: String(firstAnswer || ''),
     original_verdict: String(originalVerdict || 'incorrect'),
-    user_rationale: String(userRationale || '我认为我的答案也成立'),
+    user_rationale: String(userRationale || 'I believe my answer is also valid'),
     review_outcome: null
   };
 }
@@ -519,6 +519,6 @@ export function markStopHereCheckpoint({ packId = '', stage = '', itemIndex = 0,
     stage: String(stage || ''),
     nextStartIndex: Math.max(0, Number(itemIndex) || 0),
     markedAt: new Date().toISOString(),
-    note: String(note || '今天做到这里，下次从此自然接续')
+    note: String(note || 'Paused here for today — pick up right from this point next time')
   };
 }

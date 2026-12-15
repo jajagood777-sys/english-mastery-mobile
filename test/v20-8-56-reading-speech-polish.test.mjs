@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v21.7.2 Reading & Speech polish removes clutter and fixes night/font/AI/retelling UX', () => {
-  assert.equal(APP_VERSION, '21.7.2');
+test('v22.0.0 Reading & Speech polish removes clutter and fixes night/font/AI/retelling UX', () => {
+  assert.equal(APP_VERSION, '22.0.0');
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 
@@ -30,7 +30,7 @@ test('v21.7.2 Reading & Speech polish removes clutter and fixes night/font/AI/re
   assert.ok(cssSrc.includes('.reading-ai-sentence-wrap .ai-tutor-output'));
 
   // 6. Retelling reference uses compact scroll-to-article instead of dumping full passage
-  assert.ok(appSrc.includes('⬆ 回到正文查看原文'));
+  assert.ok(appSrc.includes('⬆ Back to Passage'));
   assert.ok(!appSrc.includes('Original passage: ${reading.text}'));
 
   // 7. Speech Chamber decluttered & single-row quick bar

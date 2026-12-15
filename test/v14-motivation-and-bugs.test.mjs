@@ -12,7 +12,7 @@ test('cultivation realms progress strictly from authentic local K count and acti
   assert.equal(CULTIVATION_REALMS.length, 8);
   const start = computeCultivationRealm({ items: [], sessions: [] });
   assert.equal(start.realmIndex, 1);
-  assert.equal(start.realmName, '初闻言道');
+  assert.equal(start.realmName, 'Awakening');
   assert.equal(start.isAuthenticMetric, true);
 
   const mid = computeCultivationRealm({
@@ -66,7 +66,7 @@ test('15.1.4 bug fixes are verified in app.js and styles.css', () => {
   // Bug 4: Pocket Radio checks offline Kokoro clip first
   assert.match(app, /getSpeechClip\(segText,\s*"af_heart"\)/);
   assert.match(app, /pruneOldPackSpeechClips/);
-  assert.match(app, /⚡ 5 分钟通勤微冲刺/);
+  assert.match(app, /⚡ 5-Min Commute Sprint/);
 
   // Bug 5: no corrupted replacement character in app.js
   assert.equal(app.includes('\ufffd'), false);

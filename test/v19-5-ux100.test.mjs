@@ -21,8 +21,8 @@ import {
 import { APP_VERSION, mergeTransferAttempts, validateBackup, mergeBackupState } from '../core.mjs';
 import { checkVocabularyTaskLeak, scheduleInSessionDelayedRetry } from '../vocab.mjs';
 
-test('v21.7.2 Batch 1: Unclear mark, cross-episode replay queue, scrubber undo, natural sort & interruption resume', () => {
-  assert.equal(APP_VERSION, '21.7.2');
+test('v22.0.0 Batch 1: Unclear mark, cross-episode replay queue, scrubber undo, natural sort & interruption resume', () => {
+  assert.equal(APP_VERSION, '22.0.0');
 
   const sorted = naturalSortTracks([
     { title: '第10集_Travel' },
@@ -64,20 +64,20 @@ test('v21.7.2 Batch 1: Unclear mark, cross-episode replay queue, scrubber undo, 
   assert.equal(undo.fromSec, 200);
 
   const withSubs = computeInterruptionResumeAction([{ startSec: 12, endSec: 18, text: 'Hello' }], 15.2);
-  assert.equal(withSubs.primaryLabel, '从刚才那句开头听');
+  assert.equal(withSubs.primaryLabel, 'Replay from start of sentence');
   assert.equal(withSubs.primarySec, 12);
 
   const plainMp3 = computeInterruptionResumeAction([], 15.2);
-  assert.equal(plainMp3.primaryLabel, '退 5 秒继续');
+  assert.equal(plainMp3.primaryLabel, 'Rewind 5s & resume');
   assert.equal(plainMp3.primarySec, 10.2);
 
   const readiness = computeCommuteReadiness([{ id: '1' }, { id: '2' }, { id: '3' }], [true, false, true]);
   assert.equal(readiness.readyCount, 2);
   assert.equal(readiness.missingEpisodes.length, 1);
-  assert.match(readiness.summaryText, /2\/3 集已就绪，第 2 集需要重导/);
+  assert.match(readiness.summaryText, /2\/3 episodes ready; Episode 2 needs re-import/);
 });
 
-test('v21.7.2 Batch 2: Cursor dictation, minimal word diff, home env/deferred card & real continuation cue', () => {
+test('v22.0.0 Batch 2: Cursor dictation, minimal word diff, home env/deferred card & real continuation cue', () => {
   const ins = insertDictationAtCursor('First sentence. Third sentence.', 'Second sentence.', 16, 16);
   assert.equal(ins.value, 'First sentence. Second sentence. Third sentence.');
 
@@ -91,7 +91,7 @@ test('v21.7.2 Batch 2: Cursor dictation, minimal word diff, home env/deferred ca
     accepted: ['I prefer living in a big city.']
   });
   assert.equal(validAlt.isValidAlternative, true);
-  assert.equal(validAlt.statusLabel, '你的说法也成立');
+  assert.equal(validAlt.statusLabel, 'Your phrasing works too');
 
   const home = buildHomeResumeBanner({
     dailyPack: { transferTasks: [{ taskType: 'speaking' }], readings: [{ id: 'r1' }] },
@@ -122,7 +122,7 @@ test('v21.7.2 Batch 2: Cursor dictation, minimal word diff, home env/deferred ca
     }]
   });
   assert.match(cue.headline, /would have/);
-  assert.equal(cue.actionLabel, '下次从这句开始');
+  assert.equal(cue.actionLabel, 'Start here next time');
 
   const pairs = buildWeeklyThreePairHighlights({
     transferAttempts: [{ firstAnswer: 'old', retryAnswer: 'better', hintUsed: false, rating: 'K' }],
@@ -131,7 +131,7 @@ test('v21.7.2 Batch 2: Cursor dictation, minimal word diff, home env/deferred ca
   assert.equal(pairs.length, 3);
 });
 
-test('v21.7.2 Six Legacy Regression Routes & Accident Guards remain intact', () => {
+test('v22.0.0 Six Legacy Regression Routes & Accident Guards remain intact', () => {
   // Route 1: Idempotent backup merge (restored twice -> no duplicates)
   const att = [{ id: 'ta1', taskId: 't1', firstAnswer: 'orig', retryAnswer: '' }];
   const merged1 = mergeTransferAttempts([], att);
@@ -156,14 +156,14 @@ test('v21.7.2 Six Legacy Regression Routes & Accident Guards remain intact', () 
   assert.match(sw, /\.\/ux-100\.mjs/);
   assert.match(sw, /SKIP_WAITING/);
   assert.match(app, /👂 Unclear/);
-  assert.match(app, /🌙 晚点开口/);
+  assert.match(app, /🌙 Speak Later/);
   assert.match(app, /🔁 Play Both \(0\.5s Gap\)/);
-  assert.match(app, /📖 回原文找依据/);
-  assert.match(app, /↩ 回到第 /);
+  assert.match(app, /📖 Check Passage Evidence/);
+  assert.match(app, /↩ Back to Question /);
   assert.match(app, /insertDictationAtCursor/);
 });
 
-test('v21.7.2 Bugfix Guards: validateBackup/mergeBackupState persist unclearMarks & deferredSpeaking, manual pause never triggers BT banner, replay exits cleanly', () => {
+test('v22.0.0 Bugfix Guards: validateBackup/mergeBackupState persist unclearMarks & deferredSpeaking, manual pause never triggers BT banner, replay exits cleanly', () => {
   const s1 = validateBackup({
     version: 4.3,
     items: [{ id: "i1", kind: "word", target: "test", meaning: "测试" }],
@@ -185,7 +185,7 @@ test('v21.7.2 Bugfix Guards: validateBackup/mergeBackupState persist unclearMark
   assert.match(app, /d\.status='completed';d\.completedAt=submittedAt;/);
 });
 
-test('v21.7.2 Vocab Anti-Leak & Compact Zero-Scroll Feedback: hides target when options contain target word or blank', () => {
+test('v22.0.0 Vocab Anti-Leak & Compact Zero-Scroll Feedback: hides target when options contain target word or blank', () => {
   assert.equal(shouldHideVocabTargetHeader({
     type: 'collocation_choice',
     target: 'subdue',
@@ -211,7 +211,7 @@ test('v21.7.2 Vocab Anti-Leak & Compact Zero-Scroll Feedback: hides target when 
   assert.match(app, /vocab-feedback-top-bar/);
 });
 
-test('v21.7.2 Commute Quiz System: anti-leak pack gate, 3-item delayed retry interleaving & fast-flow toggle', () => {
+test('v22.0.0 Commute Quiz System: anti-leak pack gate, 3-item delayed retry interleaving & fast-flow toggle', () => {
   const leakCheck = checkVocabularyTaskLeak({
     type: 'collocation_challenge',
     target: 'subdue',
@@ -231,7 +231,7 @@ test('v21.7.2 Commute Quiz System: anti-leak pack gate, 3-item delayed retry int
   assert.doesNotMatch(nextQ[4].prompt, /subdue/i);
 
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
-  assert.match(app, /⚡ 极速连刷/);
+  assert.match(app, /⚡ Speed Flow: On/);
   assert.match(app, /vocabBatchTargetCount/);
   assert.match(app, /scheduleInSessionDelayedRetry/);
 });

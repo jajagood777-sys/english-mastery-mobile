@@ -26,7 +26,7 @@ test('native speech keeps asynchronous voices and device fallback',()=>{
  assert.match(app,/if\(!control\.id\)control\.id=/);
  assert.match(app,/availableVoices\.find\(voice=>voice\.localService\)/);
  assert.match(app,/voice\?\.lang\|\|'en-US'/);
- assert.match(app,/本地离线朗读|本地离线语音/);
+ assert.match(app,/device TTS|local TTS|offline TTS/i);
 });
 
 test('learning package import remains local and independent of speech',()=>{

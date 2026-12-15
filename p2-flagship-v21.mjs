@@ -95,7 +95,7 @@ export function createLiveSpellingSlotBoard(target = '', { syllables = null, ini
   const sylParts = Array.isArray(syllables) && syllables.length ? syllables : splitWordSyllables(cleanTarget);
   const meta = document.createElement('span');
   meta.className = 'tiny yd-slot-meta';
-  meta.textContent = `${cleanTarget.length} 字母 · ${sylParts.filter(s => s.trim()).length} 音节分组`;
+  meta.textContent = `${cleanTarget.length} letters · ${sylParts.filter(s => s.trim()).length} syllable chunk(s)`;
   const comboBadge = document.createElement('span');
   comboBadge.className = 'yd-combo-pill';
   comboBadge.hidden = true;
@@ -145,7 +145,7 @@ export function createLiveSpellingSlotBoard(target = '', { syllables = null, ini
     if (streak >= 2) {
       comboBadge.hidden = false;
       comboBadge.dataset.tier = streak >= 10 ? 'fire' : streak >= 5 ? 'hot' : 'warm';
-      comboBadge.textContent = `🔥 ${streak}x 连击`;
+      comboBadge.textContent = `🔥 ${streak}x streak`;
       comboBadge.classList.remove('is-pop');
       void comboBadge.offsetWidth;
       comboBadge.classList.add('is-pop');
@@ -184,10 +184,10 @@ export function createFsrsRetrievabilityBar(item = {}, fsrsCard = null) {
   row.className = 'yd-fsrs-r-meta';
   const lbl = document.createElement('span');
   lbl.className = 'tiny';
-  lbl.textContent = `FSRS 提取度 ${pct}% · 稳定度 ${Math.round(stability * 10) / 10} 天`;
+  lbl.textContent = `FSRS Retrievability ${pct}% · Stability ${Math.round(stability * 10) / 10}d`;
   const tag = document.createElement('span');
   tag.className = `yd-fsrs-r-tag is-${zone}`;
-  tag.textContent = zone === 'fragile' ? '易遗忘' : zone === 'due' ? '最佳复习窗' : '记忆稳固';
+  tag.textContent = zone === 'fragile' ? 'Fragile' : zone === 'due' ? 'Optimal Window' : 'Solid';
   row.append(lbl, tag);
 
   const track = document.createElement('div');
@@ -528,10 +528,10 @@ export function createProgressFlagshipAnalytics(data = {}, dateKeyFn = null) {
   const hmHead = document.createElement('div');
   hmHead.className = 'yd-hm-head';
   const hmTitle = document.createElement('strong');
-  hmTitle.textContent = '修炼热力图 + 未来 14 天 FSRS 负荷';
+  hmTitle.textContent = 'Study Heatmap + 14-Day FSRS Load';
   const hmDetail = document.createElement('span');
   hmDetail.className = 'yd-hm-detail';
-  hmDetail.textContent = '轻点任意日期查看详情';
+  hmDetail.textContent = 'Tap any date for details';
   hmHead.append(hmTitle, hmDetail);
 
   const cells = buildPastFutureHeatmapCells(data, dateKeyFn);
@@ -557,13 +557,13 @@ export function createProgressFlagshipAnalytics(data = {}, dateKeyFn = null) {
     if (!btnEl) return;
     const c = cells[Number(btnEl.dataset.i)];
     if (!c) return;
-    hmDetail.textContent = `${c.date} · ${c.count} ${c.kind === 'future' ? '张预计到期' : '次修炼记录'}`;
+    hmDetail.textContent = `${c.date} · ${c.count} ${c.kind === 'future' ? 'cards due' : 'study sessions'}`;
   });
   scrollWrap.append(grid);
 
   const hmLegend = document.createElement('div');
   hmLegend.className = 'yd-hm-legend tiny';
-  hmLegend.textContent = '绿格：历史真实记录 · 蓝灰格：未来 14 天到期预测 · 金框：今天';
+  hmLegend.textContent = 'Green: completed · Slate: 14-day due forecast · Gold border: today';
   hmCard.append(hmHead, scrollWrap, hmLegend);
   setTimeout(() => { try { scrollWrap.scrollLeft = scrollWrap.scrollWidth; } catch {} }, 30);
 
@@ -574,10 +574,10 @@ export function createProgressFlagshipAnalytics(data = {}, dateKeyFn = null) {
   const stHead = document.createElement('div');
   stHead.className = 'yd-hm-head';
   const stTitle = document.createElement('strong');
-  stTitle.textContent = 'FSRS 长期记忆稳定度分布';
+  stTitle.textContent = 'FSRS Memory Stability Distribution';
   const stBadge = document.createElement('span');
   stBadge.className = 'yd-consistency-pill';
-  stBadge.textContent = `中位半衰期 ${st.medianStability} 天`;
+  stBadge.textContent = `Median half-life ${st.medianStability}d`;
   stHead.append(stTitle, stBadge);
 
   const tierBar = document.createElement('div');
@@ -590,16 +590,16 @@ export function createProgressFlagshipAnalytics(data = {}, dateKeyFn = null) {
   const tierLegend = document.createElement('div');
   tierLegend.className = 'yd-tier-legend';
   tierLegend.innerHTML =
-    `<span><i class="yd-dot is-master"></i>稳固 ≥30天 (${st.mastered})</span>` +
-    `<span><i class="yd-dot is-mid"></i>巩固中 7-30天 (${st.consolidating})</span>` +
-    `<span><i class="yd-dot is-new"></i>短期 &lt;7天 (${st.shortTerm})</span>`;
+    `<span><i class="yd-dot is-master"></i>Mastered ≥30d (${st.mastered})</span>` +
+    `<span><i class="yd-dot is-mid"></i>Consolidating 7–30d (${st.consolidating})</span>` +
+    `<span><i class="yd-dot is-new"></i>Short-term &lt;7d (${st.shortTerm})</span>`;
 
   // Pure SVG Forgetting Curve
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('class', 'yd-fsrs-curve');
   svg.setAttribute('viewBox', '0 0 260 72');
-  svg.setAttribute('aria-label', 'FSRS 记忆保持率曲线');
+  svg.setAttribute('aria-label', 'FSRS memory retention curve');
 
   const targetLine = document.createElementNS(svgNS, 'line');
   targetLine.setAttribute('x1', '0'); targetLine.setAttribute('y1', '14');
@@ -610,7 +610,7 @@ export function createProgressFlagshipAnalytics(data = {}, dateKeyFn = null) {
   targetLbl.setAttribute('x', '256'); targetLbl.setAttribute('y', '11');
   targetLbl.setAttribute('text-anchor', 'end');
   targetLbl.setAttribute('class', 'yd-fsrs-svg-note');
-  targetLbl.textContent = '90% 目标保持率';
+  targetLbl.textContent = '90% target retention';
 
   const W = 260, H = 68, horizon = Math.max(30, Math.min(90, Math.round(st.medianStability * 2.5)));
   const pts = [];
@@ -971,12 +971,12 @@ export function createUpgradeDiffCard(original = '', upgraded = '') {
   head.className = 'yd-diff-head';
   const title = document.createElement('span');
   title.className = 'tiny';
-  title.textContent = '✨ 词级升级对照（红删 → 绿增）';
+  title.textContent = '✨ Word-Level Upgrade Diff (red: cut → green: add)';
   let masked = false;
   const maskBtn = document.createElement('button');
   maskBtn.type = 'button';
   maskBtn.className = 'yd-hud-chip';
-  maskBtn.textContent = '遮盖升级词重背';
+  maskBtn.textContent = 'Mask upgrades to recall';
 
   const body = document.createElement('div');
   body.className = 'yd-diff-body';
@@ -995,7 +995,7 @@ export function createUpgradeDiffCard(original = '', upgraded = '') {
         const ins = document.createElement('ins');
         ins.className = masked ? 'yd-diff-ins is-masked' : 'yd-diff-ins';
         ins.textContent = masked ? '_____' : op.text;
-        ins.title = masked ? '点击显示升级词' : '';
+        ins.title = masked ? 'Tap to reveal upgrade' : '';
         if (masked) {
           ins.addEventListener('click', () => {
             ins.classList.remove('is-masked');
@@ -1008,7 +1008,7 @@ export function createUpgradeDiffCard(original = '', upgraded = '') {
   };
   maskBtn.addEventListener('click', () => {
     masked = !masked;
-    maskBtn.textContent = masked ? '显示全部升级词' : '遮盖升级词重背';
+    maskBtn.textContent = masked ? 'Reveal all upgrades' : 'Mask upgrades to recall';
     renderOps();
   });
   renderOps();
@@ -1138,17 +1138,17 @@ export function createEchoShadowWidget({
 
   const statusPill = document.createElement('span');
   statusPill.className = 'yd-echo-status tiny';
-  statusPill.textContent = '回声跟读：完整播完当前句 → 暂停 2.5 秒脑内回放 → 开口跟读';
+  statusPill.textContent = 'Echo Shadowing: listen to full sentence → 2.5s mental echo → speak aloud';
 
   const echoBtn = document.createElement('button');
   echoBtn.type = 'button';
   echoBtn.className = 'btn secondary small-btn';
-  echoBtn.textContent = '🔁 启动回声跟读';
+  echoBtn.textContent = '🔁 Start Echo Shadowing';
 
   const nextBtn = document.createElement('button');
   nextBtn.type = 'button';
   nextBtn.className = 'btn ghost small-btn';
-  nextBtn.textContent = '⏭ 下一句回声';
+  nextBtn.textContent = '⏭ Next Sentence';
   nextBtn.hidden = typeof onNextSentence !== 'function';
 
   const blurBtn = document.createElement('button');
@@ -1156,7 +1156,7 @@ export function createEchoShadowWidget({
   const applyBlurUi = (flag) => {
     currentBlurred = Boolean(flag);
     blurBtn.className = currentBlurred ? 'btn primary small-btn' : 'btn ghost small-btn';
-    blurBtn.textContent = currentBlurred ? '👁️ 已模糊原文（点此显示）' : '🙈 盲听模糊原文';
+    blurBtn.textContent = currentBlurred ? '👁️ Transcript blurred (tap to show)' : '🙈 Blur transcript (blind listen)';
   };
   applyBlurUi(currentBlurred);
 
@@ -1167,18 +1167,18 @@ export function createEchoShadowWidget({
     if (!silentStop) {
       try { onStopSentence?.(); } catch {}
     }
-    echoBtn.textContent = '🔁 启动回声跟读';
+    echoBtn.textContent = '🔁 Start Echo Shadowing';
     echoBtn.className = 'btn secondary small-btn';
-    statusPill.textContent = '回声跟读：完整播完当前句 → 暂停 2.5 秒脑内回放 → 开口跟读';
+    statusPill.textContent = 'Echo Shadowing: listen to full sentence → 2.5s mental echo → speak aloud';
   };
 
   const runEchoCycle = async ({ advance = false } = {}) => {
     const mySeq = ++runSeq;
     if (echoTimer) { clearTimeout(echoTimer); echoTimer = null; }
     echoActive = true;
-    echoBtn.textContent = '⏹ 停止回声';
+    echoBtn.textContent = '⏹ Stop Echo';
     echoBtn.className = 'btn primary small-btn';
-    statusPill.textContent = '🔊 1/3 正在完整播放示范句…';
+    statusPill.textContent = '🔊 1/3 Playing full model sentence…';
 
     let playMeta = null;
     try {
@@ -1197,22 +1197,22 @@ export function createEchoShadowWidget({
     }
 
     const sentTag = playMeta?.sentenceIndex != null
-      ? `第 ${playMeta.sentenceIndex + 1}${playMeta.totalSentences ? '/' + playMeta.totalSentences : ''} 句`
-      : '本句';
+      ? `Sentence ${playMeta.sentenceIndex + 1}${playMeta.totalSentences ? '/' + playMeta.totalSentences : ''}`
+      : 'this sentence';
     const speakWindowMs = Math.max(4000, Math.min(9000, Math.round((Number(playMeta?.durationMs) || 3500) * 1.15)));
 
-    statusPill.textContent = `🧠 2/3 ${sentTag}播完，静默 2.5 秒：在脑中回放刚才的语音韵律…`;
+    statusPill.textContent = `🧠 2/3 ${sentTag} finished—2.5s silence: replay the rhythm in your mind…`;
     echoTimer = setTimeout(() => {
       if (!echoActive || mySeq !== runSeq) return;
-      statusPill.textContent = `🗣️ 3/3 现在大声跟读${sentTag}！（${(speakWindowMs / 1000).toFixed(1)} 秒后就绪）`;
+      statusPill.textContent = `🗣️ 3/3 Speak ${sentTag} aloud now! (ready in ${(speakWindowMs / 1000).toFixed(1)}s)`;
       tactileSynth.tick(true);
       echoTimer = setTimeout(() => {
         if (!echoActive || mySeq !== runSeq) return;
         echoActive = false;
         echoTimer = null;
-        echoBtn.textContent = '🔁 再来一遍';
+        echoBtn.textContent = '🔁 Replay Echo';
         echoBtn.className = 'btn secondary small-btn';
-        statusPill.textContent = `✅ ${sentTag}跟读完成！可点「再来一遍」或「下一句回声」。`;
+        statusPill.textContent = `✅ ${sentTag} done! Tap "Replay Echo" or "Next Sentence".`;
       }, speakWindowMs);
     }, 2500);
   };

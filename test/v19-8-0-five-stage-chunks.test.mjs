@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildSentenceChunks } from '../core.mjs';
 
-test('v21.7.2 buildSentenceChunks splits sentence into 3-6 shuffled chunks that reconstruct exact original text', () => {
+test('v22.0.0 buildSentenceChunks splits sentence into 3-6 shuffled chunks that reconstruct exact original text', () => {
   const s = 'Despite the unexpected delay, the team managed to deliver the prototype on schedule.';
   const res = buildSentenceChunks(s);
   assert.ok(res);
@@ -15,13 +15,13 @@ test('v21.7.2 buildSentenceChunks splits sentence into 3-6 shuffled chunks that 
   assert.equal(buildSentenceChunks('Hi'), null);
 });
 
-test('v21.7.2 app.js puts reading before sentences in new Journeys, uses 10-item retry lag, adds Chunk Assembly and Mastered Auto-Skip', () => {
+test('v22.0.0 app.js puts reading before sentences in new Journeys, uses 10-item retry lag, adds Chunk Assembly and Mastered Auto-Skip', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /'words','reading',\.\.\.\(data\.dailyPack\?\.spellingTasks/);
   assert.match(app, /showAtIndex:Math\.min\(tasks\.length,j\.vocabularyIndex\+10\)/);
-  assert.match(app, /\['chunks','语块拼句','点选语块免打字'\]/);
-  assert.match(app, /语块拼句 · CHUNK ASSEMBLY/);
+  assert.match(app, /\['chunks',"Chunk Assembly","Tap chunks—no typing"\]/);
+  assert.match(app, /CHUNK ASSEMBLY/);
   assert.match(app, /function isVocabMastered/);
   assert.match(app, /function toggleVocabMastered/);
-  assert.match(app, /✓ 斩词/);
+  assert.match(app, /✓ Mute Word/);
 });

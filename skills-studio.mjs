@@ -24,16 +24,16 @@ export function compareReadingEvidence({
       || norm(referenceSentence).includes(norm(selectedSentence)));
   const sameParagraph = selectedParagraphIndex >= 0 && selectedParagraphIndex === referenceParagraphIndex;
   let diagnosis = 'wrong_paragraph';
-  let label = '未定位到正确段落';
+  let label = 'Evidence paragraph not located';
   if (sameSentence && answerCorrect) {
     diagnosis = 'right_evidence_right_answer';
-    label = '定位准确且理解正确';
+    label = 'Evidence located & comprehension accurate';
   } else if ((sameSentence || sameParagraph) && !answerCorrect) {
     diagnosis = 'right_evidence_wrong_interpretation';
-    label = '找对了证据句，但句意理解有偏差';
+    label = 'Right evidence sentence, but meaning misinterpreted';
   } else if (!sameSentence && answerCorrect) {
     diagnosis = 'right_answer_unverified_evidence';
-    label = '答案正确，但所选证据句与解析不一致';
+    label = 'Answer correct, but selected evidence differs from key';
   }
   return { diagnosis, label, sameSentence, sameParagraph };
 }
@@ -66,7 +66,7 @@ export function analyzeLongSentenceStructure(sentence = '') {
     core,
     clauses,
     modifiers,
-    promptForParaphrase: '请用一句更简单的英文复述这句的核心意思：'
+    promptForParaphrase: 'Paraphrase the core meaning of this sentence in simpler English:'
   };
 }
 
@@ -105,13 +105,13 @@ export function advanceListeningReplayStep(state, { understood = false } = {}) {
  * #10 Phonics linked to actual verified spelling/listening errors.
  */
 const PHONICS_PATTERNS = [
-  { id: 'tion', regex: /tion$/i, rule: '-tion 常读 /ʃən/', transferWord: 'nation', example: 'Attention helps every nation grow.' },
-  { id: 'ph', regex: /ph/i, rule: 'ph 组合常读 /f/', transferWord: 'phrase', example: 'Repeat the short phrase aloud.' },
-  { id: 'kn', regex: /^kn/i, rule: '词首 kn 中的 k 不发音，读 /n/', transferWord: 'knock', example: 'Please knock before entering.' },
-  { id: 'igh', regex: /igh/i, rule: 'igh 组合常读长元音 /aɪ/', transferWord: 'bright', example: 'The morning light looks bright.' },
-  { id: 'ea', regex: /ea/i, rule: 'ea 常见长音 /iː/（偶见短音 /e/）', transferWord: 'steady', example: 'Keep a steady pace each day.' },
-  { id: 'ough', regex: /ough/i, rule: 'ough 拼写固定但读音多变，需按词族记', transferWord: 'thorough', example: 'Do a thorough check before leaving.' },
-  { id: 'silent_e', regex: /[aeiou][^aeiou]e$/i, rule: '词尾不发音 e 常使前元音读字母本音', transferWord: 'refine', example: 'We can refine the draft tonight.' }
+  { id: 'tion', regex: /tion$/i, rule: '-tion is typically pronounced /ʃən/', transferWord: 'nation', example: 'Attention helps every nation grow.' },
+  { id: 'ph', regex: /ph/i, rule: 'ph is typically pronounced /f/', transferWord: 'phrase', example: 'Repeat the short phrase aloud.' },
+  { id: 'kn', regex: /^kn/i, rule: 'Initial kn has a silent k and sounds like /n/', transferWord: 'knock', example: 'Please knock before entering.' },
+  { id: 'igh', regex: /igh/i, rule: 'igh typically represents the long vowel /aɪ/', transferWord: 'bright', example: 'The morning light looks bright.' },
+  { id: 'ea', regex: /ea/i, rule: 'ea usually sounds like long /iː/ (occasionally short /e/)', transferWord: 'steady', example: 'Keep a steady pace each day.' },
+  { id: 'ough', regex: /ough/i, rule: 'ough has fixed spelling but variable sounds — learn by word family', transferWord: 'thorough', example: 'Do a thorough check before leaving.' },
+  { id: 'silent_e', regex: /[aeiou][^aeiou]e$/i, rule: 'Final silent e typically makes the preceding vowel say its long name', transferWord: 'refine', example: 'We can refine the draft tonight.' }
 ];
 
 export function buildErrorLinkedPhonicsDrill(errorWords = []) {
@@ -219,7 +219,7 @@ export function detectRepairMove(utterance = '') {
   return {
     utterance: text,
     isRepairMove: matched,
-    label: matched ? '主动确认/澄清补救' : '常规表达'
+    label: matched ? 'Active Clarification / Repair' : 'Standard Turn'
   };
 }
 
@@ -245,8 +245,8 @@ export function evaluateInfoGapOutcome({ userFreeSlots = [], partnerFreeSlots = 
     agreedSlot: String(agreedSlot || ''),
     completed: mutuallyAvailable,
     reason: mutuallyAvailable
-      ? '双方时段吻合，信息差任务达成'
-      : '约定时间未同时满足双方空闲条件'
+      ? 'Schedules aligned — information-gap task completed'
+      : 'Proposed time does not match both speakers\' availability'
   };
 }
 
@@ -258,7 +258,7 @@ export function renderSpeechRecallView(paragraphs = [], mode = 'full_text') {
   return list.map((para, idx) => {
     const text = String(typeof para === 'string' ? para : (para?.text || ''));
     if (mode === 'hidden') {
-      return { index: idx, mode, visibleText: `第 ${idx + 1} 段（已隐藏原文，请脱稿复述）`, keywords: [] };
+      return { index: idx, mode, visibleText: `Paragraph ${idx + 1} (text hidden — retell from memory)`, keywords: [] };
     }
     if (mode === 'keywords_only') {
       const words = text.split(/\s+/).filter(w => w.replace(/[^a-z]/gi, '').length >= 6);
@@ -312,7 +312,7 @@ export function createIntegratedThemeTask({ theme = '', readingExcerpt = '', lis
     theme: String(theme || ''),
     readingExcerpt: String(readingExcerpt || ''),
     listeningViewpoint: String(listeningViewpoint || ''),
-    outputPrompt: String(outputPrompt || '结合阅读材料与不同听力观点，给出你的判断并说明理由。'),
+    outputPrompt: String(outputPrompt || 'Synthesize the reading and listening viewpoints, state your judgment, and justify it.'),
     completed: false
   };
 }

@@ -12,12 +12,12 @@ try{
  await page.addInitScript(value=>localStorage.setItem('central-english-mastery.v2',JSON.stringify(value)),state);
  await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
  await page.getByRole('button',{name:'Practice this Section'}).click();
- assert.match(await page.locator('#app').innerText(),/纸上故事练习/);
+ assert.match(await page.locator('#app').innerText(),/PAPER-FIRST STORY PRACTICE/);
  assert.match(await page.locator('#app').innerText(),/Meaning: to provide a quality or ability/);
  assert.doesNotMatch(await page.locator('#app').innerText(),/The experience may endow her with patience/);
- const input=page.locator('textarea').last();await input.fill('endow');await page.getByRole('button',{name:/Submit & View Model|提交答案并查看参考/}).click();
+ const input=page.locator('textarea').last();await input.fill('endow');await page.getByRole('button',{name:/Submit & View Model/}).click();
  assert.match(await page.locator('#app').innerText(),/Reference: endow/);await page.getByRole('button',{name:/K ·/}).click();
- const writing=page.locator('textarea').last();await writing.fill('This independent draft describes a change in a simple synthetic practice story with a clear reason and result.');await page.getByRole('button',{name:/Submit Draft & View Model|提交原始稿并查看参考/}).click();assert.match(await page.locator('#app').innerText(),/Practice data only/);await page.getByRole('button',{name:/V ·/}).click();
+ const writing=page.locator('textarea').last();await writing.fill('This independent draft describes a change in a simple synthetic practice story with a clear reason and result.');await page.getByRole('button',{name:/Submit Draft & View Model/}).click();assert.match(await page.locator('#app').innerText(),/Practice data only/);await page.getByRole('button',{name:/V ·/}).click();
  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('central-english-mastery.v2')));assert.equal(stored.paperStoryPractice.finishedAt!==null,true);assert.equal(stored.reports.at(-1).paper_reading_time_measured,false);assert.equal(stored.reports.at(-1).attempts[0].firstAnswer,'endow');assert.equal(stored.reports.at(-1).story_practice.spoken_phrase_limit,10);assert.ok(stored.weaknesses.some(row=>row.sourceType==='paper_story'));
  console.log('PAPER STORY BROWSER PASS · 390x844 · direct exercises, immutable first answers, paper-first timing');
 }finally{await browser.close();}

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v21.7.2 bumps APP_VERSION and sw.js CACHE', () => {
-  assert.equal(APP_VERSION, '21.7.2');
+test('v22.0.0 bumps APP_VERSION and sw.js CACHE', () => {
+  assert.equal(APP_VERSION, '22.0.0');
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /english-cultivation-static-v21\.7\.2/);
+  assert.match(sw, /english-cultivation-static-v22\.0\.0/);
 });
 
-test('v21.7.2 Word Harvest 2.0 uses synchronous iOS-safe speakHarvestWordAndSentence and hides Chinese gloss', () => {
+test('v22.0.0 Word Harvest 2.0 uses synchronous iOS-safe speakHarvestWordAndSentence and hides Chinese gloss', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /function speakHarvestWordAndSentence\(word, sentence = ''\)/);
   assert.match(app, /speakHarvestWordAndSentence\(card\.word, card\.originalSentence\)/);
