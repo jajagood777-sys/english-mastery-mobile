@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v21.6.0 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v21.7.2 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4524,7 +4524,7 @@ button:disabled {
 }
 
 
-/* v21.6.0 Mobile One-Screen Vocab Compact Layout */
+/* v21.7.2 Mobile One-Screen Vocab Compact Layout */
 .vocab-stage-header.is-compact-mobile {
   margin: 0 0 6px !important;
   padding: 0 !important;
@@ -4711,7 +4711,7 @@ button:disabled {
 .reading-dict-jump-link{display:inline-flex;align-items:center;padding:5px 11px;font-size:12px;font-weight:600;color:#0f766e;text-decoration:none;line-height:1.2;transition:background .15s ease}
 .reading-dict-jump-link+.reading-dict-jump-link{border-left:1px solid rgba(15,118,110,.22)}
 .reading-dict-jump-link:active,.reading-dict-jump-link:hover{background:rgba(15,118,110,.12)}
-/* v21.6.0 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
+/* v21.7.2 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
 #reading-article.reading-article.font-sm p.reading-paragraph,
 body.pure-book-mode #reading-article.font-sm p.reading-paragraph,
 body.sentence-focus-mode #reading-article.font-sm p.reading-paragraph{font-size:14.5px !important;line-height:1.72 !important}
@@ -4758,7 +4758,7 @@ body.reading-night-surface .reading-dict-mini-link{color:#5eead4;background:rgba
 .speech-quick-row-single::-webkit-scrollbar{display:none}
 .speech-quick-row-single .btn{flex:0 0 auto !important;white-space:nowrap !important;padding:6px 9px !important;font-size:12px !important;min-height:34px !important}
 
-/* === v21.6.0 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
+/* === v21.7.2 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
 .lexicon-instant-dict-box{background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.18);border-radius:14px;padding:12px 14px;margin:10px 0 6px}
 .lexicon-instant-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .lexicon-instant-title-group{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
@@ -4814,7 +4814,7 @@ body.reading-night-surface .btn.ghost{background:#1e2533 !important;border-color
 body.reading-night-surface .reading-top-fab{background:rgba(22,27,36,.92) !important;border-color:rgba(94,234,212,.28) !important;color:#5eead4 !important}
 
 /* ==========================================================================
-   YanDao v21.6.0 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
+   YanDao v21.7.2 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
    ========================================================================== */
 
 :root {
@@ -5344,7 +5344,7 @@ body[data-theme="night"] .yd-diff-ins { color: #4ade80; }
 
 
 /* ==========================================================================
- * v21.6.0 Flagship Fortune-500 Luxury Design System
+ * v21.7.2 Flagship Fortune-500 Luxury Design System
  * Synthesized from open-source GitHub design systems:
  *   - Vercel Geist Design System (three-weight precision, negative headline
  *     tracking, dual radius scale, ghost-first & double focus ring)
@@ -5808,7 +5808,7 @@ html[data-theme="night"] .theme-toggle {
 
 
 /* ==========================================================================
- * v21.6.0 Mobile Anti-Clip Long-Label Guard & Luxury Form / Details Controls
+ * v21.7.2 Mobile Anti-Clip Long-Label Guard & Luxury Form / Details Controls
  * ========================================================================== */
 .btn.is-long-label {
   white-space: normal;
@@ -5882,7 +5882,7 @@ details > summary {
 }
 
 /* ==========================================================================
-   v21.6.0 — Pocket Radio Flagship Clean UI & Dark-Native High-Contrast Playlist
+   v21.7.2 — Pocket Radio Flagship Clean UI & Dark-Native High-Contrast Playlist
    ========================================================================== */
 .pocket-radio-panel.is-music-app {
   gap: 10px;
@@ -6022,7 +6022,7 @@ details > summary {
 }
 
 /* ==========================================================================
-   v21.6.0 — Apple Music Single-Screen Now Playing & Bulletproof iOS Playlist Scroll
+   v21.7.2 — Apple Music Single-Screen Now Playing & Bulletproof iOS Playlist Scroll
    ========================================================================== */
 .pocket-radio-panel.is-music-app {
   background: linear-gradient(175deg, #1a1b26 0%, #11131c 48%, #0a0b10 100%) !important;
@@ -6215,7 +6215,7 @@ details > summary {
   flex: 0 0 auto !important;
 }
 
-/* v21.6.0 Opaque Dictionary Popover, Tappable Definition Words & Compact Reading HUD */
+/* v21.7.2 Opaque Dictionary Popover, Tappable Definition Words & Compact Reading HUD */
 .reading-word-popover,
 .reading-word-popover.yd-swipe-sheet{background:rgba(255,255,255,.98) !important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 16px 40px rgba(15,23,42,.22) !important}
 body.reading-night-surface .reading-word-popover,
@@ -6235,7 +6235,7 @@ body.reading-night-surface .reading-word-popover.yd-swipe-sheet,
 
 
 /* ==========================================================================
- * v21.6.0 Echo ×3 Shadowing Repeat Capsule — Apple HIG Pill (Gate-Safe)
+ * v21.7.2 Echo ×3 Shadowing Repeat Capsule — Apple HIG Pill (Gate-Safe)
  * ========================================================================== */
 .yd-music-sub-actions {
   display: flex;
@@ -6321,7 +6321,7 @@ body.reading-night-surface .reading-word-popover.yd-swipe-sheet,
   }
 }
 
-/* === v21.6.0 Speech Chamber & Complex Imitation Lab Upgrade + Night Nav Contrast === */
+/* === v21.7.2 Speech Chamber & Complex Imitation Lab Upgrade + Night Nav Contrast === */
 .speech-432-desc { margin: 2px 0 8px; line-height: 1.45; }
 .speech-432-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .speech-retell-rec-panel {
@@ -6376,7 +6376,7 @@ html[data-theme="night"] .mobile-nav button[aria-current="page"] {
   color: #6ee7b7;
 }
 
-/* === v21.6.0 Comic Theater Storytelling (看图推理小剧场) === */
+/* === v21.7.2 Comic Theater Storytelling (看图推理小剧场) === */
 .comic-theater-card {
   display: flex;
   flex-direction: column;

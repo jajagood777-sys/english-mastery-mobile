@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { normalizeVocabularyPractice } from '../vocab.mjs';
 import { extractTaskIpa, buildWakeupDialogueTurns } from '../p1-wakeup-dialogue-stage.mjs';
 
-test('v21.6.0: normalizeVocabularyPractice preserves ipa, wakeup_dialogues, and second_example', () => {
+test('v21.7.2: normalizeVocabularyPractice preserves ipa, wakeup_dialogues, and second_example', () => {
   const { tasks, errors } = normalizeVocabularyPractice([
     {
       id: 'T-VP001',

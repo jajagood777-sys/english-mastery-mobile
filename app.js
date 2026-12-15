@@ -1,4 +1,4 @@
-// v21.5.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v21.7.2 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {READING_THEMES,READING_FONT_FAMILIES,READING_FONT_SIZES,normalizeReadingPrefs,computeReadingProgressStats,recordReadingScrollProgress,getResumeReadingPrompt,buildEditorialByline,compactInlineGloss,resolveInlineWordGloss,buildLearnerDictionaryLinks,readCachedEnglishDictionary,fetchEnglishDictionaryEntry} from './reading-studio.mjs';
 let readingPopoverState=null;let readingPopoverLookupSeq=0;
@@ -214,8 +214,8 @@ function renderAiReplyWidget(buttonLabel, runner, onReply = null, initialReply =
       btn("Hide ✕", closeOut, "btn ghost small-btn")
     );
     const footRow = lines(
-      btn("🔊 Gemini 朗读解析", () => speakWithGeminiOrFallback(String(reply || "").replace(/[#*`_-]+/g, " ")), "btn ghost small-btn"),
-      btn("收起解析 ✕", closeOut, "btn secondary small-btn")
+      btn("🔊 Listen to Explanation", () => speakWithGeminiOrFallback(String(reply || "").replace(/[#*`_-]+/g, " ")), "btn ghost small-btn"),
+      btn("Hide ✕", closeOut, "btn secondary small-btn")
     );
     out.hidden = false;
     out.replaceChildren(headRow, renderFormattedAiText(reply), footRow);
@@ -229,7 +229,7 @@ function renderAiReplyWidget(buttonLabel, runner, onReply = null, initialReply =
           p("尚未配置随身 AI 导师 API Key。请前往「我的 → 随身 AI 导师」粘贴你的 Key（仅保存在本机）。", "tiny"),
           btn("Close ✕", closeOut, "btn ghost small-btn")
         ),
-        btn("去设置配置 Key →", () => setPage("settings"), "btn secondary small-btn")
+        btn("Configure Key in Settings →", () => setPage("settings"), "btn secondary small-btn")
       );
       return;
     }
@@ -294,14 +294,14 @@ function aiTutorSettingsPanel() {
   });
 
   const statusLine = p(isAiTutorReady(cfg) ? "状态：✓ 已在本机配置 API Key，可在做题/阅读/写作中随时呼出 AI 导师。" : "状态：未配置（当前为纯离线模式）。", "tiny");
-  const saveBtn = btn("保存配置到本机", () => {
+  const saveBtn = btn("Save Settings Locally", () => {
     const next = { provider: provSel.value, apiKey: keyInput.value.trim(), model: modelInput.value.trim(), customEndpoint: endpointInput.value.trim() };
     if (saveAiConfig(next)) {
       statusLine.textContent = isAiTutorReady(next) ? "状态：✓ 已保存至本机安全存储！" : "状态：API Key 过短或为空，当前仍为纯离线模式。";
       notify("随身 AI 导师配置已保存至本机。");
     }
   }, "btn primary");
-  const testBtn = btn("测试连通性", async () => {
+  const testBtn = btn("Test Connection", async () => {
     const next = { provider: provSel.value, apiKey: keyInput.value.trim(), model: modelInput.value.trim(), customEndpoint: endpointInput.value.trim() };
     saveAiConfig(next);
     statusLine.textContent = "正在测试 AI 导师连通性……";
@@ -313,7 +313,7 @@ function aiTutorSettingsPanel() {
       statusLine.textContent = `✗ 连通失败：${String(err?.message || err)}`;
     }
   }, "btn secondary");
-  const clearBtn = btn("清除本机 Key", () => {
+  const clearBtn = btn("Clear Local Key", () => {
     clearAiConfig();
     keyInput.value = "";
     statusLine.textContent = "状态：已清除本机 Key，恢复纯离线模式。";
@@ -2435,7 +2435,7 @@ function renderPocketRadioDrawer() {
             const targetIdx = Math.max(0, radioEpisodes.findIndex(ep => ep.id === t.id || ep.audioSha256 === t.audioSha256));
             playRadioPodcastAt(targetIdx);
           }, "btn primary small-btn"),
-          btn("插播队列", () => {
+          btn("Play Next", () => {
             data.radioQueue = mergeRadioQueue(data.radioQueue || [], { channel: "my_audio", episodeId: t.id, title: t.title, startSec: 0 }, { playNext: true });
             save();
             notify(`已插播到待听队列最前：${t.title}`);
@@ -2478,7 +2478,7 @@ function renderPocketRadioDrawer() {
       dlBox.append(row);
     });
     dlBox.append(lines(
-      btn("📦 导入离线音频包 ZIP / 普通 MP3", () => triggerOfflineRadioZipPicker(), "btn primary small-btn"),
+      btn("📦 Import Audio ZIP / MP3", () => triggerOfflineRadioZipPicker(), "btn primary small-btn"),
       btn("Back to Player", () => { radioSubView = "player"; render(); }, "btn ghost small-btn")
     ));
     panel.append(dlBox);
@@ -2497,7 +2497,7 @@ function renderPocketRadioDrawer() {
       qBox.append(p("待听队列还是空的：下方可直接勾选任意频道的节目自由混排，或把收藏瞬间串成连播。", "tiny subtle"));
     } else {
       qBox.append(lines(
-        btn("▶ 按队列顺序连播", () => {
+        btn("▶ Play Queue", () => {
           const first = data.radioQueue.shift();
           if (!first) return;
           save();
@@ -2531,7 +2531,7 @@ function renderPocketRadioDrawer() {
     }
     qBox.append(h("h3", `⭐ 收藏的原声瞬间（${moments.length}）`));
     if (moments.length) {
-      qBox.append(btn("🚆 把全部收藏串成今日通勤队列", () => {
+      qBox.append(btn("🚆 Queue All Bookmarks", () => {
         for (const m of moments.slice(0, 20)) {
           data.radioQueue = mergeRadioQueue(data.radioQueue || [], {
             channel: m.channel,
@@ -2554,7 +2554,7 @@ function renderPocketRadioDrawer() {
             btn(`▶ 从 ${fmtAudioClock(m.resumeAtSec)} 听上下文`, () => {
               playEpisodeByIdentity(m.channel || radioChannel, m.episodeId, m.contentHash || "", m.resumeAtSec);
             }, "btn primary small-btn"),
-            btn("🎯 拿这句练两分钟", () => practiceMomentForTwoMinutes(m), "btn secondary small-btn"),
+            btn("🎯 Drill This Line (2m)", () => practiceMomentForTwoMinutes(m), "btn secondary small-btn"),
             btn("Delete", () => {
               data.radioMoments = data.radioMoments.filter(x => x.id !== m.id);
               save();
@@ -2990,7 +2990,7 @@ function renderPocketRadioDrawer() {
         }
       };
 
-      const randBtn = btn("🎲 随机抽一题考我", () => {
+      const randBtn = btn("🎲 Random Mock Question", () => {
         const pool = allQuestions;
         if (!pool.length) return;
         const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -3081,13 +3081,13 @@ function renderPocketRadioDrawer() {
         );
       }
       subTools.append(
-        btn("字幕 -0.2s", () => {
+        btn("Subs -0.2s", () => {
           radioSubtitleOffsetSec = Number(Math.max(-3, radioSubtitleOffsetSec - 0.2).toFixed(1));
           notify(`字幕偏移已微调为 ${radioSubtitleOffsetSec >= 0 ? "+" : ""}${radioSubtitleOffsetSec}s`);
           syncRadioSubtitlesDom(radioAudioEl?.currentTime || 0, { forceCenter: true });
           render();
         }, "btn ghost small-btn"),
-        btn("字幕 +0.2s", () => {
+        btn("Subs +0.2s", () => {
           radioSubtitleOffsetSec = Number(Math.min(3, radioSubtitleOffsetSec + 0.2).toFixed(1));
           notify(`字幕偏移已微调为 ${radioSubtitleOffsetSec >= 0 ? "+" : ""}${radioSubtitleOffsetSec}s`);
           syncRadioSubtitlesDom(radioAudioEl?.currentTime || 0, { forceCenter: true });
@@ -3169,7 +3169,7 @@ function renderPocketRadioDrawer() {
       const appendBar = div("radio-qa-append-bar");
       appendBar.append(
         el("span", "新压缩包会自动追加到列表末尾，不覆盖已有曲目", "tiny subtle"),
-        btn("➕ 导入新问答 ZIP / MP3", () => triggerOfflineRadioZipPicker(), "btn secondary small-btn")
+        btn("➕ Import Q&A ZIP / MP3", () => triggerOfflineRadioZipPicker(), "btn secondary small-btn")
       );
       radioToolsNodes.push(appendBar);
     }
@@ -3414,7 +3414,7 @@ function renderPocketRadioDrawer() {
     const nextBar = div("radio-next-up-bar");
     nextBar.append(
       el("span", nextText),
-      btn("⭐ 收藏瞬间", () => saveCurrentRadioMoment(), "btn ghost small-btn")
+      btn("⭐ Save Moment", () => saveCurrentRadioMoment(), "btn ghost small-btn")
     );
     radioToolsNodes.push(nextBar);
   }
@@ -3552,7 +3552,7 @@ function renderPocketRadioDrawer() {
       notify(radioShuffle ? "已切换为随机播放。" : "已切换为自动连播。");
       render();
     }, radioShuffle ? "btn primary small-btn" : "btn secondary small-btn"),
-    btn("🗑 清空云端缓存", async () => {
+    btn("🗑 Clear Cloud Cache", async () => {
       await clearPersistentTtsAudio();
       geminiAudioCache.clear();
       radioAudioStatus = "";
@@ -3685,7 +3685,7 @@ function renderOfflineLexiconDrawer() {
       aiOut.replaceChildren(
         headRow,
         renderFormattedAiText(aiDictReplyText),
-        btn("🔊 Gemini 朗读释义", () => speakWithGeminiOrFallback(String(aiDictReplyText || "").replace(/[#*`_-]+/g, " ").slice(0, 650)), "btn ghost small-btn")
+        btn("🔊 Listen to Definition", () => speakWithGeminiOrFallback(String(aiDictReplyText || "").replace(/[#*`_-]+/g, " ").slice(0, 650)), "btn ghost small-btn")
       );
     }
   };
@@ -3698,7 +3698,7 @@ function renderOfflineLexiconDrawer() {
     if (!isAiTutorReady()) {
       aiDictReplyText = "尚未配置 Google AI API Key。请点击下方按钮前往「设置 → 随身 AI 导师」粘贴你的 Key。";
       renderAiOut();
-      aiOut.append(btn("去设置粘贴 Google AI Key →", () => { lexiconDrawerOpen = false; setPage("settings"); }, "btn primary small-btn"));
+      aiOut.append(btn("Paste Google AI Key in Settings →", () => { lexiconDrawerOpen = false; setPage("settings"); }, "btn primary small-btn"));
       return;
     }
     const requestId = ++aiDictRequestSerial;
@@ -3740,8 +3740,8 @@ function renderOfflineLexiconDrawer() {
   );
   const actionRow = lines(
     modeBar,
-    btn("🤖 AI 纯英文精查 / 批改", runAiLookup, "btn primary small-btn"),
-    btn("🔊 Gemini 朗读查询词", () => { if (input.value.trim()) speakWithGeminiOrFallback(input.value.trim()); }, "btn ghost small-btn")
+    btn("🤖 AI English Lookup / Check", runAiLookup, "btn primary small-btn"),
+    btn("🔊 Pronounce Word", () => { if (input.value.trim()) speakWithGeminiOrFallback(input.value.trim()); }, "btn ghost small-btn")
   );
   input.addEventListener("keydown", e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Enter") { e.preventDefault(); runAiLookup(); } });
   if (aiDictAutoRunQuery && aiDictAutoRunQuery === lexiconQuery && !aiDictLoading) {
@@ -3901,7 +3901,7 @@ function renderDictationAssistButton(targetInput, onUpdated = null) {
   if (!cap.supported) return el("span", "");
   let ctrl = null;
   let active = false;
-  const b = btn("🎙️ 语音转英文草稿", () => {
+  const b = btn("🎙️ Voice to English Draft", () => {
     if (active && ctrl) {
       ctrl.stop();
       active = false;
@@ -3990,7 +3990,7 @@ function renderFsrsForecastPanel() {
     fc.topRiskCards.slice(0, 8).forEach(rc => {
       riskList.append(el("span", `${rc.target}（稳定度 ${rc.stabilityDays}天）`, "chip tiny"));
     });
-    box.append(p("高危遗忘预警 Top 词卡：", "tiny"), riskList, btn("一键急救高危词", () => startSession("words", { scope: "difficult" }), "btn secondary small-btn"));
+    box.append(p("高危遗忘预警 Top 词卡：", "tiny"), riskList, btn("Rescue High-Risk Words", () => startSession("words", { scope: "difficult" }), "btn secondary small-btn"));
   }
   return box;
 }
@@ -4542,13 +4542,13 @@ function renderPaperStoryPractice(){
     prompt.append(h('h3','Rate Your Recall'),lines(...[['K','本次掌握','k'],['V','模糊','v'],['N','不会','n']].map(([rating,label,cls])=>btn(`${rating} · ${label}`,()=>ratePaperStory(rating),`btn ${cls}`))));
   }
   else{
-    const hint=btn('显示一条额外提示',()=>{recordStoryHint('hint');if(save())render();},'btn ghost');prompt.append(hint);
+    const hint=btn('Show Extra Hint',()=>{recordStoryHint('hint');if(save())render();},'btn ghost');prompt.append(hint);
     if(session.hintEvents?.some(row=>row.taskId===task.id))prompt.append(p(task.hints?.[0]||task.definitionEn||'Try a different person, place or purpose.','hint'));
-    if(['retelling','speaking','spoken_phrase'].includes(task.type))prompt.append(btn('提交初答并查看 Story Beats',()=>submitPaperStoryTask(task,''),'btn primary'));
-    else if(task.type==='writing'){const input=textarea('','Write your independent response in English…');input.classList.add('answer-input');const count=p('Word count: 0','tiny');input.addEventListener('input',()=>count.textContent=`Word count: ${input.value.trim().split(/\s+/).filter(Boolean).length}`);prompt.append(field('Original independent draft',input),count,btn('提交原始稿并查看参考',()=>submitPaperStoryTask(task,input.value),'btn primary'));}
-    else {const input=task.type==='comprehension'&&task.acceptedAnswers?.length?textInput('','Type your answer in English…'):textarea('','Type your independent English answer…');input.classList.add('answer-input');prompt.append(field(task.type==='vocabulary'?'Your target expression':'Your independent answer',input),btn('提交答案并查看参考',()=>submitPaperStoryTask(task,input.value),'btn primary'));}
+    if(['retelling','speaking','spoken_phrase'].includes(task.type))prompt.append(btn('Submit & View Story Beats',()=>submitPaperStoryTask(task,''),'btn primary'));
+    else if(task.type==='writing'){const input=textarea('','Write your independent response in English…');input.classList.add('answer-input');const count=p('Word count: 0','tiny');input.addEventListener('input',()=>count.textContent=`Word count: ${input.value.trim().split(/\s+/).filter(Boolean).length}`);prompt.append(field('Original independent draft',input),count,btn('Submit Draft & View Model',()=>submitPaperStoryTask(task,input.value),'btn primary'));}
+    else {const input=task.type==='comprehension'&&task.acceptedAnswers?.length?textInput('','Type your answer in English…'):textarea('','Type your independent English answer…');input.classList.add('answer-input');prompt.append(field(task.type==='vocabulary'?'Your target expression':'Your independent answer',input),btn('Submit & View Model',()=>submitPaperStoryTask(task,input.value),'btn primary'));}
   }
-  box.append(prompt,lines(btn('暂停并返回首页',()=>{accruePaperStory();session.running=false;if(save())setPage('home');},'btn ghost'),btn('放弃当前 Section（保留已有证据）',()=>{accruePaperStory();session.running=false;if(save())setPage('home');},'btn danger')));app.append(box);
+  box.append(prompt,lines(btn('Pause & Home',()=>{accruePaperStory();session.running=false;if(save())setPage('home');},'btn ghost'),btn('Leave Section (Keep Evidence)',()=>{accruePaperStory();session.running=false;if(save())setPage('home');},'btn danger')));app.append(box);
 }
 function renderMicroLessonsCard(){
   const lessons=data.dailyPack?.microLessons||[];if(!lessons.length)return null;
@@ -4596,7 +4596,7 @@ function renderMicroLessonsCard(){
         body.append(qBox);
       }
     } else if (!prog.completedAt) {
-      body.append(btn('✓ 标记本节微课已学完',()=>{data.microLessonProgress[lesson.id]={quizAnswers:{},completedAt:new Date().toISOString()};save();render();},'btn secondary small-btn'));
+      body.append(btn('✓ Mark Lesson Complete',()=>{data.microLessonProgress[lesson.id]={quizAnswers:{},completedAt:new Date().toISOString()};save();render();},'btn secondary small-btn'));
     }
     det.append(body);
     box.append(det);
@@ -4680,7 +4680,7 @@ function renderV19ToolsInMore(){
   );
   box.append(toggles);
   // #22 Isolated backup dry-run
-  const dryBtn=btn('隔离预演当前备份恢复',()=>{
+  const dryBtn=btn('Dry-Run Backup Restore',()=>{
     const preview=dryRunBackupRestore(data,data);
     notify(`隔离预演完成（未改动实时数据）：可找回战报 ${preview.recoverable.totalBackupReports} 份，冲突 ${preview.conflicts.length} 项`);
   },'btn secondary');
@@ -4838,7 +4838,7 @@ function renderClosingExitTicketCard() {
   if (!remaining.length) {
     box.append(
       p('✅ 课末交错混测已全部巩固！睡前记忆边界已锁牢，现在可以安心导出战报了。', 'tiny'),
-      btn('再刷一遍混测', () => { exitTicketDoneIds = new Set(); exitTicketIdx = 0; exitTicketRevealed = false; render(); }, 'btn ghost small-btn')
+      btn('Retry Mix', () => { exitTicketDoneIds = new Set(); exitTicketIdx = 0; exitTicketRevealed = false; render(); }, 'btn ghost small-btn')
     );
     return box;
   }
@@ -4849,21 +4849,21 @@ function renderClosingExitTicketCard() {
   );
   if (!exitTicketRevealed) {
     box.append(lines(
-      btn('👁️ 揭晓反馈与读音', () => {
+      btn('👁️ Reveal & Pronounce', () => {
         exitTicketRevealed = true;
         if (!data?.settings?.quietCommuteMode && cur.audioText) {
           void speakNaturalOrDevice(cur.audioText, [cur.audioText], { silentMissing: true });
         }
         render();
       }, 'btn primary small-btn'),
-      btn('跳过此项', () => { exitTicketDoneIds.add(cur.id); exitTicketRevealed = false; render(); }, 'btn ghost small-btn')
+      btn('Skip Item', () => { exitTicketDoneIds.add(cur.id); exitTicketRevealed = false; render(); }, 'btn ghost small-btn')
     ));
   } else {
     box.append(
       p(`参考核心：${cur.answer}`, 'subtle'),
       cur.detail ? p(cur.detail, 'hint') : el('span', ''),
       lines(
-        btn('✓ 巩固完毕，下一项 →', () => { exitTicketDoneIds.add(cur.id); exitTicketRevealed = false; render(); }, 'btn primary small-btn'),
+        btn('✓ Done, Next →', () => { exitTicketDoneIds.add(cur.id); exitTicketRevealed = false; render(); }, 'btn primary small-btn'),
         cur.audioText ? btn('🔊 Replay', () => { void speakNaturalOrDevice(cur.audioText, [cur.audioText], { silentMissing: true }); }, 'btn ghost small-btn') : el('span', '')
       )
     );
@@ -4971,9 +4971,9 @@ function renderTrainingHub(){
   const s=homeSummary(data,new Date());
   const trainingVisual=div('training-visual-strip');trainingVisual.append(visualFrame(visualAsset('02')));app.append(trainingVisual,el('div','学习训练 · TRAINING','eyebrow'),h('h1',"Today's Training"),p('先处理到期内容，再学习新卡片。你也可以只练指定学习包。','lead'));
   if(data.dailyPack){const overview=renderDailyOverview();if(overview)app.append(overview);app.append(journeyPanel());}
-  const queue=section('training-queue');queue.append(h('h2',"Today's Queue"),p(`到期 ${s.due} · 新内容 ${s.newItems} · 薄弱 ${s.weak} · 实际训练 ${s.todayMinutes} 分钟`,'subtle'),lines(btn('开始今日修炼',()=>{if(s.due)startSession('mixed',{scope:'due'});else if(s.newItems)startSession('mixed',{scope:'new'});else startSession('mixed');},'btn primary'),btn('只复习到期内容',()=>startSession('mixed',{scope:'due'}),'btn secondary',!s.due)));app.append(queue);
+  const queue=section('training-queue');queue.append(h('h2',"Today's Queue"),p(`到期 ${s.due} · 新内容 ${s.newItems} · 薄弱 ${s.weak} · 实际训练 ${s.todayMinutes} 分钟`,'subtle'),lines(btn('Start Daily Practice',()=>{if(s.due)startSession('mixed',{scope:'due'});else if(s.newItems)startSession('mixed',{scope:'new'});else startSession('mixed');},'btn primary'),btn('Due Review Only',()=>startSession('mixed',{scope:'due'}),'btn secondary',!s.due)));app.append(queue);
   const grid=div('feature-grid training-grid');for(const [title,desc,mode,scope,cls] of [['学习新内容','首次接触的新卡片会先进入学习阶段。','mixed','new','primary'],['复习已学内容','只练已经到期的历史项目。','mixed','due','secondary'],['自由炼词','单词、词块和搭配。','words',undefined,''],['自由炼句','句子填空或整句回忆。','sentences',undefined,''],['困难词专项','集中处理薄弱项目。','words','difficult','']]){const b=el('button','','mode-card feature-card '+cls);b.append(el('div',title==='自由炼词'?'Aa':title==='自由炼句'?'“ ”':title==='困难词专项'?'!':'✦','mode-icon'),h('strong',title),el('span',desc));b.addEventListener('click',()=>startSession(mode,scope?{scope}:{}));grid.append(b);}const retrieval=el('button','','mode-card feature-card secondary');retrieval.append(el('div','↻','mode-icon'),h('strong','Quick Retrieval'),el('span','只呈现一题真实弱项；先独立回答，再选择提示。'));retrieval.addEventListener('click',()=>setPage('transferHub'));grid.append(retrieval);app.append(grid);
-  if(data.dailyPack){const pack=todayPackItems();const panel=section('daily-pack-panel');panel.append(el('div','今日学习包','eyebrow'),h('h2',data.dailyPack.title||'今日学习包'),p(`${pack.length} 项 · ${data.dailyPack.source||'中央仙窍英语资料库'}`,'subtle'),lines(btn('只练今日单词',()=>startSession('words',{scope:'today'}),'btn'),btn('只练今日句子',()=>startSession('sentences',{scope:'today'}),'btn'),btn('混合练习今日材料',()=>startSession('mixed',{scope:'today'}),'btn primary')));app.append(panel);}
+  if(data.dailyPack){const pack=todayPackItems();const panel=section('daily-pack-panel');panel.append(el('div','今日学习包','eyebrow'),h('h2',data.dailyPack.title||'今日学习包'),p(`${pack.length} 项 · ${data.dailyPack.source||'中央仙窍英语资料库'}`,'subtle'),lines(btn("Today's Words Only",()=>startSession('words',{scope:'today'}),'btn'),btn("Today's Sentences Only",()=>startSession('sentences',{scope:'today'}),'btn'),btn('Mixed Daily Practice',()=>startSession('mixed',{scope:'today'}),'btn primary')));app.append(panel);}
 }
 function sourceHref(meta){const safe=safeSourceUrl(meta?.sourceUrl);if(meta?.youtubeVideoId){const base=safe||`https://www.youtube.com/watch?v=${encodeURIComponent(meta.youtubeVideoId)}`;try{const url=new URL(base);if(meta.youtubeStartSeconds!==null&&meta.youtubeStartSeconds!==undefined)url.searchParams.set('t',String(Math.max(0,Math.floor(Number(meta.youtubeStartSeconds)||0))));return url.toString();}catch{return null;}}return safe;}
 function sourcePanel(raw,label='查看原始来源'){
@@ -4995,7 +4995,7 @@ function renderTransferHub(){
   const groups=transferGroups();
   app.append(el('div','训练 · TRANSFER & MASTERY','eyebrow'),h('h1','Transfer Output Studio'),p('把真实错误、待验证知识和到期迁移分开处理。先独立输出，再按需提示、纠错和换情境复测。','lead'));
   const intro=section('transfer-room-card');
-  intro.append(h('h2','Transfer & Mastery'),p('这里不会把读过的材料自动算成掌握，也不会把参考答案当成独立成功。录音只保存在本机 IndexedDB，文字证据仍留在学习记录中。','subtle'),lines(btn('返回训练',()=>setPage('training'),'btn ghost')));
+  intro.append(h('h2','Transfer & Mastery'),p('这里不会把读过的材料自动算成掌握，也不会把参考答案当成独立成功。录音只保存在本机 IndexedDB，文字证据仍留在学习记录中。','subtle'),lines(btn('Back to Practice',()=>setPage('training'),'btn ghost')));
   app.append(intro);
   for(const [key,title,desc] of [['errors','真实错误','来自实际 N/V、答错或用户确认的弱项。'],['pending','待验证知识','已经有来源或练习材料，但尚未完成独立迁移。'],['due','到期迁移','之前测试过，现在按现有复习节奏再次换情境。']]){
     const box=section('transfer-group');
@@ -5006,7 +5006,7 @@ function renderTransferHub(){
       groups[key].slice(0,30).forEach(row=>{
         const li=el('li');const info=div();
         info.append(el('div',row.targetExpression||'开放式表达','item-title'),el('div',`${row.skillType} · ${row.sourceName||row.sourceType||'未知来源'} · ${row.retrievalStatus}`,'item-sub'));
-        const side=div('head-actions');side.append(btn('开始迁移',()=>startWeaknessTransfer(row),'btn primary'));li.append(info,side);list.append(li);
+        const side=div('head-actions');side.append(btn('Start Transfer',()=>startWeaknessTransfer(row),'btn primary'));li.append(info,side);list.append(li);
       });
       box.append(list);
     }
@@ -5023,7 +5023,7 @@ function playReferenceAudio(url,text=''){const safe=safeAudioUrl(url);if(!safe){
 function recordingPanelKey(meta){return JSON.stringify([meta.weaknessId||'',meta.taskId||'',meta.attemptId||'',meta.role||'']);}
 function activeRecordingPanel(meta){const key=recordingPanelKey(meta);return Array.from(app.querySelectorAll('.recording-panel')).find(panel=>panel.dataset.recordingKey===key)||null;}
 function refreshRecordingPanel(meta){const panel=activeRecordingPanel(meta);if(panel)panel.replaceWith(renderRecordingControls(meta));}
-function renderRecordingControls(meta){const panel=section('recording-panel');panel.dataset.recordingKey=recordingPanelKey(meta);panel.append(h('h3',meta.followAlong?'跟读录音':'口语录音','question-label'));const capability=recordingCapability();if(!capability.supported){panel.append(p(`${capability.reason} iPhone 可在设置 → Safari → 麦克风中重新允许；你也可以继续使用文字输入。`,'hint'));return panel;}if(meta.followAlong)panel.append(lines(btn(meta.audioUrl?'听参考音频':'听设备参考朗读',()=>meta.audioUrl?playReferenceAudio(meta.audioUrl,meta.text):speakEnglish(meta.text),'btn secondary'),btn('停止播放',()=>{stopSpeech();stopActiveAudio();stopLocalAudio();},'btn ghost')));const row=lines();const active=recordingController?.meta?.weaknessId===meta.weaknessId&&recordingController?.meta?.attemptId===meta.attemptId&&recordingController?.meta?.role===meta.role;if(active){const status=el('span','录音中 · 00:00','tiny');const timer=setInterval(()=>{if(!status.isConnected||!recordingController||recordingController.meta.attemptId!==meta.attemptId){clearInterval(timer);return;}status.textContent=`录音中 · ${fmtTime(Date.now()-recordingController.startedAt)}`;},250);row.append(btn('停止录音',stopActiveRecording,'btn danger'),status);}else row.append(btn(meta.role==='retry'?'Re-record':meta.followAlong?'Record Shadowing':'Start Recording',()=>startActiveRecording(meta),'btn secondary'));panel.append(row);const list=div('recording-list');panel.append(list);listRecordings({weaknessId:meta.weaknessId,taskId:meta.taskId}).then(rows=>{const origRow=rows.find(item=>item.role==='original');const retryRow=rows.find(item=>item.role==='retry');if(origRow&&retryRow){const cmpBar=div('recording-row');cmpBar.append(btn('▶ 听我的初答',()=>playLocalRecording(origRow.id),'btn secondary small-btn'),btn('▶ 听我的重答',()=>playLocalRecording(retryRow.id),'btn secondary small-btn'),btn('🔁 连起来听（停0.5秒）',()=>playSequentialLocalRecordings([origRow.id,retryRow.id],500),'btn primary small-btn'));list.append(cmpBar);}rows.filter(item=>item.role===meta.role).forEach(item=>{const line=div('recording-row');const short=item.durationMs>0&&item.durationMs<5000?' · 可能不完整':'';line.append(el('span',`${item.role==='retry'?'我的重答':'我的初答'} · ${fmtTime(item.durationMs||0)}${short}`,'tiny'),btn(item.role==='retry'?'听我的重答':'听我的初答',()=>playLocalRecording(item.id),'btn ghost'),btn('导出',()=>exportLocalRecording(item.id),'btn ghost'));list.append(line);});}).catch(()=>{list.append(p('录音记录暂时不可读取，文字训练不受影响。','tiny'));});return panel;}
+function renderRecordingControls(meta){const panel=section('recording-panel');panel.dataset.recordingKey=recordingPanelKey(meta);panel.append(h('h3',meta.followAlong?'跟读录音':'口语录音','question-label'));const capability=recordingCapability();if(!capability.supported){panel.append(p(`${capability.reason} iPhone 可在设置 → Safari → 麦克风中重新允许；你也可以继续使用文字输入。`,'hint'));return panel;}if(meta.followAlong)panel.append(lines(btn(meta.audioUrl?'听参考音频':'听设备参考朗读',()=>meta.audioUrl?playReferenceAudio(meta.audioUrl,meta.text):speakEnglish(meta.text),'btn secondary'),btn('停止播放',()=>{stopSpeech();stopActiveAudio();stopLocalAudio();},'btn ghost')));const row=lines();const active=recordingController?.meta?.weaknessId===meta.weaknessId&&recordingController?.meta?.attemptId===meta.attemptId&&recordingController?.meta?.role===meta.role;if(active){const status=el('span','录音中 · 00:00','tiny');const timer=setInterval(()=>{if(!status.isConnected||!recordingController||recordingController.meta.attemptId!==meta.attemptId){clearInterval(timer);return;}status.textContent=`录音中 · ${fmtTime(Date.now()-recordingController.startedAt)}`;},250);row.append(btn('Stop Recording',stopActiveRecording,'btn danger'),status);}else row.append(btn(meta.role==='retry'?'Re-record':meta.followAlong?'Record Shadowing':'Start Recording',()=>startActiveRecording(meta),'btn secondary'));panel.append(row);const list=div('recording-list');panel.append(list);listRecordings({weaknessId:meta.weaknessId,taskId:meta.taskId}).then(rows=>{const origRow=rows.find(item=>item.role==='original');const retryRow=rows.find(item=>item.role==='retry');if(origRow&&retryRow){const cmpBar=div('recording-row');cmpBar.append(btn('▶ 听我的初答',()=>playLocalRecording(origRow.id),'btn secondary small-btn'),btn('▶ 听我的重答',()=>playLocalRecording(retryRow.id),'btn secondary small-btn'),btn('🔁 Play Both (0.5s Gap)',()=>playSequentialLocalRecordings([origRow.id,retryRow.id],500),'btn primary small-btn'));list.append(cmpBar);}rows.filter(item=>item.role===meta.role).forEach(item=>{const line=div('recording-row');const short=item.durationMs>0&&item.durationMs<5000?' · 可能不完整':'';line.append(el('span',`${item.role==='retry'?'我的重答':'我的初答'} · ${fmtTime(item.durationMs||0)}${short}`,'tiny'),btn(item.role==='retry'?'听我的重答':'听我的初答',()=>playLocalRecording(item.id),'btn ghost'),btn('导出',()=>exportLocalRecording(item.id),'btn ghost'));list.append(line);});}).catch(()=>{list.append(p('录音记录暂时不可读取，文字训练不受影响。','tiny'));});return panel;}
 async function playSequentialLocalRecordings(ids=[],gapMs=500){for(let idx=0;idx<ids.length;idx++){const row=await getRecording(ids[idx]).catch(()=>null);if(!row?.blob)continue;await new Promise(resolve=>{stopSpeech();stopActiveAudio();stopLocalAudio();const url=URL.createObjectURL(row.blob);const audio=new Audio(url);activeLocalAudio=audio;const done=()=>{URL.revokeObjectURL(url);if(activeLocalAudio===audio)activeLocalAudio=null;resolve();};audio.onended=done;audio.onerror=done;audio.play().catch(done);});if(idx<ids.length-1)await new Promise(r=>setTimeout(r,gapMs));}}
 async function startActiveRecording(meta){const capability=recordingCapability();if(!capability.supported)return notify('当前浏览器不支持录音，已保留文字训练。');stopSpeech();stopActiveAudio();stopLocalAudio();if (typeof clearRadioRepeat3 === 'function') clearRadioRepeat3();if(typeof stopAllRadioPlayback==='function')stopAllRadioPlayback();try{if(typeof navigator!=='undefined'&&navigator.audioSession){navigator.audioSession.type='play-and-record';}}catch{}try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!activeRecordingPanel(meta)){stream.getTracks().forEach(track=>track.stop());return;}let recorder;let chosenMime=capability.mimeType||'';try{recorder=chosenMime?new MediaRecorder(stream,{mimeType:chosenMime}):new MediaRecorder(stream);}catch{chosenMime='';recorder=new MediaRecorder(stream);}const effectiveMime=recorder.mimeType||chosenMime||'audio/mp4';const chunks=[];const controller={recorder,stream,chunks,meta:{...meta,mimeType:effectiveMime},startedAt:Date.now(),renderAfterStop:true,interrupted:false,onVis:null};recordingController=controller;const tracks=stream.getAudioTracks?stream.getAudioTracks():stream.getTracks();tracks.forEach(t=>{t.onended=()=>{controller.interrupted=true;stopActiveRecording({renderAfter:false});};});controller.onVis=()=>{if(document.hidden){controller.interrupted=true;stopActiveRecording({renderAfter:false});}};document.addEventListener('visibilitychange',controller.onVis);recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};recorder.onstop=async()=>{if(controller.onVis)document.removeEventListener('visibilitychange',controller.onVis);try{const blob=new Blob(chunks,{type:recorder.mimeType||effectiveMime});if(!validRecordingBlob(blob,controller.interrupted)){notify('录音未完成或为空，请重新录制。');return;}const saved=await putRecording({...meta,mimeType:recorder.mimeType||effectiveMime,durationMs:Date.now()-controller.startedAt},blob);meta.onSaved?.(saved);notify('录音已保存在本机。');}catch(error){notify(`录音保存失败：${error.message}；文字答案仍然保留。`);}finally{stream.getTracks().forEach(track=>track.stop());try{if(typeof navigator!=='undefined'&&navigator.audioSession){navigator.audioSession.type='playback';}}catch{}if(recordingController===controller)recordingController=null;if(controller.renderAfterStop)refreshRecordingPanel(meta);}};recorder.start();refreshRecordingPanel(meta);}catch(error){try{if(typeof navigator!=='undefined'&&navigator.audioSession){navigator.audioSession.type='playback';}}catch{}notify(error?.name==='NotAllowedError'?'麦克风权限被拒绝（请在 iPhone 设置 → Safari → 麦克风 中允许），已保留文字训练。':`录音启动失败（${error?.name||'请重试或先暂停其他音频'}），已保留文字训练。`);}}
 function stopActiveRecording({renderAfter=true}={}){const controller=recordingController;if(!controller?.recorder||controller.recorder.state!=='recording')return false;controller.renderAfterStop=renderAfter;if(!renderAfter)controller.interrupted=true;controller.recorder.stop();return true;}
@@ -5048,9 +5048,9 @@ function renderTransferPractice(){
     prompt.append(p(`第一次回答：${row?.firstAnswer||'（录音初答，未转写）'}`,'small-block'),p(`参考表达：${context.referenceAnswer||'未提供'}`,'small-block'));
     if(row?.recordingOnly)prompt.append(p('录音已保存；语言质量尚未评估。','hint'));
     if(row?.rating)prompt.append(p(`本次证据：${row.evidenceType||transferEvidenceStatus(row)} · 下一次复测：${weakness.nextReviewAt?new Date(weakness.nextReviewAt).toLocaleDateString('zh-CN'):'未安排'}`,'success'));else{prompt.append(h('h3','Rate Your Recall'));const ratings=lines(...[['K','独立使用','k'],['V','仍然模糊','v'],['N','需要重新学习','n']].map(([rating,label,cls])=>{const b=el('button','','self-btn '+cls);b.append(h('strong',rating),el('small',label));b.addEventListener('click',()=>rateWeaknessTransfer(active,rating));return b;}));prompt.append(ratings);}
-    if(row?.rating&&weakness.contexts.length>Number(state.contextIndex)+1)prompt.append(btn('下一情境复测',()=>{state.contextIndex++;state.state='input';state.draft='';state.hintLevel=0;state.hintEvents=[];state.attemptId=null;save();render();},'btn primary'));else if(row?.rating)prompt.append(btn('返回弱项列表',()=>{data.activeTransfer=null;save();setPage('transferHub');},'btn primary'));
+    if(row?.rating&&weakness.contexts.length>Number(state.contextIndex)+1)prompt.append(btn('Next Context Retest',()=>{state.contextIndex++;state.state='input';state.draft='';state.hintLevel=0;state.hintEvents=[];state.attemptId=null;save();render();},'btn primary'));else if(row?.rating)prompt.append(btn('Back to Weak List',()=>{data.activeTransfer=null;save();setPage('transferHub');},'btn primary'));
   }
-  box.append(prompt,lines(btn('暂停并返回弱项列表',()=>{save();setPage('transferHub');},'btn ghost')));app.append(box);
+  box.append(prompt,lines(btn('Pause & Weak List',()=>{save();setPage('transferHub');},'btn ghost')));app.append(box);
 }
 function submitWeaknessRecordingOnly(active){const {state,weakness,context}=active;const row=normalizeTransferAttempt({id:`transfer-attempt:${Date.now()}`,weaknessId:weakness.id,contextId:context.id,firstAnswer:'',hintUsed:state.hintLevel>0,hintEvents:state.hintEvents,referenceViewed:true,referenceDisplayedAutomatically:true,referenceViewedAt:new Date().toISOString(),retryAnswer:'',rating:null,evidenceType:'voice_recording',at:new Date().toISOString(),recordingOnly:true,sourceSnapshot:normalizeSourceMeta(weakness)});data.transferAttempts=mergeTransferAttempts(data.transferAttempts||[],[row]);state.attemptId=row.id;state.state='revealed';if(save())render();}
 function submitWeaknessTransfer(active,answer){const {state,weakness,context}=active;const row=normalizeTransferAttempt({id:`transfer-attempt:${Date.now()}`,weaknessId:weakness.id,contextId:context.id,firstAnswer:String(answer||''),hintUsed:state.hintLevel>0,hintEvents:state.hintEvents,referenceViewed:true,referenceDisplayedAutomatically:true,referenceViewedAt:new Date().toISOString(),evidenceType:state.hintLevel>0?'prompted':'independent_recall',at:new Date().toISOString(),sourceSnapshot:normalizeSourceMeta(weakness)});data.transferAttempts=mergeTransferAttempts(data.transferAttempts||[],[row]);state.attemptId=row.id;state.state='revealed';if(save())render();}
@@ -5068,7 +5068,7 @@ function showHandoffCopyFallback(value){
   const overlay=div('switch-backdrop');overlay.id='handoff-copy-dialog';
   const card=section('switch-dialog');
   const input=textarea(value,'手动复制学习交接文本');input.readOnly=true;input.rows=9;
-  card.append(h('h2','手动复制英语交接文本'),p('Safari 没有开放自动复制。请长按文本选择“拷贝”，再粘贴给中央仙窍。','subtle'),field('包含最新战报与阅读生词',input),lines(btn('全选文本',()=>{input.focus();input.select();},'btn secondary'),btn('Close',()=>overlay.remove(),'btn ghost')));
+  card.append(h('h2','手动复制英语交接文本'),p('Safari 没有开放自动复制。请长按文本选择“拷贝”，再粘贴给中央仙窍。','subtle'),field('包含最新战报与阅读生词',input),lines(btn('Select All',()=>{input.focus();input.select();},'btn secondary'),btn('Close',()=>overlay.remove(),'btn ghost')));
   overlay.append(card);document.body.append(overlay);input.focus();input.select();
 }
 async function copyCentralLearningHandoff(){
@@ -5114,10 +5114,10 @@ function renderMore(){
   const grid=div('feature-grid more-grid');for(const [title,desc,pageName,icon] of [['资料库','导入学习包、CSV、TXT 和 Markdown。','library','▤'],['阅读生词本','查看并复制从文章保存的单词与原句。','readingVocabulary','Aa'],['修炼战报','查看、复制和下载真实训练记录。','reports','▥'],['学习进度','查看真实分钟、趋势和 K/V/N。','progress','↗']]){const b=el('button','','mode-card feature-card');b.append(el('div',icon,'mode-icon'),h('strong',title),el('span',desc));b.addEventListener('click',()=>setPage(pageName));grid.append(b);}app.append(grid);
   const handoff=section('settings-card');
   const handoffActions=div('handoff-actions-grid');
-  handoffActions.append(btn('复制最新学习证据',copyCentralLearningHandoff,'btn primary'),btn('Download Markdown',exportCentralLearningHandoff,'btn secondary'),btn('复制反馈依据',copyCentralFeedback,'btn secondary'),btn('Export JSON',exportCentralFeedback,'btn ghost'));
+  handoffActions.append(btn('复制最新学习证据',copyCentralLearningHandoff,'btn primary'),btn('Download Markdown',exportCentralLearningHandoff,'btn secondary'),btn('Copy Feedback',copyCentralFeedback,'btn secondary'),btn('Export JSON',exportCentralFeedback,'btn ghost'));
   handoff.append(h('h2','交接给中央仙窍'),p('整理最新战报与生词（本地复制，不会上传资料）。','subtle'),handoffActions);
   app.append(handoff);
-  const settings=section('settings-card');settings.append(h('h2','数据安全与学习设置'),p('主题、朗读、提示、备份和本机录音检查。','subtle'),lines(btn('打开设置与数据安全',()=>setPage('settings'),'btn primary'),btn('使用帮助',showGuide,'btn secondary')));app.append(settings);
+  const settings=section('settings-card');settings.append(h('h2','数据安全与学习设置'),p('主题、朗读、提示、备份和本机录音检查。','subtle'),lines(btn('打开设置与数据安全',()=>setPage('settings'),'btn primary'),btn('Help',showGuide,'btn secondary')));app.append(settings);
 }
 
 
@@ -5204,7 +5204,7 @@ async function copyStageCheckpointMarkdown(stageKey){
     else notify('复制不可用，请改用「导出 ZIP」。');
   }
 }
-const JOURNEY_LABELS={vocabulary:'Smart Vocab',words:'Words',spelling:'Spelling Forge',sentences:'Sentences',reading:'Reading',listening:'Listening',speech:'Speech',complexLab:'Complex Sentences',comicTheater:'看图小剧场',transfer:'Transfer Output'};
+const JOURNEY_LABELS={vocabulary:'Smart Vocab',words:'Words',spelling:'Spelling Forge',sentences:'Sentences',reading:'Reading',listening:'Listening',speech:'Speech',complexLab:'Complex Sentences',comicTheater:'Comic Theater',transfer:'Transfer Output'};
 function journeyComicTheaters(){return Array.isArray(data.dailyPack?.comicTheater)?data.dailyPack.comicTheater:[];}
 function moduleForItem(item){return item.module==='listening'?'listening':item.kind==='word'?'words':'sentences';}
 function journeyVocabularyTasks(){return Array.isArray(data.dailyPack?.vocabularyPractice)?data.dailyPack.vocabularyPractice:[];}
@@ -5391,7 +5391,7 @@ app.append(renderV19ToolsInMore());
 }
 function renderReadingRecall(j,article){
   const row=j.readingRecallQueue?.[Number(j.readingRecallIndex)||0];if(!row)return null;const box=section('reading-recall-panel');box.append(el('div','阅读标记即时回忆 · READING RECALL','question-label'),h('h2',`回忆：${row.sourceTitle||article.title}`),p(`第 ${(Number(j.readingRecallIndex)||0)+1} / ${j.readingRecallQueue.length} · 原文：${row.prompt}`,'question'));
-  if(j.readingRecallStep!=='revealed'){const input=textInput(j.readingRecallDraft,'请回忆英文单词或短语');input.classList.add('answer-input');focusForMobile(input);input.addEventListener('input',()=>{j.readingRecallDraft=input.value;scheduleDraftSave();});box.append(field('你的回忆',input),btn('提交即时回忆',()=>{j.readingRecallDraft=input.value.trim();j.readingRecallStep='revealed';if(save())render();},'btn primary'));}
+  if(j.readingRecallStep!=='revealed'){const input=textInput(j.readingRecallDraft,'请回忆英文单词或短语');input.classList.add('answer-input');focusForMobile(input);input.addEventListener('input',()=>{j.readingRecallDraft=input.value;scheduleDraftSave();});box.append(field('你的回忆',input),btn('Submit Recall',()=>{j.readingRecallDraft=input.value.trim();j.readingRecallStep='revealed';if(save())render();},'btn primary'));}
   else{
     const revealed=revealedReadingRecall(row);
     box.append(
@@ -5512,7 +5512,7 @@ if(s.journeyStage==='sentences'&&s.index===0){
   const phBridge=div('p2-phonics-bridge-banner');
   phBridge.append(
     el('span','🔤 P2 句前口腔热身','tiny'),
-    btn('打开伴学拼读/HVPT →',()=>{companionLabMode='review';companionReviewTab='hvpt';setPage('companion');},'btn ghost small-btn')
+    btn('Open Phonics / HVPT Lab →',()=>{companionLabMode='review';companionReviewTab='hvpt';setPage('companion');},'btn ghost small-btn')
   );
   outer.append(phBridge);
 }
@@ -5606,9 +5606,9 @@ function renderListeningStudio(item,{compact=false,onSourceViewed=null}={}){
     const diag=section('listening-diagnostic');diag.append(h('h3','Listening Blind Spots'));
     const answer=textarea(attempt.firstAnswer||'','What did you understand?');answer.classList.add('answer-input');
     const options=div('setup-options');for(const value of diagnostic.difficultyOptions||[]){const label=el('label');const check=el('input');check.type='checkbox';check.value=value;check.checked=(attempt.difficulty||[]).includes(value);label.append(check,el('span',value));options.append(label);}
-    const submit=btn('保存首次理解',()=>{const row={...attempt,id:attempt.id||`listening-diagnostic:${item.id}`,diagnosticId:diagnostic.id,itemId:item.id,packId:item.packId,firstAnswer:answer.value,firstSubmittedAt:new Date().toISOString(),difficulty:[...options.querySelectorAll('input:checked')].map(x=>x.value),referenceViewed:false,replayCount:Number(attempt.replayCount||0),retestAnswer:attempt.retestAnswer||'',status:'submitted'};data.listeningDiagnosticAttempts=[...(data.listeningDiagnosticAttempts||[]).filter(x=>x.id!==row.id),row];if(save())render();},'btn primary');
+    const submit=btn('Save First Pass',()=>{const row={...attempt,id:attempt.id||`listening-diagnostic:${item.id}`,diagnosticId:diagnostic.id,itemId:item.id,packId:item.packId,firstAnswer:answer.value,firstSubmittedAt:new Date().toISOString(),difficulty:[...options.querySelectorAll('input:checked')].map(x=>x.value),referenceViewed:false,replayCount:Number(attempt.replayCount||0),retestAnswer:attempt.retestAnswer||'',status:'submitted'};data.listeningDiagnosticAttempts=[...(data.listeningDiagnosticAttempts||[]).filter(x=>x.id!==row.id),row];if(save())render();},'btn primary');
     diag.append(field('你的首次理解',answer),options,submit);
-    if(attempt.firstSubmittedAt){diag.append(btn('Show Script',()=>{const row={...attempt,referenceViewed:true,referenceViewedAt:new Date().toISOString()};data.listeningDiagnosticAttempts=[...(data.listeningDiagnosticAttempts||[]).filter(x=>x.id!==row.id),row];if(save())render();},'btn ghost'));if(attempt.referenceViewed){const retest=textarea(attempt.retestAnswer||'','After replay, what did you understand?');const saveRetest=btn('保存再次理解',()=>{const row={...attempt,retestAnswer:retest.value,retestSubmittedAt:new Date().toISOString(),status:'retested'};data.listeningDiagnosticAttempts=[...(data.listeningDiagnosticAttempts||[]).filter(x=>x.id!==row.id),row];if(save())render();},'btn secondary');diag.append(p(item.text,'studio-source-text'),p(`回放次数：${attempt.replayCount||0}`,'tiny'),field('再次独立理解',retest),saveRetest);}}
+    if(attempt.firstSubmittedAt){diag.append(btn('Show Script',()=>{const row={...attempt,referenceViewed:true,referenceViewedAt:new Date().toISOString()};data.listeningDiagnosticAttempts=[...(data.listeningDiagnosticAttempts||[]).filter(x=>x.id!==row.id),row];if(save())render();},'btn ghost'));if(attempt.referenceViewed){const retest=textarea(attempt.retestAnswer||'','After replay, what did you understand?');const saveRetest=btn('Save Second Pass',()=>{const row={...attempt,retestAnswer:retest.value,retestSubmittedAt:new Date().toISOString(),status:'retested'};data.listeningDiagnosticAttempts=[...(data.listeningDiagnosticAttempts||[]).filter(x=>x.id!==row.id),row];if(save())render();},'btn secondary');diag.append(p(item.text,'studio-source-text'),p(`回放次数：${attempt.replayCount||0}`,'tiny'),field('再次独立理解',retest),saveRetest);}}
     panel.append(diag);
   }
   return panel;
@@ -5619,7 +5619,7 @@ function textInput(initial='',placeholder=''){const x=el('input','','input');x.t
 function revealAnswer(s, answer, reference, skipped=false, accepted=[], compareOptions={}){if(s.step==='revealed')return false;s.viewedAnswer=Boolean(skipped);s.referenceAnswer=reference;s.draft=String(answer||'').trim();s.skipped=skipped;s.answerCheck=compareOptions.wordItem?compareWordAnswer(s.draft,compareOptions.wordItem,{definitionEn:compareOptions.definitionEn,confidence:compareOptions.confidence}):compareAnswer(s.draft,reference,{accepted});s.retryDraft='';s.retryCheck=null;s.retryCompleted=false;s.step='revealed';if(!save())return false;render();return true;}
 function retryNeeded(s){return Boolean(data.settings.retryAfterError!==false&&!s.skipped&&s.answerCheck&&['incorrect','minor_spelling'].includes(s.answerCheck.status)&&!s.retryCompleted);}
 function answerFeedback(check){if(!check)return null;const labels={correct:'检查结果：正确',case_or_punctuation:'检查结果：内容一致（只有大小写或标点不同）',minor_spelling:'检查结果：可能有轻微拼写错误',incorrect:'检查结果：答案与参考表达不同，可能合理，请自行比较',unassessed:'检查结果：无法仅凭本题资料判断；请诚实自评，不自动记为 N',blank:'检查结果：没有填写答案'};return p(`检查结果：${check.message||labels[check.status]||'请与参考答案比较。'}`,`answer-feedback ${check.status}`);}
-function retryBox(container,item,s,reference,accepted=[]){if(!retryNeeded(s))return;const box=section('retry-box');box.append(h('h3','Try Again'),p('第一次答案已保留。请重新输入正确表达，完成后再进入下一题。','subtle'));const input=textarea(s.retryDraft,'再次输入正确的英文表达……');input.classList.add('answer-input');focusForMobile(input);input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();s.retryDraft=input.value.trim();s.retryCheck=compareAnswer(s.retryDraft,reference,{accepted});if(['correct','case_or_punctuation'].includes(s.retryCheck.status)){s.retryCompleted=true;if(save())render();}}});input.addEventListener('input',()=>{s.retryDraft=input.value;});box.append(field('重练答案',input),btn('提交重练',()=>{s.retryDraft=input.value.trim();s.retryCheck=compareAnswer(s.retryDraft,reference,{accepted});if(['correct','case_or_punctuation'].includes(s.retryCheck.status)){s.retryCompleted=true;if(save())render();}else if(save()){render();notify('重练答案仍需比较参考表达。');}},'btn primary'));container.append(box);}
+function retryBox(container,item,s,reference,accepted=[]){if(!retryNeeded(s))return;const box=section('retry-box');box.append(h('h3','Try Again'),p('第一次答案已保留。请重新输入正确表达，完成后再进入下一题。','subtle'));const input=textarea(s.retryDraft,'再次输入正确的英文表达……');input.classList.add('answer-input');focusForMobile(input);input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();s.retryDraft=input.value.trim();s.retryCheck=compareAnswer(s.retryDraft,reference,{accepted});if(['correct','case_or_punctuation'].includes(s.retryCheck.status)){s.retryCompleted=true;if(save())render();}}});input.addEventListener('input',()=>{s.retryDraft=input.value;});box.append(field('重练答案',input),btn('Submit Retry',()=>{s.retryDraft=input.value.trim();s.retryCheck=compareAnswer(s.retryDraft,reference,{accepted});if(['correct','case_or_punctuation'].includes(s.retryCheck.status)){s.retryCompleted=true;if(save())render();}else if(save()){render();notify('重练答案仍需比较参考表达。');}},'btn primary'));container.append(box);}
 function wordHintPanel(item,level){
   const box=div('hint-stack');
   const definition=englishDefinitionFor(item,data.dailyPack?.packId);
@@ -5691,8 +5691,8 @@ function audioControls(url){
   audio.playbackRate=Number(data.settings?.speechRate)||1;audio.addEventListener('loadedmetadata',()=>{audio.playbackRate=Number(data.settings?.speechRate)||1;status.textContent='真实音频 · 已加载，可设置 A/B 与倍速';update();});audio.addEventListener('play',update);audio.addEventListener('pause',()=>{if(!loop)status.textContent=`真实音频 · 已暂停 · ${audioTime(audio.currentTime)} / ${audioTime(audio.duration)}`;});audio.addEventListener('error',()=>{loop=false;toggle.textContent='开始 A—B 循环';status.textContent='真实音频加载失败（URL、网络或文件格式不可用）；可使用设备语音继续训练。';});
   range.addEventListener('input',()=>{if(durationReady())audio.currentTime=Math.max(0,Math.min(audio.duration,Number(range.value)||0));});
   const rate=el('select','','select');for(const value of [.75,1,1.25]){const option=el('option',`${value}×`);option.value=String(value);rate.append(option);}rate.value='1';rate.addEventListener('change',()=>{audio.playbackRate=Number(rate.value);});
-  const setA=btn('设为 A',()=>{if(!durationReady()){status.textContent='音频尚未加载完成，暂时不能设置 A。';return;}a=Math.max(0,Math.min(audio.duration,audio.currentTime));if(b!==null&&!isValidAudioLoop(a,b,audio.duration))b=null;loop=false;toggle.textContent='开始 A—B 循环';update();},'btn ghost');
-  const setB=btn('设为 B',()=>{if(!durationReady()){status.textContent='音频尚未加载完成，暂时不能设置 B。';return;}const candidate=Math.max(0,Math.min(audio.duration,audio.currentTime));if(a===null||!isValidAudioLoop(a,candidate,audio.duration)){b=null;loop=false;toggle.textContent='开始 A—B 循环';invalid();return;}b=candidate;update();},'btn ghost');
+  const setA=btn('Set A',()=>{if(!durationReady()){status.textContent='音频尚未加载完成，暂时不能设置 A。';return;}a=Math.max(0,Math.min(audio.duration,audio.currentTime));if(b!==null&&!isValidAudioLoop(a,b,audio.duration))b=null;loop=false;toggle.textContent='开始 A—B 循环';update();},'btn ghost');
+  const setB=btn('Set B',()=>{if(!durationReady()){status.textContent='音频尚未加载完成，暂时不能设置 B。';return;}const candidate=Math.max(0,Math.min(audio.duration,audio.currentTime));if(a===null||!isValidAudioLoop(a,candidate,audio.duration)){b=null;loop=false;toggle.textContent='开始 A—B 循环';invalid();return;}b=candidate;update();},'btn ghost');
   const toggle=btn('开始 A—B 循环',()=>{if(loop){loop=false;toggle.textContent='开始 A—B 循环';update();return;}if(!durationReady()){status.textContent='音频尚未加载完成，暂时不能开始 A—B 循环。';return;}if(!isValidAudioLoop(a,b,audio.duration)){invalid();return;}loop=true;toggle.textContent='取消 A—B 循环';audio.currentTime=a;audio.play().catch(()=>{loop=false;toggle.textContent='开始 A—B 循环';status.textContent='音频播放被浏览器暂停；请点击播放后重试。';});update();},'btn secondary');
   const clear=btn('清除 A/B',()=>{a=null;b=null;loop=false;toggle.textContent='开始 A—B 循环';update();},'btn ghost');
   box.append(el('div','真实音频精听 · AUDIO LISTENING','question-label'),audio,range,status,lines(setA,setB,toggle,clear,rate));return box;
@@ -6291,7 +6291,7 @@ function renderVocabularyStage(){
         const wHead = div("vocab-word-header");
         wHead.append(
           h("h2", item.target || "目标词", "vocab-target-word"),
-          btn("🔊 朗读词条", () => speakEnglish(item.target), "btn secondary small-btn")
+          btn("🔊 Pronounce", () => speakEnglish(item.target), "btn secondary small-btn")
         );
         cueCard.append(
           wHead,
@@ -6329,7 +6329,7 @@ function renderVocabularyStage(){
       box.append(
         grid,
         lines(
-          btn("跳过微回炉，直接进入下一模块 →", () => {
+          btn("Skip Review, Next Stage →", () => {
             j.vocabularyRehearsalDone = true;
             if (save()) render();
           }, "btn secondary")
@@ -7531,7 +7531,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   const headRight = div('complex-clean-actions');
   if (todaySpeechDrills.length) {
     headRight.append(btn(
-      complexTodaySpeechMode ? '📚 切回句型库' : `🎙 练今日演讲原句 (${todaySpeechDrills.length})`,
+      complexTodaySpeechMode ? '📚 Frame Library' : `🎙 Today's Speech Drills (${todaySpeechDrills.length})`,
       () => {
         complexTodaySpeechMode = !complexTodaySpeechMode;
         complexCustomDrill = null;
@@ -7695,7 +7695,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   } else if (complexStage === 'skeleton') {
     displayBox.append(renderComplexHighlightedText(drill.skeleton || drill.sentence, frame.triggers || [], 'skeleton'));
     const peekWrap = div('complex-peek-row');
-    const peekBtn = btn(complexStage2Peek ? '🙈 隐藏原句' : '👀 忘记了？点此偷看原句', () => {
+    const peekBtn = btn(complexStage2Peek ? '🙈 Hide Model' : '👀 Forgot? Peek Model', () => {
       complexStage2Peek = !complexStage2Peek;
       render();
     }, 'btn ghost small-btn');
@@ -7811,7 +7811,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   abBar.append(
     btn('▶ 听示范 1.0×', () => { void speakComplexModel(drill.sentence, 1.0); }, 'btn primary small-btn'),
     btn('🐢 慢速 0.85×', () => { void speakComplexModel(drill.sentence, 0.85); }, 'btn secondary small-btn'),
-    btn('🔁 回声仿说', async () => {
+    btn('🔁 Echo Imitate', async () => {
       const runId = ++complexEchoRunId;
       complexEchoStatus.hidden = false;
       complexEchoStatus.textContent = '🔊 1/3 正在完整播放示范句…';
@@ -7922,7 +7922,7 @@ function renderSpeechChamber(){
   };
 
   // Plain-Chinese 3-Step Top Bar (zero cryptic jargon)
-  const planBtn = btn(speechPlanActive?(speechPlanCountdownSec>0?`🧠 构思中 (${speechPlanCountdownSec}s)`:'🧠 关键词脱稿中'):'🧠 15s 防背稿提纲',()=>{
+  const planBtn = btn(speechPlanActive?(speechPlanCountdownSec>0?`🧠 Planning (${speechPlanCountdownSec}s)`:'🧠 Keyword Retell'):'🧠 15s Outline',()=>{
       if(speechPlanTimer){clearInterval(speechPlanTimer);speechPlanTimer=null;}
       speechPlanActive=!speechPlanActive;
       if(speechPlanActive){
@@ -7943,7 +7943,7 @@ function renderSpeechChamber(){
   planBtn.id='yd-speech-plan-btn';
 
   const timerToggleBtn = btn(
-    speech432Expanded ? '⏱️ 收起复述计时' : '⏱️ 脱稿复述计时',
+    speech432Expanded ? '⏱️ Hide Retell Timer' : '⏱️ Retell Timer',
     () => {
       speech432Expanded = !speech432Expanded;
       if (!speech432Expanded) stopSpeech432Countdown();
@@ -7955,7 +7955,7 @@ function renderSpeechChamber(){
   spBar.append(
     planBtn,
     timerToggleBtn,
-    btn(complexLabOpen?'🧩 收起复杂句仿说':'🧩 复杂句仿说',()=>{complexLabOpen=!complexLabOpen;if(complexLabOpen)notify('🧩 口语复杂句仿说工坊已展开：支持直接练今日演讲原句 + 本地即时自检！');render();},complexLabOpen?'btn primary small-btn':'btn ghost small-btn')
+    btn(complexLabOpen?'🧩 Hide Complex Lab':'🧩 Complex Sentences',()=>{complexLabOpen=!complexLabOpen;if(complexLabOpen)notify('🧩 口语复杂句仿说工坊已展开：支持直接练今日演讲原句 + 本地即时自检！');render();},complexLabOpen?'btn primary small-btn':'btn ghost small-btn')
   );
   app.append(spBar);
 
@@ -7990,14 +7990,14 @@ function renderSpeechChamber(){
     );
     const modeSwitchRow = div('speech-432-modes');
     modeSwitchRow.append(
-      btn('加速练流利 (24→18→14s)', () => {
+      btn('Fluency Speed-Up (24→18→14s)', () => {
         stopSpeech432Countdown();
         speechTimerMode = '432';
         speechRoundIdx = 0;
         speech432RemainSec = MINI_432_SECONDS[0];
         render();
       }, speechTimerMode === '432' ? 'btn primary small-btn' : 'btn ghost small-btn'),
-      btn('稳速抓发音 (20s×3)', () => {
+      btn('Steady Clarity (20s×3)', () => {
         stopSpeech432Countdown();
         speechTimerMode = 'steady';
         speechRoundIdx = 0;
@@ -8289,8 +8289,8 @@ function renderSpeechChamber(){
   const retellRecHead = div('speech-retell-rec-head');
   const retellWeaknessId = `speech-retell:${speech.id}`;
   retellRecHead.append(
-    el('strong', '🎙 脱稿录音自检 · 原声对比'),
-    btn('🔁 对比听（原声→我）', async () => {
+    el('strong', '🎙 Retell Self-Check · Compare'),
+    btn('🔁 Compare (Model → Me)', async () => {
       try {
         const rows = await listRecordings({ weaknessId: retellWeaknessId, taskId: speech.id });
         const latest = rows.at(-1);
@@ -9169,7 +9169,7 @@ const moreTools=el('details','','reading-more-tools');
 moreTools.append(el('summary',pending?`更多工具 · 待存 ${pending} 词`:'更多阅读工具（盲听 / 拆解长难句 / 存卡片）'));
 const moreGrid=div('reading-more-grid');
 moreGrid.append(
-  btn(readingBlurMode?'👁️ 恢复正文':'🙈 盲听模糊',()=>{readingBlurMode=!readingBlurMode;render();},'btn secondary small-btn'),
+  btn(readingBlurMode?'👁️ Show Text':'🙈 Blur Text',()=>{readingBlurMode=!readingBlurMode;render();},'btn secondary small-btn'),
   btn(`🔤 字号：${rfSize==='sm'?'小':rfSize==='lg'?'大':rfSize==='xl'?'特大':'中'}`,()=>{const order=['sm','md','lg','xl'];data.settings.readingFontSize=order[(order.indexOf(rfSize)+1)%order.length];if(save())render();},'btn secondary small-btn'),
   btn(`💾 保存生词(${pending})`,()=>saveMarkedReadingWords(reading),'btn primary small-btn',pending===0),
   btn('🗂 存为卡片',()=>saveSelectedReadingText(reading,paragraphs),'btn secondary small-btn')
@@ -10088,7 +10088,7 @@ function renderCompanionReviewSuite(active, prog, markStudied) {
 
   const foot = lines(
     btn('← 回到新学伴学', () => { companionLabMode = 'study'; render(); }, 'btn secondary small-btn'),
-    btn('📦 导出伴学战报 ZIP（含录音）', () => exportCompanionBattleReport(active, prog), 'btn primary small-btn')
+    btn('📦 Export Companion ZIP (w/ Audio)', () => exportCompanionBattleReport(active, prog), 'btn primary small-btn')
   );
   foot.classList.add('companion-foot');
   card.append(foot);
@@ -10518,7 +10518,7 @@ function renderCompanionLab() {
   const curIdx = blocks.findIndex(b => b.id === activeBlock.id);
   const foot = lines(
     curIdx > 0 ? btn('← 上一项', () => { companionActiveBlockId = blocks[curIdx - 1].id; render(); }, 'btn secondary small-btn') : el('span', ''),
-    btn('📦 导出伴学战报 ZIP（含录音）', () => exportCompanionBattleReport(active, prog), 'btn secondary small-btn'),
+    btn('📦 Export Companion ZIP (w/ Audio)', () => exportCompanionBattleReport(active, prog), 'btn secondary small-btn'),
     curIdx < blocks.length - 1 ? btn('下一项 →', () => { companionActiveBlockId = blocks[curIdx + 1].id; render(); }, 'btn primary small-btn') : btn('✓ 完成本页返回首页', () => { markStudied(); setPage('home'); }, 'btn primary small-btn')
   );
   foot.classList.add('companion-foot');
@@ -10565,7 +10565,7 @@ function enhanceP0Batch1Overlays(){try{syncScreenWakeLock({page,radioOpen,record
 }
 
 
-// === v21.6.0 Comic Theater Storytelling Stage (看图推理小剧场) ===
+// === v21.7.2 Comic Theater Storytelling Stage (看图推理小剧场) ===
 let comicTheaterSession = null;
 let comicTheaterPlanTimer = null;
 let comicTheaterImageUrlCache = {};

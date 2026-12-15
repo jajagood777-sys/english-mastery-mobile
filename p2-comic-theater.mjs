@@ -7,26 +7,26 @@
 export const COMIC_MODE_META = Object.freeze({
   missing_panel: Object.freeze({
     id: 'missing_panel',
-    label: '缺失格推理',
-    subtitle: '补全第 4 格因果反转',
+    label: 'Missing-Panel Deduction',
+    subtitle: 'Infer the hidden Panel 4 twist',
     icon: '🧩',
   }),
   aperture_gambit: Object.freeze({
     id: 'aperture_gambit',
-    label: '仙窍博弈局',
-    subtitle: '推演利益权衡与暗棋',
+    label: 'Aperture Gambit',
+    subtitle: 'Explain the trade-off and hidden move',
     icon: '♟️',
   }),
   silent_chain: Object.freeze({
     id: 'silent_chain',
-    label: '无声多米诺',
-    subtitle: '串讲四格连锁因果链',
+    label: 'Silent Chain',
+    subtitle: 'Connect all 4 panels into one causal story',
     icon: '🎬',
   }),
   boss_remix: Object.freeze({
     id: 'boss_remix',
-    label: '周日 Boss 番外',
-    subtitle: '多线索反转终极口述',
+    label: 'Weekly Boss Remix',
+    subtitle: 'Optional Sunday multi-clue challenge',
     icon: '👑',
   }),
 });
@@ -87,9 +87,9 @@ function normalizeConnectors(prompt) {
 function formatPlanLabel(seconds, running) {
   const sec = Math.max(0, Math.round(Number(seconds) || 0));
   if (running) {
-    return sec > 0 ? `构思中 ${sec}s` : '构思结束 · 开讲';
+    return sec > 0 ? `Planning ${sec}s` : "Time's Up · Speak";
   }
-  return sec > 0 ? `${sec}s 静默构思` : '重新 60s 构思';
+  return sec > 0 ? `${sec}s Silent Plan` : 'Restart 60s Plan';
 }
 
 export function createComicTheaterSessionState(prompt = {}) {
@@ -268,7 +268,7 @@ export function renderComicTheaterMarkup({
   const stageContent = resolvedImg
     ? `<button type="button" class="comic-theater-img-btn" data-comic-zoom aria-expanded="${isZoomed ? 'true' : 'false'}" aria-label="${escHtml(isZoomed ? '还原四格漫画' : '放大四格漫画')}">
         <img class="comic-theater-img" src="${escHtml(resolvedImg)}" alt="${escHtml(title || '2x2 Comic Story')}" loading="eager" decoding="async" />
-        <span class="comic-theater-zoom-badge">${isZoomed ? '轻触还原' : '轻触放大'}</span>
+        <span class="comic-theater-zoom-badge">${isZoomed ? 'Tap to Reset' : 'Tap to Zoom'}</span>
       </button>`
     : `<button type="button" class="comic-theater-placeholder" data-comic-zoom aria-expanded="${isZoomed ? 'true' : 'false'}" aria-label="四格漫画占位视图">
         <span class="comic-theater-placeholder-grid" aria-hidden="true">
@@ -277,7 +277,7 @@ export function renderComicTheaterMarkup({
           <span class="comic-theater-placeholder-cell">3</span>
           <span class="comic-theater-placeholder-cell">${modeMeta.id === 'missing_panel' ? '?' : '4'}</span>
         </span>
-        <span class="comic-theater-placeholder-caption">四格画面未加载 · 可直接依据任务与必用词口述</span>
+        <span class="comic-theater-placeholder-caption">Comic image unavailable — narrate using the prompt and obligatory words</span>
       </button>`;
 
   const wordChipsHtml = words.map((entry) => {
@@ -303,18 +303,18 @@ export function renderComicTheaterMarkup({
     .join('');
 
   const submitLabel = isSaved
-    ? (safeIndex + 1 < safeTotal ? '下一幕 Next →' : '完成本轮 Done')
-    : '保存并解锁示范 Submit';
+    ? (safeIndex + 1 < safeTotal ? 'Next Scene →' : 'Finish Theater')
+    : 'Save & Unlock Model';
 
   const modelUnlockHtml = unlocked
     ? `<section class="comic-theater-model-card" aria-label="C1 Model Narration">
         <div class="comic-theater-model-head">
-          <span class="comic-theater-model-badge">✨ 已解锁 C1 示范</span>
+          <span class="comic-theater-model-badge">✨ C1 Model Unlocked</span>
           <button type="button" class="comic-theater-model-audio-btn" data-comic-play-model${modelAudioUrl ? ` data-audio-url="${escHtml(modelAudioUrl)}"` : ''}>🎧 听 C1 示范口述</button>
         </div>
         ${modelTranscript
           ? `<details class="comic-theater-model-transcript">
-              <summary class="comic-theater-model-summary">展开 C1 示范文本 (Transcript)</summary>
+              <summary class="comic-theater-model-summary">Show C1 Model Transcript</summary>
               <p class="comic-theater-model-text" lang="en">${escHtml(modelTranscript)}</p>
             </details>`
           : ''}
@@ -346,7 +346,7 @@ export function renderComicTheaterMarkup({
 
   <div class="comic-theater-dock" aria-label="Obligatory Words Dock">
     <div class="comic-theater-dock-head">
-      <span class="comic-theater-dock-title">必用词弹药库</span>
+      <span class="comic-theater-dock-title">Obligatory Words</span>
       <span class="comic-theater-counter" data-comic-word-counter>${usedCount}/${words.length}</span>
     </div>
     <div class="comic-theater-chip-list">
@@ -355,7 +355,7 @@ export function renderComicTheaterMarkup({
   </div>
 
   <details class="comic-connector-spark"${sparkOpenAttr}>
-    <summary class="comic-theater-spark-summary" data-comic-connector-toggle>逻辑连接词火花 · Connector Spark</summary>
+    <summary class="comic-theater-spark-summary" data-comic-connector-toggle>Connector Spark</summary>
     <div class="comic-theater-connector-list">
       ${connectorPillsHtml}
     </div>
