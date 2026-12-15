@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v21.3.3 removes undefined speakText, compacts reading banners, fixes prosody spacing, and syncs audio sentence focus', () => {
+test('v21.5.0 removes undefined speakText, compacts reading banners, fixes prosody spacing, and syncs audio sentence focus', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 

@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v21.3.3 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v21.5.0 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -2814,7 +2814,7 @@ body.sentence-focus-mode #reading-article p.reading-paragraph{line-height:1.95;f
 .speech-time-pill{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:74px;}
 .speech-transport-row{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;align-items:center;}
 .speech-tools-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
-.speech-rate-select{width:auto !important;min-width:68px;min-height:36px !important;padding:4px 8px !important;font-size:12.5px !important;}
+.speech-rate-select{width:auto !important;min-width:68px;min-height:36px !important;padding:4px 8px !important;font-size:16px !important;}
 .speech-status-line{margin:0 !important;}
 .speech-subtitle-panel{margin-top:10px;}
 .speech-subtitle-list{max-height:360px !important;}
@@ -4301,7 +4301,7 @@ button:disabled {
 }
 .yd-music-bottom-dock {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: 2px 0;
 }
@@ -4524,7 +4524,7 @@ button:disabled {
 }
 
 
-/* v21.3.3 Mobile One-Screen Vocab Compact Layout */
+/* v21.5.0 Mobile One-Screen Vocab Compact Layout */
 .vocab-stage-header.is-compact-mobile {
   margin: 0 0 6px !important;
   padding: 0 !important;
@@ -4711,7 +4711,7 @@ button:disabled {
 .reading-dict-jump-link{display:inline-flex;align-items:center;padding:5px 11px;font-size:12px;font-weight:600;color:#0f766e;text-decoration:none;line-height:1.2;transition:background .15s ease}
 .reading-dict-jump-link+.reading-dict-jump-link{border-left:1px solid rgba(15,118,110,.22)}
 .reading-dict-jump-link:active,.reading-dict-jump-link:hover{background:rgba(15,118,110,.12)}
-/* v21.3.3 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
+/* v21.5.0 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
 #reading-article.reading-article.font-sm p.reading-paragraph,
 body.pure-book-mode #reading-article.font-sm p.reading-paragraph,
 body.sentence-focus-mode #reading-article.font-sm p.reading-paragraph{font-size:14.5px !important;line-height:1.72 !important}
@@ -4750,7 +4750,7 @@ body.reading-night-surface .reading-progress-pill{background:rgba(22,27,36,.92) 
 body.reading-night-surface .reading-dict-mini-link{color:#5eead4;background:rgba(94,234,212,.14)}
 
 .reading-ai-sentence-wrap{margin-top:10px;display:flex;flex-direction:column;gap:8px;width:100%}
-.reading-ai-sentence-wrap .reading-ai-sent-select{width:100%;font-size:13px}
+.reading-ai-sentence-wrap .reading-ai-sent-select{width:100%;font-size:16px}
 .reading-ai-sentence-wrap .ai-tutor-widget,
 .reading-ai-sentence-wrap .ai-tutor-output{width:100%;max-width:100%;box-sizing:border-box}
 
@@ -4758,7 +4758,7 @@ body.reading-night-surface .reading-dict-mini-link{color:#5eead4;background:rgba
 .speech-quick-row-single::-webkit-scrollbar{display:none}
 .speech-quick-row-single .btn{flex:0 0 auto !important;white-space:nowrap !important;padding:6px 9px !important;font-size:12px !important;min-height:34px !important}
 
-/* === v21.3.3 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
+/* === v21.5.0 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
 .lexicon-instant-dict-box{background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.18);border-radius:14px;padding:12px 14px;margin:10px 0 6px}
 .lexicon-instant-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .lexicon-instant-title-group{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
@@ -4814,7 +4814,7 @@ body.reading-night-surface .btn.ghost{background:#1e2533 !important;border-color
 body.reading-night-surface .reading-top-fab{background:rgba(22,27,36,.92) !important;border-color:rgba(94,234,212,.28) !important;color:#5eead4 !important}
 
 /* ==========================================================================
-   YanDao v21.3.3 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
+   YanDao v21.5.0 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
    ========================================================================== */
 
 :root {
@@ -5344,7 +5344,7 @@ body[data-theme="night"] .yd-diff-ins { color: #4ade80; }
 
 
 /* ==========================================================================
- * v21.3.3 Flagship Fortune-500 Luxury Design System
+ * v21.5.0 Flagship Fortune-500 Luxury Design System
  * Synthesized from open-source GitHub design systems:
  *   - Vercel Geist Design System (three-weight precision, negative headline
  *     tracking, dual radius scale, ghost-first & double focus ring)
@@ -5808,7 +5808,7 @@ html[data-theme="night"] .theme-toggle {
 
 
 /* ==========================================================================
- * v21.3.3 Mobile Anti-Clip Long-Label Guard & Luxury Form / Details Controls
+ * v21.5.0 Mobile Anti-Clip Long-Label Guard & Luxury Form / Details Controls
  * ========================================================================== */
 .btn.is-long-label {
   white-space: normal;
@@ -5882,7 +5882,7 @@ details > summary {
 }
 
 /* ==========================================================================
-   v21.3.3 — Pocket Radio Flagship Clean UI & Dark-Native High-Contrast Playlist
+   v21.5.0 — Pocket Radio Flagship Clean UI & Dark-Native High-Contrast Playlist
    ========================================================================== */
 .pocket-radio-panel.is-music-app {
   gap: 10px;
@@ -6022,7 +6022,7 @@ details > summary {
 }
 
 /* ==========================================================================
-   v21.3.3 — Apple Music Single-Screen Now Playing & Bulletproof iOS Playlist Scroll
+   v21.5.0 — Apple Music Single-Screen Now Playing & Bulletproof iOS Playlist Scroll
    ========================================================================== */
 .pocket-radio-panel.is-music-app {
   background: linear-gradient(175deg, #1a1b26 0%, #11131c 48%, #0a0b10 100%) !important;
@@ -6215,7 +6215,7 @@ details > summary {
   flex: 0 0 auto !important;
 }
 
-/* v21.3.3 Opaque Dictionary Popover, Tappable Definition Words & Compact Reading HUD */
+/* v21.5.0 Opaque Dictionary Popover, Tappable Definition Words & Compact Reading HUD */
 .reading-word-popover,
 .reading-word-popover.yd-swipe-sheet{background:rgba(255,255,255,.98) !important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 16px 40px rgba(15,23,42,.22) !important}
 body.reading-night-surface .reading-word-popover,
@@ -6232,3 +6232,146 @@ body.reading-night-surface .reading-word-popover.yd-swipe-sheet,
 .yd-read-hud-summary::after{content:'▾';font-size:11px;opacity:.7}
 .yd-read-hud-drawer[open] .yd-read-hud-summary::after{content:'▴'}
 .yd-read-hud-body{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+
+
+/* ==========================================================================
+ * v21.5.0 Echo ×3 Shadowing Repeat Capsule — Apple HIG Pill (Gate-Safe)
+ * ========================================================================== */
+.yd-music-sub-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 0 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+.yd-repeat3-capsule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 5px 14px 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--lux-border-strong, rgba(15, 23, 42, 0.14));
+  background: var(--lux-surface-subtle, #f4f4f6);
+  color: var(--lux-ink, #0a0a0c);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.yd-repeat3-capsule:active:not(:disabled) {
+  transform: scale(0.965);
+}
+.yd-repeat3-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.yd-repeat3-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.26;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.yd-repeat3-dot.is-done,
+.yd-repeat3-dot.is-current {
+  opacity: 1;
+}
+.yd-repeat3-dot.is-current {
+  transform: scale(1.22);
+}
+.yd-repeat3-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pocket-radio-panel.is-music-app .yd-repeat3-capsule {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+.pocket-radio-panel.is-music-app .yd-repeat3-capsule.is-active,
+.pocket-radio-panel.is-music-app .yd-repeat3-capsule[aria-pressed="true"] {
+  background: rgba(250, 45, 72, 0.24);
+  border-color: rgba(250, 45, 72, 0.62);
+  color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(250, 45, 72, 0.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  .yd-repeat3-capsule,
+  .yd-repeat3-dot {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* === v21.5.0 Speech Chamber & Complex Imitation Lab Upgrade + Night Nav Contrast === */
+.speech-432-desc { margin: 2px 0 8px; line-height: 1.45; }
+.speech-432-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.speech-retell-rec-panel {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line, rgba(0,0,0,0.08));
+  background: var(--surface-2, rgba(255,255,255,0.72));
+  min-width: 0;
+}
+.speech-retell-rec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.complex-peek-row { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+.complex-peek-reveal {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2, rgba(0,0,0,0.04));
+  border-left: 3px solid var(--accent, #1f6f5b);
+  line-height: 1.5;
+}
+.complex-offline-eval {
+  margin: 6px 0 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface-2, rgba(0,0,0,0.035));
+  line-height: 1.45;
+}
+.complex-echo-status {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(31, 111, 91, 0.1);
+  color: var(--ink, #1c1c1e);
+  font-weight: 500;
+}
+html[data-theme="night"] .mobile-nav {
+  background: rgba(24, 28, 27, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+html[data-theme="night"] .mobile-nav button {
+  color: rgba(235, 240, 238, 0.78);
+}
+html[data-theme="night"] .mobile-nav button.is-active,
+html[data-theme="night"] .mobile-nav button[aria-current="page"] {
+  color: #6ee7b7;
+}

@@ -140,6 +140,8 @@ export function validateVocabularyTask(raw, index = 0) {
       lapses: Number.isFinite(Number(raw.lapses)) ? Math.max(0, Number(raw.lapses)) : 0,
       isReviewMistake: Boolean(raw.is_review_mistake || raw.isReviewMistake || /错题|回炉|review_mistake/i.test(String(raw.batch_group || raw.batchGroup || ''))),
       priorMistakeNote: cleanVocab(raw.prior_mistake_note || raw.priorMistakeNote || ''),
+      atomic_code: cleanVocab(raw.atomic_code || raw.atomicCode || '') || null,
+      receptive_only_productive_gap: Boolean(raw.receptive_only_productive_gap ?? raw.receptiveOnlyProductiveGap),
       lookalikes: Array.isArray(raw.lookalikes)
         ? raw.lookalikes.map((entry) => {
             if (typeof entry === 'string') return { word: cleanVocab(entry), gloss: '', diffHint: '' };
