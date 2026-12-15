@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, '..');
 const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v22.0.0 AI gloss prompt requests 3-4 phrases + 2 traps in English only, and parser keeps backward compatibility', () => {
+test('v22.0.1 AI gloss prompt requests 3-4 phrases + 2 traps in English only, and parser keeps backward compatibility', () => {
   const prompt = buildHarvestAiGlossPrompt('dispatch', 'Before signing the dispatch sheet, Marco knelt beside the crate.');
   assert.match(prompt, /PHRASES:/);
   assert.match(prompt, /TRAP1:/);
@@ -33,7 +33,7 @@ test('v22.0.0 AI gloss prompt requests 3-4 phrases + 2 traps in English only, an
   assert.deepEqual(parsed.traps, ['dispatch a heavy headache', 'eat the dispatch sheet']);
 });
 
-test('v22.0.0 buildHarvestUsageQuiz builds anti-spoiler collocation test when phrases + traps exist', () => {
+test('v22.0.1 buildHarvestUsageQuiz builds anti-spoiler collocation test when phrases + traps exist', () => {
   const card = buildHarvestCard({
     id: 'm1',
     wordText: 'dispatch',
@@ -51,7 +51,7 @@ test('v22.0.0 buildHarvestUsageQuiz builds anti-spoiler collocation test when ph
   assert.equal(quiz.options.filter(o => o.correct).length, 1);
 });
 
-test('v22.0.0 buildHarvestUsageQuiz falls back to offline contextual paraphrase test (never blanks out target word)', () => {
+test('v22.0.1 buildHarvestUsageQuiz falls back to offline contextual paraphrase test (never blanks out target word)', () => {
   const card = buildHarvestCard({
     id: 'm2',
     wordText: 'glowed',
@@ -70,9 +70,9 @@ test('v22.0.0 buildHarvestUsageQuiz falls back to offline contextual paraphrase 
   assert.equal(quiz.options.filter(o => o.correct).length, 1);
 });
 
-test('v22.0.0 app.js renders clickable multi-phrase chips and wires buildHarvestUsageQuiz with 22.0.0 cache', () => {
+test('v22.0.1 app.js renders clickable multi-phrase chips and wires buildHarvestUsageQuiz with 22.0.1 cache', () => {
   assert.match(appJs, /COMMON PHRASES \(tap to hear/);
   assert.match(appJs, /buildHarvestUsageQuiz\(card/);
   assert.match(appJs, /Expand 3–4 Natural Collocations/);
-  assert.match(swJs, /22\.0\.0/);
+  assert.match(swJs, /22\.0\.1/);
 });

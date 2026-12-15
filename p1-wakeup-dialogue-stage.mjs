@@ -25,24 +25,82 @@ export function isDialogueDiscoveryTask(task) {
   return isDormantWakeupTask(task) || isStubbornLeechTask(task);
 }
 
+function isPlaceholderExampleText(text) {
+  const s = String(text || '').trim();
+  if (!s) return true;
+  return /In everyday conversation,\s*using\s+['"][^'"]+['"]\s+accurately makes your point much clearer/i.test(s)
+    || /We ran into the word\s+['"][^'"]+['"]\s+during today's conversation/i.test(s);
+}
+
+function extractFallbackExampleFromTask(task) {
+  if (!task || typeof task !== 'object') return '';
+  const direct = [task.postAnswerExample, task.archivedExample, task.archived_example, task.example_en, task.example]
+    .map(v => String(v || '').trim())
+    .find(v => v && !isPlaceholderExampleText(v));
+  if (direct) return direct;
+  const exp = String(task.explanationEn || task.explanation_en || '').trim();
+  const mExp = exp.match(/Original example:\s*(.+)$/i);
+  if (mExp && mExp[1] && !isPlaceholderExampleText(mExp[1])) return mExp[1].trim();
+  const prompt = String(task.prompt || '').trim();
+  const mPrompt = prompt.match(/Sentence:\s*(.+)$/i);
+  if (mPrompt && mPrompt[1]) {
+    const word = String(task.target || task.word || '').trim();
+    const filled = word ? mPrompt[1].trim().replace(/_{3,}/g, word) : mPrompt[1].trim();
+    if (!isPlaceholderExampleText(filled)) return filled;
+  }
+  return '';
+}
+
 export function buildWakeupDialogueTurns(task) {
   if (!task || typeof task !== 'object') return [];
   const custom = task.wakeupDialogues || task.wakeup_dialogues || task.dialogues;
   if (Array.isArray(custom) && custom.length >= 1) {
-    return custom.slice(0, 2).map((d, idx) => ({
-      title: d.title || `Dialogue Context ${idx + 1}`,
-      lines: (Array.isArray(d.lines) ? d.lines : []).map((ln, li) => ({
-        speaker: ln.speaker || (li % 2 === 0 ? '👨 Speaker A' : '👩 Speaker B'),
-        gender: ln.gender || (li % 2 === 0 ? 'male' : 'female'),
-        text: String(ln.text || '').trim(),
-      })).filter(ln => ln.text),
-    })).filter(d => d.lines.length > 0);
+    // Support flat [{speaker, text}] turn arrays as well as nested [{title, lines:[...]}]
+    const isFlatTurns = custom.every(item => item && typeof item === 'object' && !Array.isArray(item.lines) && typeof item.text === 'string');
+    if (isFlatTurns) {
+      const flatLines = custom.map((ln, li) => {
+        const spRaw = String(ln.speaker || '').trim();
+        const isFemale = /^(f|female|👩)/i.test(spRaw) || (!/^(m|male|👨)/i.test(spRaw) && li % 2 === 1);
+        return {
+          speaker: spRaw.length > 2 ? spRaw : (isFemale ? '👩 Speaker B' : '👨 Speaker A'),
+          gender: ln.gender || (isFemale ? 'female' : 'male'),
+          text: String(ln.text || '').trim(),
+        };
+      }).filter(ln => ln.text && !isPlaceholderExampleText(ln.text));
+      if (flatLines.length > 0) {
+        const altRaw = String(task.secondExample || task.second_example || task.contextExample || task.sentence || '').trim();
+        const altClean = isPlaceholderExampleText(altRaw) ? '' : altRaw;
+        const word = String(task.target || task.word || '').trim();
+        const out = [{ title: 'Dialogue 1 · Everyday Context (guess from context first)', lines: flatLines }];
+        if (altClean) {
+          out.push({
+            title: 'Dialogue 2 · Hear It from Another Angle',
+            lines: [
+              { speaker: '👩 Speaker B', gender: 'female', text: `Can you give me another quick example with "${word}"?` },
+              { speaker: '👨 Speaker A', gender: 'male', text: altClean },
+            ],
+          });
+        }
+        return out;
+      }
+    } else {
+      const nested = custom.slice(0, 2).map((d, idx) => ({
+        title: d.title || `Dialogue Context ${idx + 1}`,
+        lines: (Array.isArray(d.lines) ? d.lines : []).map((ln, li) => ({
+          speaker: ln.speaker || (li % 2 === 0 ? '👨 Speaker A' : '👩 Speaker B'),
+          gender: ln.gender || (li % 2 === 0 ? 'male' : 'female'),
+          text: String(ln.text || '').trim(),
+        })).filter(ln => ln.text && !isPlaceholderExampleText(ln.text)),
+      })).filter(d => d.lines.length > 0);
+      if (nested.length > 0) return nested;
+    }
   }
 
   const word = String(task.target || task.word || '').trim();
-  const example = String(task.postAnswerExample || task.archivedExample || task.example_en || '').trim();
+  const example = extractFallbackExampleFromTask(task);
   const cleanExample = example || (word ? `We ran into the word "${word}" during today's conversation.` : '');
-  const altExample = String(task.secondExample || task.contextExample || task.sentence || '').trim();
+  const rawAlt = String(task.secondExample || task.second_example || task.contextExample || task.sentence || '').trim();
+  const altExample = isPlaceholderExampleText(rawAlt) ? '' : rawAlt;
   const hasDistinctAlt = Boolean(altExample && altExample.toLowerCase() !== cleanExample.toLowerCase());
 
   const d1 = {
