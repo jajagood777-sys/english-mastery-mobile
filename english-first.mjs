@@ -48,13 +48,13 @@ export function englishSpellingCue(task={}){
     return {prompt:'Listen to the word, then spell what you hear.',audioLabel:'▶ Play word audio',audioText:clean(task.ttsText||task.tts_text)||target,hasEnglishClue:true};
   }
   if(mode==='sentence_cloze'){
-    const cloze=maskSpellingTarget(task.example,target);
+    const cloze=maskSpellingTarget(task.example||task.example_en||task.exampleEn,target);
     return cloze
       ? {prompt:cloze,audioLabel:'▶ Listen to the sentence',audioText:'Complete the missing word: '+cloze.replaceAll('_____','blank'),hasEnglishClue:true}
       : {prompt:'Sentence clue unavailable. Skip this item if needed.',audioLabel:'',audioText:'',hasEnglishClue:false};
   }
   const gloss=clean(task.cueEn||task.cue_en||task.definitionEn||task.definition_en)||contextualGloss(target,task.packId||task.pack_id);
-  const maskedExample=maskSpellingTarget(task.example,target);
+  const maskedExample=maskSpellingTarget(task.example||task.example_en||task.exampleEn,target);
   if(gloss) {
     // Never accidentally expose an exact answer as a visible meaning clue.
     const masked=maskSpellingTarget(gloss,target)||gloss;

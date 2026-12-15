@@ -1,4 +1,4 @@
-// v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v21.5.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 import {READING_THEMES,READING_FONT_FAMILIES,READING_FONT_SIZES,normalizeReadingPrefs,computeReadingProgressStats,recordReadingScrollProgress,getResumeReadingPrompt,buildEditorialByline,compactInlineGloss,resolveInlineWordGloss,buildLearnerDictionaryLinks,readCachedEnglishDictionary,fetchEnglishDictionaryEntry} from './reading-studio.mjs';
 let readingPopoverState=null;let readingPopoverLookupSeq=0;
@@ -83,7 +83,7 @@ import {RADIO_CHANNELS,RADIO_SPEED_PRESETS,RADIO_PLAYBACK_MODES,normalizeRadioPl
 import {CULTIVATION_REALMS,computeCultivationRealm,getAdversityQuote,computeGritBadges} from './motivation.mjs';
 import {AI_PROVIDERS,GEMINI_TTS_VOICES,GEMINI_TTS_DEFAULT_MODEL,GEMINI_TTS_FALLBACK_MODEL,SILICONFLOW_TTS_VOICES,SILICONFLOW_TTS_DEFAULT_VOICE,loadAiConfig,saveAiConfig,clearAiConfig,isAiTutorReady,isGeminiTtsReady,isSiliconFlowTtsReady,isCloudTtsReady,synthesizeGeminiSpeech,synthesizeCloudSpeech,makeTtsCacheKey,readPersistentTtsAudio,writePersistentTtsAudio,deletePersistentTtsAudio,hasPersistentTtsAudio,countPersistentTtsAudio,clearPersistentTtsAudio,saveAudioBookmark,loadAudioBookmark,clearAudioBookmark,recordTtsApiCall,getDailyTtsUsage,askAiCritiqueOutput,askAiExplainSentence,askAiContrastWords,askAiDictionary,askAiFreeTutor,askAiCheckGrammar,askAiSpeakingDemoCoach,testAiTutorConnection} from './ai-tutor.mjs';
 import {replayFsrsShadowHistory} from './core.mjs';
-import {COMPLEX_FRAME_TYPES,COMPLEX_STAGE_META,COMPLEX_IMITATION_TOPICS,extractLearnedVocabPool,buildLinkedComplexDrill,buildComplexStage3Starter,buildAiComplexSentencePrompt,parseAiComplexSentenceResponse,listDrillsByFrame,buildComplexSwapCritiquePrompt} from './complex-imitation.mjs';
+import {COMPLEX_FRAME_TYPES,COMPLEX_STAGE_META,COMPLEX_IMITATION_TOPICS,extractLearnedVocabPool,buildLinkedComplexDrill,buildComplexStage3Starter,buildAiComplexSentencePrompt,parseAiComplexSentenceResponse,listDrillsByFrame,buildComplexSwapCritiquePrompt,evaluateComplexSwapOffline,extractSpeechComplexDrills} from './complex-imitation.mjs';
 import {HARVEST_TRIAGE_TIERS,buildHarvestCard,summarizeHarvestProgress,filterMarksForTomorrowPack,splitSentenceWithHighlight,buildHarvestQuizOptions,buildHarvestUsageQuiz,buildHarvestAiGlossPrompt,parseHarvestAiGlossResponse} from './reading-harvest.mjs';
 import {extractWordAtOffset,findReadingMarkMatch,createDoubleTapWordDetector,resolveWordFromPointInParagraph,notifyReadingScrolled} from './p1-reading-doubletap-mark.mjs';
 if(typeof window!=='undefined'){window.addEventListener('scroll',()=>notifyReadingScrolled(Date.now()),{passive:true});}
@@ -435,6 +435,8 @@ let complexCustomDrill = null;
 let complexAiBusy = false;
 let complexFrameFilter = 'all';
 let complexSwapDraft = '';
+let complexStage2Peek = false;
+let complexTodaySpeechMode = false;
 let complexSwapFeedback = '';
 let complexSwapBusy = false;
 let readingHarvestActiveMarkId = null;
@@ -557,6 +559,9 @@ let radioAutoPauseEachLine = false;
 let radioPausedLineIndices = new Set();
 let radioHideAnswers = false;
 let radioSentenceLoopIdx = -1;
+let radioRepeat3Remaining = 0;
+let radioRepeat3Range = null;
+let radioRepeat3PauseTimer = null;
 let radioActiveSubIdx = -1;
 let radioSubUserScrolledAt = 0;
 let radioPrevTimeForPause = 0;
@@ -682,6 +687,7 @@ function resumePocketRadio() {
     const restored = radioSilentHold.exitSilentHoldAndResume(radioAudioEl);
     if (restored?.restored) {
       if (!radioPlayStartAt) radioPlayStartAt = Date.now();
+      syncRadioMediaSessionPosition(true);
       radioAudioStatus = "🔒 锁屏防断连已恢复 · 正在播放";
       render();
       return;
@@ -808,6 +814,7 @@ function buildAudioScrubberBar(kind, audioEl, statusText = '') {
 }
 
 function stopPocketRadio(keepOpen = true) {
+  clearRadioRepeat3();
   try { radioSilentHold.releaseHold(); } catch {}
   radioUnclearReplayQueue = [];
   radioUnclearReplayCursor = -1;
@@ -1286,11 +1293,76 @@ function rewindSentenceOrFiveSeconds() {
   radioLastRewindTapAt = now;
   try { radioAudioEl.currentTime = res.targetSec; } catch {}
   syncAudioScrubbers();
+  syncRadioMediaSessionPosition(true);
   if (res.mode === "sentence") {
     notify(`↺ 回到本句开头（${fmtAudioClock(res.targetSec)}）`);
   } else {
     notify(`↺ 已后退 5 秒（${fmtAudioClock(res.targetSec)}）`);
   }
+}
+
+function clearRadioRepeat3() {
+  if (radioRepeat3PauseTimer) {
+    clearTimeout(radioRepeat3PauseTimer);
+    radioRepeat3PauseTimer = null;
+  }
+  radioRepeat3Remaining = 0;
+  radioRepeat3Range = null;
+}
+
+function syncRadioMediaSessionPosition(isPlayingOverride) {
+  if (!radioAudioEl) return;
+  try {
+    const curEpMeta = radioEpisodes[radioEpisodeIndex] || radioTracks[radioIndex];
+    const playingNow = typeof isPlayingOverride === "boolean" ? isPlayingOverride : (!radioAudioEl.paused && !radioPaused);
+    syncMusicAppMediaSession({
+      title: curEpMeta?.title || "言道随身听",
+      artist: `言道随身听 · ${radioActiveSourceLabel || "离线原声"}`,
+      album: data.dailyPack?.title || "言道随身听",
+      duration: Number(radioAudioEl.duration) || 0,
+      position: Number(radioAudioEl.currentTime) || 0,
+      playbackRate: Number(radioAudioEl.playbackRate) || radioRate || 1,
+      isPlaying: playingNow
+    });
+  } catch {}
+}
+
+function toggleRadioRepeat3() {
+  if (radioRepeat3Remaining > 0) {
+    clearRadioRepeat3();
+    radioSentenceLoopIdx = -1;
+    notify("已关闭 ×3 跟读复读。");
+    render();
+    return;
+  }
+  if (!radioAudioEl || !Number.isFinite(radioAudioEl.duration) || radioAudioEl.duration <= 0) {
+    notify("请先开始播放音频，再开启 ×3 跟读复读。");
+    return;
+  }
+  clearRadioRepeat3();
+  const curT = Number(radioAudioEl.currentTime) || 0;
+  const segIdx = radioActiveSegments.length
+    ? radioActiveSegments.findIndex(s => curT >= Number(s.startSec) - 0.15 && curT <= Number(s.endSec) + 0.15)
+    : -1;
+  if (segIdx >= 0) {
+    radioSentenceLoopIdx = segIdx;
+    radioRepeat3Range = null;
+    try { radioAudioEl.currentTime = Number(radioActiveSegments[segIdx].startSec); } catch {}
+  } else {
+    radioSentenceLoopIdx = -1;
+    const startSec = Math.max(0, curT - 5);
+    const endSec = Math.min(radioAudioEl.duration - 0.25, Math.max(startSec + 2.5, curT));
+    radioRepeat3Range = { startSec, endSec };
+    try { radioAudioEl.currentTime = startSec; } catch {}
+  }
+  radioRepeat3Remaining = 3;
+  if (radioAudioEl.paused && !radioPaused) {
+    try { radioAudioEl.play().catch(() => {}); } catch {}
+  }
+  syncAudioScrubbers();
+  syncRadioMediaSessionPosition(true);
+  notify("🔁 已开启单手 ×3 跟读复读（每遍后留白 1.5 秒跟读）");
+  render();
 }
 
 
@@ -1740,12 +1812,41 @@ async function playRadioPodcastAt(epIdx, { retryFresh = false, startAtSec = null
         radioLastStepTimeSec = curT;
         radioLastStepWallMs = nowWall;
       }
-      if (radioSentenceLoopIdx >= 0 && radioActiveSegments[radioSentenceLoopIdx]) {
-        const loopSeg = radioActiveSegments[radioSentenceLoopIdx];
-        if (curT >= Number(loopSeg.endSec) - 0.05 || curT < Number(loopSeg.startSec) - 0.25) {
-          try { audio.currentTime = Number(loopSeg.startSec); } catch {}
-          radioPrevTimeForPause = Number(loopSeg.startSec);
-          syncRadioSubtitlesDom(Number(loopSeg.startSec));
+      const activeRepeatRange = (radioSentenceLoopIdx >= 0 && radioActiveSegments[radioSentenceLoopIdx])
+        ? { startSec: Number(radioActiveSegments[radioSentenceLoopIdx].startSec), endSec: Number(radioActiveSegments[radioSentenceLoopIdx].endSec) }
+        : radioRepeat3Range;
+      if (activeRepeatRange) {
+        const safeEndSec = Math.min(activeRepeatRange.endSec - 0.12, (Number(audio.duration) || Infinity) - 0.35);
+        if (curT >= safeEndSec || curT < activeRepeatRange.startSec - 0.25) {
+          if (radioRepeat3Remaining > 0 && curT >= safeEndSec) {
+            radioRepeat3Remaining -= 1;
+            if (radioRepeat3Remaining <= 0) {
+              clearRadioRepeat3();
+              radioSentenceLoopIdx = -1;
+              render();
+              return;
+            }
+            if (!radioRepeat3PauseTimer) {
+              try { audio.pause(); } catch {}
+              const restartSec = activeRepeatRange.startSec;
+              const expectedToken = myPlayToken;
+              radioRepeat3PauseTimer = setTimeout(() => {
+                radioRepeat3PauseTimer = null;
+                if (radioPlaying !== expectedToken || radioPaused || radioRepeat3Remaining <= 0) return;
+                try { audio.currentTime = restartSec; } catch {}
+                radioPrevTimeForPause = restartSec;
+                syncRadioSubtitlesDom(restartSec);
+                try { audio.play().catch(() => {}); } catch {}
+                syncRadioMediaSessionPosition(true);
+                render();
+              }, 1500);
+              render();
+            }
+            return;
+          }
+          try { audio.currentTime = activeRepeatRange.startSec; } catch {}
+          radioPrevTimeForPause = activeRepeatRange.startSec;
+          syncRadioSubtitlesDom(activeRepeatRange.startSec);
           return;
         }
       }
@@ -1840,7 +1941,14 @@ async function playRadioPodcastAt(epIdx, { retryFresh = false, startAtSec = null
     try {
       if (typeof navigator !== "undefined" && navigator.mediaSession?.setActionHandler) {
         navigator.mediaSession.setActionHandler("seekbackward", () => rewindSentenceOrFiveSeconds());
-        navigator.mediaSession.setActionHandler("seekforward", () => seekAudioElement(audio, 15));
+        navigator.mediaSession.setActionHandler("seekforward", () => { seekAudioElement(audio, 15); syncRadioMediaSessionPosition(true); });
+        navigator.mediaSession.setActionHandler("seekto", (details) => {
+          if (!details || !Number.isFinite(Number(details.seekTime)) || !audio || !Number.isFinite(audio.duration)) return;
+          const clamped = Math.max(0, Math.min(audio.duration, Number(details.seekTime)));
+          try { audio.currentTime = clamped; } catch {}
+          syncAudioScrubbers();
+          syncRadioMediaSessionPosition(!audio.paused);
+        });
       }
     } catch {}
     render();
@@ -3242,6 +3350,7 @@ function renderPocketRadioDrawer() {
         save();
       }
       if (radioAudioEl) try { radioAudioEl.playbackRate = radioRate; } catch {}
+      syncRadioMediaSessionPosition(true);
       notify(`语速已切换为 ${next.rate}×`);
       render();
     }, "yd-music-dock-btn");
@@ -3268,6 +3377,22 @@ function renderPocketRadioDrawer() {
     const dockUnclear = btn("👂 Unclear", () => markCurrentRadioUnclear(), "yd-music-dock-btn");
     dock.append(dockSpeed, dockSleep, dockRewind, dockUnclear);
     panel.append(dock);
+    const subRow = div("yd-music-sub-actions");
+    const repeatActive = radioRepeat3Remaining > 0;
+    const completedReps = repeatActive ? Math.max(1, 4 - radioRepeat3Remaining) : 0;
+    const repeatPill = el("button", "", `yd-repeat3-capsule${repeatActive ? " is-active" : ""}`);
+    repeatPill.type = "button";
+    repeatPill.setAttribute("aria-pressed", repeatActive ? "true" : "false");
+    const dotsWrap = el("span", "", "yd-repeat3-dots");
+    for (let d = 1; d <= 3; d++) {
+      const dotCls = d < completedReps ? " is-done" : (d === completedReps ? " is-current" : "");
+      dotsWrap.append(el("span", "", `yd-repeat3-dot${dotCls}`));
+    }
+    const pillLabel = el("span", repeatActive ? `×3 跟读 ${completedReps}/3` : "×3 跟读复读", "yd-repeat3-label");
+    repeatPill.append(dotsWrap, pillLabel);
+    repeatPill.addEventListener("click", () => toggleRadioRepeat3());
+    subRow.append(repeatPill);
+    panel.append(subRow);
   } else {
     controls.append(prevBtn, rewindBtn, playBtn, momentBtn, nextBtn);
     panel.append(controls);
@@ -4898,7 +5023,7 @@ function activeRecordingPanel(meta){const key=recordingPanelKey(meta);return Arr
 function refreshRecordingPanel(meta){const panel=activeRecordingPanel(meta);if(panel)panel.replaceWith(renderRecordingControls(meta));}
 function renderRecordingControls(meta){const panel=section('recording-panel');panel.dataset.recordingKey=recordingPanelKey(meta);panel.append(h('h3',meta.followAlong?'跟读录音':'口语录音','question-label'));const capability=recordingCapability();if(!capability.supported){panel.append(p(`${capability.reason} iPhone 可在设置 → Safari → 麦克风中重新允许；你也可以继续使用文字输入。`,'hint'));return panel;}if(meta.followAlong)panel.append(lines(btn(meta.audioUrl?'听参考音频':'听设备参考朗读',()=>meta.audioUrl?playReferenceAudio(meta.audioUrl,meta.text):speakEnglish(meta.text),'btn secondary'),btn('停止播放',()=>{stopSpeech();stopActiveAudio();stopLocalAudio();},'btn ghost')));const row=lines();const active=recordingController?.meta?.weaknessId===meta.weaknessId&&recordingController?.meta?.attemptId===meta.attemptId&&recordingController?.meta?.role===meta.role;if(active){const status=el('span','录音中 · 00:00','tiny');const timer=setInterval(()=>{if(!status.isConnected||!recordingController||recordingController.meta.attemptId!==meta.attemptId){clearInterval(timer);return;}status.textContent=`录音中 · ${fmtTime(Date.now()-recordingController.startedAt)}`;},250);row.append(btn('停止录音',stopActiveRecording,'btn danger'),status);}else row.append(btn(meta.role==='retry'?'Re-record':meta.followAlong?'Record Shadowing':'Start Recording',()=>startActiveRecording(meta),'btn secondary'));panel.append(row);const list=div('recording-list');panel.append(list);listRecordings({weaknessId:meta.weaknessId,taskId:meta.taskId}).then(rows=>{const origRow=rows.find(item=>item.role==='original');const retryRow=rows.find(item=>item.role==='retry');if(origRow&&retryRow){const cmpBar=div('recording-row');cmpBar.append(btn('▶ 听我的初答',()=>playLocalRecording(origRow.id),'btn secondary small-btn'),btn('▶ 听我的重答',()=>playLocalRecording(retryRow.id),'btn secondary small-btn'),btn('🔁 连起来听（停0.5秒）',()=>playSequentialLocalRecordings([origRow.id,retryRow.id],500),'btn primary small-btn'));list.append(cmpBar);}rows.filter(item=>item.role===meta.role).forEach(item=>{const line=div('recording-row');const short=item.durationMs>0&&item.durationMs<5000?' · 可能不完整':'';line.append(el('span',`${item.role==='retry'?'我的重答':'我的初答'} · ${fmtTime(item.durationMs||0)}${short}`,'tiny'),btn(item.role==='retry'?'听我的重答':'听我的初答',()=>playLocalRecording(item.id),'btn ghost'),btn('导出',()=>exportLocalRecording(item.id),'btn ghost'));list.append(line);});}).catch(()=>{list.append(p('录音记录暂时不可读取，文字训练不受影响。','tiny'));});return panel;}
 async function playSequentialLocalRecordings(ids=[],gapMs=500){for(let idx=0;idx<ids.length;idx++){const row=await getRecording(ids[idx]).catch(()=>null);if(!row?.blob)continue;await new Promise(resolve=>{stopSpeech();stopActiveAudio();stopLocalAudio();const url=URL.createObjectURL(row.blob);const audio=new Audio(url);activeLocalAudio=audio;const done=()=>{URL.revokeObjectURL(url);if(activeLocalAudio===audio)activeLocalAudio=null;resolve();};audio.onended=done;audio.onerror=done;audio.play().catch(done);});if(idx<ids.length-1)await new Promise(r=>setTimeout(r,gapMs));}}
-async function startActiveRecording(meta){const capability=recordingCapability();if(!capability.supported)return notify('当前浏览器不支持录音，已保留文字训练。');stopSpeech();stopActiveAudio();stopLocalAudio();if(typeof stopAllRadioPlayback==='function')stopAllRadioPlayback();try{if(typeof navigator!=='undefined'&&navigator.audioSession){navigator.audioSession.type='play-and-record';}}catch{}try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!activeRecordingPanel(meta)){stream.getTracks().forEach(track=>track.stop());return;}let recorder;let chosenMime=capability.mimeType||'';try{recorder=chosenMime?new MediaRecorder(stream,{mimeType:chosenMime}):new MediaRecorder(stream);}catch{chosenMime='';recorder=new MediaRecorder(stream);}const effectiveMime=recorder.mimeType||chosenMime||'audio/mp4';const chunks=[];const controller={recorder,stream,chunks,meta:{...meta,mimeType:effectiveMime},startedAt:Date.now(),renderAfterStop:true,interrupted:false,onVis:null};recordingController=controller;const tracks=stream.getAudioTracks?stream.getAudioTracks():stream.getTracks();tracks.forEach(t=>{t.onended=()=>{controller.interrupted=true;stopActiveRecording({renderAfter:false});};});controller.onVis=()=>{if(document.hidden){controller.interrupted=true;stopActiveRecording({renderAfter:false});}};document.addEventListener('visibilitychange',controller.onVis);recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};recorder.onstop=async()=>{if(controller.onVis)document.removeEventListener('visibilitychange',controller.onVis);try{const blob=new Blob(chunks,{type:recorder.mimeType||effectiveMime});if(!validRecordingBlob(blob,controller.interrupted)){notify('录音未完成或为空，请重新录制。');return;}const saved=await putRecording({...meta,mimeType:recorder.mimeType||effectiveMime,durationMs:Date.now()-controller.startedAt},blob);meta.onSaved?.(saved);notify('录音已保存在本机。');}catch(error){notify(`录音保存失败：${error.message}；文字答案仍然保留。`);}finally{stream.getTracks().forEach(track=>track.stop());try{if(typeof navigator!=='undefined'&&navigator.audioSession){navigator.audioSession.type='playback';}}catch{}if(recordingController===controller)recordingController=null;if(controller.renderAfterStop)refreshRecordingPanel(meta);}};recorder.start();refreshRecordingPanel(meta);}catch(error){try{if(typeof navigator!=='undefined'&&navigator.audioSession){navigator.audioSession.type='playback';}}catch{}notify(error?.name==='NotAllowedError'?'麦克风权限被拒绝（请在 iPhone 设置 → Safari → 麦克风 中允许），已保留文字训练。':`录音启动失败（${error?.name||'请重试或先暂停其他音频'}），已保留文字训练。`);}}
+async function startActiveRecording(meta){const capability=recordingCapability();if(!capability.supported)return notify('当前浏览器不支持录音，已保留文字训练。');stopSpeech();stopActiveAudio();stopLocalAudio();if (typeof clearRadioRepeat3 === 'function') clearRadioRepeat3();if(typeof stopAllRadioPlayback==='function')stopAllRadioPlayback();try{if(typeof navigator!=='undefined'&&navigator.audioSession){navigator.audioSession.type='play-and-record';}}catch{}try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!activeRecordingPanel(meta)){stream.getTracks().forEach(track=>track.stop());return;}let recorder;let chosenMime=capability.mimeType||'';try{recorder=chosenMime?new MediaRecorder(stream,{mimeType:chosenMime}):new MediaRecorder(stream);}catch{chosenMime='';recorder=new MediaRecorder(stream);}const effectiveMime=recorder.mimeType||chosenMime||'audio/mp4';const chunks=[];const controller={recorder,stream,chunks,meta:{...meta,mimeType:effectiveMime},startedAt:Date.now(),renderAfterStop:true,interrupted:false,onVis:null};recordingController=controller;const tracks=stream.getAudioTracks?stream.getAudioTracks():stream.getTracks();tracks.forEach(t=>{t.onended=()=>{controller.interrupted=true;stopActiveRecording({renderAfter:false});};});controller.onVis=()=>{if(document.hidden){controller.interrupted=true;stopActiveRecording({renderAfter:false});}};document.addEventListener('visibilitychange',controller.onVis);recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};recorder.onstop=async()=>{if(controller.onVis)document.removeEventListener('visibilitychange',controller.onVis);try{const blob=new Blob(chunks,{type:recorder.mimeType||effectiveMime});if(!validRecordingBlob(blob,controller.interrupted)){notify('录音未完成或为空，请重新录制。');return;}const saved=await putRecording({...meta,mimeType:recorder.mimeType||effectiveMime,durationMs:Date.now()-controller.startedAt},blob);meta.onSaved?.(saved);notify('录音已保存在本机。');}catch(error){notify(`录音保存失败：${error.message}；文字答案仍然保留。`);}finally{stream.getTracks().forEach(track=>track.stop());try{if(typeof navigator!=='undefined'&&navigator.audioSession){navigator.audioSession.type='playback';}}catch{}if(recordingController===controller)recordingController=null;if(controller.renderAfterStop)refreshRecordingPanel(meta);}};recorder.start();refreshRecordingPanel(meta);}catch(error){try{if(typeof navigator!=='undefined'&&navigator.audioSession){navigator.audioSession.type='playback';}}catch{}notify(error?.name==='NotAllowedError'?'麦克风权限被拒绝（请在 iPhone 设置 → Safari → 麦克风 中允许），已保留文字训练。':`录音启动失败（${error?.name||'请重试或先暂停其他音频'}），已保留文字训练。`);}}
 function stopActiveRecording({renderAfter=true}={}){const controller=recordingController;if(!controller?.recorder||controller.recorder.state!=='recording')return false;controller.renderAfterStop=renderAfter;if(!renderAfter)controller.interrupted=true;controller.recorder.stop();return true;}
 async function playLocalRecording(id){try{const row=await getRecording(id);if(!row?.blob)return notify('找不到本地录音。');stopSpeech();stopActiveAudio();stopLocalAudio();const url=URL.createObjectURL(row.blob);const audio=new Audio(url);activeLocalAudio=audio;activeLocalAudioUrl=url;const done=()=>{if(activeLocalAudio===audio)stopLocalAudio();};audio.onended=done;audio.onerror=done;await audio.play();}catch(error){stopLocalAudio();notify(`无法播放录音：${error.message}`);}}
 async function exportLocalRecording(id){try{const row=await getRecording(id);if(!row?.blob)return notify('找不到本地录音。');const fname=`english-cultivation-${row.role}-${row.createdAt.replaceAll(':','-')}.${row.mimeType.includes('mp4')?'m4a':'webm'}`;await triggerIosSafeFileExport(fname,row.blob,row.mimeType||'audio/mp4');}catch(error){notify(`无法导出录音：${error.message}`);}}
@@ -7325,6 +7450,7 @@ function renderComplexImitationPage() {
 
 function renderComplexImitationLab({ standalone = false } = {}) {
   const learnedPool = extractLearnedVocabPool(data, 24);
+  const todaySpeechDrills = extractSpeechComplexDrills(data.dailyPack?.speeches || data.speeches || []);
   const frameFilteredDrills = listDrillsByFrame(complexFrameFilter, complexTopicId);
   let activeTopicId = complexTopicId;
   let activeDrillIdx = complexDrillIdx;
@@ -7332,7 +7458,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     const byFrame = new Map();
     for (const topic of COMPLEX_IMITATION_TOPICS) {
       for (const d of (topic.drills || [])) {
-        const fk = d.frameType || d.frame || 'other';
+        const fk = d.frameType || d.frame || d.frameId || 'other';
         if (!byFrame.has(fk)) byFrame.set(fk, []);
         byFrame.get(fk).push({ ...d, topicId: topic.id });
       }
@@ -7350,23 +7476,34 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     }
     return out;
   };
-  const activeDrillPool = complexInterleaveMode ? buildInterleavedComplexDrills() : (complexFrameFilter !== 'all' ? frameFilteredDrills : []);
-  if (activeDrillPool.length && !complexCustomDrill) {
-    const picked = activeDrillPool[complexDrillIdx % activeDrillPool.length];
-    activeTopicId = picked.topicId;
-    const topicObj = COMPLEX_IMITATION_TOPICS.find(t => t.id === picked.topicId);
-    const localIdx = topicObj ? topicObj.drills.findIndex(d => d.id === picked.id) : 0;
-    activeDrillIdx = Math.max(0, localIdx);
+
+  let speechPickedDrill = null;
+  if (complexTodaySpeechMode && todaySpeechDrills.length && !complexCustomDrill) {
+    speechPickedDrill = todaySpeechDrills[complexDrillIdx % todaySpeechDrills.length];
+  } else {
+    const activeDrillPool = complexInterleaveMode ? buildInterleavedComplexDrills() : (complexFrameFilter !== 'all' ? frameFilteredDrills : []);
+    if (activeDrillPool.length && !complexCustomDrill) {
+      const picked = activeDrillPool[complexDrillIdx % activeDrillPool.length];
+      activeTopicId = picked.topicId;
+      const topicObj = COMPLEX_IMITATION_TOPICS.find(t => t.id === picked.topicId);
+      const localIdx = topicObj ? topicObj.drills.findIndex(d => d.id === picked.id) : 0;
+      activeDrillIdx = Math.max(0, localIdx);
+    }
   }
+
   const linked = buildLinkedComplexDrill({
     topicId: activeTopicId,
     drillIndex: activeDrillIdx,
     learnedWords: learnedPool,
-    customDrill: complexCustomDrill
+    customDrill: complexCustomDrill || speechPickedDrill
   });
   const { topic, drill, frame, drillIndex, totalInTopic, linkedWords, stage3Prompt } = linked;
-  const totalPoolCount = complexFrameFilter !== 'all' ? Math.max(1, frameFilteredDrills.length) : totalInTopic;
-  const displayIdx = complexFrameFilter !== 'all' ? (complexDrillIdx % totalPoolCount) : drillIndex;
+  const totalPoolCount = complexTodaySpeechMode && todaySpeechDrills.length
+    ? todaySpeechDrills.length
+    : (complexFrameFilter !== 'all' ? Math.max(1, frameFilteredDrills.length) : totalInTopic);
+  const displayIdx = (complexTodaySpeechMode && todaySpeechDrills.length) || complexFrameFilter !== 'all'
+    ? (complexDrillIdx % totalPoolCount)
+    : drillIndex;
   const stageMeta = COMPLEX_STAGE_META.find(s => s.id === complexStage) || COMPLEX_STAGE_META[0];
   const weaknessId = `complex-imitation:${drill.id}`;
   const isDone = Array.isArray(data.complexLabProgress?.doneIds) && data.complexLabProgress.doneIds.includes(drill.id);
@@ -7375,11 +7512,28 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   const headTop = div('complex-clean-header');
   const complexLinkStrip = renderCrossModuleLinkStrip(`${drill?.model||''} ${drill?.prompt||''} ${(linkedWords||[]).join(' ')}`, '本句', { fallbackTop: true });
   const headLeft = div('complex-clean-title-wrap');
+  const subSourceLabel = drill.isFromTodaySpeech ? `🎙 今日演讲原句` : topic.label;
   headLeft.append(
     h('h2', frame.label, 'complex-clean-title'),
-    el('span', `${topic.label} · ${isDone ? '✓ 已练熟' : `今日 ${getComplexLabTodayCount()} 句`}`, 'complex-clean-sub')
+    el('span', `${subSourceLabel} · ${isDone ? '✓ 已练熟' : `今日 ${getComplexLabTodayCount()} 句`}`, 'complex-clean-sub')
   );
   const headRight = div('complex-clean-actions');
+  if (todaySpeechDrills.length) {
+    headRight.append(btn(
+      complexTodaySpeechMode ? '📚 切回句型库' : `🎙 练今日演讲原句 (${todaySpeechDrills.length})`,
+      () => {
+        complexTodaySpeechMode = !complexTodaySpeechMode;
+        complexCustomDrill = null;
+        complexDrillIdx = 0;
+        complexStage = 'imitate';
+        complexStage2Peek = false;
+        complexSwapDraft = '';
+        complexSwapFeedback = '';
+        render();
+      },
+      complexTodaySpeechMode ? 'btn primary small-btn' : 'btn ghost small-btn'
+    ));
+  }
   if (!standalone) headRight.append(btn('↗ 大屏', () => setPage('complexLab'), 'btn ghost small-btn'));
   headTop.append(headLeft, headRight);
   card.append(headTop);
@@ -7395,11 +7549,13 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   }
   topicSel.value = topic.id;
   topicSel.addEventListener('change', () => {
+    complexTodaySpeechMode = false;
     complexTopicId = topicSel.value;
     complexFrameFilter = 'all';
     complexDrillIdx = 0;
     complexCustomDrill = null;
     complexStage = 'imitate';
+    complexStage2Peek = false;
     complexSwapDraft = '';
     complexSwapFeedback = '';
     render();
@@ -7417,10 +7573,12 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   }
   frameSel.value = complexFrameFilter;
   frameSel.addEventListener('change', () => {
+    complexTodaySpeechMode = false;
     complexFrameFilter = frameSel.value;
     complexDrillIdx = 0;
     complexCustomDrill = null;
     complexStage = 'imitate';
+    complexStage2Peek = false;
     complexSwapDraft = '';
     complexSwapFeedback = '';
     render();
@@ -7430,6 +7588,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     complexCustomDrill = null;
     complexDrillIdx = (complexDrillIdx + 1) % totalPoolCount;
     complexStage = 'imitate';
+    complexStage2Peek = false;
     complexSwapDraft = '';
     complexSwapFeedback = '';
     render();
@@ -7453,7 +7612,9 @@ function renderComplexImitationLab({ standalone = false } = {}) {
       const parsed = parseAiComplexSentenceResponse(reply, { topicId: topic.id, frameId: targetFrame.id, linkedWords });
       if (parsed) {
         complexCustomDrill = parsed;
+        complexTodaySpeechMode = false;
         complexStage = 'imitate';
+        complexStage2Peek = false;
         complexSwapDraft = '';
         complexSwapFeedback = '';
         notify('✨ 已结合你的已学词生成新口语复杂句！');
@@ -7502,12 +7663,13 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   toolsDrawer.append(toolsSum, toolsBody);
   card.append(toolsDrawer);
 
-  // 3-Stage Progressive Fading Tabs
+  // 3-Stage Progressive Fading Tabs (clear 1→2→3 flow)
   const tabRow = div('complex-stage-tabs');
   for (const st of COMPLEX_STAGE_META) {
     const active = complexStage === st.id;
     tabRow.append(btn(st.label, () => {
       complexStage = st.id;
+      complexStage2Peek = false;
       render();
     }, active ? 'btn primary small-btn' : 'btn ghost small-btn'));
   }
@@ -7515,11 +7677,22 @@ function renderComplexImitationLab({ standalone = false } = {}) {
 
   // Main Sentence / Skeleton / Free-Swap Display Box
   const displayBox = div('complex-display-card');
-  displayBox.append(el('div', `${frame.pattern}${drill.isAiGenerated ? ' · AI 定制' : ''}`, 'complex-frame-badge'));
+  const badgeTag = drill.isFromTodaySpeech ? ' · 今日演讲原句' : (drill.isAiGenerated ? ' · AI 定制' : '');
+  displayBox.append(el('div', `${frame.pattern}${badgeTag}`, 'complex-frame-badge'));
   if (complexStage === 'imitate') {
     displayBox.append(renderComplexHighlightedText(drill.chunks || drill.sentence, frame.triggers || [], 'imitate'));
   } else if (complexStage === 'skeleton') {
     displayBox.append(renderComplexHighlightedText(drill.skeleton || drill.sentence, frame.triggers || [], 'skeleton'));
+    const peekWrap = div('complex-peek-row');
+    const peekBtn = btn(complexStage2Peek ? '🙈 隐藏原句' : '👀 忘记了？点此偷看原句', () => {
+      complexStage2Peek = !complexStage2Peek;
+      render();
+    }, 'btn ghost small-btn');
+    peekWrap.append(peekBtn);
+    displayBox.append(peekWrap);
+    if (complexStage2Peek) {
+      displayBox.append(p(drill.chunks || drill.sentence, 'tiny complex-peek-reveal'));
+    }
   } else {
     displayBox.append(
       p(stage3Prompt, 'complex-swap-prompt'),
@@ -7538,17 +7711,52 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     }, 'btn ghost small-btn complex-stage3-starter-btn');
     starterBar.append(starterBtn);
     swapBox.append(starterBar);
+
     const swapInput = el('textarea', '', 'textarea complex-swap-input');
     swapInput.rows = 2;
-    swapInput.placeholder = '照着上面骨架，把上方已学词换进去，写一句你自己的口语表达…';
+    swapInput.placeholder = '照着上面骨架，把上方已学词换进去，打字或直接点下方语音口述…';
     swapInput.value = complexSwapDraft;
-    swapInput.addEventListener('input', () => { complexSwapDraft = swapInput.value; });
+
+    const liveOfflineBar = div('tiny complex-offline-eval');
+    const syncOfflineEval = () => {
+      const ev = evaluateComplexSwapOffline({
+        userSentence: swapInput.value,
+        frame,
+        targetWords: linkedWords
+      });
+      liveOfflineBar.textContent = swapInput.value.trim()
+        ? `${ev.summary} · ${ev.nextTip}`
+        : '💡 离线即时检测已就绪：输入或口述后自动检查骨架命中、联动词与口语词数。';
+    };
+    syncOfflineEval();
+    swapInput.addEventListener('input', () => {
+      complexSwapDraft = swapInput.value;
+      syncOfflineEval();
+    });
+
     const swapBtns = lines(
+      renderDictationAssistButton(swapInput),
+      btn('✅ 本地自检', () => {
+        const mine = swapInput.value.trim();
+        complexSwapDraft = mine;
+        if (!mine) return notify('先写或口述一句你用这个骨架造的话，再点本地自检。');
+        const ev = evaluateComplexSwapOffline({ userSentence: mine, frame, targetWords: linkedWords });
+        complexSwapFeedback = `${ev.summary}\n建议：${ev.nextTip}`;
+        recordComplexSwapEntry({ drillId: drill.id, frameId: frame.id, topicId: topic.id, sentence: mine, aiFeedback: complexSwapFeedback });
+        notify(ev.checks.hasFrame ? '✅ 骨架命中！可以点下方听读或录音巩固。' : '💡 骨架还没完全对上，看看下方提示微调一下。');
+        render();
+      }, 'btn primary small-btn'),
       btn(complexSwapBusy ? '✨ 点评中…' : '✨ AI 秒评升级', async () => {
-        const mine = complexSwapDraft.trim();
+        const mine = swapInput.value.trim();
+        complexSwapDraft = mine;
         if (!mine) return notify('先写一句你用这个骨架造的话，再点 AI 点评。');
         const cfg = loadAiConfig();
-        if (!isAiTutorReady(cfg)) return notify('请先在设置里配置 AI Key，即可解锁 Band 7.5 实时点评升级。');
+        if (!isAiTutorReady(cfg)) {
+          const ev = evaluateComplexSwapOffline({ userSentence: mine, frame, targetWords: linkedWords });
+          complexSwapFeedback = `（离线模式自检）${ev.summary}\n建议：${ev.nextTip}`;
+          render();
+          return notify('未配置 AI Key，已自动为你生成离线结构诊断！');
+        }
         complexSwapBusy = true;
         render();
         try {
@@ -7565,13 +7773,14 @@ function renderComplexImitationLab({ standalone = false } = {}) {
           complexSwapBusy = false;
           render();
         }
-      }, 'btn primary small-btn', complexSwapBusy),
+      }, 'btn secondary small-btn', complexSwapBusy),
       btn('🔊 听我造的句', () => {
-        if (!complexSwapDraft.trim()) return notify('先在输入框写一句话哦。');
-        void speakComplexModel(complexSwapDraft.trim(), 1.0);
-      }, 'btn secondary small-btn')
+        const mine = swapInput.value.trim() || complexSwapDraft.trim();
+        if (!mine) return notify('先在输入框写一句话哦。');
+        void speakComplexModel(mine, 1.0);
+      }, 'btn ghost small-btn')
     );
-    swapBox.append(swapInput, swapBtns);
+    swapBox.append(swapInput, liveOfflineBar, swapBtns);
     if (complexSwapFeedback) {
       const fb = div('complex-swap-feedback');
       fb.textContent = complexSwapFeedback;
@@ -7582,16 +7791,32 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   displayBox.append(p(complexStage === 'imitate' ? frame.tip : stageMeta.hint, 'tiny complex-stage-tip'));
   card.append(displayBox);
 
-  // Audio & 1-Tap A/B Compare + Slow->Normal Loop + Mastered Bar
+  // Real-Audio-Synced Echo Shadowing Bar + Audio & 1-Tap A/B Compare + Mastered Bar
+  const complexEchoStatus = div('tiny complex-echo-status');
+  complexEchoStatus.hidden = true;
+  let complexEchoRunId = 0;
+
   const abBar = div('complex-ab-bar');
   abBar.append(
     btn('▶ 听示范 1.0×', () => { void speakComplexModel(drill.sentence, 1.0); }, 'btn primary small-btn'),
     btn('🐢 慢速 0.85×', () => { void speakComplexModel(drill.sentence, 0.85); }, 'btn secondary small-btn'),
+    btn('🔁 回声仿说', async () => {
+      const runId = ++complexEchoRunId;
+      complexEchoStatus.hidden = false;
+      complexEchoStatus.textContent = '🔊 1/3 正在完整播放示范句…';
+      await speakComplexModel(drill.sentence, 1.0);
+      if (runId !== complexEchoRunId || !complexEchoStatus.isConnected) return;
+      complexEchoStatus.textContent = '🧠 2/3 静默 2 秒：在脑中回放刚才的意群停顿…';
+      await new Promise(r => setTimeout(r, 2000));
+      if (runId !== complexEchoRunId || !complexEchoStatus.isConnected) return;
+      complexEchoStatus.textContent = '🗣️ 3/3 现在大声仿说整句！（说完可点「2. 骨架挖空」脱稿练）';
+      try { tactileSynth.tick(true); } catch {}
+    }, 'btn secondary small-btn'),
     btn('🔁 慢→常速连听', async () => {
       await speakComplexModel(drill.sentence, 0.85);
       await new Promise(r => setTimeout(r, 450));
       await speakComplexModel(drill.sentence, 1.0);
-    }, 'btn secondary small-btn'),
+    }, 'btn ghost small-btn'),
     btn('🔁 A/B 对比（示范→我）', async () => {
       try {
         const rows = await listRecordings({ weaknessId, taskId: drill.id });
@@ -7613,7 +7838,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
       render();
     }, isDone ? 'btn secondary small-btn' : 'btn ghost small-btn')
   );
-  card.append(abBar);
+  card.append(complexEchoStatus, abBar);
 
   // Native Imitation Recorder
   card.append(renderRecordingControls({
@@ -7630,6 +7855,12 @@ function renderComplexImitationLab({ standalone = false } = {}) {
 
 function renderSpeechChamber(){
   app.append(renderJourneyFlowRibbon('speech'));
+  stopActiveAudio();
+
+  const speech=currentSpeech();
+  if(!speech){const empty=section();empty.append(h('h2','No Speech Yet'),p('先从知识宝库导入含 speeches 的每日学习 ZIP；原有 R02 包无需替换。','subtle'),btn('打开学习包导入',()=>setPage('library'),'btn primary'));app.append(empty);return;}
+  selectedSpeechId=speech.id;
+
   const spBar = div('v20-commute-bar' + ' speech-quick-row-single');
   const secList=speechTimerMode==='432'?MINI_432_SECONDS:STEADY_REFINE_SECONDS;
   const curSec=secList[speechRoundIdx%secList.length];
@@ -7671,281 +7902,423 @@ function renderSpeechChamber(){
         const nextR = (speechRoundIdx + 1) % 3;
         const nextSec = secList[nextR];
         notify(speechTimerMode === '432'
-          ? `🔔 第 ${(speechRoundIdx % 3) + 1} 轮（${curSec}s）压时完成！点「下一轮」挑战 ${nextSec}s。`
-          : `🔔 第 ${(speechRoundIdx % 3) + 1} 轮（${curSec}s）精修完成！可点「下一轮」继续打磨。`);
+          ? `🔔 第 ${(speechRoundIdx % 3) + 1} 轮（${curSec}s）完成！点「下一轮」挑战更快语速 ${nextSec}s。`
+          : `🔔 第 ${(speechRoundIdx % 3) + 1} 轮（${curSec}s）完成！可点「下一轮」继续稳速打磨。`);
         render();
       }
     }, 100);
     render();
   };
-  const planBtn = btn(speechPlanActive?(speechPlanCountdownSec>0?`🧠 15s 构思中 (${speechPlanCountdownSec}s)`:'🧠 15s 脱稿中'):'🧠 15s 防背稿提纲',()=>{
+
+  // Plain-Chinese 3-Step Top Bar (zero cryptic jargon)
+  const planBtn = btn(speechPlanActive?(speechPlanCountdownSec>0?`🧠 构思中 (${speechPlanCountdownSec}s)`:'🧠 关键词脱稿中'):'🧠 15s 防背稿提纲',()=>{
       if(speechPlanTimer){clearInterval(speechPlanTimer);speechPlanTimer=null;}
       speechPlanActive=!speechPlanActive;
       if(speechPlanActive){
         speechPlanCountdownSec=15;
-        notify('🧠 15 秒防背稿提纲已开启：下方原稿已自动遮罩，只盯 3 组锚点词脱稿开口！');
+        notify('🧠 15 秒防背稿提纲已开启：下方原稿已自动遮罩，只看 3 组关键词脱稿复述！');
         speechPlanTimer=setInterval(()=>{
           if(!speechPlanActive){clearInterval(speechPlanTimer);speechPlanTimer=null;return;}
           speechPlanCountdownSec=Math.max(0,speechPlanCountdownSec-1);
           const badge=document.getElementById('yd-speech-plan-timer');
           const topBtn=document.getElementById('yd-speech-plan-btn');
-          if(badge)badge.textContent=speechPlanCountdownSec>0?`⏱️ 构思倒计时 ${speechPlanCountdownSec}s（原稿已自动遮罩）`:'🚀 15s 到！立即看锚点词脱稿开口';
-          if(topBtn)topBtn.textContent=speechPlanCountdownSec>0?`🧠 15s 构思中 (${speechPlanCountdownSec}s)`:'🧠 15s 脱稿中';
+          if(badge)badge.textContent=speechPlanCountdownSec>0?`⏱️ 构思倒计时 ${speechPlanCountdownSec}s（原稿已自动遮罩）`:'🚀 15s 到！立即看关键词脱稿开口';
+          if(topBtn)topBtn.textContent=speechPlanCountdownSec>0?`🧠 构思中 (${speechPlanCountdownSec}s)`:'🧠 关键词脱稿中';
           if(speechPlanCountdownSec<=0){clearInterval(speechPlanTimer);speechPlanTimer=null;playSpeechCueBeep(740,180);}
         },1000);
       }
       render();
-
     },speechPlanActive?'btn primary small-btn':'btn ghost small-btn');
   planBtn.id='yd-speech-plan-btn';
+
+  const timerToggleBtn = btn(
+    speech432Expanded ? '⏱️ 收起复述计时' : '⏱️ 脱稿复述计时',
+    () => {
+      speech432Expanded = !speech432Expanded;
+      if (!speech432Expanded) stopSpeech432Countdown();
+      render();
+    },
+    speech432Expanded ? 'btn primary small-btn' : 'btn ghost small-btn'
+  );
+
   spBar.append(
-    btn(speechTimerMode==='432'?`⏱️ 4/3/2 压时（第${(speechRoundIdx%3)+1}轮 ${curSec}s）`:`🎯 恒时精修（${curSec}s×3）`,()=>{
-      stopSpeech432Countdown();
-      speechTimerMode=speechTimerMode==='432'?'steady':'432';
-      speechRoundIdx=0;
-      const nextList=speechTimerMode==='432'?MINI_432_SECONDS:STEADY_REFINE_SECONDS;
-      speech432RemainSec=nextList[0];
-      speech432Expanded=true;
-      notify(speechTimerMode==='432'?'已切至 4/3/2 压时倒计时（24s→18s→14s），点下方「开始本轮倒计时」直接练！':'已切至恒时精修计时（20s×3 抓准度），点下方「开始本轮倒计时」直接练！');
-      render();
-    },speechTimerMode==='432'?'btn primary small-btn':'btn ghost small-btn'),
-    btn('下一轮压时',()=>{
-      stopSpeech432Countdown();
-      speechRoundIdx=(speechRoundIdx+1)%3;
-      speech432RemainSec=secList[speechRoundIdx];
-      speech432Expanded=true;
-      notify(`已切换至第 ${speechRoundIdx+1} 轮（目标 ${secList[speechRoundIdx]} 秒），点下方开始倒计时。`);
-      render();
-    },'btn ghost small-btn'),
     planBtn,
-    btn(complexLabOpen?'🧩 收起复杂句仿说':'🧩 复杂句仿说',()=>{complexLabOpen=!complexLabOpen;if(complexLabOpen)notify('🧩 口语复杂句仿说工坊已展开：先听示范 → 录音模仿 → A/B 对比 → 换词自造！');render();},complexLabOpen?'btn primary small-btn':'btn ghost small-btn')
+    timerToggleBtn,
+    btn(complexLabOpen?'🧩 收起复杂句仿说':'🧩 复杂句仿说',()=>{complexLabOpen=!complexLabOpen;if(complexLabOpen)notify('🧩 口语复杂句仿说工坊已展开：支持直接练今日演讲原句 + 本地即时自检！');render();},complexLabOpen?'btn primary small-btn':'btn ghost small-btn')
   );
   app.append(spBar);
-  try{
-    const _echoW=createEchoShadowWidget({
-      isBlurred:Boolean(readingBlurMode),
-      onToggleBlur:()=>{readingBlurMode=!readingBlurMode;render();},
-      onPlaySentence:()=>{const sp=(data.dailyPack?.speeches||data.speeches||[])[0];const firstSent=String(sp?.text||sp?.script||'').split(/(?<=[.!?])\s+/)[0];if(firstSent)speakEnglish(firstSent);else notify('当前没有可朗读的示范句。');}
+
+  // Placeholder slot for Echo Shadowing Bar (wired directly to real <audio> + speechSegments below!)
+  const echoSlot = div('speech-echo-slot');
+  app.append(echoSlot);
+
+  if(complexLabOpen){app.append(renderComplexImitationLab());}
+  const j=journeyStage()==='speech'?data.dailyJourney:null;
+  const pool=j?journeySpeeches():(data.speeches||[]);
+  const box=section('reading-page speech-chamber');
+  if(pool.length>1){const select=el('select','','select');for(const item of pool){const opt=el('option',item.title);opt.value=item.id;select.append(opt);}select.value=speech.id;
+  select.addEventListener('change',()=>{pauseJourneySpeech();selectedSpeechId=select.value;render();});box.append(field('选择演讲',select));}
+  box.append(h('h2',speech.title),p(`来源：${speech.authorOrSpeaker||speech.sourceType||'用户稿件'} · ${speech.sourceId}`,'tiny'));
+  try{const _pace=createSpeechPaceBadge(speech.scriptEn);if(_pace)box.append(_pace);}catch{}
+
+  if(speech432Expanded){
+    const timerCard = div('speech-432-card');
+    timerCard.id = 'yd-speech-432-card';
+    const headRow = div('speech-432-head');
+    const modeTitle = speechTimerMode === '432'
+      ? `⏱️ 三轮加速脱稿 · 第 ${(speechRoundIdx % 3) + 1}/3 轮（24s → 18s → 14s）`
+      : `🎯 稳速打磨发音 · 第 ${(speechRoundIdx % 3) + 1}/3 轮（固定 ${curSec}s）`;
+    const clock = el('span', `${Number(speech432RemainSec || curSec).toFixed(1)}s`, `speech-432-clock${speech432RemainSec > 0 && speech432RemainSec <= 5 ? ' is-urgent' : ''}`);
+    clock.id = 'yd-speech-432-clock';
+    headRow.append(el('strong', modeTitle), clock);
+    const modeExplain = p(
+      speechTimerMode === '432'
+        ? '同一段话脱稿说 3 遍，时间越压越短，专门练流利、减少卡顿。'
+        : '3 遍都固定 20 秒，不赶速度，专门把发音、连读和语法说准。',
+      'tiny subtle speech-432-desc'
+    );
+    const modeSwitchRow = div('speech-432-modes');
+    modeSwitchRow.append(
+      btn('加速练流利 (24→18→14s)', () => {
+        stopSpeech432Countdown();
+        speechTimerMode = '432';
+        speechRoundIdx = 0;
+        speech432RemainSec = MINI_432_SECONDS[0];
+        render();
+      }, speechTimerMode === '432' ? 'btn primary small-btn' : 'btn ghost small-btn'),
+      btn('稳速抓发音 (20s×3)', () => {
+        stopSpeech432Countdown();
+        speechTimerMode = 'steady';
+        speechRoundIdx = 0;
+        speech432RemainSec = STEADY_REFINE_SECONDS[0];
+        render();
+      }, speechTimerMode === 'steady' ? 'btn primary small-btn' : 'btn ghost small-btn')
+    );
+    const bar = div('speech-432-bar');
+    const fill = div(`speech-432-fill${speech432RemainSec > 0 && speech432RemainSec <= 5 ? ' is-urgent' : ''}`);
+    fill.id = 'yd-speech-432-fill';
+    fill.style.width = `${Math.max(0, Math.min(100, (Number(speech432RemainSec || curSec) / Math.max(1, curSec)) * 100))}%`;
+    bar.append(fill);
+    const nextRoundSec = secList[(speechRoundIdx + 1) % 3];
+    const actionsRow = div('speech-432-actions');
+    actionsRow.append(
+      btn(speech432Running ? '⏸ 暂停倒计时' : '▶ 开始本轮倒计时', startOrToggle432, 'btn primary small-btn'),
+      btn('↺ 重置', () => { stopSpeech432Countdown(); speech432RemainSec = curSec; render(); }, 'btn secondary small-btn'),
+      btn(`⏭ 切下一轮 (${nextRoundSec}s)`, () => { stopSpeech432Countdown(); speechRoundIdx = (speechRoundIdx + 1) % 3; speech432RemainSec = nextRoundSec; render(); }, 'btn ghost small-btn')
+    );
+    timerCard.append(headRow, modeExplain, modeSwitchRow, bar, actionsRow);
+    box.append(timerCard);
+  }
+  if(speechPlanActive){
+    const anchors=extractSpeechAnchorKeywords(speech.scriptEn,3);
+    const planCard=div('reading-mode-banner speech-plan-banner');
+    planCard.id='yd-speech-plan-card';
+    const timerSpan=el('span',speechPlanCountdownSec>0?`⏱️ 构思倒计时 ${speechPlanCountdownSec}s（原稿已自动遮罩）`:'🚀 15s 到！立即看关键词脱稿开口','tiny');
+    timerSpan.id='yd-speech-plan-timer';
+    const chipsWrap=div('speech-anchor-chips');
+    anchors.forEach((a,i)=>{
+      chipsWrap.append(el('span',`#${i+1} ${a}`,'badge'));
     });
-    if(_echoW)app.append(_echoW);
-  }catch{}
- stopActiveAudio();
+    const go432Btn = btn(`▶ 看关键词直接开 ${curSec}s 脱稿计时`, () => {
+      speech432Expanded = true;
+      speech432RemainSec = curSec;
+      startOrToggle432();
+    }, 'btn primary small-btn');
+    planCard.append(timerSpan,chipsWrap,go432Btn);
+    box.append(planCard);
+  }
 
- if(complexLabOpen){app.append(renderComplexImitationLab());}
- const speech=currentSpeech();
- if(!speech){const empty=section();empty.append(h('h2','No Speech Yet'),p('先从知识宝库导入含 speeches 的每日学习 ZIP；原有 R02 包无需替换。','subtle'),btn('打开学习包导入',()=>setPage('library'),'btn primary'));app.append(empty);return;}
- selectedSpeechId=speech.id;
- const j=journeyStage()==='speech'?data.dailyJourney:null;
- const pool=j?journeySpeeches():(data.speeches||[]);
- const box=section('reading-page speech-chamber');
- if(pool.length>1){const select=el('select','','select');for(const item of pool){const opt=el('option',item.title);opt.value=item.id;select.append(opt);}select.value=speech.id;
- select.addEventListener('change',()=>{pauseJourneySpeech();selectedSpeechId=select.value;render();});box.append(field('选择演讲',select));}
- box.append(h('h2',speech.title),p(`来源：${speech.authorOrSpeaker||speech.sourceType||'用户稿件'} · ${speech.sourceId}`,'tiny'));
- try{const _pace=createSpeechPaceBadge(speech.scriptEn);if(_pace)box.append(_pace);}catch{}
- if(speechTimerMode==='432' || speech432Expanded){
-   const timerCard = div('speech-432-card');
-   timerCard.id = 'yd-speech-432-card';
-   const headRow = div('speech-432-head');
-   const modeTitle = speechTimerMode === '432'
-     ? `⏱️ 4/3/2 压时 · 第 ${(speechRoundIdx % 3) + 1}/3 轮（24s → 18s → 14s）`
-     : `🎯 恒时精修 · 第 ${(speechRoundIdx % 3) + 1}/3 轮（目标 ${curSec}s）`;
-   const clock = el('span', `${Number(speech432RemainSec || curSec).toFixed(1)}s`, `speech-432-clock${speech432RemainSec > 0 && speech432RemainSec <= 5 ? ' is-urgent' : ''}`);
-   clock.id = 'yd-speech-432-clock';
-   headRow.append(el('strong', modeTitle), clock);
-   const bar = div('speech-432-bar');
-   const fill = div(`speech-432-fill${speech432RemainSec > 0 && speech432RemainSec <= 5 ? ' is-urgent' : ''}`);
-   fill.id = 'yd-speech-432-fill';
-   fill.style.width = `${Math.max(0, Math.min(100, (Number(speech432RemainSec || curSec) / Math.max(1, curSec)) * 100))}%`;
-   bar.append(fill);
-   const nextRoundSec = secList[(speechRoundIdx + 1) % 3];
-   const actionsRow = div('speech-432-actions');
-   actionsRow.append(
-     btn(speech432Running ? '⏸ 暂停倒计时' : '▶ 开始本轮倒计时', startOrToggle432, 'btn primary small-btn'),
-     btn('↺ Reset', () => { stopSpeech432Countdown(); speech432RemainSec = curSec; render(); }, 'btn secondary small-btn'),
-     btn(`⏭ 下一轮 (${nextRoundSec}s)`, () => { stopSpeech432Countdown(); speechRoundIdx = (speechRoundIdx + 1) % 3; speech432RemainSec = nextRoundSec; render(); }, 'btn ghost small-btn')
-   );
-   timerCard.append(headRow, bar, actionsRow);
-   box.append(timerCard);
- }
- if(speechPlanActive){
-   const anchors=extractSpeechAnchorKeywords(speech.scriptEn,3);
-   const planCard=div('reading-mode-banner speech-plan-banner');
-   planCard.id='yd-speech-plan-card';
-   const timerSpan=el('span',speechPlanCountdownSec>0?`⏱️ 构思倒计时 ${speechPlanCountdownSec}s（原稿已自动遮罩）`:'🚀 15s 到！立即看锚点词脱稿开口','tiny');
-   timerSpan.id='yd-speech-plan-timer';
-   const chipsWrap=div('speech-anchor-chips');
-   anchors.forEach((a,i)=>{
-     chipsWrap.append(el('span',`#${i+1} ${a}`,'badge'));
-   });
-   const go432Btn = btn(`▶ 用锚点词直接开 ${curSec}s 压时`, () => {
-     speech432Expanded = true;
-     speech432RemainSec = curSec;
-     startOrToggle432();
-   }, 'btn primary small-btn');
-   planCard.append(timerSpan,chipsWrap,go432Btn);
-   box.append(planCard);
- }
+  // Compact single-screen player (Pocket Radio style) + hidden native <audio>
+  const playerPanel=section('audio-study-controls speech-compact-player');
+  const audio=el('audio');audio.preload='metadata';audio.controls=false;audio.style.display='none';audio.setAttribute('aria-label','英语演讲完整音频');
+  activeAudio=audio;
+  const seek=el('input','','audio-scrubber-range');seek.type='range';seek.min='0';seek.max='1';seek.step='.1';seek.value='0';seek.disabled=true;seek.setAttribute('aria-label','演讲音频进度');
+  const time=el('span','0:00 / --:--','tiny speech-time-pill');
+  const status=p('正在检查本机的整篇音频……','tiny speech-status-line');
 
- // Compact single-screen player (Pocket Radio style) + hidden native <audio>
- const playerPanel=section('audio-study-controls speech-compact-player');
- const audio=el('audio');audio.preload='metadata';audio.controls=false;audio.style.display='none';audio.setAttribute('aria-label','英语演讲完整音频');
- activeAudio=audio;
- const seek=el('input','','audio-scrubber-range');seek.type='range';seek.min='0';seek.max='1';seek.step='.1';seek.value='0';seek.disabled=true;seek.setAttribute('aria-label','演讲音频进度');
- const time=el('span','0:00 / --:--','tiny speech-time-pill');
- const status=p('正在检查本机的整篇音频……','tiny speech-status-line');
+  const back=btn('-5s',()=>{const at=clampSpeechSeek(audio.currentTime,-5,audio.duration);if(at!==null)audio.currentTime=at;},'btn secondary radio-seek-btn',true);
+  const play=btn('▶ 播放',()=>{if(audio.paused)audio.play().catch(()=>{status.textContent='请再点一次播放键启动音频。';});else audio.pause();},'btn primary radio-play-btn',true);
+  const forward=btn('+5s',()=>{const at=clampSpeechSeek(audio.currentTime,5,audio.duration);if(at!==null)audio.currentTime=at;},'btn secondary radio-seek-btn',true);
 
- const back=btn('-5s',()=>{const at=clampSpeechSeek(audio.currentTime,-5,audio.duration);if(at!==null)audio.currentTime=at;},'btn secondary radio-seek-btn',true);
- const play=btn('▶ Play',()=>{if(audio.paused)audio.play().catch(()=>{status.textContent='请再点一次播放键启动音频。';});else audio.pause();},'btn primary radio-play-btn',true);
- const forward=btn('+5s',()=>{const at=clampSpeechSeek(audio.currentTime,5,audio.duration);if(at!==null)audio.currentTime=at;},'btn secondary radio-seek-btn',true);
+  const rate=el('select','','select speech-rate-select');for(const speed of [.75,.9,1,1.15,1.25]){const option=el('option',speed+'×');option.value=String(speed);rate.append(option);}rate.value='1';rate.setAttribute('aria-label','演讲音频播放速度');rate.addEventListener('change',()=>{audio.playbackRate=Number(rate.value);});
+  let a=null,b=null,loop=false;
+  let segLoop=false,segLoopIdx=-1,masked=Boolean(speechPlanActive),userScrolled=false,lastActiveIdx=-1;
+  if(readingBlurMode)masked=true;
+  let speechSegments=buildAutoSyncedSegments({title:speech.title,text:speech.scriptEn},0);
+  let activeEchoStopSec = null;
+  let activeEchoResolver = null;
+  let activeEchoSentenceIdx = 0;
 
- const rate=el('select','','select speech-rate-select');for(const speed of [.75,.9,1,1.15,1.25]){const option=el('option',speed+'×');option.value=String(speed);rate.append(option);}rate.value='1';rate.setAttribute('aria-label','演讲音频播放速度');rate.addEventListener('change',()=>{audio.playbackRate=Number(rate.value);});
- let a=null,b=null,loop=false;
- let segLoop=false,segLoopIdx=-1,masked=Boolean(speechPlanActive),userScrolled=false,lastActiveIdx=-1;
- let speechSegments=buildAutoSyncedSegments({title:speech.title,text:speech.scriptEn},0);
+  const clearEchoPlaybackWaiter = (result = null) => {
+    activeEchoStopSec = null;
+    if (activeEchoResolver) {
+      const fn = activeEchoResolver;
+      activeEchoResolver = null;
+      fn(result);
+    }
+  };
 
- const btnSegLoop=btn('🔁 单句循环',()=>{
-   segLoop=!segLoop;
-   if(segLoop){
-     loop=false;btnLoop.textContent='A–B';
-     const curIdx=Math.max(0,findActiveSegmentIndex(speechSegments,audio.currentTime||0));
-     segLoopIdx=curIdx;
-     btnSegLoop.className='btn primary small-btn';
-     btnSegLoop.textContent=`🔁 单句循环 #${curIdx+1}`;
-     status.textContent=`正在循环第 ${curIdx+1} 句；点任意字幕句可切换循环句。`;
-   }else{
-     segLoopIdx=-1;
-     btnSegLoop.className='btn ghost small-btn';
-     btnSegLoop.textContent='🔁 单句循环';
-     status.textContent='已关闭单句循环。';
+  const btnSegLoop=btn('🔁 单句循环',()=>{
+    segLoop=!segLoop;
+    if(segLoop){
+      loop=false;btnLoop.textContent='A–B';
+      const curIdx=Math.max(0,findActiveSegmentIndex(speechSegments,audio.currentTime||0));
+      segLoopIdx=curIdx;
+      btnSegLoop.className='btn primary small-btn';
+      btnSegLoop.textContent=`🔁 单句循环 #${curIdx+1}`;
+      status.textContent=`正在循环第 ${curIdx+1} 句；点任意字幕句可切换循环句。`;
+    }else{
+      segLoopIdx=-1;
+      btnSegLoop.className='btn ghost small-btn';
+      btnSegLoop.textContent='🔁 单句循环';
+      status.textContent='已关闭单句循环。';
+    }
+    refreshSubtitleHighlights();
+  },'btn ghost small-btn');
+  const btnA=btn('设 A',()=>{if(Number.isFinite(audio.duration)){a=audio.currentTime;loop=false;status.textContent=`已设起点 A (${audioTime(a)})`;}} ,'btn ghost small-btn');
+  const btnB=btn('设 B',()=>{if(isValidAudioLoop(a,audio.currentTime,audio.duration)){b=audio.currentTime;status.textContent=`已设终点 B (${audioTime(b)})`;}else status.textContent='需先设 A，再设更晚的 B。';},'btn ghost small-btn');
+  const btnLoop=btn('A–B',()=>{loop=!loop;if(!isValidAudioLoop(a,b,audio.duration)){loop=false;status.textContent='请先设置有效 A/B。';return;}if(loop){segLoop=false;segLoopIdx=-1;btnSegLoop.className='btn ghost small-btn';btnSegLoop.textContent='🔁 单句循环';}btnLoop.textContent=loop?'停 A–B':'A–B';if(loop){audio.currentTime=a;audio.play().catch(()=>status.textContent='请点播放键启动循环。');}},'btn ghost small-btn');
+
+  const scrubberRow=div('audio-scrubber-row');scrubberRow.append(time,seek);
+  const transportRow=div('speech-transport-row');transportRow.append(back,play,forward);
+  const toolsRow=div('speech-tools-row');toolsRow.append(rate,btnSegLoop,btnA,btnB,btnLoop);
+  playerPanel.append(audio,scrubberRow,transportRow,toolsRow,status);
+
+  // Live Synced Scrolling Subtitle Teleprompter (adapted from Pocket Radio)
+  const subPanel=section('radio-subtitle-panel speech-subtitle-panel');
+  const subToolbar=div('radio-sub-toolbar');
+  let echoWidgetRef = null;
+  const applySpeechMaskState = (nextMasked) => {
+    masked = Boolean(nextMasked);
+    readingBlurMode = masked;
+    toggle.textContent = masked ? '👁️ 显示演讲稿' : '🙈 遮罩脱稿';
+    toggle.className = masked ? 'btn primary small-btn' : 'btn secondary small-btn';
+    subList.querySelectorAll('.radio-sub-line').forEach(elRow => elRow.classList.toggle('is-masked', masked));
+    if (echoWidgetRef && typeof echoWidgetRef._syncBlur === 'function') echoWidgetRef._syncBlur(masked);
+    return masked;
+  };
+  const toggle=btn(masked?'👁️ 显示演讲稿':'🙈 遮罩脱稿',()=>{
+    applySpeechMaskState(!masked);
+  },masked?'btn primary small-btn':'btn secondary small-btn');
+  subToolbar.append(el('span','📜 同步滚动字幕 · 点任意句跳转跟读','tiny'),toggle);
+  const subList=div('radio-subtitle-list speech-subtitle-list');
+  const scrollRowInsideSubList=(rowEl)=>{
+    if(!rowEl||!subList)return;
+    const targetTop=Math.max(0,rowEl.offsetTop-Math.max(0,(subList.clientHeight-rowEl.offsetHeight)/2));
+    if(typeof subList.scrollTo==='function'){subList.scrollTo({top:targetTop,behavior:'smooth'});}
+    else{subList.scrollTop=targetTop;}
+  };
+  const recenterBtn=btn('🎯 Current Line',()=>{
+    userScrolled=false;recenterBtn.hidden=true;
+    const activeEl=subList.querySelector('.radio-sub-line.is-active');
+    if(activeEl)scrollRowInsideSubList(activeEl);
+  },'btn primary small-btn radio-sub-recenter-btn');
+  recenterBtn.hidden=true;
+  let programmaticScroll=false;
+  subList.addEventListener('scroll',()=>{if(!programmaticScroll){userScrolled=true;recenterBtn.hidden=false;}},{passive:true});
+
+  const rowEls=[];
+  const renderSubtitleRows=()=>{
+    subList.replaceChildren();rowEls.length=0;
+    if(!speechSegments.length){
+      const fallback=div('speech-script');fallback.textContent=speech.scriptEn;subList.append(fallback);return;
+    }
+    speechSegments.forEach((seg,idx)=>{
+      const rowBtn=el('button','','radio-sub-line'+(masked?' is-masked':''));
+      rowBtn.type='button';
+      const meta=div('radio-sub-line-meta');
+      const lookupBtn=el('span','🔍 查词','radio-sub-lookup-btn');
+      lookupBtn.setAttribute('role','button');
+      lookupBtn.setAttribute('aria-label','查本句生词');
+      lookupBtn.addEventListener('click',(ev)=>{
+        ev.stopPropagation();
+        selectedParagraphText=seg.text;
+        openAiLexiconDrawer('');
+      });
+      meta.append(el('span',`第 ${idx+1} 句`,'radio-sub-role-badge'),el('span',audioTime(seg.startSec),'radio-sub-time'),lookupBtn);
+      rowBtn.append(meta,el('div',seg.text,'radio-sub-text'));
+      rowBtn.addEventListener('click',()=>{
+        activeEchoSentenceIdx = idx;
+        clearEchoPlaybackWaiter({ ok: false });
+        if(!Number.isFinite(audio.duration)||audio.duration<=0){notify('音频正在加载，请稍候。');return;}
+        audio.currentTime=Math.max(0,Math.min(audio.duration-0.05,seg.startSec));
+        if(segLoop){segLoopIdx=idx;btnSegLoop.textContent=`🔁 单句循环 #${idx+1}`;}
+        userScrolled=false;recenterBtn.hidden=true;
+        if(audio.paused)audio.play().catch(()=>{});
+        refreshSubtitleHighlights(idx);
+      });
+      rowEls.push(rowBtn);
+      subList.append(rowBtn);
+    });
+  };
+  const refreshSubtitleHighlights=(forcedIdx=null)=>{
+    if(!rowEls.length)return;
+    const idx=forcedIdx!==null?forcedIdx:findActiveSegmentIndex(speechSegments,audio.currentTime||0);
+    rowEls.forEach((rowBtn,i)=>{
+      rowBtn.classList.toggle('is-active',i===idx);
+      rowBtn.classList.toggle('is-looping',segLoop&&i===segLoopIdx);
+    });
+    if(idx>=0&&idx!==lastActiveIdx){
+      lastActiveIdx=idx;
+      const shouldAutoFollow=!audio.paused||forcedIdx!==null;
+      if(shouldAutoFollow&&!userScrolled&&rowEls[idx]){
+        programmaticScroll=true;
+        scrollRowInsideSubList(rowEls[idx]);
+        setTimeout(()=>{programmaticScroll=false;},350);
+      }
+    }
+  };
+  renderSubtitleRows();
+  subPanel.append(subToolbar,subList,recenterBtn);
+
+  // Real Sentence-Synced Echo Shadowing Helper (uses genuine MP3 audio segment & pauses right at seg.endSec!)
+  const playSpeechSegmentForEcho = (targetIdx) => {
+    clearEchoPlaybackWaiter({ ok: false });
+    const total = speechSegments.length;
+    if (!total) {
+      const firstSent = String(speech.scriptEn || '').split(/(?<=[.!?])\s+/)[0];
+      if (!firstSent) return Promise.resolve({ ok: false, reason: '当前演讲暂无示范句。' });
+      const startedAt = Date.now();
+      return speakComplexModel(firstSent, Number(rate.value) || 1.0).then(() => ({
+        ok: true,
+        durationMs: Math.max(2000, Date.now() - startedAt),
+        sentenceIndex: 0,
+        totalSentences: 1
+      }));
+    }
+    const idx = ((targetIdx % total) + total) % total;
+    activeEchoSentenceIdx = idx;
+    const seg = speechSegments[idx];
+    refreshSubtitleHighlights(idx);
+
+    const hasRealAudio = Number.isFinite(audio.duration) && audio.duration > 0;
+    if (!hasRealAudio) {
+      const startedAt = Date.now();
+      return speakComplexModel(seg.text, Number(rate.value) || 1.0).then(() => ({
+        ok: true,
+        durationMs: Math.max(2000, Date.now() - startedAt),
+        sentenceIndex: idx,
+        totalSentences: total
+      }));
+    }
+
+    return new Promise((resolve) => {
+      const startSec = Math.max(0, Math.min(audio.duration - 0.1, Number(seg.startSec) || 0));
+      const endSec = Math.max(startSec + 0.6, Math.min(audio.duration, Number(seg.endSec) || audio.duration));
+      const estDurationMs = Math.round(((endSec - startSec) / Math.max(0.5, audio.playbackRate || 1)) * 1000);
+      activeEchoStopSec = endSec;
+      activeEchoResolver = (res) => resolve(res || { ok: true, durationMs: estDurationMs, sentenceIndex: idx, totalSentences: total });
+      audio.currentTime = startSec;
+      audio.play().catch(() => {
+        clearEchoPlaybackWaiter({ ok: false, reason: '请先点一次下方「播放」解锁浏览器音频，再点回声跟读。' });
+      });
+    });
+  };
+
+  try {
+    echoWidgetRef = createEchoShadowWidget({
+      isBlurred: masked,
+      onToggleBlur: (nextFlag) => applySpeechMaskState(nextFlag),
+      onPlaySentence: () => {
+        const curIdx = Number.isFinite(audio.duration) && audio.duration > 0 && audio.currentTime > 0.2
+          ? Math.max(0, findActiveSegmentIndex(speechSegments, audio.currentTime))
+          : activeEchoSentenceIdx;
+        return playSpeechSegmentForEcho(curIdx);
+      },
+      onNextSentence: () => playSpeechSegmentForEcho(activeEchoSentenceIdx + 1),
+      onStopSentence: () => {
+        clearEchoPlaybackWaiter({ ok: false });
+        try { audio.pause(); } catch {}
+      }
+    });
+    if (echoWidgetRef) echoSlot.append(echoWidgetRef);
+  } catch {}
+
+  const sync=()=>{const duration=audio.duration,ok=Number.isFinite(duration)&&duration>0;
+   back.disabled=!ok;forward.disabled=!ok;seek.disabled=!ok;seek.max=String(ok?duration:1);seek.value=String(Math.min(ok?duration:0,audio.currentTime||0));
+   time.textContent=`${audioTime(audio.currentTime)} / ${audioTime(duration)}`;play.textContent=audio.paused?'▶ 播放':'⏸ 暂停';};
+  audio.addEventListener('loadedmetadata',()=>{
+   if(Number.isFinite(audio.duration)&&audio.duration>0){
+     speechSegments=rescaleSyncedSegments(speechSegments,audio.duration);
+     renderSubtitleRows();
+   }
+   sync();refreshSubtitleHighlights();
+  });
+  audio.addEventListener('timeupdate',()=>{if(activeAudio!==audio)return;sync();accrueJourneySpeech();if(j?.speechRunning&&Date.now()-(window.__speechLastSaveAt||0)>15000){window.__speechLastSaveAt=Date.now();save();}
+   if(activeEchoStopSec!==null && audio.currentTime>=activeEchoStopSec-0.05){
+     const seg = speechSegments[activeEchoSentenceIdx];
+     const durMs = seg ? Math.round(((seg.endSec - seg.startSec) / Math.max(0.5, audio.playbackRate || 1)) * 1000) : 3500;
+     audio.pause();
+     clearEchoPlaybackWaiter({ ok: true, durationMs: durMs, sentenceIndex: activeEchoSentenceIdx, totalSentences: speechSegments.length });
+     return;
+   }
+   if(segLoop&&segLoopIdx>=0&&speechSegments[segLoopIdx]){
+     const targetSeg=speechSegments[segLoopIdx];
+     if(audio.currentTime>=targetSeg.endSec-0.05)audio.currentTime=targetSeg.startSec;
+   }else if(loop&&isValidAudioLoop(a,b,audio.duration)&&audio.currentTime>=b-.02){
+     audio.currentTime=a;
    }
    refreshSubtitleHighlights();
- },'btn ghost small-btn');
- const btnA=btn('设 A',()=>{if(Number.isFinite(audio.duration)){a=audio.currentTime;loop=false;status.textContent=`已设起点 A (${audioTime(a)})`;}} ,'btn ghost small-btn');
- const btnB=btn('设 B',()=>{if(isValidAudioLoop(a,audio.currentTime,audio.duration)){b=audio.currentTime;status.textContent=`已设终点 B (${audioTime(b)})`;}else status.textContent='需先设 A，再设更晚的 B。';},'btn ghost small-btn');
- const btnLoop=btn('A–B',()=>{loop=!loop;if(!isValidAudioLoop(a,b,audio.duration)){loop=false;status.textContent='请先设置有效 A/B。';return;}if(loop){segLoop=false;segLoopIdx=-1;btnSegLoop.className='btn ghost small-btn';btnSegLoop.textContent='🔁 单句循环';}btnLoop.textContent=loop?'停 A–B':'A–B';if(loop){audio.currentTime=a;audio.play().catch(()=>status.textContent='请点播放键启动循环。');}},'btn ghost small-btn');
-
- const scrubberRow=div('audio-scrubber-row');scrubberRow.append(time,seek);
- const transportRow=div('speech-transport-row');transportRow.append(back,play,forward);
- const toolsRow=div('speech-tools-row');toolsRow.append(rate,btnSegLoop,btnA,btnB,btnLoop);
- playerPanel.append(audio,scrubberRow,transportRow,toolsRow,status);
-
- // Live Synced Scrolling Subtitle Teleprompter (adapted from Pocket Radio)
- const subPanel=section('radio-subtitle-panel speech-subtitle-panel');
- const subToolbar=div('radio-sub-toolbar');
- const toggle=btn(masked?'👁️ 显示演讲稿':'🙈 遮罩脱稿',()=>{
-   masked=!masked;
-   toggle.textContent=masked?'👁️ 显示演讲稿':'🙈 遮罩脱稿';
-   toggle.className=masked?'btn primary small-btn':'btn secondary small-btn';
-   subList.querySelectorAll('.radio-sub-line').forEach(elRow=>elRow.classList.toggle('is-masked',masked));
- },masked?'btn primary small-btn':'btn secondary small-btn');
- subToolbar.append(el('span','📜 同步滚动字幕 · 点任意句跳转跟读','tiny'),toggle);
- const subList=div('radio-subtitle-list speech-subtitle-list');
- const scrollRowInsideSubList=(rowEl)=>{
-   if(!rowEl||!subList)return;
-   const targetTop=Math.max(0,rowEl.offsetTop-Math.max(0,(subList.clientHeight-rowEl.offsetHeight)/2));
-   if(typeof subList.scrollTo==='function'){subList.scrollTo({top:targetTop,behavior:'smooth'});}
-   else{subList.scrollTop=targetTop;}
- };
- const recenterBtn=btn('🎯 Current Line',()=>{
-   userScrolled=false;recenterBtn.hidden=true;
-   const activeEl=subList.querySelector('.radio-sub-line.is-active');
-   if(activeEl)scrollRowInsideSubList(activeEl);
- },'btn primary small-btn radio-sub-recenter-btn');
- recenterBtn.hidden=true;
- let programmaticScroll=false;
- subList.addEventListener('scroll',()=>{if(!programmaticScroll){userScrolled=true;recenterBtn.hidden=false;}},{passive:true});
-
- const rowEls=[];
- const renderSubtitleRows=()=>{
-   subList.replaceChildren();rowEls.length=0;
-   if(!speechSegments.length){
-     const fallback=div('speech-script');fallback.textContent=speech.scriptEn;subList.append(fallback);return;
+  });
+  audio.addEventListener('play',()=>{if(j){j.speechRunning=true;j.speechLastTick=Date.now();}sync();});
+  audio.addEventListener('pause',()=>{pauseJourneySpeech();sync();});
+  audio.addEventListener('ended',()=>{
+   if(activeEchoStopSec!==null){
+     const seg = speechSegments[activeEchoSentenceIdx];
+     const durMs = seg ? Math.round(((seg.endSec - seg.startSec) / Math.max(0.5, audio.playbackRate || 1)) * 1000) : 3500;
+     clearEchoPlaybackWaiter({ ok: true, durationMs: durMs, sentenceIndex: activeEchoSentenceIdx, totalSentences: speechSegments.length });
    }
-   speechSegments.forEach((seg,idx)=>{
-     const rowBtn=el('button','','radio-sub-line'+(masked?' is-masked':''));
-     rowBtn.type='button';
-     const meta=div('radio-sub-line-meta');
-     const lookupBtn=el('span','🔍 查词','radio-sub-lookup-btn');
-     lookupBtn.setAttribute('role','button');
-     lookupBtn.setAttribute('aria-label','查本句生词');
-     lookupBtn.addEventListener('click',(ev)=>{
-       ev.stopPropagation();
-       selectedParagraphText=seg.text;
-       openAiLexiconDrawer('');
-     });
-     meta.append(el('span',`第 ${idx+1} 句`,'radio-sub-role-badge'),el('span',audioTime(seg.startSec),'radio-sub-time'),lookupBtn);
-     rowBtn.append(meta,el('div',seg.text,'radio-sub-text'));
-     rowBtn.addEventListener('click',()=>{
-       if(!Number.isFinite(audio.duration)||audio.duration<=0){notify('音频正在加载，请稍候。');return;}
-       audio.currentTime=Math.max(0,Math.min(audio.duration-0.05,seg.startSec));
-       if(segLoop){segLoopIdx=idx;btnSegLoop.textContent=`🔁 单句循环 #${idx+1}`;}
-       userScrolled=false;recenterBtn.hidden=true;
-       if(audio.paused)audio.play().catch(()=>{});
-       refreshSubtitleHighlights(idx);
-     });
-     rowEls.push(rowBtn);
-     subList.append(rowBtn);
-   });
- };
- const refreshSubtitleHighlights=(forcedIdx=null)=>{
-   if(!rowEls.length)return;
-   const idx=forcedIdx!==null?forcedIdx:findActiveSegmentIndex(speechSegments,audio.currentTime||0);
-   rowEls.forEach((rowBtn,i)=>{
-     rowBtn.classList.toggle('is-active',i===idx);
-     rowBtn.classList.toggle('is-looping',segLoop&&i===segLoopIdx);
-   });
-   if(idx>=0&&idx!==lastActiveIdx){
-     lastActiveIdx=idx;
-     const shouldAutoFollow=!audio.paused||forcedIdx!==null;
-     if(shouldAutoFollow&&!userScrolled&&rowEls[idx]){
-       programmaticScroll=true;
-       scrollRowInsideSubList(rowEls[idx]);
-       setTimeout(()=>{programmaticScroll=false;},350);
-     }
-   }
- };
- renderSubtitleRows();
- subPanel.append(subToolbar,subList,recenterBtn);
+   pauseJourneySpeech();sync();status.textContent='播放结束。';
+  });
+  audio.addEventListener('error',()=>{clearEchoPlaybackWaiter({ ok: false, reason: '音频加载失败。' });pauseJourneySpeech();status.textContent='音频解码或加载失败；请检查原 ZIP 与 MP3 完整性。';});
+  seek.addEventListener('input',()=>{const at=clampSpeechSeek(Number(seek.value),0,audio.duration);if(at!==null){audio.currentTime=at;refreshSubtitleHighlights();}});
 
- const sync=()=>{const duration=audio.duration,ok=Number.isFinite(duration)&&duration>0;
-  back.disabled=!ok;forward.disabled=!ok;seek.disabled=!ok;seek.max=String(ok?duration:1);seek.value=String(Math.min(ok?duration:0,audio.currentTime||0));
-  time.textContent=`${audioTime(audio.currentTime)} / ${audioTime(duration)}`;play.textContent=audio.paused?'▶ 播放':'⏸ 暂停';};
- audio.addEventListener('loadedmetadata',()=>{
-  if(Number.isFinite(audio.duration)&&audio.duration>0){
-    speechSegments=rescaleSyncedSegments(speechSegments,audio.duration);
-    renderSubtitleRows();
-  }
-  sync();refreshSubtitleHighlights();
- });
- audio.addEventListener('timeupdate',()=>{if(activeAudio!==audio)return;sync();accrueJourneySpeech();if(j?.speechRunning&&Date.now()-(window.__speechLastSaveAt||0)>15000){window.__speechLastSaveAt=Date.now();save();}
-  if(segLoop&&segLoopIdx>=0&&speechSegments[segLoopIdx]){
-    const targetSeg=speechSegments[segLoopIdx];
-    if(audio.currentTime>=targetSeg.endSec-0.05)audio.currentTime=targetSeg.startSec;
-  }else if(loop&&isValidAudioLoop(a,b,audio.duration)&&audio.currentTime>=b-.02){
-    audio.currentTime=a;
-  }
-  refreshSubtitleHighlights();
- });
- audio.addEventListener('play',()=>{if(j){j.speechRunning=true;j.speechLastTick=Date.now();}sync();});
- audio.addEventListener('pause',()=>{pauseJourneySpeech();sync();});
- audio.addEventListener('ended',()=>{pauseJourneySpeech();sync();status.textContent='播放结束。';});
- audio.addEventListener('error',()=>{pauseJourneySpeech();status.textContent='音频解码或加载失败；请检查原 ZIP 与 MP3 完整性。';});
- seek.addEventListener('input',()=>{const at=clampSpeechSeek(Number(seek.value),0,audio.duration);if(at!==null){audio.currentTime=at;refreshSubtitleHighlights();}});
+  // Built-in Quick Retelling Recorder + 1-Tap Native-vs-Me A/B Compare
+  const retellRecBox = section('speech-retell-rec-panel');
+  const retellRecHead = div('speech-retell-rec-head');
+  const retellWeaknessId = `speech-retell:${speech.id}`;
+  retellRecHead.append(
+    el('strong', '🎙 脱稿录音自检 · 原声对比'),
+    btn('🔁 对比听（原声→我）', async () => {
+      try {
+        const rows = await listRecordings({ weaknessId: retellWeaknessId, taskId: speech.id });
+        const latest = rows.at(-1);
+        if (!latest) return notify('先点下方「开始录音」脱稿复述一遍，就能一键对比原声和你的录音！');
+        notify('🎧 先播第 1 句原声 → 停 0.45 秒 → 播你的复述…');
+        await playSpeechSegmentForEcho(activeEchoSentenceIdx || 0);
+        await new Promise(r => setTimeout(r, 450));
+        await playLocalRecording(latest.id);
+      } catch (err) {
+        notify(`对比播放暂不可用：${String(err?.message || err).slice(0, 40)}`);
+      }
+    }, 'btn secondary small-btn')
+  );
+  retellRecBox.append(
+    retellRecHead,
+    renderRecordingControls({
+      weaknessId: retellWeaknessId,
+      taskId: speech.id,
+      attemptId: retellWeaknessId,
+      role: 'original',
+      text: speech.scriptEn,
+      followAlong: false
+    })
+  );
 
- box.append(playerPanel,subPanel);
- const transfer=renderSpeechTransfer(speech);if(transfer)box.append(transfer);
- box.append(lines(btn('完成本篇／继续',()=>completeSpeech(speech),'btn primary'),btn('🧩 进入复杂句仿说专练 →',()=>setPage('complexLab'),'btn secondary'),btn('跳过本篇',()=>completeSpeech(speech,true),'btn ghost')));
- app.append(box);
- // Only a verified cached speech Blob enables the seekable player; no fake audio.
- void (async()=>{try{
-  const hash=await speechTextHash(speech.scriptEn);
-  if(speech.scriptSha256&&speech.scriptSha256!==hash)throw Error('演讲稿 SHA-256 与规范化后的原稿不匹配');
-  const blob=await getSpeechClip(speech.scriptEn,speech.audioVoice||'af_heart');
-  if(!blob){status.textContent='本机没有该演讲的完整 MP3；请在下份私人 ZIP 中加入 speeches 音频。';return;}
-  if(activeAudio!==audio||!audio.isConnected)return;
-  speechObjectUrl=URL.createObjectURL(blob);audio.src=speechObjectUrl;audio.load();play.disabled=false;
-  status.textContent='真实整篇音频已就绪 · 点击任意字幕句即可跳转跟读。';
- }catch(error){if(activeAudio===audio)status.textContent='演讲音频不可用：'+error.message;}})();
+  box.append(playerPanel,subPanel,retellRecBox);
+  const transfer=renderSpeechTransfer(speech);if(transfer)box.append(transfer);
+  box.append(lines(btn('完成本篇／继续',()=>completeSpeech(speech),'btn primary'),btn('🧩 进入复杂句仿说专练 →',()=>setPage('complexLab'),'btn secondary'),btn('跳过本篇',()=>completeSpeech(speech,true),'btn ghost')));
+  app.append(box);
+  // Only a verified cached speech Blob enables the seekable player; no fake audio.
+  void (async()=>{try{
+   const hash=await speechTextHash(speech.scriptEn);
+   if(speech.scriptSha256&&speech.scriptSha256!==hash)throw Error('演讲稿 SHA-256 与规范化后的原稿不匹配');
+   const blob=await getSpeechClip(speech.scriptEn,speech.audioVoice||'af_heart');
+   if(!blob){status.textContent='本机没有该演讲的完整 MP3；请在下份私人 ZIP 中加入 speeches 音频。';return;}
+   if(activeAudio!==audio||!audio.isConnected)return;
+   speechObjectUrl=URL.createObjectURL(blob);audio.src=speechObjectUrl;audio.load();play.disabled=false;
+   status.textContent='真实整篇音频已就绪 · 点击任意字幕句即可跳转跟读。';
+  }catch(error){if(activeAudio===audio)status.textContent='演讲音频不可用：'+error.message;}})();
 }
 function renderSpeechTransfer(speech){
  const task=(data.dailyPack?.transferTasks||[]).find(row=>(row.taskRole==='speech_transfer'||row.task_role==='speech_transfer'||(row.tags||[]).some(tag=>String(tag).toLowerCase()==='speech_transfer'))&&(!row.sourceItemIds?.length||row.sourceItemIds.includes(speech.id)||row.source_item_ids?.includes(speech.id)));if(!task)return null;

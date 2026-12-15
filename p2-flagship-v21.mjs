@@ -1,5 +1,5 @@
 /**
- * YanDao Cultivation Palace v21.3.3 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
+ * YanDao Cultivation Palace v21.5.0 — Flagship Open-Source + Apple HIG + SLA Upgrade Engine
  * Zero-dependency vanilla ES module (iOS Safari standalone PWA hardened).
  * Synthesizes battle-tested patterns from:
  * - Apple HIG / dev-okazawa/liquid-glass-nav / emilkowalski/vaul / Framework7
@@ -1120,34 +1120,101 @@ export function installFlagshipInteractions() {
 // ---------------------------------------------------------------------------
 // 10. Echo-Shadowing & Listen-First Blur Strip (Speech Chamber / Listening)
 // ---------------------------------------------------------------------------
-export function createEchoShadowWidget({ onPlaySentence = null, onToggleBlur = null, isBlurred = false } = {}) {
+export function createEchoShadowWidget({
+  onPlaySentence = null,
+  onStopSentence = null,
+  onNextSentence = null,
+  onToggleBlur = null,
+  isBlurred = false
+} = {}) {
   if (typeof document === 'undefined') return null;
   const bar = document.createElement('div');
   bar.className = 'yd-echo-strip';
 
   let echoTimer = null;
   let echoActive = false;
+  let runSeq = 0;
+  let currentBlurred = Boolean(isBlurred);
 
   const statusPill = document.createElement('span');
   statusPill.className = 'yd-echo-status tiny';
-  statusPill.textContent = '回声跟读：听原声 → 2.5秒脑内回声 → 开口复述';
+  statusPill.textContent = '回声跟读：完整播完当前句 → 暂停 2.5 秒脑内回放 → 开口跟读';
 
   const echoBtn = document.createElement('button');
   echoBtn.type = 'button';
   echoBtn.className = 'btn secondary small-btn';
   echoBtn.textContent = '🔁 启动回声跟读';
 
+  const nextBtn = document.createElement('button');
+  nextBtn.type = 'button';
+  nextBtn.className = 'btn ghost small-btn';
+  nextBtn.textContent = '⏭ 下一句回声';
+  nextBtn.hidden = typeof onNextSentence !== 'function';
+
   const blurBtn = document.createElement('button');
   blurBtn.type = 'button';
-  blurBtn.className = isBlurred ? 'btn primary small-btn' : 'btn ghost small-btn';
-  blurBtn.textContent = isBlurred ? '👁️ 已模糊原文（先盲听）' : '👁️ 听前模糊原文';
+  const applyBlurUi = (flag) => {
+    currentBlurred = Boolean(flag);
+    blurBtn.className = currentBlurred ? 'btn primary small-btn' : 'btn ghost small-btn';
+    blurBtn.textContent = currentBlurred ? '👁️ 已模糊原文（点此显示）' : '🙈 盲听模糊原文';
+  };
+  applyBlurUi(currentBlurred);
 
-  const stopEcho = () => {
+  const stopEcho = ({ silentStop = false } = {}) => {
+    runSeq += 1;
     echoActive = false;
     if (echoTimer) { clearTimeout(echoTimer); echoTimer = null; }
+    if (!silentStop) {
+      try { onStopSentence?.(); } catch {}
+    }
     echoBtn.textContent = '🔁 启动回声跟读';
     echoBtn.className = 'btn secondary small-btn';
-    statusPill.textContent = '回声跟读：听原声 → 2.5秒脑内回声 → 开口复述';
+    statusPill.textContent = '回声跟读：完整播完当前句 → 暂停 2.5 秒脑内回放 → 开口跟读';
+  };
+
+  const runEchoCycle = async ({ advance = false } = {}) => {
+    const mySeq = ++runSeq;
+    if (echoTimer) { clearTimeout(echoTimer); echoTimer = null; }
+    echoActive = true;
+    echoBtn.textContent = '⏹ 停止回声';
+    echoBtn.className = 'btn primary small-btn';
+    statusPill.textContent = '🔊 1/3 正在完整播放示范句…';
+
+    let playMeta = null;
+    try {
+      const fn = advance && typeof onNextSentence === 'function' ? onNextSentence : onPlaySentence;
+      const res = fn?.();
+      playMeta = res && typeof res.then === 'function' ? await res : res;
+    } catch {
+      playMeta = { ok: false };
+    }
+
+    if (!echoActive || mySeq !== runSeq) return;
+    if (playMeta && playMeta.ok === false) {
+      stopEcho({ silentStop: true });
+      if (playMeta.reason) statusPill.textContent = playMeta.reason;
+      return;
+    }
+
+    const sentTag = playMeta?.sentenceIndex != null
+      ? `第 ${playMeta.sentenceIndex + 1}${playMeta.totalSentences ? '/' + playMeta.totalSentences : ''} 句`
+      : '本句';
+    const speakWindowMs = Math.max(4000, Math.min(9000, Math.round((Number(playMeta?.durationMs) || 3500) * 1.15)));
+
+    statusPill.textContent = `🧠 2/3 ${sentTag}播完，静默 2.5 秒：在脑中回放刚才的语音韵律…`;
+    echoTimer = setTimeout(() => {
+      if (!echoActive || mySeq !== runSeq) return;
+      statusPill.textContent = `🗣️ 3/3 现在大声跟读${sentTag}！（${(speakWindowMs / 1000).toFixed(1)} 秒后就绪）`;
+      tactileSynth.tick(true);
+      echoTimer = setTimeout(() => {
+        if (!echoActive || mySeq !== runSeq) return;
+        echoActive = false;
+        echoTimer = null;
+        echoBtn.textContent = '🔁 再来一遍';
+        echoBtn.className = 'btn secondary small-btn';
+        statusPill.textContent = `✅ ${sentTag}跟读完成！可点「再来一遍」或「下一句回声」。`;
+      }, speakWindowMs);
+    }, 2500);
   };
 
   echoBtn.addEventListener('click', () => {
@@ -1155,33 +1222,27 @@ export function createEchoShadowWidget({ onPlaySentence = null, onToggleBlur = n
       stopEcho();
       return;
     }
-    echoActive = true;
-    echoBtn.textContent = '⏹ 停止回声';
-    echoBtn.className = 'btn primary small-btn';
-    statusPill.textContent = '🔊 1/3 正在播放示范句…';
-    try { onPlaySentence?.(); } catch {}
-    echoTimer = setTimeout(() => {
-      if (!echoActive) return;
-      statusPill.textContent = '🧠 2/3 静默 2.5 秒：在脑中回放刚才的语音韵律…';
-      echoTimer = setTimeout(() => {
-        if (!echoActive) return;
-        statusPill.textContent = '🗣️ 3/3 现在大声跟读出来！（3.5 秒后自动就绪）';
-        tactileSynth.tick(true);
-        echoTimer = setTimeout(() => {
-          if (!echoActive) return;
-          stopEcho();
-        }, 3500);
-      }, 2500);
-    }, 3200);
+    void runEchoCycle({ advance: false });
+  });
+
+  nextBtn.addEventListener('click', () => {
+    void runEchoCycle({ advance: true });
   });
 
   blurBtn.addEventListener('click', () => {
-    if (typeof onToggleBlur === 'function') onToggleBlur();
+    if (typeof onToggleBlur === 'function') {
+      const nextVal = onToggleBlur(!currentBlurred);
+      if (typeof nextVal === 'boolean') applyBlurUi(nextVal);
+      else applyBlurUi(!currentBlurred);
+    }
   });
+
+  bar._syncBlur = applyBlurUi;
+  bar._stopEcho = stopEcho;
 
   const row = document.createElement('div');
   row.className = 'yd-echo-actions';
-  row.append(echoBtn, blurBtn);
+  row.append(echoBtn, nextBtn, blurBtn);
   bar.append(row, statusPill);
   return bar;
 }

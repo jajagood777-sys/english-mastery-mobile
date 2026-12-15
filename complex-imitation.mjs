@@ -568,3 +568,160 @@ export function buildComplexSwapCritiquePrompt({ userSentence = '', frame = null
     '语调提示: <1句中文提示哪个词该重读或在哪停顿>'
   ].filter(Boolean).join('\n');
 }
+/**
+ * Offline instant evaluator for Stage 3 (Free Slot-Swap) so learners get immediate
+ * structural + vocabulary feedback even without configuring an external AI Key.
+ */
+export function evaluateComplexSwapOffline({ userSentence = '', frame = null, targetWords = [] } = {}) {
+  const text = String(userSentence || '').replace(/\s+/g, ' ').trim();
+  const resolvedFrame = frame && frame.id ? frame : COMPLEX_FRAME_TYPES[0];
+  const words = text ? text.split(/\s+/).filter(Boolean) : [];
+  const wordCount = words.length;
+  const lower = text.toLowerCase();
+
+  const frameRegexMap = {
+    wh_cleft: /\bwhat\b[^.!?]{2,45}\bis\b/i,
+    conditional: /\b(if|unless|as long as)\b/i,
+    concession: /\b(even though|although|though)\b/i,
+    contrast: /\b(while|whereas)\b/i,
+    cause_result: /\b(since|because|as)\b/i,
+    frame_relative: /\b(one of the things|the kind of|that|who|where)\b/i,
+    which_comment: /,?\s*which\s+(makes|is|means|helps|allows|keeps|gives|leads)/i,
+    cognitive_comp: /\b(i tend to think|it seems to me|i've found|i feel that|i believe)\b/i
+  };
+
+  const triggers = Array.isArray(resolvedFrame.triggers) ? resolvedFrame.triggers : [];
+  const triggerHit = triggers.some(t => lower.includes(String(t || '').toLowerCase().replace(/^,\s*/, '')))
+    || Boolean(frameRegexMap[resolvedFrame.id]?.test(text));
+
+  const cleanTargets = (Array.isArray(targetWords) ? targetWords : [])
+    .map(w => cleanWordToken(typeof w === 'string' ? w : w?.word))
+    .filter(Boolean);
+
+  const matchedWords = [];
+  for (const tw of cleanTargets) {
+    const stem = tw.toLowerCase().replace(/(ing|ed|es|s)$/i, '');
+    const escFull = tw.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escStem = stem.length >= 4 ? stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : escFull;
+    if (new RegExp(`\\b${escFull}\\b`, 'i').test(lower) || new RegExp(`\\b${escStem}[a-z]{0,4}\\b`, 'i').test(lower)) {
+      matchedWords.push(tw);
+    }
+  }
+
+  const lengthOk = wordCount >= 10 && wordCount <= 28;
+  const hasClauseJoin = /,|\b(that|which|because|since|while|although|though|if|when|where)\b/i.test(text);
+
+  const checks = {
+    hasFrame: triggerHit,
+    hasLinkedWord: cleanTargets.length === 0 ? true : matchedWords.length > 0,
+    goodLength: lengthOk,
+    hasComplexClause: hasClauseJoin
+  };
+
+  let nextTip = '结构很稳！点下方「开始录音」脱稿大声说一遍，把嘴部肌肉记忆定下来。';
+  if (!text) {
+    nextTip = '先点「一键填入骨架起步句」或用语音口述一句话。';
+  } else if (!triggerHit) {
+    nextTip = `试着用上「${resolvedFrame.pattern}」的骨架开头词（如 ${triggers[0] || resolvedFrame.pattern}）。`;
+  } else if (wordCount < 10) {
+    nextTip = '句子偏短，试着把后半句原因或结果补完整（12–22 词最符合雅思口语自然度）。';
+  } else if (cleanTargets.length > 0 && matchedWords.length === 0) {
+    nextTip = `骨架已命中！再试着把「${cleanTargets[0]}」揉进句子里就更棒了。`;
+  }
+
+  const passedCount = Object.values(checks).filter(Boolean).length;
+  const levelLabel = !text
+    ? '待输入'
+    : passedCount === 4
+      ? '✅ 结构达标 (Band 7.5+ 口语骨架)'
+      : passedCount >= 3
+        ? '👍 基本成型，微调一下更地道'
+        : '🛠 继续完善骨架';
+
+  return {
+    wordCount,
+    matchedWords,
+    checks,
+    levelLabel,
+    summary: text
+      ? `${levelLabel} · 骨架${triggerHit ? '✓' : '未命中'} · 联动词 ${matchedWords.length}/${cleanTargets.length} · ${wordCount} 词`
+      : '尚未输入句子',
+    nextTip
+  };
+}
+
+/**
+ * Extract natural multi-clause spoken complex sentences from today's pack speeches
+ * so Stage 6 (Speech) and Stage 7 (Complex Sentences) connect seamlessly.
+ */
+export function extractSpeechComplexDrills(speeches = []) {
+  const list = Array.isArray(speeches) ? speeches : [];
+  const out = [];
+  const seen = new Set();
+
+  const detectFrameId = (s) => {
+    const low = s.toLowerCase();
+    if (/\bwhat\b[^.!?]{2,35}\bis\b/.test(low)) return 'wh_cleft';
+    if (/\b(even though|although|though)\b/.test(low)) return 'concession';
+    if (/\b(while|whereas)\b/.test(low)) return 'contrast';
+    if (/\b(if|unless|as long as)\b/.test(low)) return 'conditional';
+    if (/,\s*which\b/.test(low)) return 'which_comment';
+    if (/\b(since|because)\b/.test(low)) return 'cause_result';
+    if (/\b(i tend to|it seems to me|i've found)\b/.test(low)) return 'cognitive_comp';
+    return 'frame_relative';
+  };
+
+  for (const sp of list) {
+    const raw = String(sp?.scriptEn || sp?.text || sp?.script || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+    if (!raw) continue;
+    const sentences = raw.split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+    for (let i = 0; i < sentences.length; i++) {
+      const sent = sentences[i];
+      const wCount = sent.split(/\s+/).length;
+      if (wCount < 11 || wCount > 36) continue;
+      if (!/(,|\b(?:although|even though|while|since|because|if|which|that|what|yet|as)\b)/i.test(sent)) continue;
+      const key = sent.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      const frameId = detectFrameId(sent);
+      const frame = getComplexFrameById(frameId);
+      let chunks = sent.replace(/,\s+/g, ', / ');
+      if (!chunks.includes('/')) {
+        const ws = sent.split(/\s+/);
+        const mid = Math.floor(ws.length / 2);
+        chunks = `${ws.slice(0, mid).join(' ')} / ${ws.slice(mid).join(' ')}`;
+      }
+      const skeletonParts = chunks.split('/').map((seg, idx) => {
+        const trimmed = seg.trim();
+        const ws = trimmed.split(/\s+/);
+        if (idx === 0 && ws.length >= 4) {
+          return `${ws.slice(0, 3).join(' ')} [___]`;
+        }
+        if (ws.length >= 4) {
+          return `${ws.slice(0, 2).join(' ')} [___]`;
+        }
+        return '[___]';
+      });
+      const contentWords = sent
+        .replace(/[^A-Za-z\s'-]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 5 && !/^(which|their|there|about|would|could|should|because|although|though|while|since|merman|elder)$/i.test(w))
+        .slice(0, 3);
+
+      out.push({
+        id: `speech-complex-${sp?.id || 'sp'}-${i + 1}`,
+        topicId: 'today_speech',
+        frameId,
+        sentence: sent,
+        chunks,
+        skeleton: skeletonParts.join(' / '),
+        swapTemplate: `${frame.pattern}（来自今日演讲）`,
+        defaultWords: contentWords.length ? contentWords : ['moment', 'benefit', 'conflict'],
+        fromSpeechTitle: sp?.title || '今日演讲',
+        isFromTodaySpeech: true
+      });
+    }
+  }
+  return out;
+}
