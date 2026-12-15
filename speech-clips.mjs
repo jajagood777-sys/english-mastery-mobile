@@ -23,11 +23,24 @@ export async function getSpeechClip(text,voice){const key=voice+':'+await speech
   const remote=await findRemoteClip(text,voice);if(!remote)return null;const response=await fetch(new URL(remote.file,new URL(PUBLIC_MANIFEST,location.href)),{cache:'no-cache'});if(!response.ok)throw Error(`公开音频请求失败（HTTP ${response.status}）`);const blob=await response.blob();if(!blob.size||blob.size>25*1024*1024)throw Error('公开音频大小无效');if(remote.bytes&&blob.size!==Number(remote.bytes))throw Error('公开音频大小校验失败');if(remote.fileSha256){const digest=await speechBlobHash(blob);if(digest!==remote.fileSha256)throw Error('公开音频校验失败');}await putClip({key,blob,text:normalizeSpeechText(text),voice,created:Date.now(),source:'public-pages',manifest:PUBLIC_MANIFEST});return blob;}
 async function speechBlobHash(blob){const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
 async function findRemoteClip(text,voice){const manifest=await findRemoteManifest();if(!manifest||manifest.version!==1||!Array.isArray(manifest.clips))return null;const hash=await speechTextHash(text);return manifest.clips.find(item=>item.voice===voice&&item.sha256===hash&&typeof item.file==='string'&&/^[A-Za-z0-9._-]+\.mp3$/i.test(item.file))||null;}
+function inferZipEntryMime(name){
+ if(/\.json$/i.test(name))return 'application/json';
+ if(/\.webp$/i.test(name))return 'image/webp';
+ if(/\.jpe?g$/i.test(name))return 'image/jpeg';
+ if(/\.png$/i.test(name))return 'image/png';
+ return 'audio/mpeg';
+}
+function inferImageMime(filename,fallback='image/webp'){
+ if(/\.webp$/i.test(filename))return 'image/webp';
+ if(/\.jpe?g$/i.test(filename))return 'image/jpeg';
+ if(/\.png$/i.test(filename))return 'image/png';
+ return fallback;
+}
 export async function unpackSpeechZip(file){
  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let eocd=-1,totalUncompressed=0;const names=new Set();
  for(let i=bytes.length-22;i>=0&&i>bytes.length-22-65535;i--)if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
  if(eocd<0)throw Error('ZIP缺少有效目录。');const count=view.getUint16(eocd+10,true),central=view.getUint32(eocd+16,true),out=[];if(count>5000)throw Error('ZIP文件数量超过安全限制。');let at=central;
- for(let i=0;i<count;i++){if(view.getUint32(at,true)!==0x02014b50)throw Error('ZIP目录损坏。');const method=view.getUint16(at+10,true),expectedCrc=view.getUint32(at+16,true),compressed=view.getUint32(at+20,true),uncompressed=view.getUint32(at+24,true),nameLen=view.getUint16(at+28,true),extraLen=view.getUint16(at+30,true),commentLen=view.getUint16(at+32,true),local=view.getUint32(at+42,true);const name=new TextDecoder().decode(bytes.slice(at+46,at+46+nameLen));at+=46+nameLen+extraLen+commentLen;if(!name||name.endsWith('/'))continue;if(name.includes('..')||name.includes('\\')||name.startsWith('/')||/^[A-Za-z]:/.test(name))throw Error('ZIP包含不安全路径。');const base=name.split('/').pop();if(names.has(base))throw Error('ZIP包含重复文件名。');names.add(base);if(view.getUint32(local,true)!==0x04034b50)throw Error('ZIP文件项损坏。');const localName=view.getUint16(local+26,true),localExtra=view.getUint16(local+28,true),start=local+30+localName+localExtra;if(start+compressed>bytes.length)throw Error('ZIP文件项被截断。');if(uncompressed>25*1024*1024||totalUncompressed+uncompressed>100*1024*1024)throw Error('ZIP解压大小超过安全限制。');const packed=bytes.slice(start,start+compressed);let data;if(method===0)data=packed;else if(method===8){if(typeof DecompressionStream==='undefined')throw Error('此浏览器不支持ZIP解压，请选择JSON及音频文件。');const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));data=new Uint8Array(await new Response(stream).arrayBuffer());}else continue;if(uncompressed&&data.byteLength!==uncompressed)throw Error('ZIP文件大小校验失败。');if(crc32(data)!==expectedCrc)throw Error(`ZIP文件完整性校验失败：${base}`);totalUncompressed+=data.byteLength;const type=/\.json$/i.test(name)?'application/json':'audio/mpeg';out.push(new File([data],base,{type}));}
+ for(let i=0;i<count;i++){if(view.getUint32(at,true)!==0x02014b50)throw Error('ZIP目录损坏。');const method=view.getUint16(at+10,true),expectedCrc=view.getUint32(at+16,true),compressed=view.getUint32(at+20,true),uncompressed=view.getUint32(at+24,true),nameLen=view.getUint16(at+28,true),extraLen=view.getUint16(at+30,true),commentLen=view.getUint16(at+32,true),local=view.getUint32(at+42,true);const name=new TextDecoder().decode(bytes.slice(at+46,at+46+nameLen));at+=46+nameLen+extraLen+commentLen;if(!name||name.endsWith('/'))continue;if(name.includes('..')||name.includes('\\')||name.startsWith('/')||/^[A-Za-z]:/.test(name))throw Error('ZIP包含不安全路径。');const base=name.split('/').pop();if(names.has(base))throw Error('ZIP包含重复文件名。');names.add(base);if(view.getUint32(local,true)!==0x04034b50)throw Error('ZIP文件项损坏。');const localName=view.getUint16(local+26,true),localExtra=view.getUint16(local+28,true),start=local+30+localName+localExtra;if(start+compressed>bytes.length)throw Error('ZIP文件项被截断。');if(uncompressed>25*1024*1024||totalUncompressed+uncompressed>100*1024*1024)throw Error('ZIP解压大小超过安全限制。');const packed=bytes.slice(start,start+compressed);let data;if(method===0)data=packed;else if(method===8){if(typeof DecompressionStream==='undefined')throw Error('此浏览器不支持ZIP解压，请选择JSON及音频文件。');const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));data=new Uint8Array(await new Response(stream).arrayBuffer());}else continue;if(uncompressed&&data.byteLength!==uncompressed)throw Error('ZIP文件大小校验失败。');if(crc32(data)!==expectedCrc)throw Error(`ZIP文件完整性校验失败：${base}`);totalUncompressed+=data.byteLength;const type=inferZipEntryMime(name);out.push(new File([data],base,{type}));}
  return out;
 }
 async function expandFiles(input){const list=Array.from(input||[]);if(list.length===1&&/\.zip$/i.test(list[0].name))return unpackSpeechZip(list[0]);return list;}
@@ -185,10 +198,89 @@ export async function hasRawAudioBlob(audioSha256){
   }catch{return false;}
 }
 
+export async function putPackImageBlob(packId, filename, blob) {
+  const safePackId = String(packId || '').trim();
+  const safeFile = String(filename || '').trim().split('/').pop() || '';
+  if (!safePackId || !safeFile || !blob || typeof indexedDB === 'undefined') return false;
+  let buf = null;
+  if (blob instanceof ArrayBuffer) buf = blob;
+  else if (ArrayBuffer.isView(blob)) buf = blob.buffer.slice(blob.byteOffset, blob.byteOffset + blob.byteLength);
+  else if (typeof blob.arrayBuffer === 'function') buf = await blob.arrayBuffer();
+  if (!buf || buf.byteLength < 16) return false;
+  const mimeType = (typeof blob.type === 'string' && blob.type.startsWith('image/'))
+    ? blob.type
+    : inferImageMime(safeFile);
+  await putClip({
+    key: `img:${safePackId}:${safeFile}`,
+    bytes: buf,
+    mimeType,
+    blob: null,
+    voice: 'image',
+    source: 'pack_image',
+    packId: safePackId,
+    filename: safeFile,
+    created: Date.now()
+  });
+  return true;
+}
+
+export async function getPackImageBlob(packId, filename) {
+  const safePackId = String(packId || '').trim();
+  const safeFile = String(filename || '').trim().split('/').pop() || '';
+  if (!safePackId || !safeFile || typeof indexedDB === 'undefined') return null;
+  try {
+    const local = await getLocalClipByKey(`img:${safePackId}:${safeFile}`);
+    if (local?.bytes && local.bytes.byteLength > 0) {
+      return new Blob([local.bytes], { type: local.mimeType || inferImageMime(safeFile) });
+    }
+    if (local?.blob?.size > 0) return local.blob;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function importPackImages(files, packId, comicItems = []) {
+  const safePackId = String(packId || '').trim();
+  const items = Array.isArray(comicItems) ? comicItems : [];
+  if (!safePackId || !items.length) return { imported: 0, missing: 0 };
+  const list = await expandFiles(files);
+  const byName = new Map();
+  for (const f of list) {
+    const base = String(f?.name || '').trim().split('/').pop() || '';
+    if (base && !byName.has(base)) byName.set(base, f);
+  }
+  const seen = new Set();
+  let imported = 0, missing = 0;
+  for (const item of items) {
+    const rawName = String(item?.imageFile || item?.image_file || '').trim();
+    const filename = rawName.split('/').pop() || '';
+    if (!filename || seen.has(filename)) continue;
+    seen.add(filename);
+    const file = byName.get(filename);
+    if (!file) {
+      missing++;
+      continue;
+    }
+    const ok = await putPackImageBlob(safePackId, filename, file);
+    if (ok) imported++;
+    else missing++;
+  }
+  return { imported, missing };
+}
+
 export function isPrunablePackClipRow(row, activePackId = '') {
   if (!row || typeof row !== 'object') return false;
   const key = String(row.key || row.id || '');
   if (!key || key.startsWith('raw:')) return false;
+  if (key.startsWith('img:')) {
+    const rest = key.slice(4);
+    const lastColon = rest.lastIndexOf(':');
+    const keyPack = String(row.packId || '').trim() || (lastColon > 0 ? rest.slice(0, lastColon) : '');
+    if (!keyPack) return false;
+    if (activePackId && keyPack === activePackId) return false;
+    return true;
+  }
   const src = String(row.source || '');
   if (src === 'my_audio' || src === 'speaking_qa' || src === 'custom_offline') return false;
   const rowPack = String(row.packId || '').trim();

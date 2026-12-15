@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '21.5.0';
+export const APP_VERSION = '21.6.0';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -204,6 +204,65 @@ export function normalizeDialogueScenarios(value=[],packId=''){
 export function normalizeListeningDiagnostics(value=[],packId=''){
   const rows=Array.isArray(value)?value:[];
   return rows.map((raw,index)=>({id:clean(raw?.id)||`listening-diagnostic-${index+1}`,itemId:clean(raw?.item_id||raw?.itemId),audioSegmentId:clean(raw?.audio_segment_id||raw?.audioSegmentId),prompt:clean(raw?.prompt||raw?.question),retestPrompt:clean(raw?.retest_prompt||raw?.retestPrompt),difficultyOptions:listValue(raw?.difficulty_options||raw?.difficultyOptions||['unknown_vocabulary','sound_recognition','connected_speech','processing_speed','other_unknown']).slice(0,8),revealTextAfterSubmit:raw?.reveal_text_after_submit!==false&&raw?.revealTextAfterSubmit!==false,packId})).filter(row=>row.prompt||row.itemId||row.audioSegmentId);
+}
+const COMIC_THEATER_MODE_LABELS = Object.freeze({
+  missing_panel: '补全缺失格',
+  aperture_gambit: '仙窍博弈推理',
+  silent_chain: '无声连环叙事',
+  boss_remix: '终局反转改编'
+});
+export function normalizeComicTheater(rawList=[], packId=''){
+  const rows = Array.isArray(rawList) ? rawList : [];
+  const safePackId = clean(packId);
+  return rows.map((raw, index) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const rawMode = clean(raw.mode).toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
+    const mode = Object.prototype.hasOwnProperty.call(COMIC_THEATER_MODE_LABELS, rawMode) ? rawMode : 'missing_panel';
+    const modeLabel = clean(raw.mode_label || raw.modeLabel) || COMIC_THEATER_MODE_LABELS[mode];
+    const rawWords = Array.isArray(raw.obligatory_words) ? raw.obligatory_words : (Array.isArray(raw.obligatoryWords) ? raw.obligatoryWords : []);
+    const obligatoryWords = rawWords.map(entry => {
+      if (typeof entry === 'string') {
+        const word = clean(entry);
+        return word ? { word, atomicCode: '', hintEn: '' } : null;
+      }
+      if (!entry || typeof entry !== 'object') return null;
+      const word = clean(entry.word || entry.target || entry.term);
+      if (!word) return null;
+      return {
+        word,
+        atomicCode: clean(entry.atomic_code || entry.atomicCode || ''),
+        hintEn: clean(entry.hint_en || entry.hintEn || entry.hint || '')
+      };
+    }).filter(Boolean);
+    const panelNum = Number(raw.panel_count ?? raw.panelCount);
+    const planNum = Number(raw.planning_seconds ?? raw.planningSeconds);
+    const targetNum = Number(raw.target_seconds ?? raw.targetSeconds);
+    const id = clean(raw.id || raw.prompt_id || raw.promptId) || `comic-${index + 1}`;
+    const title = clean(raw.title || raw.name) || `Comic Theater #${index + 1}`;
+    const imageFile = clean(raw.image_file || raw.imageFile);
+    const missionEn = clean(raw.mission_en || raw.missionEn);
+    const sceneCueEn = clean(raw.scene_cue_en || raw.sceneCueEn);
+    const modelNarrationEn = clean(raw.model_narration_en || raw.modelNarrationEn);
+    if (!imageFile && !missionEn && !sceneCueEn && !modelNarrationEn && !obligatoryWords.length) return null;
+    return {
+      id,
+      title,
+      mode,
+      modeLabel,
+      imageFile,
+      imageSha256: clean(raw.image_sha256 || raw.imageSha256),
+      panelCount: Number.isFinite(panelNum) && panelNum > 0 ? Math.round(panelNum) : 4,
+      missionEn,
+      sceneCueEn,
+      obligatoryWords,
+      connectors: listValue(raw.connectors || raw.discourse_connectors || raw.discourseConnectors),
+      planningSeconds: Number.isFinite(planNum) && planNum >= 0 ? Math.round(planNum) : 60,
+      targetSeconds: Number.isFinite(targetNum) && targetNum > 0 ? Math.round(targetNum) : 90,
+      modelNarrationEn,
+      tags: listValue(raw.tags),
+      packId: safePackId
+    };
+  }).filter(Boolean);
 }
 function normalizeReviewMeta(raw={}) {
   const role=clean(raw.practiceRole||raw.practice_role);
@@ -856,7 +915,8 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
   const hasSpeechPayload=Array.isArray(value.speeches)&&value.speeches.length>0;
   const hasVocabPayload=Array.isArray(value.vocabulary_practice||value.vocabularyPractice)&&(value.vocabulary_practice||value.vocabularyPractice).length>0;
   const hasMicroPayload=Array.isArray(value.micro_lessons||value.microLessons)&&(value.micro_lessons||value.microLessons).length>0;
-  if(!Array.isArray(value.items)&&!hasStoryPayload&&!hasSpeechPayload&&!hasVocabPayload&&!hasMicroPayload) throw Error('学习包 JSON 缺少 items 或有效练习模块。');
+  const hasComicPayload=Array.isArray(value.comic_theater||value.comicTheater)&&(value.comic_theater||value.comicTheater).length>0;
+  if(!Array.isArray(value.items)&&!hasStoryPayload&&!hasSpeechPayload&&!hasVocabPayload&&!hasMicroPayload&&!hasComicPayload) throw Error('学习包 JSON 缺少 items 或有效练习模块。');
   const rawItems=Array.isArray(value.items)?value.items:[];
   if(rawItems.length>1000)throw Error('单份学习包最多包含 1000 项卡片。');
   if(value.readings!==undefined&&!Array.isArray(value.readings))throw Error('readings 必须是阅读文章数组。');
@@ -872,6 +932,7 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
   const microLessons=normalizeMicroLessons(value.micro_lessons||value.microLessons||[],packId);
   const dialogueScenarios=normalizeDialogueScenarios(value.dialogue_scenarios||value.dialogueScenarios,packId);
   const listeningDiagnostics=normalizeListeningDiagnostics(value.listening_diagnostics||value.listeningDiagnostics,packId);
+  const comicTheater=normalizeComicTheater(value.comic_theater||value.comicTheater||[],packId);
   const archiveWords=Array.isArray(value.original_word_items_read_only_archive||value.originalWordItemsReadOnlyArchive)?(value.original_word_items_read_only_archive||value.originalWordItemsReadOnlyArchive):[];
   const archiveSpellings=Array.isArray(value.original_spelling_tasks_read_only_archive||value.originalSpellingTasksReadOnlyArchive)?(value.original_spelling_tasks_read_only_archive||value.originalSpellingTasksReadOnlyArchive):[];
   const vocabSource=normalizeVocabularyPractice(value.vocabulary_practice||value.vocabularyPractice||[],archiveWords,packId);
@@ -947,8 +1008,8 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
     if(seenReading.has(key)){errors.push(`重复阅读：${reading.title}`);continue;}
     seenReading.add(key);uniqueReadings.push(reading);
   }
-  if(!unique.length&&!uniqueReadings.length&&!storyPractice&&!transferTasks.length&&!spellingTasks.length&&!speeches.length&&!vocabularyPractice.length&&!microLessons.length)throw Error(`学习包没有可导入项目。${errors[0]||''}`);
-  return {items:unique,readings:uniqueReadings,speeches,transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,errors,sourceType:'pack',sourceRows:rawItems.length+vocabularyPractice.length,pack:{packId,title,createdAt:clean(value.created_at)||null,source:clean(value.source)||source,language:clean(value.language)||'en',recommendedMinutes,readingIds:uniqueReadings.map(x=>x.id),speechIds:speeches.map(x=>x.id),listeningIds:unique.filter(x=>x.module==='listening').map(x=>x.id),transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,schemaVersion:clean(value.schema_version)||'1'}};
+  if(!unique.length&&!uniqueReadings.length&&!storyPractice&&!transferTasks.length&&!spellingTasks.length&&!speeches.length&&!vocabularyPractice.length&&!microLessons.length&&!comicTheater.length)throw Error(`学习包没有可导入项目。${errors[0]||''}`);
+  return {items:unique,readings:uniqueReadings,speeches,transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,errors,sourceType:'pack',sourceRows:rawItems.length+vocabularyPractice.length,pack:{packId,title,createdAt:clean(value.created_at)||null,source:clean(value.source)||source,language:clean(value.language)||'en',recommendedMinutes,readingIds:uniqueReadings.map(x=>x.id),speechIds:speeches.map(x=>x.id),listeningIds:unique.filter(x=>x.module==='listening').map(x=>x.id),transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,schemaVersion:clean(value.schema_version)||'1'}};
 }
 
 export function normalizeAnswer(value) {
@@ -1119,6 +1180,7 @@ export function buildCentralLearningFeedback({report=null,generatedAt='' }={}) {
     }:null,
     transfer_evidence:transferEvidence,
     complex_imitation_evidence:report.complex_imitation_evidence||null,
+    comic_theater_evidence:report.comic_theater_evidence||null,
     companion_lab_evidence:report.companion_lab_evidence||null,
     integrity:{source:'local Battle Report only',ai_score:false,official_exam_score:false,external_sync:false,choice_recognition_never_counted_as_K:true}
   };
@@ -1227,7 +1289,7 @@ export function validateBackup(value){
   const weaknesses=mergeWeaknesses(value.weaknesses||[],[]);
   const transferAttempts=mergeTransferAttempts(value.transferAttempts||[],[]);
   const journey=value.dailyJourney;
-  const dailyJourney=journey&&typeof journey==='object'&&typeof journey.packId==='string'&&Array.isArray(journey.steps)&&journey.steps.every(x=>['vocabulary','words','spelling','sentences','reading','listening','speech','complexLab','transfer'].includes(x))?{
+  const dailyJourney=journey&&typeof journey==='object'&&typeof journey.packId==='string'&&Array.isArray(journey.steps)&&journey.steps.every(x=>['vocabulary','words','spelling','sentences','reading','listening','speech','complexLab','comicTheater','transfer'].includes(x))?{
     ...journey,vocabularyRunning:false,vocabularyLastTick:null,vocabularyMs:Math.max(0,Number(journey.vocabularyMs)||0),
     vocabularyIndex:Math.max(0,Number(journey.vocabularyIndex)||0),
     vocabularyAttempts:Array.isArray(journey.vocabularyAttempts)?journey.vocabularyAttempts:[],
@@ -1236,6 +1298,7 @@ export function validateBackup(value){
     speechRunning:false,speechLastTick:null,speechMs:Math.max(0,Number(journey.speechMs)||0),
     spellingMs:Math.max(0,Number(journey.spellingMs)||0),spellingActiveByDay:sanitizeStudyTimeByDay(journey.spellingActiveByDay),
     complexLabMs:Math.max(0,Number(journey.complexLabMs)||0),complexLabActiveByDay:sanitizeStudyTimeByDay(journey.complexLabActiveByDay),
+    comicTheaterMs:Math.max(0,Number(journey.comicTheaterMs)||0),comicTheaterAttempts:Array.isArray(journey.comicTheaterAttempts)?journey.comicTheaterAttempts:[],comicTheaterIndex:Math.max(0,Number(journey.comicTheaterIndex)||0),
     speechDoneIds:Array.isArray(journey.speechDoneIds)?journey.speechDoneIds.filter(x=>typeof x==='string'):[],
     speechAttempts:Array.isArray(journey.speechAttempts)?journey.speechAttempts.filter(x=>x&&typeof x==='object'):[],
     index:Math.max(0,Math.min(journey.steps.length,Number(journey.index)||0)),
@@ -1283,7 +1346,7 @@ export function validateBackup(value){
         v19:value.v19&&typeof value.v19==='object'&&!Array.isArray(value.v19)?{disputes:Array.isArray(value.v19.disputes)?value.v19.disputes:[],confidenceLogs:Array.isArray(value.v19.confidenceLogs)?value.v19.confidenceLogs:[],lifeTasks:Array.isArray(value.v19.lifeTasks)?value.v19.lifeTasks:[],exactResume:value.v19.exactResume&&typeof value.v19.exactResume==='object'?value.v19.exactResume:null,stopCheckpoint:value.v19.stopCheckpoint&&typeof value.v19.stopCheckpoint==='object'?value.v19.stopCheckpoint:null,prefs:{largeText:false,oneHandMode:false,aiOutboundPreview:true,...(value.v19.prefs&&typeof value.v19.prefs==='object'?value.v19.prefs:{})},speechRecallMode:typeof value.v19.speechRecallMode==='string'?value.v19.speechRecallMode:'full_text'}:undefined,reports:Array.isArray(value.reports)?value.reports:[],dailyPack,packHistory,dailyJourney,paperStoryPractice,activeSession:null,settings:{duration:40,speechRate:.9,theme:'system',chineseHints:true,retryAfterError:true,newLimit:10,reviewLimit:20,...(value.settings||{})}};
 }
 
-export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}}) {
+export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}}) {
   const itemMap = new Map((Array.isArray(items)?items:[]).map(item => [item.id, item]));
   const allowed = new Set((Array.isArray(allowedSessionIds)?allowedSessionIds:[session.id]).filter(Boolean));
   const seen = new Set(); const fingerprints = new Set();
@@ -1443,6 +1506,28 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     radio_exposure: summarizeRadioExposure(radioLog),
     manual_review_marks: Array.isArray(manualReviewMarks)?manualReviewMarks:[],
     complex_imitation_evidence: (()=>{const cl=complexLabProgress&&typeof complexLabProgress==='object'?complexLabProgress:null;const doneIds=Array.isArray(cl?.doneIds)?[...new Set(cl.doneIds)]:[];const entries=Array.isArray(cl?.entries)?cl.entries.slice(-30):[];return {mastered_total:doneIds.length,today_count:Number(cl?.todayCount||0),today_date:String(cl?.todayDate||''),mastered_ids:doneIds.slice(-40),swap_entries:entries,counts_as_mastery_k:false};})(),
+    comic_theater_evidence: (()=>{
+      const list = Array.isArray(comicTheaterAttempts) ? comicTheaterAttempts.filter(Boolean) : [];
+      const recordedCount = list.filter(a => (Array.isArray(a.recordingIds) && a.recordingIds.length > 0) || (Array.isArray(a.recording_ids) && a.recording_ids.length > 0)).length;
+      const tappedWordCount = list.reduce((sum, a) => {
+        if (Array.isArray(a.tappedWords)) return sum + a.tappedWords.length;
+        if (Array.isArray(a.tapped_words)) return sum + a.tapped_words.length;
+        return sum + Math.max(0, Number(a.tappedWordCount ?? a.tapped_word_count ?? 0) || 0);
+      }, 0);
+      const hintPeekedCount = list.filter(a => Boolean(a.hintPeeked ?? a.hint_peeked)).length;
+      const totalSeconds = list.reduce((sum, a) => sum + Math.max(0, Math.round(Number(a.durationSeconds ?? a.duration_seconds ?? a.seconds ?? 0) || 0)), 0);
+      return {
+        attempts: list,
+        summary: {
+          total_prompts: list.length,
+          recorded_count: recordedCount,
+          tapped_word_count: tappedWordCount,
+          hint_peeked_count: hintPeekedCount,
+          total_seconds: totalSeconds
+        },
+        counts_as_mastery_k: false
+      };
+    })(),
     companion_lab_evidence: companionEvidence && typeof companionEvidence === 'object' ? companionEvidence : null,
     story_recycle_whitelist: (()=>{const list=[...new Set((Array.isArray(masteredVocabWords)?masteredVocabWords:[]).map(w=>clean(w).toLowerCase()).filter(Boolean))];return {count:list.length,mastered_vocab_words:list,policy:'skip_vocab_drill_reuse_in_stories_and_output'};})(),
     listening_diagnostics: Array.isArray(listeningDiagnostics)?listeningDiagnostics:[],
@@ -1530,6 +1615,51 @@ export function battleReportMarkdown(report) {
     lines.push('', '## Complex Imitation Lab（复杂句仿说工坊）', `- 今日练熟：${clEv.today_count || 0} 句 · 累计练熟：${clEv.mastered_total || 0} 句（不虚计 K）`);
     for (const ent of (clEv.swap_entries || []).slice(-10)) {
       lines.push(`- [${inline(ent.frameId || 'frame')}] 自造句：${inline(ent.sentence || '')}${ent.aiFeedback ? ` ｜ AI 点评：${inline(ent.aiFeedback)}` : ''}`);
+    }
+  }
+  const ctEv = report.comic_theater_evidence;
+  if (ctEv && Array.isArray(ctEv.attempts) && ctEv.attempts.length > 0) {
+    const ctSum = ctEv.summary || {};
+    lines.push(
+      '',
+      '## Comic Theater Storytelling（看图推理小剧场）',
+      `- Total prompts: ${ctSum.total_prompts ?? ctEv.attempts.length} · Recorded: ${ctSum.recorded_count ?? 0} · Tapped words: ${ctSum.tapped_word_count ?? 0} · Hint peeked: ${ctSum.hint_peeked_count ?? 0} · Total duration: ${ctSum.total_seconds ?? 0}s (counts_as_mastery_k: false)`
+    );
+    const fmtComicWord = (entry, codeMap) => {
+      if (entry && typeof entry === 'object') {
+        const w = inline(entry.word || entry.target || '');
+        const code = inline(entry.atomicCode || entry.atomic_code || codeMap.get(String(entry.word || '').toLowerCase()) || '');
+        return code ? `${w} [${code}]` : w;
+      }
+      const w = inline(entry);
+      const code = inline(codeMap.get(String(entry || '').toLowerCase()) || '');
+      return code ? `${w} [${code}]` : w;
+    };
+    for (const att of ctEv.attempts) {
+      const promptId = inline(att.promptId || att.prompt_id || att.id || 'comic');
+      const mode = inline(att.mode || att.modeLabel || att.mode_label || 'missing_panel');
+      const dur = Math.max(0, Math.round(Number(att.durationSeconds ?? att.duration_seconds ?? att.seconds ?? 0) || 0));
+      const codeMap = new Map();
+      for (const ow of (Array.isArray(att.obligatoryWords) ? att.obligatoryWords : (Array.isArray(att.obligatory_words) ? att.obligatory_words : []))) {
+        if (ow && typeof ow === 'object' && ow.word) {
+          codeMap.set(String(ow.word).toLowerCase(), ow.atomicCode || ow.atomic_code || '');
+        }
+      }
+      const tappedList = Array.isArray(att.tappedWords) ? att.tappedWords : (Array.isArray(att.tapped_words) ? att.tapped_words : []);
+      let missedList = Array.isArray(att.missedWords) ? att.missedWords : (Array.isArray(att.missed_words) ? att.missed_words : null);
+      if (!missedList) {
+        const tappedSet = new Set(tappedList.map(x => String(typeof x === 'object' ? (x.word || x.target || '') : x).toLowerCase()));
+        const obList = Array.isArray(att.obligatoryWords) ? att.obligatoryWords : (Array.isArray(att.obligatory_words) ? att.obligatory_words : []);
+        missedList = obList.filter(ow => {
+          const w = String(typeof ow === 'object' ? (ow.word || ow.target || '') : ow).toLowerCase();
+          return w && !tappedSet.has(w);
+        });
+      }
+      const tappedStr = tappedList.length ? tappedList.map(w => fmtComicWord(w, codeMap)).join(', ') : 'none';
+      const missedStr = missedList.length ? missedList.map(w => fmtComicWord(w, codeMap)).join(', ') : 'none';
+      const hintPeeked = Boolean(att.hintPeeked ?? att.hint_peeked);
+      const recIds = Array.isArray(att.recordingIds) ? att.recordingIds : (Array.isArray(att.recording_ids) ? att.recording_ids : []);
+      lines.push(`- [${promptId}] mode: ${mode} · duration: ${dur}s · tapped: ${tappedStr} · missed: ${missedStr} · hint_peeked: ${hintPeeked} · recordingIds: ${recIds.length ? recIds.map(inline).join(', ') : 'none'}`);
     }
   }
   return lines.join('\n');
