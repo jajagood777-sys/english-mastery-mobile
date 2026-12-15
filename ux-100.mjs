@@ -79,16 +79,16 @@ export function buildWordDiffHighlight(original = '', reference = '', { accepted
   const removed = originalTokens.filter(t => t.changed).map(t => t.word);
   const added = referenceTokens.filter(t => t.changed).map(t => t.word);
 
-  let statusLabel = '对照最小修改处';
+  let statusLabel = 'Review minimal edits';
   let primaryDiffSummary = '';
   if (isExact) {
-    statusLabel = '完全一致';
-    primaryDiffSummary = '你的表达与参考表达完全一致。';
+    statusLabel = 'Exact match';
+    primaryDiffSummary = 'Your phrasing matches the model response verbatim.';
   } else if (isValidAlternative) {
-    statusLabel = '你的说法也成立';
-    primaryDiffSummary = '你的说法也成立；下方提供一种同样自然的常见表达供参考。';
+    statusLabel = 'Your phrasing works too';
+    primaryDiffSummary = 'Your phrasing works well; below is another natural alternative for reference.';
   } else if (removed.length || added.length) {
-    primaryDiffSummary = `重点差异：${removed.length ? `原句「${removed.slice(0, 4).join(' ')}」` : '缺省处'} → 更自然「${added.slice(0, 4).join(' ')}」`;
+    primaryDiffSummary = `Key edit: ${removed.length ? `original "${removed.slice(0, 4).join(' ')}"` : 'missing'} → more natural "${added.slice(0, 4).join(' ')}"`;
   }
 
   return {
@@ -180,8 +180,8 @@ export function buildEndOfDayContinuationCue(data = {}) {
   const replayedMark = unclearMarks.find(m => m && (m.resolved || Number(m.replayedCount) > 0) && m.sentenceText);
   if (replayedMark) {
     return {
-      headline: `你今天在节目里没听清「${replayedMark.sentenceText.slice(0, 60)}」，回听 ${Math.max(1, Number(replayedMark.replayedCount) || 1)} 次后认出来了。明天试试不看原句，自己用它说一句。`,
-      actionLabel: '下次从这句开始',
+      headline: `You missed "${replayedMark.sentenceText.slice(0, 60)}" in today's audio and caught it after ${Math.max(1, Number(replayedMark.replayedCount) || 1)} replay(s). Tomorrow, try using it in your own sentence without peeking.`,
+      actionLabel: 'Start here next time',
       actionType: 'radio_mark',
       payload: replayedMark
     };
@@ -189,8 +189,8 @@ export function buildEndOfDayContinuationCue(data = {}) {
   const latestMark = unclearMarks.find(m => m && !m.resolved);
   if (latestMark) {
     return {
-      headline: `你今天在「${latestMark.title}」记下了 ${latestMark.sentenceText ? `「${latestMark.sentenceText.slice(0, 56)}」` : `${Math.floor(latestMark.timeSec)} 秒处`} 没听清，明天直接从这句回听起步。`,
-      actionLabel: '下次从这句开始',
+      headline: `You flagged ${latestMark.sentenceText ? `"${latestMark.sentenceText.slice(0, 56)}"` : `the ${Math.floor(latestMark.timeSec)}s mark`} in "${latestMark.title}" as unclear—start tomorrow's session with a replay.`,
+      actionLabel: 'Start here next time',
       actionType: 'radio_mark',
       payload: latestMark
     };
@@ -199,8 +199,8 @@ export function buildEndOfDayContinuationCue(data = {}) {
   if (moments.length > 0) {
     const m = moments[0];
     return {
-      headline: `你收藏了「${m.sentenceText ? m.sentenceText.slice(0, 56) : m.title}」，明天直接从这句开口跟读。`,
-      actionLabel: '下次从这句开始',
+      headline: `You saved "${m.sentenceText ? m.sentenceText.slice(0, 56) : m.title}"—kick off tomorrow by shadowing this line aloud.`,
+      actionLabel: 'Start here next time',
       actionType: 'radio_moment',
       payload: m
     };
@@ -208,15 +208,15 @@ export function buildEndOfDayContinuationCue(data = {}) {
   const deferred = (Array.isArray(data?.deferredSpeaking) ? data.deferredSpeaking : []).filter(x => x && x.status === 'deferred_speaking');
   if (deferred.length > 0) {
     return {
-      headline: `今天还有 ${deferred.length} 段「待开口」复述留在学习包里，明天方便开口时一键接上。`,
-      actionLabel: '下次从这题开口',
+      headline: `You have ${deferred.length} deferred speaking prompt(s) queued in your pack—jump right back in whenever you're ready to speak.`,
+      actionLabel: 'Speak this prompt next',
       actionType: 'deferred_speaking',
       payload: deferred[0]
     };
   }
   return {
-    headline: '今天的真实训练记录已保存在本机；明天打开首页可直接接着上次进度继续。',
-    actionLabel: '下次从首页继续',
+    headline: 'Today\'s training log is saved locally; open Home tomorrow to pick up right where you left off.',
+    actionLabel: 'Resume from Home next',
     actionType: 'home',
     payload: null
   };
@@ -232,24 +232,24 @@ export function buildWeeklyThreePairHighlights(data = {}) {
   if (retried.length > 0) {
     const sample = retried[retried.length - 1];
     pairs.push({
-      label: '初答 → 独立修改对照',
-      detail: `「${String(sample.firstAnswer).slice(0, 36)}」→「${String(sample.retryAnswer).slice(0, 36)}」`
+      label: 'First draft → self-revision diff',
+      detail: `"${String(sample.firstAnswer).slice(0, 36)}" → "${String(sample.retryAnswer).slice(0, 36)}"`
     });
   }
   const prompted = attempts.filter(a => a && a.hintUsed).length;
   const independent = attempts.filter(a => a && !a.hintUsed && a.rating === 'K').length;
   if (prompted > 0 || independent > 0) {
     pairs.push({
-      label: '有提示 vs 独立掌握对照',
-      detail: `独立自评 K ${independent} 次 · 使用提示 ${prompted} 次（两类证据分开记录）`
+      label: 'Prompted vs. independent recall',
+      detail: `Independent K: ${independent} · With hints: ${prompted} (tracked separately)`
     });
   }
   const unclear = Array.isArray(data?.radioUnclearMarks) ? data.radioUnclearMarks : [];
   if (unclear.length > 0) {
     const resolved = unclear.filter(m => m.resolved).length;
     pairs.push({
-      label: '通勤没听清 → 回听听懂',
-      detail: `累计标记 ${unclear.length} 处没听清，已回听听懂 ${resolved} 处`
+      label: 'Flagged unclear → resolved on replay',
+      detail: `${unclear.length} unclear clip(s) flagged · ${resolved} resolved on replay`
     });
   }
   return pairs.slice(0, 3);

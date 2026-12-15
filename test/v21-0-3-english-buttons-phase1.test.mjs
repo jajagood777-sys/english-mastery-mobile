@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v21.7.2 Phase 1 gradual English immersion: core nav & simple action buttons in English', () => {
+test('v22.0.0 Phase 1 gradual English immersion: core nav & simple action buttons in English', () => {
   const index = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-  assert.equal(pkg.version, '21.7.2');
-  assert.match(sw, /english-cultivation-static-v21\.7\.2/);
+  assert.equal(pkg.version, '22.0.0');
+  assert.match(sw, /english-cultivation-static-v22\.0\.0/);
 
   for (const navLabel of ['Home', 'Reading', 'Progress', 'Me', 'Help']) {
     assert.match(index, new RegExp(`>${navLabel}<`), `index.html should render English nav/footer label ${navLabel}`);
@@ -26,5 +26,5 @@ test('v21.7.2 Phase 1 gradual English immersion: core nav & simple action button
   }
 
   // Complex Chinese guidance & tooltips remain in Chinese for gradual immersion
-  assert.match(app, /请填写答案，或明确点击跳过本题/);
+  assert.match(app, /Enter an answer or explicitly tap Skip\./);
 });

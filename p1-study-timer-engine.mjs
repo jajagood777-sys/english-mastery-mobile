@@ -17,7 +17,7 @@ export const STUDY_ACTIVE_PAGES = Object.freeze([
 ]);
 
 const STUDY_PAGE_SET = new Set(STUDY_ACTIVE_PAGES);
-const WEEKDAY_LABELS_ZH = Object.freeze(['周一', '周二', '周三', '周四', '周五', '周六', '周日']);
+const WEEKDAY_LABELS_ZH = Object.freeze(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
 
 export function isStudyActivePage(page) {
   return STUDY_PAGE_SET.has(String(page || ''));
@@ -189,12 +189,12 @@ export function formatStudyDurationZh(ms) {
   const hours = Math.floor(totalSec / 3600);
   const mins = Math.floor((totalSec % 3600) / 60);
   const secs = totalSec % 60;
-  if (hours > 0) return `${hours} 小时 ${mins} 分钟`;
-  if (mins > 0) return `${mins} 分 ${String(secs).padStart(2, '0')} 秒`;
-  return `${secs} 秒`;
+  if (hours > 0) return `${hours}h ${mins}m`;
+  if (mins > 0) return `${mins}m ${String(secs).padStart(2, '0')}s`;
+  return `${secs}s`;
 }
 
-export function createWeeklyStudyLeaderboardCard(summary, { nowLabel = '北京时间周一至今 · 自动续计防中断' } = {}) {
+export function createWeeklyStudyLeaderboardCard(summary, { nowLabel = 'Mon–Now (BJT) · Auto-resumes seamlessly' } = {}) {
   if (typeof document === 'undefined') return null;
   const card = document.createElement('section');
   card.className = 'panel soft yd-weekly-timer-card';
@@ -202,15 +202,15 @@ export function createWeeklyStudyLeaderboardCard(summary, { nowLabel = '北京�
 
   const eyebrow = document.createElement('div');
   eyebrow.className = 'eyebrow';
-  eyebrow.textContent = '🏆 本周学习时长 · 周赛看板';
+  eyebrow.textContent = '🏆 WEEKLY STUDY TIME · LEADERBOARD';
 
   const title = document.createElement('h3');
   title.className = 'yd-weekly-timer-total';
-  title.textContent = `本周累计：${formatStudyDurationZh(summary?.weekMs || 0)}`;
+  title.textContent = `This Week: ${formatStudyDurationZh(summary?.weekMs || 0)}`;
 
   const sub = document.createElement('p');
   sub.className = 'tiny subtle';
-  sub.textContent = `今日累计 ${formatStudyDurationZh(summary?.todayMs || 0)} · ${nowLabel}`;
+  sub.textContent = `Today: ${formatStudyDurationZh(summary?.todayMs || 0)} · ${nowLabel}`;
 
   const bars = document.createElement('div');
   bars.className = 'yd-weekly-bars';
@@ -235,7 +235,7 @@ export function createWeeklyStudyLeaderboardCard(summary, { nowLabel = '北京�
 
     const lbl = document.createElement('span');
     lbl.className = 'yd-weekly-bar-lbl';
-    lbl.textContent = row.isToday ? '今天' : row.label;
+    lbl.textContent = row.isToday ? 'Today' : row.label;
 
     col.append(val, track, lbl);
     bars.append(col);

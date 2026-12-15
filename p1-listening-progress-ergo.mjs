@@ -28,11 +28,11 @@ export function createQuietConsolidationBanner(lastActivityMs, { nowMs = Date.no
   box.className = 'yd-quiet-consolidation-banner';
   const text = document.createElement('span');
   text.className = 'tiny';
-  text.textContent = `🧠 刚结束编码，建议静默巩固 ${mins > 0 ? `${mins} 分 ` : ''}${secs} 秒再磨耳朵（防记忆干扰）`;
+  text.textContent = `🧠 Fresh encoding complete — quiet consolidation recommended for ${mins > 0 ? `${mins}m ` : ''}${secs}s before listening (reduces interference)`;
   const skip = document.createElement('button');
   skip.type = 'button';
   skip.className = 'btn ghost small-btn';
-  skip.textContent = '直接听';
+  skip.textContent = 'Listen Now';
   skip.addEventListener('click', () => {
     box.remove();
     if (typeof onDismiss === 'function') onDismiss();
@@ -49,7 +49,7 @@ export function createStreamAQueueDrawerCard(state, { onRemove, onCopy, onExport
   details.className = 'panel soft yd-streama-drawer';
   const summary = document.createElement('summary');
   summary.className = 'yd-streama-summary';
-  summary.textContent = `📋 今晚 Stream A 纸质修错队列（${queue.length} 项 · 已锁入交接包）`;
+  summary.textContent = `📋 Tonight's Stream A Paper Repair Queue (${queue.length} items · locked in handover)`;
   details.append(summary);
 
   const list = document.createElement('div');
@@ -65,7 +65,7 @@ export function createStreamAQueueDrawerCard(state, { onRemove, onCopy, onExport
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'btn ghost small-btn yd-streama-del';
-    del.textContent = '移除';
+    del.textContent = 'Remove';
     del.addEventListener('click', () => {
       if (typeof onRemove === 'function') onRemove(item.id);
     });
@@ -79,19 +79,19 @@ export function createStreamAQueueDrawerCard(state, { onRemove, onCopy, onExport
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
   copyBtn.className = 'btn secondary small-btn';
-  copyBtn.textContent = '复制清单';
+  copyBtn.textContent = 'Copy List';
   copyBtn.addEventListener('click', () => { if (typeof onCopy === 'function') onCopy(); });
   const expBtn = document.createElement('button');
   expBtn.type = 'button';
   expBtn.className = 'btn ghost small-btn';
-  expBtn.textContent = '导出 JSON';
+  expBtn.textContent = 'Export JSON';
   expBtn.addEventListener('click', () => { if (typeof onExport === 'function') onExport(); });
   actions.append(copyBtn, expBtn);
   if (typeof onClear === 'function') {
     const clrBtn = document.createElement('button');
     clrBtn.type = 'button';
     clrBtn.className = 'btn ghost small-btn yd-streama-clear';
-    clrBtn.textContent = '🧹 一键清空';
+    clrBtn.textContent = '🧹 Clear All';
     clrBtn.addEventListener('click', () => onClear());
     actions.append(clrBtn);
   }
@@ -150,14 +150,14 @@ export function createWeeklyHealthKpiCard(state = {}, now = new Date()) {
   card.className = 'panel soft yd-weekly-kpi-card';
   const eyebrow = document.createElement('div');
   eyebrow.className = 'eyebrow';
-  eyebrow.textContent = '近 7 天真实健康指标 · WEEKLY HEALTH KPI';
+  eyebrow.textContent = '7-DAY HEALTH METRICS · WEEKLY HEALTH KPI';
   const grid = document.createElement('div');
   grid.className = 'yd-kpi-grid';
   const tiles = [
-    { label: '本周活跃', value: `${k.activeMinutes7d} 分钟` },
-    { label: '词汇首答率', value: k.vocabFirstAccPct === null ? '—' : `${k.vocabFirstAccPct}%` },
-    { label: '主动产出', value: `${k.outputCount7d} 次` },
-    { label: 'Stream A / 到期', value: `${k.streamACount} / ${k.dueCount}` }
+    { label: 'Active Time', value: `${k.activeMinutes7d} min` },
+    { label: '1st-Try Vocab Acc', value: k.vocabFirstAccPct === null ? '—' : `${k.vocabFirstAccPct}%` },
+    { label: 'Active Output', value: `${k.outputCount7d}` },
+    { label: 'Stream A / Due', value: `${k.streamACount} / ${k.dueCount}` }
   ];
   for (const t of tiles) {
     const cell = document.createElement('div');

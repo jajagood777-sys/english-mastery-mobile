@@ -20,7 +20,7 @@ export function createPracticeProgressStrip(session = {}) {
   if (!total) return null;
   const bar = document.createElement('div');
   bar.className = 'tiny yd-practice-progress-strip';
-  bar.textContent = `📊 本轮进度：已完成 ${done}/${total} 题（${pct}%）· 剩余 ${remaining} 题`;
+  bar.textContent = `📊 Session Progress: ${done}/${total} done (${pct}%) · ${remaining} left`;
   return bar;
 }
 
@@ -39,7 +39,7 @@ export function createComplexLabMasteryBadge(progress = null) {
   if (!masteredCount && !entriesCount) return null;
   const span = document.createElement('span');
   span.className = 'badge yd-complex-mastery-badge';
-  span.textContent = `累计骨架 ${masteredCount} · 自造 ${entriesCount} 句`;
+  span.textContent = `${masteredCount} structures mastered · ${entriesCount} original sentence(s)`;
   return span;
 }
 

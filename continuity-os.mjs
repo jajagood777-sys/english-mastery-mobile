@@ -99,7 +99,7 @@ export function auditPackOfflineReadiness({ pack = null, cachedAudioKeys = [], q
  */
 export function dryRunBackupRestore(liveState = {}, backupPayload = null) {
   if (!backupPayload || typeof backupPayload !== 'object') {
-    return { ok: false, reason: '备份文件格式无效', recoverable: null, conflicts: [] };
+    return { ok: false, reason: 'Invalid backup file format', recoverable: null, conflicts: [] };
   }
   const liveReports = new Set((liveState.reports || []).map(r => r.report_id).filter(Boolean));
   const backupReports = Array.isArray(backupPayload.reports) ? backupPayload.reports : [];
@@ -139,7 +139,7 @@ export function dryRunBackupRestore(liveState = {}, backupPayload = null) {
     conflicts: overlappingReports.map(r => ({
       type: 'report_id_exists',
       reportId: r.report_id,
-      resolution: '保留本机原件并跳过重复写入'
+      resolution: 'Kept local copy and skipped duplicate write'
     }))
   };
 }
@@ -158,13 +158,13 @@ export function computeStorageBreakdown({
   return {
     totalBytes: redownloadableBytes + irreplaceableBytes,
     redownloadable: {
-      label: '可重新下载缓存（可安全清理）',
+      label: 'Re-downloadable Cache (Safe to Clear)',
       podcastCacheBytes: Math.max(0, Number(podcastCacheBytes) || 0),
       referenceAudioBytes: Math.max(0, Number(referenceAudioBytes) || 0),
       subtotalBytes: redownloadableBytes
     },
     irreplaceable: {
-      label: '不可替代个人资产（切勿误删）',
+      label: 'Irreplaceable Personal Data (Do Not Delete)',
       userRecordingsBytes: Math.max(0, Number(userRecordingsBytes) || 0),
       draftsAndReportsBytes: Math.max(0, Number(draftsAndReportsBytes) || 0),
       subtotalBytes: irreplaceableBytes
@@ -245,7 +245,7 @@ export function buildWeeklyEvidenceReview(attempts = [], transferPlans = [], { n
     .filter(a => (a.weaknessId || a.taskType) && (a.rating === 'N' || a.rating === 'V' || a.hintUsed))
     .map(a => ({
       weaknessId: a.weaknessId || a.taskId || a.id,
-      target: a.targetExpression || a.prompt || a.weaknessId || '迁移表达',
+      target: a.targetExpression || a.prompt || a.weaknessId || 'Transfer Expression',
       source: a.sourceName || a.taskType || 'transfer_attempt',
       originalAnswer: a.firstAnswer || '',
       newContextAnswer: a.retryAnswer || a.firstAnswer || '',
@@ -256,11 +256,11 @@ export function buildWeeklyEvidenceReview(attempts = [], transferPlans = [], { n
 
   return {
     highlights: [
-      { role: 'first_error', label: '首次错答代表', record: firstError },
-      { role: 'prompted_fix', label: '提示后改对代表', record: promptedFix },
-      { role: 'next_day_independent', label: '隔日独立成功代表', record: nextDayIndependent }
+      { role: 'first_error', label: 'First Error Sample', record: firstError },
+      { role: 'prompted_fix', label: 'Prompted Fix Sample', record: promptedFix },
+      { role: 'next_day_independent', label: 'Next-Day Independent Win', record: nextDayIndependent }
     ],
-    actionQuestion: '本周哪些表达在换了场景后仍然答错？',
+    actionQuestion: 'Which expressions still slipped when moved into a new context this week?',
     failedAfterContextChange
   };
 }
@@ -275,15 +275,15 @@ export function classifySkillTransferStatus({
   hintUsedOnTransfer = false
 } = {}) {
   if (freeExpressionCorrect && !hintUsedOnTransfer) {
-    return { status: 'free_expression_ok', label: '自由表达中独立用对', transferred: true };
+    return { status: 'free_expression_ok', label: 'Used Independently in Free Output', transferred: true };
   }
   if (newContextCorrect && !hintUsedOnTransfer) {
-    return { status: 'transferred_new_context_ok', label: '换题独立答对', transferred: true };
+    return { status: 'transferred_new_context_ok', label: 'Transferred to New Context', transferred: true };
   }
   if (originalCorrect) {
-    return { status: 'practiced_original_ok', label: '原题答对（尚未验证迁移）', transferred: false };
+    return { status: 'practiced_original_ok', label: 'Correct on Original (Transfer Unverified)', transferred: false };
   }
-  return { status: 'stuck_on_transfer', label: '换场景仍卡壳', transferred: false };
+  return { status: 'stuck_on_transfer', label: 'Stuck on Transfer', transferred: false };
 }
 
 /**
@@ -345,10 +345,10 @@ export function computeAntiAvalanchePlan(overdueItems = [], dailyCap = 15) {
 export function runPreExportHealthCheck({ recordingStatus = null, exactResume = null, disputes = [], versionedAttemptsCount = 0 } = {}) {
   const warnings = [];
   if (recordingStatus && recordingStatus.includeRecordings && !recordingStatus.complete) {
-    warnings.push(recordingStatus.summaryText || '部分录音未带齐');
+    warnings.push(recordingStatus.summaryText || 'Some recordings are missing');
   }
   if (exactResume && exactResume.draftText && exactResume.draftText.trim()) {
-    warnings.push('检测到未提交草稿，已在本地续学状态中保留');
+    warnings.push('Unsubmitted draft detected and preserved in local resume state');
   }
   const pendingDisputes = (Array.isArray(disputes) ? disputes : []).filter(d => d.status === 'PENDING_REVIEW').length;
   return {

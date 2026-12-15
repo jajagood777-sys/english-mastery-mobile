@@ -57,8 +57,8 @@ function makeEl(tag, { classes = [], dataset = {}, children = [], parent = null 
   return el;
 }
 
-test('v21.7.2 Bug #1: computeCleanOffsetInParagraph skips .reading-inline-gloss so words after a marked word resolve accurately', () => {
-  assert.equal(APP_VERSION, '21.7.2');
+test('v22.0.0 Bug #1: computeCleanOffsetInParagraph skips .reading-inline-gloss so words after a marked word resolve accurately', () => {
+  assert.equal(APP_VERSION, '22.0.0');
   const paraText = 'Red banners fluttered above the stage while tea steamed.';
   const tBefore = makeTextNode('Red ');
   const tWord = makeTextNode('banners');
@@ -97,7 +97,7 @@ test('v21.7.2 Bug #1: computeCleanOffsetInParagraph skips .reading-inline-gloss 
   assert.equal(extractCleanMarkWord(markNoData), 'banners');
 });
 
-test('v21.7.2 Bug #2: stopGeminiAudio preserves readingPopoverState while setPage clears it, and popover buttons use popSnap fallback', () => {
+test('v22.0.0 Bug #2: stopGeminiAudio preserves readingPopoverState while setPage clears it, and popover buttons use popSnap fallback', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const p2Src = fs.readFileSync(new URL('../p2-flagship-v21.mjs', import.meta.url), 'utf8');
 
@@ -110,7 +110,7 @@ test('v21.7.2 Bug #2: stopGeminiAudio preserves readingPopoverState while setPag
   assert.ok(setPageLine.includes("activeReadingBookmarkId='';clearReadingPopoverGuard();"), 'setPage clears reading popover guard');
 
   assert.ok(appSrc.includes('const popSnap={...readingPopoverState};'), 'word popover snapshots state for resilient button handlers');
-  assert.ok(appSrc.includes("btn('🤖 AI 精讲',()=>{\n      const st=readingPopoverState||popSnap;"), 'AI 精讲 button uses resilient popSnap fallback');
+  assert.ok(appSrc.includes('btn("🤖 AI Explain",()=>{\n      const st=readingPopoverState||popSnap;'), 'AI Explain button uses resilient popSnap fallback');
 
   // Swipe-to-dismiss must not hijack button taps or tiny iOS touch jitter
   assert.ok(p2Src.includes("if (e.target?.closest?.('button, a, input, textarea, select, label')) return;"), 'bindSwipeToDismissSheet ignores interactive controls');

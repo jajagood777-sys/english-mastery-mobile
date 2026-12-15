@@ -1,15 +1,15 @@
 /**
  * v19.3.0 Offline-First Pocket Radio Engine.
  * Pure, testable logic for content-addressed episode matching, versioned bookmarks,
- * real sentence-level rewind, moment bookmarks, commute queue, raw MP3 ("我的音频")
+ * real sentence-level rewind, moment bookmarks, commute queue, raw MP3 ("My Audio")
  * deduplication/management, honest listening coverage tracking, and guarded 40s preload.
  */
 
 export const RADIO_SOURCE_LABELS = Object.freeze({
-  original_audio: '节目原声',
-  kokoro_offline: 'Kokoro 合成朗读',
-  cloud_tts: '云端合成',
-  device_tts: '设备朗读'
+  original_audio: 'Original Audio',
+  kokoro_offline: 'Kokoro Offline Voice',
+  cloud_tts: 'Cloud TTS',
+  device_tts: 'Device TTS'
 });
 
 export function resolveRadioSourceLabel({ channel = '', fromOfflinePack = false, engine = '', isDeviceTts = false } = {}) {
@@ -48,9 +48,9 @@ export function resolveVersionedBookmark(bookmarks = {}, episodeId = '', content
 }
 
 /**
- * Sentence-level rewind ("再听这句").
+ * Sentence-level rewind ("Replay Sentence").
  * Only uses REAL measured segment timestamps (startSec/endSec); never fabricates
- * alignment by dividing by character count. Falls back explicitly to "退 5 秒".
+ * alignment by dividing by character count. Falls back explicitly to "Back 5s".
  */
 export function findSentenceStartForTime(segments = [], currentTimeSec = 0, { lastTapAtMs = 0, nowMs = Date.now(), doubleTapWindowMs = 2600 } = {}) {
   const cur = Math.max(0, Number(currentTimeSec) || 0);
@@ -63,7 +63,7 @@ export function findSentenceStartForTime(segments = [], currentTimeSec = 0, { la
       targetSec: Math.max(0, Number((cur - 5).toFixed(2))),
       segmentIndex: -1,
       text: '',
-      label: '退 5 秒'
+      label: 'Back 5s'
     };
   }
   const sorted = [...valid].sort((a, b) => Number(a.startSec) - Number(b.startSec));
@@ -91,7 +91,7 @@ export function findSentenceStartForTime(segments = [], currentTimeSec = 0, { la
     targetSec: Math.max(0, Number(Number(seg.startSec).toFixed(2))),
     segmentIndex: targetIdx,
     text: String(seg.text || ''),
-    label: '再听这句'
+    label: 'Replay Sentence'
   };
 }
 
@@ -121,7 +121,7 @@ export function createRadioMoment({ channel = '', episodeId = '', contentHash = 
     channel: String(channel || ''),
     episodeId: String(episodeId || ''),
     contentHash: String(contentHash || ''),
-    title: String(title || '收藏瞬间').trim(),
+    title: String(title || 'Saved Moment').trim(),
     timeSec: Number(t.toFixed(2)),
     resumeAtSec,
     sentenceText: String(sentenceText || '').trim(),
@@ -140,7 +140,7 @@ export function mergeRadioQueue(queue = [], entry = null, { playNext = false } =
     channel: String(entry.channel || ''),
     episodeId: String(entry.episodeId || ''),
     contentHash: String(entry.contentHash || ''),
-    title: String(entry.title || '待听节目').trim(),
+    title: String(entry.title || 'Queued Episode').trim(),
     startSec: Number.isFinite(Number(entry.startSec)) ? Math.max(0, Number(entry.startSec)) : 0,
     addedAt: entry.addedAt || new Date().toISOString()
   };
@@ -230,19 +230,19 @@ export function shouldTriggerCloudPreload({
 }
 
 /**
- * Raw MP3 direct import planner for "我的音频".
+ * Raw MP3 direct import planner for "My Audio".
  * - Same content hash -> skip_duplicate (never duplicates)
  * - Same title/filename with DIFFERENT content hash -> disambiguate title, never overwrite
  */
 export function planRawAudioImport(existingTracks = [], incoming = {}) {
   const list = Array.isArray(existingTracks) ? existingTracks : [];
   const sha = String(incoming.audioSha256 || '').trim();
-  if (!sha) throw Error('缺少音频内容校验哈希。');
+  if (!sha) throw Error('Missing audio content checksum hash.');
   const dup = list.find(t => t && t.audioSha256 === sha);
   if (dup) {
     return { action: 'skip_duplicate', existing: dup };
   }
-  const rawName = String(incoming.title || incoming.filename || '未命名音频').trim().replace(/\.(mp3|m4a|aac|wav)$/i, '').trim() || '未命名音频';
+  const rawName = String(incoming.title || incoming.filename || 'Untitled Audio').trim().replace(/\.(mp3|m4a|aac|wav)$/i, '').trim() || 'Untitled Audio';
   const existingTitles = new Set(list.map(t => String(t?.title || '').trim().toLowerCase()));
   let finalTitle = rawName;
   if (existingTitles.has(finalTitle.toLowerCase())) {
@@ -290,8 +290,8 @@ export function formatDurationZh(totalSeconds = 0) {
   const s = Math.max(0, Math.round(Number(totalSeconds) || 0));
   const m = Math.floor(s / 60);
   const r = s % 60;
-  if (m <= 0) return `${r} 秒`;
-  return r > 0 ? `${m} 分 ${String(r).padStart(2, '0')} 秒` : `${m} 分钟`;
+  if (m <= 0) return `${r}s`;
+  return r > 0 ? `${m}m ${String(r).padStart(2, '0')}s` : `${m}m`;
 }
 
 export function formatBytesHuman(bytes = 0) {
@@ -301,13 +301,13 @@ export function formatBytesHuman(bytes = 0) {
   return `${b} B`;
 }
 
-export function formatRadioImportSummary({ importedCount = 0, skippedCount = 0, totalDurationSec = 0, totalBytes = 0, unit = '集' } = {}) {
+export function formatRadioImportSummary({ importedCount = 0, skippedCount = 0, totalDurationSec = 0, totalBytes = 0, unit = 'episodes' } = {}) {
   const parts = [];
-  if (importedCount > 0) parts.push(`${importedCount} ${unit}可离线播放`);
-  if (skippedCount > 0) parts.push(`已跳过 ${skippedCount} ${unit}重复内容`);
-  if (totalDurationSec > 0) parts.push(`共 ${formatDurationZh(totalDurationSec)}`);
-  if (totalBytes > 0) parts.push(`占用 ${formatBytesHuman(totalBytes)}`);
-  return parts.join('，') || '未导入新音频';
+  if (importedCount > 0) parts.push(`${importedCount} ${unit} ready offline`);
+  if (skippedCount > 0) parts.push(`skipped ${skippedCount} duplicate ${unit}`);
+  if (totalDurationSec > 0) parts.push(`total ${formatDurationZh(totalDurationSec)}`);
+  if (totalBytes > 0) parts.push(`size ${formatBytesHuman(totalBytes)}`);
+  return parts.join(', ') || 'No new audio imported';
 }
 
 
@@ -541,7 +541,7 @@ export function createUnclearMark({
     channel: String(channel || ''),
     episodeId: String(episodeId || ''),
     contentHash: String(contentHash || ''),
-    title: String(title || '当前节目'),
+    title: String(title || 'Current Episode'),
     timeSec: Number(safeTime.toFixed(2)),
     resumeAtSec: Number(resumeAtSec.toFixed(2)),
     endAtSec: Number(endAtSec.toFixed(2)),
@@ -585,17 +585,17 @@ export function computeInterruptionResumeAction(segments = [], pausedSec = 0) {
   if (activeIdx >= 0 && segs[activeIdx] && Number.isFinite(Number(segs[activeIdx].startSec))) {
     return {
       hasSentenceBoundary: true,
-      primaryLabel: '从刚才那句开头听',
+      primaryLabel: 'Replay from start of sentence',
       primarySec: Math.max(0, Number(segs[activeIdx].startSec)),
-      secondaryLabel: '从暂停处继续',
+      secondaryLabel: 'Resume where paused',
       secondarySec: safePaused
     };
   }
   return {
     hasSentenceBoundary: false,
-    primaryLabel: '退 5 秒继续',
+    primaryLabel: 'Rewind 5s & resume',
     primarySec: Math.max(0, Number((safePaused - 5).toFixed(1))),
-    secondaryLabel: '从暂停处继续',
+    secondaryLabel: 'Resume where paused',
     secondarySec: safePaused
   };
 }
@@ -608,16 +608,16 @@ export function computeCommuteReadiness(episodes = [], readyFlags = []) {
   let readyCount = 0;
   eps.forEach((ep, idx) => {
     if (flags[idx]) readyCount++;
-    else missingEpisodes.push({ index: idx, number: idx + 1, id: ep?.id || '', title: ep?.title || `第 ${idx + 1} 集` });
+    else missingEpisodes.push({ index: idx, number: idx + 1, id: ep?.id || '', title: ep?.title || `Episode ${idx + 1}` });
   });
   let summaryText = '';
   if (totalCount === 0) {
-    summaryText = '当前频道暂无可离线播放节目';
+    summaryText = 'No offline episodes available in this channel';
   } else if (missingEpisodes.length === 0) {
-    summaryText = `✅ ${readyCount}/${totalCount} 集已就绪，可直接离线通勤`;
+    summaryText = `✅ ${readyCount}/${totalCount} episodes ready for offline commute`;
   } else {
     const firstMissing = missingEpisodes[0];
-    summaryText = `⚠️ ${readyCount}/${totalCount} 集已就绪，第 ${firstMissing.number} 集需要重导${missingEpisodes.length > 1 ? `（共缺 ${missingEpisodes.length} 集）` : ''}`;
+    summaryText = `⚠️ ${readyCount}/${totalCount} episodes ready; Episode ${firstMissing.number} needs re-import${missingEpisodes.length > 1 ? ` (${missingEpisodes.length} missing)` : ''}`;
   }
   return { readyCount, totalCount, missingEpisodes, summaryText };
 }

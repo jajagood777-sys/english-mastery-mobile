@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseVocabPromptParts } from '../vocab.mjs';
 
-test('v21.7.2: parseVocabPromptParts separates instruction, meaning, and sentence cleanly', () => {
+test('v22.0.0: parseVocabPromptParts separates instruction, meaning, and sentence cleanly', () => {
   const cloze = parseVocabPromptParts(
     "Choose the word that best completes this source sentence. Meaning: To keep a feeling or thought secretly in your mind. Sentence: He continued to _____ doubts about the captain's explanation."
   );
@@ -39,14 +39,14 @@ test('v21.7.2: parseVocabPromptParts separates instruction, meaning, and sentenc
   assert.equal(plain.blocks[0].kind, 'plain');
 });
 
-test('v21.7.2: speaking submission receipt, live status pill, and mobile button wrap guard exist', () => {
+test('v22.0.0: speaking submission receipt, live status pill, and mobile button wrap guard exist', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(app, /parseVocabPromptParts\(task\.prompt\)/);
   assert.match(app, /syncTransferRecordingStatus/);
   assert.match(app, /submitted-recording-receipt/);
-  assert.match(app, /回听已提交录音/);
-  assert.match(app, /提交初答（含录音）/);
+  assert.match(app, /▶ Play Submitted Recording/);
+  assert.match(app, /Submit Attempt \(With Audio\)/);
   assert.match(css, /\.actions > \.btn \{ flex: 1 1 138px;/);
   assert.match(css, /\.vocab-prompt-instruction/);
   assert.match(css, /\.submitted-recording-receipt/);

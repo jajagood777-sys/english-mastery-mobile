@@ -8,7 +8,7 @@ import {
   buildCentralLearningFeedback
 } from '../core.mjs';
 
-test('v21.7.2: mergeReadingMarks preserves Word Harvest 2.0 savedGloss across backup merge', () => {
+test('v22.0.0: mergeReadingMarks preserves Word Harvest 2.0 savedGloss across backup merge', () => {
   const merged = mergeReadingMarks(
     [{
       readingId: 'r1',
@@ -31,7 +31,7 @@ test('v21.7.2: mergeReadingMarks preserves Word Harvest 2.0 savedGloss across ba
   assert.equal(merged[0].savedGloss?.chunk, 'botanical station');
 });
 
-test('v21.7.2: Battle Report, Markdown, Central Feedback & Backup preserve complex_imitation_evidence', () => {
+test('v22.0.0: Battle Report, Markdown, Central Feedback & Backup preserve complex_imitation_evidence', () => {
   const complexLabProgress = {
     doneIds: ['work-wh-1', 'teach-frame-2'],
     todayDate: '2026-11-27',
@@ -58,7 +58,7 @@ test('v21.7.2: Battle Report, Markdown, Central Feedback & Backup preserve compl
   assert.equal(report.complex_imitation_evidence.swap_entries.length, 1);
 
   const md = battleReportMarkdown(report);
-  assert.match(md, /Complex Imitation Lab（复杂句仿说工坊）/);
+  assert.match(md, /## Complex Imitation Lab/);
   assert.match(md, /What really matters is keeping a steady pace every morning\./);
 
   const cf = buildCentralLearningFeedback({ report });

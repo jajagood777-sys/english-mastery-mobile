@@ -20,7 +20,7 @@ test('handover finds reading retelling and ordinary recordings and reports missi
  assert.equal(readZipStore(zipStore(entries).bytes).find(x=>x.name==='recordings/c.webm').size,2);
 });
 
-test('21.7.2 handover recording completeness reports missing reading retelling retry clearly while preserving packaged files', () => {
+test('22.0.0 handover recording completeness reports missing reading retelling retry clearly while preserving packaged files', () => {
   const report = {
     report_id: 'report:synthetic-rec',
     session_id: 'session-rec',
@@ -49,7 +49,7 @@ test('21.7.2 handover recording completeness reports missing reading retelling r
   assert.equal(partial.expectedCount, 2);
   assert.equal(partial.packagedCount, 1);
   assert.deepEqual(partial.missingIds, ['rec-retry-2']);
-  assert.match(partial.summaryText, /应有 2 条，已打包 1 条，缺少阅读复述重答/);
+  assert.match(partial.summaryText, /Packaged 1 of 2 recordings, missing: Reading Retell \(Retry\)/);
 
   const { manifest: fullManifest } = handoverEntries({
     report,
@@ -61,5 +61,5 @@ test('21.7.2 handover recording completeness reports missing reading retelling r
   });
   const full = describeHandoverRecordings({ report, manifest: fullManifest, includeRecordings: true });
   assert.equal(full.complete, true);
-  assert.match(full.summaryText, /应有 2 条，已打包 2 条/);
+  assert.match(full.summaryText, /All recordings packaged: 2 of 2 included/);
 });

@@ -66,8 +66,8 @@ export function describeHandoverRecordings({report=null,manifest=null,includeRec
   const labelMap=new Map();
   const inferRole=(id,idx,row)=>{
     const s=String(id||'').toLowerCase();
-    if(s.includes('retry')||row?.role==='retry'||(idx>0&&(row?.retryAnswer||row?.retrySubmittedAt||row?.retried_after_error)))return '重答';
-    return '初答';
+    if(s.includes('retry')||row?.role==='retry'||(idx>0&&(row?.retryAnswer||row?.retrySubmittedAt||row?.retried_after_error)))return ' (Retry)';
+    return ' (First)';
   };
   const register=(rows,prefix)=>{
     for(const row of (Array.isArray(rows)?rows:[])){
@@ -79,10 +79,10 @@ export function describeHandoverRecordings({report=null,manifest=null,includeRec
       });
     }
   };
-  register(report?.reading_analysis?.retelling_attempts,'阅读复述');
-  register(report?.transfer_attempts,'综合输出');
-  register(report?.comic_theater_evidence?.attempts,'看图小剧场');
-  register(report?.attempts,'听说练习');
+  register(report?.reading_analysis?.retelling_attempts,'Reading Retell');
+  register(report?.transfer_attempts,'Transfer Output');
+  register(report?.comic_theater_evidence?.attempts,'Comic Theater');
+  register(report?.attempts,'Listening & Speaking');
 
   const expectedCount=Number(manifest?.expected_recording_count??labelMap.size);
   const packagedCount=Number(manifest?.actual_packaged_count??0);
@@ -91,19 +91,19 @@ export function describeHandoverRecordings({report=null,manifest=null,includeRec
   const missingLabels=missingIds.map(id=>labelMap.get(id)||id);
 
   if(!includeRecordings){
-    return {includeRecordings:false,complete:true,expectedCount,packagedCount:0,missingIds:[],missingLabels:[],abnormalIds:[],summaryText:'不含录音（已按选择跳过录音打包）'};
+    return {includeRecordings:false,complete:true,expectedCount,packagedCount:0,missingIds:[],missingLabels:[],abnormalIds:[],summaryText:'No recordings included (skipped by choice)'};
   }
   if(expectedCount===0&&packagedCount===0){
-    return {includeRecordings:true,complete:true,expectedCount:0,packagedCount:0,missingIds:[],missingLabels:[],abnormalIds:[],summaryText:'本次战报无录音'};
+    return {includeRecordings:true,complete:true,expectedCount:0,packagedCount:0,missingIds:[],missingLabels:[],abnormalIds:[],summaryText:'No recordings in this battle report'};
   }
   const complete=packagedCount===expectedCount&&missingIds.length===0&&abnormalIds.length===0;
   let summaryText='';
   if(complete){
-    summaryText=`录音已带齐：应有 ${expectedCount} 条，已打包 ${packagedCount} 条`;
+    summaryText=`All recordings packaged: ${packagedCount} of ${expectedCount} included`;
   }else{
-    const missingPart=missingLabels.length?`，缺少${missingLabels.join('、')}`:'';
-    const abnormalPart=abnormalIds.length?`（另有 ${abnormalIds.length} 条空文件或异常录音）`:'';
-    summaryText=`应有 ${expectedCount} 条，已打包 ${packagedCount} 条${missingPart}${abnormalPart}`;
+    const missingPart=missingLabels.length?`, missing: ${missingLabels.join(', ')}`:'';
+    const abnormalPart=abnormalIds.length?` (${abnormalIds.length} empty or corrupted recording(s))`:'';
+    summaryText=`Packaged ${packagedCount} of ${expectedCount} recordings${missingPart}${abnormalPart}`;
   }
   return {includeRecordings:true,complete,expectedCount,packagedCount,missingIds,missingLabels,abnormalIds,summaryText};
 }

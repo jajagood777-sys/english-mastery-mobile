@@ -43,7 +43,7 @@ test('V10.3 generator and importer expose the single-ZIP contract without changi
   assert.match(app,/createClipPlayer/);
   assert.match(app,/package-info\.json/);
   assert.match(app,/item\.name==='learning-pack\.json'/);
-  assert.match(app,/自然语音 .*audioSummary\.imported/);
+  assert.match(app,/audioSummary\.imported.*natural voice clips ready/);
   assert.match(app,/central-english-mastery\.v2/);
 });
 

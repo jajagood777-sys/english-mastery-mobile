@@ -9,7 +9,7 @@ import {
   clearStreamAQueue
 } from '../p0-dual-channel-bridge.mjs';
 
-test('v21.7.2: importing a new pack clears stale Stream A queue from previous pack', () => {
+test('v22.0.0: importing a new pack clears stale Stream A queue from previous pack', () => {
   const state = { dailyPack: { packId: 'pack-2026-12-11' }, streamAQueue: [] };
   toggleStreamAQueueItem(state, { id: 'w1', term: 'amplify', kind: 'word' });
   assert.equal(isInStreamAQueue(state, 'amplify'), true);
@@ -27,7 +27,7 @@ test('v21.7.2: importing a new pack clears stale Stream A queue from previous pa
   assert.equal(state.streamAQueuePackId, 'pack-2026-12-12');
 });
 
-test('v21.7.2: legacy unscoped Stream A items are also cleared on new pack import & wired in app.js', () => {
+test('v22.0.0: legacy unscoped Stream A items are also cleared on new pack import & wired in app.js', () => {
   const state = { streamAQueue: [{ id: 'old-1', term: 'steady', kind: 'word' }] };
   const res = resetStreamAQueueForNewPack(state, 'pack-2026-12-12', '');
   assert.equal(res.cleared, true);
@@ -38,5 +38,5 @@ test('v21.7.2: legacy unscoped Stream A items are also cleared on new pack impor
   assert.match(appSrc, /resetStreamAQueueForNewPack/);
   assert.match(appSrc, /onClear:/);
   const ergoSrc = readFileSync(new URL('../p1-listening-progress-ergo.mjs', import.meta.url), 'utf8');
-  assert.match(ergoSrc, /一键清空/);
+  assert.match(ergoSrc, /Clear All/);
 });

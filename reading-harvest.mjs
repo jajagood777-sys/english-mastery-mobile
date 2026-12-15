@@ -1,27 +1,27 @@
-// YanDao v20.2.0 — Post-Reading Word Harvest Bridge (读后生词收割台)
+// YanDao v20.2.0 — Post-Reading Word Harvest Bridge
 // Bridges "tapped word while reading" -> "next-day SRS" via:
 //   1. Single-shot immediate original-sentence cloze retrieval + feedback (fast consolidation)
 //   2. Phonological binding (spoken word + source sentence audio)
-//   3. 3-way triage (🔥 明日必考 / 👁️ 仅混眼熟 / 🗑️ 略过) to prevent SRS bloat & semantic interference
+//   3. 3-way triage (🔥 Test Tomorrow / 👁️ Passive Only / 🗑️ Skip) to prevent SRS bloat & semantic interference
 
 export const HARVEST_TRIAGE_TIERS = [
   {
     id: 'promote',
-    label: '🔥 明日必考',
-    shortLabel: '明日必考',
-    desc: '加入明天学习包，重点出题巩固'
+    label: '🔥 Test Tomorrow',
+    shortLabel: 'Test Tomorrow',
+    desc: 'Add to tomorrow\'s pack for targeted quiz practice'
   },
   {
     id: 'passive',
-    label: '👁️ 仅混眼熟',
-    shortLabel: '仅混眼熟',
-    desc: '留在生词本里，不塞进明天考题'
+    label: '👁️ Passive Only',
+    shortLabel: 'Passive Only',
+    desc: 'Keep in vocabulary list without queuing tomorrow\'s quiz'
   },
   {
     id: 'drop',
-    label: '🗑️ 略过不管',
-    shortLabel: '略过',
-    desc: '已懂或生僻人名，以后不再出现'
+    label: '🗑️ Skip',
+    shortLabel: 'Skip',
+    desc: 'Already known or proper noun — hide from future harvest'
   }
 ];
 
@@ -213,7 +213,7 @@ export function buildHarvestAiGlossPrompt(word, sentence) {
     `Explain the English word "${w}" strictly in the context of this sentence:`,
     `"${String(sentence || '').trim()}"`,
     'Reply in EXACTLY 5 short lines (no markdown bullets, no extra prose):',
-    'ZH: <简明中文核心意思，不超过14字>',
+    'ZH: <concise 3-6 word plain-English takeaway>',
     'EN: <concise plain-English meaning in this sentence, max 14 words>',
     'PHRASES: <3 to 4 natural high-frequency collocations/phrases using this word, separated by " | ">',
     'TRAP1: <1 plausible but unnatural/wrong collocation using this word (e.g. wrong verb/noun partner)>',
@@ -278,7 +278,7 @@ export function buildHarvestUsageQuiz(card, { marks = [], archive = [], vocabPra
     const shift = seed % 3;
     return {
       mode: 'collocation',
-      prompt: `搭配真测：哪一个短语对「${target}」的搭配最地道自然？（不考原词拼写，只考真用法）`,
+      prompt: `Collocation Check: Which phrase pairs most naturally with "${target}"?`, 
       correctText: correctPhrase,
       options: [trio[shift], trio[(shift + 1) % 3], trio[(shift + 2) % 3]]
     };
@@ -316,7 +316,7 @@ export function buildHarvestUsageQuiz(card, { marks = [], archive = [], vocabPra
       const shift = seed % 3;
       return {
         mode: 'paraphrase',
-        prompt: `语境同义真测：在本句中，「${target}」最准确的英文释义是哪一项？`,
+        prompt: `Contextual Meaning: Which English definition best fits "${target}" in this sentence?`, 
         correctText: correctMeaning,
         options: [trio[shift], trio[(shift + 1) % 3], trio[(shift + 2) % 3]]
       };

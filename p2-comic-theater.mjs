@@ -1,5 +1,5 @@
 /**
- * YanDao v21.6.0 — Comic Theater Storytelling (看图推理小剧场)
+ * YanDao v21.6.0 — Comic Theater Storytelling
  * Standalone pure-ESM UI & session-state module.
  * Zero external dependencies · iOS Safari safe · Strict no-spoiler guard.
  */
@@ -266,11 +266,11 @@ export function renderComicTheaterMarkup({
   const modelAudioUrl = clean(p.modelAudioUrl ?? p.model_audio_url ?? '');
 
   const stageContent = resolvedImg
-    ? `<button type="button" class="comic-theater-img-btn" data-comic-zoom aria-expanded="${isZoomed ? 'true' : 'false'}" aria-label="${escHtml(isZoomed ? '还原四格漫画' : '放大四格漫画')}">
+    ? `<button type="button" class="comic-theater-img-btn" data-comic-zoom aria-expanded="${isZoomed ? 'true' : 'false'}" aria-label="${escHtml(isZoomed ? 'Reset 4-panel comic zoom' : 'Zoom in on 4-panel comic')}">
         <img class="comic-theater-img" src="${escHtml(resolvedImg)}" alt="${escHtml(title || '2x2 Comic Story')}" loading="eager" decoding="async" />
         <span class="comic-theater-zoom-badge">${isZoomed ? 'Tap to Reset' : 'Tap to Zoom'}</span>
       </button>`
-    : `<button type="button" class="comic-theater-placeholder" data-comic-zoom aria-expanded="${isZoomed ? 'true' : 'false'}" aria-label="四格漫画占位视图">
+    : `<button type="button" class="comic-theater-placeholder" data-comic-zoom aria-expanded="${isZoomed ? 'true' : 'false'}" aria-label="4-panel comic placeholder">
         <span class="comic-theater-placeholder-grid" aria-hidden="true">
           <span class="comic-theater-placeholder-cell">1</span>
           <span class="comic-theater-placeholder-cell">2</span>
@@ -310,7 +310,7 @@ export function renderComicTheaterMarkup({
     ? `<section class="comic-theater-model-card" aria-label="C1 Model Narration">
         <div class="comic-theater-model-head">
           <span class="comic-theater-model-badge">✨ C1 Model Unlocked</span>
-          <button type="button" class="comic-theater-model-audio-btn" data-comic-play-model${modelAudioUrl ? ` data-audio-url="${escHtml(modelAudioUrl)}"` : ''}>🎧 听 C1 示范口述</button>
+          <button type="button" class="comic-theater-model-audio-btn" data-comic-play-model${modelAudioUrl ? ` data-audio-url="${escHtml(modelAudioUrl)}"` : ''}>🎧 Play C1 Model Narration</button>
         </div>
         ${modelTranscript
           ? `<details class="comic-theater-model-transcript">

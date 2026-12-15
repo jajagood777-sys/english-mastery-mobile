@@ -240,13 +240,13 @@ export function createPhonics7DaySyncCard({ onNotify, storage } = {}) {
       : `Today: Day ${sum.nextDay.day} · ${sum.nextDay.title}`;
     const meta = document.createElement('div');
     meta.className = 'tiny subtle';
-    meta.textContent = `进度 ${sum.doneCount}/${sum.total} 天（${sum.pct}%）· 纯英文拼读与拆音节规则（不讲音标），先在 NotebookLM 盲拼，再回下方开口练。`;
+    meta.textContent = `Progress: ${sum.doneCount}/${sum.total} days (${sum.pct}%) · Pure English phonics & syllable chunking (no IPA)—blind-spell in NotebookLM first, then practice aloud below.`;
     titleWrap.append(eyebrow, h2, meta);
 
     const toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
     toggleBtn.className = 'btn ghost small-btn';
-    toggleBtn.textContent = state.collapsed ? '展开 7 天清单' : '收起清单';
+    toggleBtn.textContent = state.collapsed ? 'Expand 7-Day Plan' : 'Collapse Plan';
     toggleBtn.addEventListener('click', () => {
       savePhonics7DayState({ ...state, collapsed: !state.collapsed }, storage);
       renderInner();

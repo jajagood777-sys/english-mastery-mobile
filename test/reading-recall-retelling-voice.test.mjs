@@ -44,8 +44,8 @@ test('blank retelling without any saved audio is rejected without manufacturing 
 test('reading UI consumes live saved voice evidence and visibly restores the original sentence',()=>{
  const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
  assert.match(app,/const revealed=revealedReadingRecall\(row\)/);
- assert.match(app,/原句补全：\$\{revealed\.sentence\}/);
- assert.match(app,/参考答案：\$\{revealed\.word\}/);
+ assert.match(app,/Full sentence: \$\{revealed\.sentence\}/);
+ assert.match(app,/Reference answer: \$\{revealed\.word\}/);
  assert.match(app,/current:latestRetelling\(\),answer:draft\.value/);
  assert.match(app,/const row=latestRetelling\(\)\|\|/);
 });

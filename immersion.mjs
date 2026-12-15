@@ -11,7 +11,7 @@ const cleanImm = value => String(value ?? '').replace(/\r/g, '').trim();
  * Registers lock-screen and AirPods media controls safely when MediaSession API is available.
  */
 export function registerMediaSession({
-  title = '言道修炼殿 · English Cultivation',
+  title = 'YanDao · English Cultivation',
   artist = 'Kokoro af_heart Offline Audio',
   album = 'One-Flow Daily Journey',
   onPlay = null,
@@ -27,7 +27,7 @@ export function registerMediaSession({
   try {
     if (typeof MediaMetadata !== 'undefined') {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: cleanImm(title) || '言道修炼殿',
+        title: cleanImm(title) || 'YanDao English Cultivation',
         artist: cleanImm(artist) || 'English Cultivation',
         album: cleanImm(album) || 'Daily Journey'
       });

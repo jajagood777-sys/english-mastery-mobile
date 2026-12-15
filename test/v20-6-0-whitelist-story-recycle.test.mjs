@@ -6,7 +6,7 @@ import { extractLearnedVocabPool } from '../complex-imitation.mjs';
 import { selectTodayMissionWords } from '../pipeline-mastery.mjs';
 import { buildRadioPlaylist } from '../radio.mjs';
 
-test('v21.7.2: whitelisted masteredVocabWords flow into Battle Report, Reading Cross-Link, Complex Lab, Mission Output, and Pocket Radio', () => {
+test('v22.0.0: whitelisted masteredVocabWords flow into Battle Report, Reading Cross-Link, Complex Lab, Mission Output, and Pocket Radio', () => {
   const mastered = ['permeate', 'propagate', 'amber'];
   const archive = [
     { id: 'arch:permeate', target: 'permeate', target_sense: 'spread through every part', example_en: 'Rainwater permeated the dry soil.' },
@@ -26,14 +26,14 @@ test('v21.7.2: whitelisted masteredVocabWords flow into Battle Report, Reading C
   // 2. Reading Cross-Link highlights whitelisted words as '✨ 白名单复现'
   const lex = collectCrossModuleLexicon({ masteredVocabWords: mastered });
   const permLex = lex.find(x => x.key === 'permeate');
-  assert.ok(permLex && permLex.badge === '✨ 白名单复现' && permLex.priority === 65);
+  assert.ok(permLex && permLex.badge === '✨ Mastered Echo' && permLex.priority === 65);
 
   // 3. Complex Imitation Lab reserves priority slots for whitelisted words
   const pool = extractLearnedVocabPool({
     dailyPack: { vocabularyPractice: Array.from({ length: 30 }, (_, i) => ({ target: `word${i}` })) },
     masteredVocabWords: mastered
   }, 24);
-  assert.ok(pool.some(x => x.word === 'permeate' && x.source === '白名单复现'));
+  assert.ok(pool.some(x => x.word === 'permeate' && x.source === 'Mastered Echo'));
 
   // 4. Mission Words for micro-writing/speaking reserves 1 slot for a whitelisted word
   const mission = selectTodayMissionWords({
@@ -41,7 +41,7 @@ test('v21.7.2: whitelisted masteredVocabWords flow into Battle Report, Reading C
     masteredVocabWords: mastered
   }, 4);
   assert.equal(mission.length, 4);
-  assert.ok(mission.some(m => m.source === '白名单复现'));
+  assert.ok(mission.some(m => m.source === 'Mastered Echo'));
 
   // 5. Pocket Radio today_full injects whitelisted refresher tracks with example audio
   const tracks = buildRadioPlaylist({
@@ -52,6 +52,6 @@ test('v21.7.2: whitelisted masteredVocabWords flow into Battle Report, Reading C
   });
   const permTrack = tracks.find(t => t.kind === 'mastered_recycle' && t.title === 'permeate');
   assert.ok(permTrack);
-  assert.equal(permTrack.badge, '✨ 白名单保鲜');
+  assert.equal(permTrack.badge, '✨ Mastered Refresh');
   assert.deepEqual(permTrack.segments, ['permeate', 'Rainwater permeated the dry soil.']);
 });

@@ -1,21 +1,21 @@
 // v20.8.55 Reading Studio 2.1: Instant English-English Dictionary + Local Cache + Longman/Cambridge Direct Links + Editorial Typography: Editorial Typography, Instant Offline Word Popover, Inline Saved-Word Gloss, & Live Progress Resume
 
 export const READING_THEMES = [
-  { id: 'white', label: '☀️ 晨白' },
-  { id: 'sepia', label: '📜 米纸' },
-  { id: 'night', label: '🌙 墨夜' }
+  { id: 'white', label: '☀️ Daylight' },
+  { id: 'sepia', label: '📜 Sepia' },
+  { id: 'night', label: '🌙 Night' }
 ];
 
 export const READING_FONT_FAMILIES = [
-  { id: 'serif', label: '衬线纸书' },
-  { id: 'sans', label: '现代无衬线' }
+  { id: 'serif', label: 'Book Serif' },
+  { id: 'sans', label: 'Modern Sans' }
 ];
 
 export const READING_FONT_SIZES = [
-  { id: 'sm', label: '小' },
-  { id: 'md', label: '中' },
-  { id: 'lg', label: '大' },
-  { id: 'xl', label: '特大' }
+  { id: 'sm', label: 'S' },
+  { id: 'md', label: 'M' },
+  { id: 'lg', label: 'L' },
+  { id: 'xl', label: 'XL' }
 ];
 
 export function normalizeReadingPrefs(settings = {}) {
@@ -40,9 +40,9 @@ export function computeReadingProgressStats({ scrollPct = 0, wordCount = 0, wpm 
   const wordsRemaining = Math.max(0, totalWords - wordsRead);
   const minutesRemaining = wordsRemaining <= 0 ? 0 : Math.max(1, Math.ceil(wordsRemaining / safeWpm));
   const label = pct >= 98
-    ? '100% · 已读完'
+    ? '100% · Finished'
     : totalWords > 0
-      ? `${pct}% · 剩约 ${minutesRemaining} 分钟`
+      ? `${pct}% · ~${minutesRemaining} min left`
       : `${pct}%`;
   return { pct, wordsRead, wordsRemaining, minutesRemaining, label };
 }
@@ -62,15 +62,15 @@ export function getResumeReadingPrompt(progressMap, readingId) {
   if (!id) return null;
   const pct = Math.round(Number(progressMap[id]) || 0);
   if (pct < 8 || pct > 92) return null;
-  return { pct, label: `📍 续读上次位置 (${pct}%)` };
+  return { pct, label: `📍 Resume where you left off (${pct}%)` };
 }
 
 export function buildEditorialByline({ wordCount = 0, estimatedMinutes = 1, observedWpm = 0, matchedCount = 0 } = {}) {
   const parts = [];
-  if (wordCount > 0) parts.push(`${wordCount} 词`);
-  if (estimatedMinutes > 0) parts.push(`约 ${estimatedMinutes} 分钟`);
-  if (observedWpm > 0) parts.push(`配速 ${observedWpm} WPM`);
-  if (matchedCount > 0) parts.push(`含今日核心词 ${matchedCount} 处`);
+  if (wordCount > 0) parts.push(`${wordCount} words`);
+  if (estimatedMinutes > 0) parts.push(`~${estimatedMinutes} min`);
+  if (observedWpm > 0) parts.push(`Pace ${observedWpm} WPM`);
+  if (matchedCount > 0) parts.push(`${matchedCount} target words`);
   return parts.join(' · ');
 }
 

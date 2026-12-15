@@ -7,20 +7,20 @@
  */
 
 export const ICON_ARIA_LABEL_MAP = Object.freeze({
-  '↑': '上移一项',
-  '↓': '下移一项',
-  '⟨': '上一项',
-  '⟩': '下一项',
-  '◀': '上一句',
-  '▶': '播放或下一句',
-  '⏸': '暂停播放',
-  '🔄': '刷新或重新生成',
-  '✕': '关闭',
-  '×': '关闭或移除',
-  '设 A': '设置复读起点 A',
-  '设 B': '设置复读终点 B',
-  'A–B': '切换 A-B 区间复读',
-  'A-B': '切换 A-B 区间复读',
+  '↑': 'Move up',
+  '↓': 'Move down',
+  '⟨': 'Previous item',
+  '⟩': 'Next item',
+  '◀': 'Previous sentence',
+  '▶': 'Play or next sentence',
+  '⏸': 'Pause playback',
+  '🔄': 'Refresh or regenerate',
+  '✕': 'Close',
+  '×': 'Close or remove',
+  'Set A': 'Set A-B loop start',
+  'Set B': 'Set A-B loop end',
+  'A–B': 'Toggle A-B loop',
+  'A-B': 'Toggle A-B loop',
 });
 
 export function resolveIconButtonAriaLabel(label = '') {
@@ -32,8 +32,8 @@ export function resolveIconButtonAriaLabel(label = '') {
 
 export function resolveTogglePressedState(label = '') {
   const clean = String(label || '').trim();
-  if (/(?:[:：]\s*开|\(开\)|：开)$/.test(clean)) return 'true';
-  if (/(?:[:：]\s*关|\(关\)|：关)$/.test(clean)) return 'false';
+  if (/(?:[:：]\s*(?:开|on)|\((?:开|on)\)|：开)$/i.test(clean)) return 'true';
+  if (/(?:[:：]\s*(?:关|off)|\((?:关|off)\)|：关)$/i.test(clean)) return 'false';
   return null;
 }
 

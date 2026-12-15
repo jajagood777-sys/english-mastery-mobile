@@ -29,7 +29,7 @@ test('speech deduplication retains one manuscript and honest error',()=>{
  const repeat={...pack,speeches:[...pack.speeches,{speech_id:'another',title:'Duplicated',script_en:manuscript}]};
  const out=recordsFromLearningPack(repeat);
  assert.equal(out.speeches.length,1);
- assert.ok(out.errors.some(e=>e.includes('重复演讲')));
+ assert.ok(out.errors.some(e=>e.includes('Duplicate speech')));
 });
 
 test('invalid full-text material or unsupported voice is rejected, never accepted silently',()=>{

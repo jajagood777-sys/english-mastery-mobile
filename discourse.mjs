@@ -13,7 +13,7 @@ const normDiscourse = value => cleanDiscourse(value).toLocaleLowerCase('en').rep
 
 export const COHESION_CATEGORIES = Object.freeze({
   contrast: {
-    label: '转折与让步 · Contrast & Concession',
+    label: 'Contrast & Concession',
     markers: [
       'however', 'nevertheless', 'nonetheless', 'although', 'even though',
       'whereas', 'while', 'on the other hand', 'in contrast', 'conversely',
@@ -21,7 +21,7 @@ export const COHESION_CATEGORIES = Object.freeze({
     ]
   },
   causeEffect: {
-    label: '因果与推导 · Cause & Effect',
+    label: 'Cause & Effect',
     markers: [
       'therefore', 'consequently', 'as a result', 'thus', 'hence',
       'because of', 'due to', 'owing to', 'stem from', 'lead to',
@@ -29,21 +29,21 @@ export const COHESION_CATEGORIES = Object.freeze({
     ]
   },
   addition: {
-    label: '递进与补充 · Addition & Reinforcement',
+    label: 'Addition & Reinforcement',
     markers: [
       'furthermore', 'moreover', 'in addition', 'additionally', 'besides',
       'not only', 'as well as', 'what is more', 'equally important', 'alongside'
     ]
   },
   exemplification: {
-    label: '实证与举例 · Exemplification & Specificity',
+    label: 'Exemplification & Specificity',
     markers: [
       'for instance', 'for example', 'specifically', 'in particular',
       'namely', 'such as', 'to illustrate', 'a case in point', 'notably'
     ]
   },
   structuring: {
-    label: '观点与总结 · Framing & Conclusion',
+    label: 'Framing & Conclusion',
     markers: [
       'ultimately', 'fundamentally', 'essentially', 'in essence',
       'overall', 'in conclusion', 'to sum up', 'from my perspective',
@@ -161,14 +161,14 @@ export function extractReferenceAnchors(referenceText = '', userText = '', expli
   };
 
   for (const target of (Array.isArray(explicitTargets) ? explicitTargets : [])) {
-    addCandidate(target, '题目目标词块');
+    addCandidate(target, 'Target Task Chunk');
   }
 
   const refWords = (cleanDiscourse(referenceText).match(/\b[A-Za-z][A-Za-z'-]*\b/g) || []);
   for (const w of refWords) {
     const low = w.toLowerCase();
     if (low.length >= 7 && !STOPWORDS.has(low)) {
-      addCandidate(low, '参考高阶词汇');
+      addCandidate(low, 'Reference Lexical Upgrade');
     }
   }
 
@@ -224,7 +224,7 @@ export function analyzeDiscourseAndChunks(userText = '', {
   const sentenceBreaks = (raw.match(/[.!?]+/g) || []).length;
   const runOnDetected = wordCount >= 35 && (sentenceBreaks === 0 || avgSentenceWords > 35);
   const runOnSplitHint = runOnDetected
-    ? '⚠️ 检出无句号长连写（Run-on）：建议每 15–22 词用句号（.）或因果/转折词断开，避免一口气到底。'
+    ? '⚠️ Run-on sentence detected: break every 15–22 words with a period (.) or a clear linker instead of chaining clauses together.'
     : '';
 
   return {
@@ -245,7 +245,7 @@ export function analyzeDiscourseAndChunks(userText = '', {
     cohesionByCategory,
     upgradeSuggestions,
     isAutomatedScore: false,
-    integrityNotice: '本诊断仅提供词块命中、衔接词与句长客观统计，不代表 AI 语法评分或官方雅思分数。'
+    integrityNotice: 'Objective diagnostics only (chunk hits, linkers, and sentence length); not an AI grammar score or official IELTS band.'
   };
 }
 

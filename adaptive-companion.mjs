@@ -10,12 +10,12 @@ const D01_AUDIO = './assets/companion/phonics-d01';
 
 export const PHONICS_DAY_01_MODULE = {
   id: 'phonics-day-01',
-  homeLabel: '📄 伴学·拼读 Day 1',
-  shortTitle: '自然拼读 Day 01',
+  homeLabel: '📄 Companion · Phonics Day 1',
+  shortTitle: 'Phonics Day 01',
   badge: 'PAPER COMPANION · PHONICS DAY 01',
-  title: '自然拼读 Day 01 · 纸质伴学台',
-  paperRef: '配套打印：04_Phonics_Day01-10_Expanded.docx · DAY 01 & PRACTICUM P01',
-  subtitle: '直接内置在网站中，后续更新课程或复习无需导压缩包。含 59 条 Kokoro 精确音标与 4 音色 HVPT 音频 + 全套 5 合 1 复习模式。',
+  title: 'Phonics Day 01 · Paper Companion',
+  paperRef: 'Print Sheet: 04_Phonics_Day01-10_Expanded.docx · DAY 01 & PRACTICUM P01',
+  subtitle: 'Built directly into the app — no ZIP import needed for updates or reviews. Includes 59 precision phoneme clips, 4-talker HVPT audio, and a 5-in-1 review suite.',
   blocks: [
     {
       id: 'd01-rule',
@@ -41,7 +41,7 @@ export const PHONICS_DAY_01_MODULE = {
       sectionTag: 'SOUND BOARD · 8 TARGET SOUNDS',
       title: 'Tap-to-Hear Target Phonemes',
       instruction: 'Tap a tile to hear Kokoro IPA-exact pure phoneme + anchor words. Say only the pure consonant or short vowel sound aloud, then record yourself below.',
-      recordPrompt: '依次读出这 8 个目标音素与锚点词（重点区分短 a /æ/ 与短 i /ɪ/），录完可直接回听。',
+      recordPrompt: 'Read all 8 target phonemes and anchor words in order (keep short a /æ/ distinct from short i /ɪ/), then play back to check.',
       tiles: [
         { id: 's-a', grapheme: 'a', ipa: '/æ/', kind: 'vowel', anchor: 'sat · map · pan', speak: 'sat', audioUrl: `${D01_AUDIO}/s-a.mp3`, tip: 'Open jaw slightly, flat short a /æ/' },
         { id: 's-i', grapheme: 'i', ipa: '/ɪ/', kind: 'vowel', anchor: 'sit · pin · dip', speak: 'sit', audioUrl: `${D01_AUDIO}/s-i.mp3`, tip: 'Short relaxed i /ɪ/, not long /iː/' },
@@ -59,7 +59,7 @@ export const PHONICS_DAY_01_MODULE = {
       sectionTag: 'PAPER SEC B · SEGMENT & BLEND',
       title: 'Guided Blending & 12 Syllabus Words',
       instruction: 'Follow "touch → sound → blend" with your printed sheet. Tap Slow (0.75×) or Normal to verify, then record your blending.',
-      recordPrompt: '连续录下 5 个拆音拼合词（先逐音再连读）以及下方 12 个例词，方便我听你的尾音和 /æ/ 发音。',
+      recordPrompt: 'Record all 5 segmented-to-blended words (sound by sound, then blended) plus the 12 example words below so we can check final consonants and /æ/.',
       partAudioMap: {
         a: `${D01_AUDIO}/s-a.mp3`,
         i: `${D01_AUDIO}/s-i.mp3`,
@@ -99,7 +99,7 @@ export const PHONICS_DAY_01_MODULE = {
       sectionTag: 'PAPER SEC C · UNSEEN TRANSFER (10 ITEMS)',
       title: 'Pseudoword Decoding Check',
       instruction: 'Read each pseudoword on paper FIRST without guessing a real-word meaning. Then tap Listen (IPA-exact /æ/ & /ɪ/) to check and record your 10-item read-through below.',
-      recordPrompt: '按顺序从 tas* 读到 tis*（共 10 个假词），重点听短 a /æ/（tas*, das*, dat*）有没有滑成 /ɑː/。',
+      recordPrompt: 'Read all 10 pseudowords in order from tas* to tis*, watching that short a /æ/ (tas*, das*, dat*) does not drift toward /ɑː/.',
       items: [
         { id: 'u-01', text: 'tas*', pattern: 'CVC (short a)', ipa: '/t/ /æ/ /s/', speak: 'tass', audioUrl: `${D01_AUDIO}/u-01.mp3` },
         { id: 'u-02', text: 'pam*', pattern: 'CVC (short a)', ipa: '/p/ /æ/ /m/', speak: 'pam', audioUrl: `${D01_AUDIO}/u-02.mp3` },
@@ -133,7 +133,7 @@ export const PHONICS_DAY_01_MODULE = {
       sectionTag: 'PAPER SEC E · CONTROLLED READING',
       title: 'Sam and the Map',
       instruction: 'Tap any sentence to hear clean Kokoro pronunciation. Record your full passage read-aloud below for feedback.',
-      recordPrompt: '整段朗读《Sam and the Map》，注意 Sam / Pam / map / mat / sat 的短 a /æ/ 与清脆尾音。',
+      recordPrompt: 'Read "Sam and the Map" straight through, keeping short a /æ/ crisp in Sam, Pam, map, mat, and sat with clean final consonants.',
       fullAudioUrl: `${D01_AUDIO}/r-full.mp3`,
       sentenceAudioUrls: [
         `${D01_AUDIO}/r-01.mp3`,
@@ -170,12 +170,12 @@ export const PHONICS_DAY_01_MODULE = {
       sectionTag: 'PAPER SEC G & PRACTICUM P01 · MOCK TEACHING',
       title: '1-Min TPR & 6:30 Practicum Timer',
       instruction: 'Rehearse with <=3 short English instructions. Record your 1-min micro-demo or P01 practicum below so I can critique pacing, clarity, and correction phrases.',
-      recordPrompt: '录下你的 1 分钟 TPR 微试讲或 6:30 P01 完整演练，导出战报 ZIP 发我，我会逐条给教学与发音反馈。',
+      recordPrompt: 'Record a 1-minute TPR micro-demo or the full 6:30 P01 practicum, then export the Battle Report ZIP for line-by-line teaching and pronunciation feedback.',
       teacherVoice: 'Point to M. Say /m/. Blend /m/ + /a/ + /p/. Now try a different target without my model.',
       teacherVoiceAudioUrl: `${D01_AUDIO}/tpr-voice.mp3`,
       presets: [
-        { id: 't-60', label: '1 分钟微试讲 (60s)', seconds: 60 },
-        { id: 't-390', label: '完整 P01 演练 (6:30)', seconds: 390 }
+        { id: 't-60', label: '1-Min Micro-Demo (60s)', seconds: 60 },
+        { id: 't-390', label: 'Full P01 Practicum (6:30)', seconds: 390 }
       ],
       phases: [
         '0:00–0:45 · Greeting + one clear observable objective',
@@ -194,17 +194,17 @@ export const PHONICS_DAY_01_MODULE = {
   ],
   reviewSuite: {
     gpcFlash: {
-      title: '双向快闪 · Visual + Auditory Drill',
-      tip: 'UFLI 每日热身标准：先看字秒读纯音（绝不拖 /uh/ 尾音），再盲听写拼立刻核对。',
+      title: 'Visual + Auditory Flash Drill',
+      tip: 'UFLI daily warm-up: see the grapheme and fire the pure phoneme (zero trailing /uh/), then spell blind from audio and verify.',
       visualCards: [
-        { id: 'vf-a', grapheme: 'a', ipa: '/æ/', anchor: 'sat · map', audioUrl: `${D01_AUDIO}/s-a.mp3`, caution: '压扁嘴角短促发 /æ/，别滑成“啊” /ɑː/' },
-        { id: 'vf-i', grapheme: 'i', ipa: '/ɪ/', anchor: 'sit · pin', audioUrl: `${D01_AUDIO}/s-i.mp3`, caution: '短促放松 /ɪ/，别拉成长音 /iː/' },
-        { id: 'vf-s', grapheme: 's', ipa: '/s/', anchor: 'sat · sad', audioUrl: `${D01_AUDIO}/s-s.mp3`, caution: '清辅音轻嘶，声带不震动' },
-        { id: 'vf-t', grapheme: 't', ipa: '/t/', anchor: 'tip · tap', audioUrl: `${D01_AUDIO}/s-t.mp3`, caution: '干脆爆破，不要拖成 /tuh/' },
-        { id: 'vf-p', grapheme: 'p', ipa: '/p/', anchor: 'pin · pat', audioUrl: `${D01_AUDIO}/s-p.mp3`, caution: '轻吐气流，不要拖成 /puh/' },
-        { id: 'vf-n', grapheme: 'n', ipa: '/n/', anchor: 'nap · nip', audioUrl: `${D01_AUDIO}/s-n.mp3`, caution: '舌尖抵上齿龈鼻腔出声' },
-        { id: 'vf-m', grapheme: 'm', ipa: '/m/', anchor: 'map · mat', audioUrl: `${D01_AUDIO}/s-m.mp3`, caution: '双唇紧闭轻哼，不张嘴' },
-        { id: 'vf-d', grapheme: 'd', ipa: '/d/', anchor: 'dip · mad', audioUrl: `${D01_AUDIO}/s-d.mp3`, caution: '浊音干脆收尾，别拖 /duh/' }
+        { id: 'vf-a', grapheme: 'a', ipa: '/æ/', anchor: 'sat · map', audioUrl: `${D01_AUDIO}/s-a.mp3`, caution: 'Spread lips wide for crisp /æ/ — do not drift to /ɑː/' },
+        { id: 'vf-i', grapheme: 'i', ipa: '/ɪ/', anchor: 'sit · pin', audioUrl: `${D01_AUDIO}/s-i.mp3`, caution: 'Keep /ɪ/ short and relaxed — do not stretch to /iː/' },
+        { id: 'vf-s', grapheme: 's', ipa: '/s/', anchor: 'sat · sad', audioUrl: `${D01_AUDIO}/s-s.mp3`, caution: 'Voiceless hiss — keep vocal cords still' },
+        { id: 'vf-t', grapheme: 't', ipa: '/t/', anchor: 'tip · tap', audioUrl: `${D01_AUDIO}/s-t.mp3`, caution: 'Crisp unvoiced burst — never add trailing /tuh/' },
+        { id: 'vf-p', grapheme: 'p', ipa: '/p/', anchor: 'pin · pat', audioUrl: `${D01_AUDIO}/s-p.mp3`, caution: 'Light puff of air — never add trailing /puh/' },
+        { id: 'vf-n', grapheme: 'n', ipa: '/n/', anchor: 'nap · nip', audioUrl: `${D01_AUDIO}/s-n.mp3`, caution: 'Tongue tip on alveolar ridge, voiced through the nose' },
+        { id: 'vf-m', grapheme: 'm', ipa: '/m/', anchor: 'map · mat', audioUrl: `${D01_AUDIO}/s-m.mp3`, caution: 'Lips sealed for a gentle hum — keep mouth closed' },
+        { id: 'vf-d', grapheme: 'd', ipa: '/d/', anchor: 'dip · mad', audioUrl: `${D01_AUDIO}/s-d.mp3`, caution: 'Clean voiced tap — never add trailing /duh/' }
       ],
       auditoryCards: [
         { id: 'af-1', answer: 'sat', ipa: '/sæt/', audioUrl: `${D01_AUDIO}/w-sat.mp3` },
@@ -216,26 +216,26 @@ export const PHONICS_DAY_01_MODULE = {
       ]
     },
     wordChains: {
-      title: '词链变音 · Single-Sound Word Chains',
-      tip: '每次只替换 1 个字母/音素，先看变化位再张口连读，强化跨规则拼合自动化。',
+      title: 'Single-Sound Word Chains',
+      tip: 'Swap just 1 letter/phoneme per step — spot the changed position first, then blend aloud for automaticity.',
       chains: [
         {
           id: 'chain-1',
-          name: 'Chain A · 短 a /æ/ 与短 i /ɪ/ 交替',
+          name: 'Chain A · Short a /æ/ vs. Short i /ɪ/',
           steps: [
-            { id: 'wc-1', word: 'sat', changedIdx: -1, note: '起点 CVC (/æ/)', audioUrl: `${D01_AUDIO}/w-sat.mp3` },
+            { id: 'wc-1', word: 'sat', changedIdx: -1, note: 'Start CVC (/æ/)', audioUrl: `${D01_AUDIO}/w-sat.mp3` },
             { id: 'wc-2', word: 'sit', changedIdx: 1, note: 'a → i (/æ/ → /ɪ/)', audioUrl: `${D01_AUDIO}/w-sit.mp3` },
-            { id: 'wc-3', word: 'sip', changedIdx: 2, note: 't → p (尾音切换)', audioUrl: `${D01_AUDIO}/w-sip.mp3` },
-            { id: 'wc-4', word: 'tip', changedIdx: 0, note: 's → t (首音切换)', audioUrl: `${D01_AUDIO}/w-tip.mp3` },
+            { id: 'wc-3', word: 'sip', changedIdx: 2, note: 't → p (final sound)', audioUrl: `${D01_AUDIO}/w-sip.mp3` },
+            { id: 'wc-4', word: 'tip', changedIdx: 0, note: 's → t (initial sound)', audioUrl: `${D01_AUDIO}/w-tip.mp3` },
             { id: 'wc-5', word: 'tap', changedIdx: 1, note: 'i → a (/ɪ/ → /æ/)', audioUrl: `${D01_AUDIO}/w-tap.mp3` },
-            { id: 'wc-6', word: 'tan', changedIdx: 2, note: 'p → n (尾音切换)', audioUrl: `${D01_AUDIO}/w-tan.mp3` }
+            { id: 'wc-6', word: 'tan', changedIdx: 2, note: 'p → n (final sound)', audioUrl: `${D01_AUDIO}/w-tan.mp3` }
           ]
         },
         {
           id: 'chain-2',
-          name: 'Chain B · 鼻音与塞音快速切换',
+          name: 'Chain B · Nasals & Stops Rapid Switch',
           steps: [
-            { id: 'wc-7', word: 'tin', changedIdx: -1, note: '起点 CVC (/ɪ/)', audioUrl: `${D01_AUDIO}/w-tin.mp3` },
+            { id: 'wc-7', word: 'tin', changedIdx: -1, note: 'Start CVC (/ɪ/)', audioUrl: `${D01_AUDIO}/w-tin.mp3` },
             { id: 'wc-8', word: 'pin', changedIdx: 0, note: 't → p', audioUrl: `${D01_AUDIO}/w-pin.mp3` },
             { id: 'wc-9', word: 'pit', changedIdx: 2, note: 'n → t', audioUrl: `${D01_AUDIO}/w-pit.mp3` },
             { id: 'wc-10', word: 'pat', changedIdx: 1, note: 'i → a (/ɪ/ → /æ/)', audioUrl: `${D01_AUDIO}/w-pat.mp3` },
@@ -246,26 +246,26 @@ export const PHONICS_DAY_01_MODULE = {
       ]
     },
     hvptTrials: {
-      title: '多音色混音辨音 · 4-Talker HVPT',
-      articulatoryCue: '听前口型锚点：/æ/ 嘴角向两侧拉开压扁（sat/pan/tap/map）；/ɪ/ 短促放松（sit/pin/tip）；/ɑː/ 嘴巴竖着张大（sot/top/mop/pot）。',
+      title: '4-Talker HVPT Discrimination',
+      articulatoryCue: 'Articulatory anchors: /æ/ wide spread lips (sat/pan/tap/map); /ɪ/ short relaxed (sit/pin/tip); /ɑː/ tall open jaw (sot/top/mop/pot).',
       trials: [
-        { id: 'hv-01', talker: '女声 A (Heart)', target: 'sat', targetIpa: '/sæt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-01.mp3`, options: [{ word: 'sat', ipa: '/æ/' }, { word: 'sit', ipa: '/ɪ/' }, { word: 'sot', ipa: '/ɑː/' }] },
-        { id: 'hv-02', talker: '男声 B (Puck)', target: 'sot', targetIpa: '/sɑt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-02.mp3`, options: [{ word: 'sat', ipa: '/æ/' }, { word: 'sit', ipa: '/ɪ/' }, { word: 'sot', ipa: '/ɑː/' }] },
-        { id: 'hv-03', talker: '女声 C (Nova)', target: 'sit', targetIpa: '/sɪt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-03.mp3`, options: [{ word: 'sat', ipa: '/æ/' }, { word: 'sit', ipa: '/ɪ/' }, { word: 'sot', ipa: '/ɑː/' }] },
-        { id: 'hv-04', talker: '女声 D (Jessica)', target: 'pan', targetIpa: '/pæn/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-04.mp3`, options: [{ word: 'pan', ipa: '/æ/' }, { word: 'pin', ipa: '/ɪ/' }] },
-        { id: 'hv-05', talker: '男声 B (Puck)', target: 'pin', targetIpa: '/pɪn/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-05.mp3`, options: [{ word: 'pan', ipa: '/æ/' }, { word: 'pin', ipa: '/ɪ/' }] },
-        { id: 'hv-06', talker: '女声 A (Heart)', target: 'tap', targetIpa: '/tæp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-06.mp3`, options: [{ word: 'tap', ipa: '/æ/' }, { word: 'tip', ipa: '/ɪ/' }, { word: 'top', ipa: '/ɑː/' }] },
-        { id: 'hv-07', talker: '女声 C (Nova)', target: 'top', targetIpa: '/tɑp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-07.mp3`, options: [{ word: 'tap', ipa: '/æ/' }, { word: 'tip', ipa: '/ɪ/' }, { word: 'top', ipa: '/ɑː/' }] },
-        { id: 'hv-08', talker: '男声 B (Puck)', target: 'tip', targetIpa: '/tɪp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-08.mp3`, options: [{ word: 'tap', ipa: '/æ/' }, { word: 'tip', ipa: '/ɪ/' }, { word: 'top', ipa: '/ɑː/' }] },
-        { id: 'hv-09', talker: '女声 D (Jessica)', target: 'map', targetIpa: '/mæp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-09.mp3`, options: [{ word: 'map', ipa: '/æ/' }, { word: 'mop', ipa: '/ɑː/' }] },
-        { id: 'hv-10', talker: '女声 A (Heart)', target: 'mop', targetIpa: '/mɑp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-10.mp3`, options: [{ word: 'map', ipa: '/æ/' }, { word: 'mop', ipa: '/ɑː/' }] },
-        { id: 'hv-11', talker: '男声 B (Puck)', target: 'pat', targetIpa: '/pæt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-11.mp3`, options: [{ word: 'pat', ipa: '/æ/' }, { word: 'pit', ipa: '/ɪ/' }, { word: 'pot', ipa: '/ɑː/' }] },
-        { id: 'hv-12', talker: '女声 C (Nova)', target: 'pot', targetIpa: '/pɑt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-12.mp3`, options: [{ word: 'pat', ipa: '/æ/' }, { word: 'pit', ipa: '/ɪ/' }, { word: 'pot', ipa: '/ɑː/' }] }
+        { id: 'hv-01', talker: 'Voice A · Female (Heart)', target: 'sat', targetIpa: '/sæt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-01.mp3`, options: [{ word: 'sat', ipa: '/æ/' }, { word: 'sit', ipa: '/ɪ/' }, { word: 'sot', ipa: '/ɑː/' }] },
+        { id: 'hv-02', talker: 'Voice B · Male (Puck)', target: 'sot', targetIpa: '/sɑt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-02.mp3`, options: [{ word: 'sat', ipa: '/æ/' }, { word: 'sit', ipa: '/ɪ/' }, { word: 'sot', ipa: '/ɑː/' }] },
+        { id: 'hv-03', talker: 'Voice C · Female (Nova)', target: 'sit', targetIpa: '/sɪt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-03.mp3`, options: [{ word: 'sat', ipa: '/æ/' }, { word: 'sit', ipa: '/ɪ/' }, { word: 'sot', ipa: '/ɑː/' }] },
+        { id: 'hv-04', talker: 'Voice D · Female (Jessica)', target: 'pan', targetIpa: '/pæn/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-04.mp3`, options: [{ word: 'pan', ipa: '/æ/' }, { word: 'pin', ipa: '/ɪ/' }] },
+        { id: 'hv-05', talker: 'Voice B · Male (Puck)', target: 'pin', targetIpa: '/pɪn/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-05.mp3`, options: [{ word: 'pan', ipa: '/æ/' }, { word: 'pin', ipa: '/ɪ/' }] },
+        { id: 'hv-06', talker: 'Voice A · Female (Heart)', target: 'tap', targetIpa: '/tæp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-06.mp3`, options: [{ word: 'tap', ipa: '/æ/' }, { word: 'tip', ipa: '/ɪ/' }, { word: 'top', ipa: '/ɑː/' }] },
+        { id: 'hv-07', talker: 'Voice C · Female (Nova)', target: 'top', targetIpa: '/tɑp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-07.mp3`, options: [{ word: 'tap', ipa: '/æ/' }, { word: 'tip', ipa: '/ɪ/' }, { word: 'top', ipa: '/ɑː/' }] },
+        { id: 'hv-08', talker: 'Voice B · Male (Puck)', target: 'tip', targetIpa: '/tɪp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-08.mp3`, options: [{ word: 'tap', ipa: '/æ/' }, { word: 'tip', ipa: '/ɪ/' }, { word: 'top', ipa: '/ɑː/' }] },
+        { id: 'hv-09', talker: 'Voice D · Female (Jessica)', target: 'map', targetIpa: '/mæp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-09.mp3`, options: [{ word: 'map', ipa: '/æ/' }, { word: 'mop', ipa: '/ɑː/' }] },
+        { id: 'hv-10', talker: 'Voice A · Female (Heart)', target: 'mop', targetIpa: '/mɑp/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-10.mp3`, options: [{ word: 'map', ipa: '/æ/' }, { word: 'mop', ipa: '/ɑː/' }] },
+        { id: 'hv-11', talker: 'Voice B · Male (Puck)', target: 'pat', targetIpa: '/pæt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-11.mp3`, options: [{ word: 'pat', ipa: '/æ/' }, { word: 'pit', ipa: '/ɪ/' }, { word: 'pot', ipa: '/ɑː/' }] },
+        { id: 'hv-12', talker: 'Voice C · Female (Nova)', target: 'pot', targetIpa: '/pɑt/', audioUrl: `${D01_AUDIO}/hvpt/hvpt-12.mp3`, options: [{ word: 'pat', ipa: '/æ/' }, { word: 'pit', ipa: '/ɪ/' }, { word: 'pot', ipa: '/ɑː/' }] }
       ]
     },
     connectedCheck: {
-      title: '错题池清零 + 控词短句抽查',
-      tip: '所有练错/标不稳的项自动进错题池，需连续 2 次读准/拼对才清零；下方附 3 句控词短句检验真实句子迁移。',
+      title: 'Error Bank Clear + Controlled Sentences',
+      tip: 'Missed or shaky items enter the error bank automatically and clear after 2 consecutive wins; 3 controlled sentences below test sentence-level transfer.',
       sentences: [
         { text: 'Sam has a map.', audioUrl: `${D01_AUDIO}/r-01.mp3` },
         { text: 'Pam sat on a mat.', audioUrl: `${D01_AUDIO}/r-02.mp3` },
@@ -273,14 +273,14 @@ export const PHONICS_DAY_01_MODULE = {
       ]
     },
     microDemos: {
-      title: '脱稿 60 秒微试讲抽签 + A/B 录音对照',
-      tip: '不看稿随机抽 1 个教学点录 60 秒，回听只抓 1 个毛病重录，再点「连起来听」做 A/B 对比。',
-      correctionProtocol: '不羞辱纠错反射：先停顿提示自修（"Listen to the middle sound, try again."）→ 不行再轻声示范目标词 → 让学生重读整词/整句。',
+      title: 'Off-Script 60s Micro-Demo + A/B Playback',
+      tip: 'Draw 1 random teaching point off-script for 60 seconds, catch 1 fix on playback, re-record, then use Play A/B to compare.',
+      correctionProtocol: 'Shame-free correction reflex: pause & prompt self-repair ("Listen to the middle sound, try again.") → if needed, model quietly → have the student repeat the full word/sentence.',
       prompts: [
-        { id: 'md-1', title: '区分字母名 A vs. 短元音 /æ/', goal: '用 ≤3 句短指令示范：不读字母名 "ey"，直接发 /æ/ 并带出手势，最后用 1 个新词（如 nap）验收。' },
-        { id: 'md-2', title: '纠正塞音拖“额”音（/puh/ → /p/）', goal: '演示如何让初学者干脆发 /p/ 和 /t/，拼合 pin / tip 时不出现多余元音，并示范一次不羞辱纠错。' },
-        { id: 'md-3', title: '短 a /æ/ 与短 i /ɪ/ 最小对立带练', goal: '用 sat / sit 或 pan / pin 做听辨→跟读→手势切换，60 秒内完成“示范 + 1 次独立迁移检验”。' },
-        { id: 'md-4', title: '假词迁移检验（tas* / mip*）', goal: '说明为什么用假词防背诵，带练 1 个假词拆音拼合，并做一次先提示自修、再轻声示范的纠错演练。' }
+        { id: 'md-1', title: 'Letter Name A vs. Short Vowel /æ/', goal: 'Model in <=3 short cues: say /æ/ directly (not letter name "ey") with a hand gesture, then verify on 1 fresh word (e.g., nap).' },
+        { id: 'md-2', title: 'Eliminate Schwa Tail on Stops (/puh/ → /p/)', goal: 'Show beginners how to release crisp /p/ and /t/ when blending pin / tip with zero extra vowel, plus 1 shame-free correction.' },
+        { id: 'md-3', title: 'Short a /æ/ vs. Short i /ɪ/ Minimal Pairs', goal: 'Run listen → repeat → gesture-switch with sat/sit or pan/pin, completing model + 1 independent transfer check within 60s.' },
+        { id: 'md-4', title: 'Pseudoword Transfer Check (tas* / mip*)', goal: 'Explain why pseudowords prevent rote memorization, blend 1 pseudoword together, and rehearse prompt-first, model-second correction.' }
       ]
     }
   }
@@ -337,9 +337,9 @@ export function listPronunciationRescueCards(data = {}) {
 export function normalizeCompanionModule(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const id = String(raw.id || '').trim() || `custom-${Date.now()}`;
-  const title = String(raw.title || raw.name || '自适应伴学台').trim();
+  const title = String(raw.title || raw.name || 'Adaptive Companion').trim();
   const shortTitle = String(raw.shortTitle || raw.short_title || title).trim().slice(0, 18);
-  const homeLabel = String(raw.homeLabel || raw.home_label || `📄 伴学·${shortTitle}`).trim();
+  const homeLabel = String(raw.homeLabel || raw.home_label || `📄 Companion · ${shortTitle}`).trim();
   const blocks = Array.isArray(raw.blocks)
     ? raw.blocks.filter(b => b && typeof b === 'object' && typeof b.type === 'string')
     : [];
@@ -529,8 +529,8 @@ export function buildCompanionBattleReport({
   const hvptArr = Object.values(hvptResults);
 
   const blockTitleById = new Map((module?.blocks || []).map(b => [b.id, b.title || b.id]));
-  blockTitleById.set('review-connected', '复习·控词短句朗读');
-  blockTitleById.set('review-micro-demo', '复习·60秒脱稿微试讲');
+  blockTitleById.set('review-connected', 'Review · Controlled Sentences');
+  blockTitleById.set('review-micro-demo', 'Review · 60s Off-Script Micro-Demo');
 
   const recList = (Array.isArray(recordings) ? recordings : []).map(r => {
     const ext = companionRecordingExt(r.mimeType || r.mime_type || '');
@@ -594,52 +594,52 @@ export function buildCompanionBattleReport({
 export function companionBattleReportMarkdown(report) {
   const s = report?.summary || {};
   const lines = [
-    `# 纸质伴学与复习战报 · ${report?.module_title || report?.module_id || 'Companion'}`,
+    `# Paper Companion & Review Battle Report · ${report?.module_title || report?.module_id || 'Companion'}`, 
     '',
-    `- 导出时间：${report?.exported_at || ''}`,
-    `- 应用版本：v${report?.app_version || ''}`,
-    report?.paper_ref ? `- 配套打印：${report.paper_ref}` : null,
-    `- 新学已点练/标稳：${s.done_items ?? 0} 项`,
-    `- 假词解码：读准 ${s.unseen_clean ?? 0} · 需复练 ${s.unseen_review ?? 0}`,
-    `- 盲听听写：已核对 ${s.dictation_checked ?? 0} · 拼对 ${s.dictation_correct ?? 0}`,
-    `- 多音色 HVPT 辨音：${s.hvpt_correct ?? 0} / ${s.hvpt_total ?? 0}`,
-    `- 双向快闪完成：${s.flash_done ?? 0} · 词链变音完成：${s.chain_done ?? 0} · 60秒试讲：${s.micro_demo_done ?? 0} · 石化发音纠音：${s.pron_rescue_done ?? 0}`,
-    `- 错题池状态：待清零 ${s.error_bank_open ?? 0} · 已清零 ${s.error_bank_cleared ?? 0}`,
-    `- 随包录音文件：${s.recording_count ?? 0} 条`,
+    `- Exported at: ${report?.exported_at || ''}`, 
+    `- App version: v${report?.app_version || ''}`, 
+    report?.paper_ref ? `- Print sheet: ${report.paper_ref}` : null,
+    `- New items practiced / marked steady: ${s.done_items ?? 0}`, 
+    `- Pseudoword decoding: ${s.unseen_clean ?? 0} clean · ${s.unseen_review ?? 0} needs review`, 
+    `- Blind dictation: ${s.dictation_checked ?? 0} checked · ${s.dictation_correct ?? 0} correct`, 
+    `- 4-Talker HVPT accuracy: ${s.hvpt_correct ?? 0} / ${s.hvpt_total ?? 0}`, 
+    `- Flash drills: ${s.flash_done ?? 0} · Word chains: ${s.chain_done ?? 0} · 60s demos: ${s.micro_demo_done ?? 0} · Pronunciation rescue: ${s.pron_rescue_done ?? 0}`, 
+    `- Error bank: ${s.error_bank_open ?? 0} open · ${s.error_bank_cleared ?? 0} cleared`, 
+    `- Packaged recordings: ${s.recording_count ?? 0}`, 
     '',
-    '## 录音清单（供发音与教学点评）'
+    '## Recording Manifest (for Pronunciation & Teaching Feedback)'
   ].filter(Boolean);
 
   if (Array.isArray(report?.recordings) && report.recordings.length) {
     for (const r of report.recordings) {
       const sec = ((Number(r.duration_ms) || 0) / 1000).toFixed(1);
-      lines.push(`- \`${r.file}\` · ${r.block_title}（${r.role === 'retry' ? '重录' : '初录'}，${sec}s，${r.mime_type}）`);
+      lines.push(`- \`${r.file}\` · ${r.block_title} (${r.role === 'retry' ? 'Retry' : 'First'}, ${sec}s, ${r.mime_type})`);
     }
   } else {
-    lines.push('- 本次未包含录音文件（可在各关卡点击「开始录音」后再导出）。');
+    lines.push('- No recordings included in this export (tap Start Recording in any stage before exporting).');
   }
 
   if (Array.isArray(report?.error_bank_open) && report.error_bank_open.length) {
-    lines.push('', '## 待清零错题池（下轮优先回炉）');
+    lines.push('', '## Open Error Bank (Priority Review Next Round)');
     for (const e of report.error_bank_open) {
-      lines.push(`- ${e.label} ${e.ipa || ''}（来源：${e.source}，失误 ${e.misses} 次，当前连对 ${e.streak}/2）`);
+      lines.push(`- ${e.label} ${e.ipa || ''} (source: ${e.source}, misses: ${e.misses}, streak: ${e.streak}/2)`);
     }
   }
 
   const unseenEntries = Object.entries(report?.unseen_marks || {});
   if (unseenEntries.length) {
-    lines.push('', '## 假词解码自检明细');
+    lines.push('', '## Pseudoword Decoding Log');
     for (const [k, v] of unseenEntries) {
-      lines.push(`- ${k}: ${v === 'clean' ? '✓ 读准' : '? 需复练'}`);
+      lines.push(`- ${k}: ${v === 'clean' ? '✓ Clean' : '? Needs Review'}`);
     }
   }
 
   const dictEntries = Object.entries(report?.dictation_results || {});
   if (dictEntries.length) {
-    lines.push('', '## 盲听听写明细');
+    lines.push('', '## Blind Dictation Log');
     for (const [k, v] of dictEntries) {
-      const status = v?.correct === true ? '✓ 拼对' : v?.correct === false ? '✗ 拼错' : '已揭晓';
-      lines.push(`- ${k}: ${status}${v?.typed ? `（输入：${v.typed}）` : ''}`);
+      const status = v?.correct === true ? '✓ Correct' : v?.correct === false ? '✗ Missed' : 'Revealed';
+      lines.push(`- ${k}: ${status}${v?.typed ? ` (typed: ${v.typed})` : ''}`);
     }
   }
 

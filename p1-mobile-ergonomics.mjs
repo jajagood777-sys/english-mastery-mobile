@@ -10,9 +10,9 @@
 export const WAKE_LOCK_PAGES = new Set(['reading', 'speech', 'transfer', 'transferPractice', 'complexLab']);
 
 export const FONT_SCALES = Object.freeze([
-  { id: 'normal', label: '标准', scale: 1 },
-  { id: 'large', label: '大字', scale: 1.12 },
-  { id: 'xlarge', label: '超大', scale: 1.24 }
+  { id: 'normal', label: 'Default', scale: 1 },
+  { id: 'large', label: 'Large', scale: 1.12 },
+  { id: 'xlarge', label: 'XL', scale: 1.24 }
 ]);
 
 const FONT_SCALE_MAP = new Map(FONT_SCALES.map(f => [f.id, f]));
@@ -158,18 +158,18 @@ export function createErgonomicsSettingsPanel(settings, { onUpdate } = {}) {
 
   const eyebrow = document.createElement('div');
   eyebrow.className = 'eyebrow';
-  eyebrow.textContent = '手感与阅读护眼 · MOBILE ERGONOMICS';
+  eyebrow.textContent = 'MOBILE ERGONOMICS';
   const title = document.createElement('h2');
-  title.textContent = '字号缩放、防熄屏与轻声效';
+  title.textContent = 'Font Scale, Wake Lock & Subtle Audio';
   const desc = document.createElement('p');
   desc.className = 'subtle';
-  desc.textContent = '阅读/演讲/录音期间自动启用防熄屏护航；字号三档实时生效，不破坏手机排版。';
+  desc.textContent = 'Keeps your screen awake during reading, speech, and recording; 3 font scales apply live without breaking mobile layout.';
 
   const scaleRow = document.createElement('div');
   scaleRow.className = 'row wrap';
   const scaleLabel = document.createElement('span');
   scaleLabel.className = 'tiny';
-  scaleLabel.textContent = '全局字号：';
+  scaleLabel.textContent = 'Global text size:';
   scaleRow.append(scaleLabel);
 
   for (const opt of FONT_SCALES) {
@@ -189,7 +189,7 @@ export function createErgonomicsSettingsPanel(settings, { onUpdate } = {}) {
   const soundBtn = document.createElement('button');
   soundBtn.type = 'button';
   soundBtn.className = soundOn ? 'btn secondary small-btn' : 'btn ghost small-btn';
-  soundBtn.textContent = soundOn ? '🔔 轻声效与触感反馈：已开启' : '🔕 轻声效与触感反馈：已静音';
+  soundBtn.textContent = soundOn ? '🔔 Sound & Haptics: ON' : '🔕 Sound & Haptics: OFF';
   soundBtn.addEventListener('click', () => {
     const next = !soundOn;
     if (next) playFeedbackTone('correct', { enabled: true });
@@ -238,7 +238,7 @@ export function createContrastFlashcardWidget(state, { onSpeak } = {}) {
 
     const head = document.createElement('div');
     head.className = 'tiny';
-    head.textContent = `⚡ 错句 vs 升级句闪卡（${idx + 1}/${cards.length}）· 先在心里改写再翻卡`;
+    head.textContent = `⚡ Error → Upgrade Flashcard (${idx + 1}/${cards.length}) · Revise mentally before flipping`;
 
     const wrongEl = document.createElement('div');
     wrongEl.className = 'p1-contrast-wrong';
@@ -254,7 +254,7 @@ export function createContrastFlashcardWidget(state, { onSpeak } = {}) {
       if (card.upgradeTarget) {
         const upEl = document.createElement('div');
         upEl.className = 'tiny';
-        upEl.textContent = `🎯 进阶目标：${card.upgradeTarget}`;
+        upEl.textContent = `🎯 Upgrade target: ${card.upgradeTarget}`;
         box.append(upEl);
       }
     }
@@ -265,7 +265,7 @@ export function createContrastFlashcardWidget(state, { onSpeak } = {}) {
     const flipBtn = document.createElement('button');
     flipBtn.type = 'button';
     flipBtn.className = revealed ? 'btn ghost small-btn' : 'btn primary small-btn';
-    flipBtn.textContent = revealed ? '隐藏答案' : '翻看正确升级句';
+    flipBtn.textContent = revealed ? 'Hide Answer' : 'Reveal Upgraded Sentence';
     flipBtn.addEventListener('click', () => renderCard(!revealed));
     row.append(flipBtn);
 
@@ -273,7 +273,7 @@ export function createContrastFlashcardWidget(state, { onSpeak } = {}) {
       const speakBtn = document.createElement('button');
       speakBtn.type = 'button';
       speakBtn.className = 'btn secondary small-btn';
-      speakBtn.textContent = '▶ 朗读正确句';
+      speakBtn.textContent = '▶ Play Upgraded Line';
       speakBtn.addEventListener('click', () => onSpeak(card.rightForm));
       row.append(speakBtn);
     }
@@ -282,7 +282,7 @@ export function createContrastFlashcardWidget(state, { onSpeak } = {}) {
       const nextBtn = document.createElement('button');
       nextBtn.type = 'button';
       nextBtn.className = 'btn ghost small-btn';
-      nextBtn.textContent = '下一条 →';
+      nextBtn.textContent = 'Next →';
       nextBtn.addEventListener('click', () => {
         contrastCardIdx = (idx + 1) % cards.length;
         renderCard(false);

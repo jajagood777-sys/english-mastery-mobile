@@ -11,14 +11,14 @@ test('daily transfer shows initial answer then reference, directly followed by K
   const end=app.indexOf('function submitTransferRecordingOnly(){',start);
   assert.ok(start>=0 && end>start);
   const ui=app.slice(start,end);
-  assert.match(ui,/你的初答：/);
-  assert.match(ui,/参考表达：/);
-  assert.ok(ui.indexOf('你的初答：') < ui.indexOf('参考表达：'));
+  assert.match(ui,/Your 1st attempt: /);
+  assert.match(ui,/Reference: /);
+  assert.ok(ui.indexOf('Your 1st attempt: ') < ui.indexOf('Reference: '));
   assert.match(ui,/Rate Your Recall/);
-  assert.ok(ui.indexOf('参考表达：') < ui.indexOf('Rate Your Recall'));
+  assert.ok(ui.indexOf('Reference: ') < ui.indexOf('Rate Your Recall'));
   for(const obsolete of ['查看参考表达','自我修正 / 修改稿','暂不修改，保留初稿','保存自我修正','role:\'retry\''])
     assert.ok(!ui.includes(obsolete), 'obsolete post-submit control: '+obsolete);
-  for(const rating of ["['K','本次自评掌握'","['V','模糊'","['N','不会'"])
+  for(const rating of ['[\'K\',"Self-Rated Mastery"','[\'V\',"Vague"','[\'N\',"Not yet"'])
     assert.ok(ui.includes(rating));
 });
 test('independent weakness transfer also skips correction UI but preserves K/V/N',()=>{
@@ -26,9 +26,9 @@ test('independent weakness transfer also skips correction UI but preserves K/V/N
   const end=app.indexOf('function submitWeaknessRecordingOnly(',start);
   assert.ok(start>=0 && end>start);
   const ui=app.slice(start,end);
-  assert.match(ui,/第一次回答：/);
-  assert.match(ui,/参考表达：/);
-  assert.ok(ui.indexOf('第一次回答：') < ui.indexOf('参考表达：'));
+  assert.match(ui,/1st attempt: /);
+  assert.match(ui,/Reference: /);
+  assert.ok(ui.indexOf('1st attempt: ') < ui.indexOf('Reference: '));
   assert.match(ui,/rateWeaknessTransfer\(active,rating\)/);
   for(const obsolete of ['查看参考表达','独立重答 / 自我修正','修改稿（原稿会保留）'])
     assert.ok(!ui.includes(obsolete),obsolete);
@@ -43,7 +43,7 @@ test('first-answer evidence survives and the reference is marked displayed only 
   assert.equal((app.match(/referenceDisplayedAutomatically:true/g)||[]).length,4);
 });
 test('new app and PWA cache versions match',()=>{
-  assert.match(core,/APP_VERSION = '21\.7\.2'/);
+  assert.match(core,/APP_VERSION = '22\.0\.0'/);
   assert.match(core,/referencePrompted=Boolean\(attempt.referenceViewed&&!attempt.referenceDisplayedAutomatically\)/);
-  assert.match(sw,/english-cultivation-static-v21\.7\.2/);
+  assert.match(sw,/english-cultivation-static-v22\.0\.0/);
 });

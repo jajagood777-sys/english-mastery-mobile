@@ -10,7 +10,7 @@ export function createOfflineStatusStrip(isOnline = (typeof navigator === 'undef
   if (typeof document === 'undefined' || isOnline) return null;
   const bar = document.createElement('div');
   bar.className = 'tiny yd-offline-strip';
-  bar.textContent = '📴 当前处于离线状态 · 本机学习进度、离线语音与交接包导出均正常工作';
+  bar.textContent = '📴 Offline Mode · Local progress, offline audio, and handoff export continue working normally.';
   return bar;
 }
 
@@ -36,7 +36,7 @@ export function createReadingVocabQuickBar(words = [], { onSendToStreamA } = {})
   bar.className = 'yd-reading-vocab-quickbar';
   const info = document.createElement('span');
   info.className = 'tiny';
-  info.textContent = `生词统计：共 ${s.total} 词 · 不会(N) ${s.nCount} · 模糊(V) ${s.vCount} · 未测 ${s.untestedCount}`;
+  info.textContent = `Vocab Stats: ${s.total} total · Miss (N) ${s.nCount} · Vague (V) ${s.vCount} · Untested ${s.untestedCount}`;
   bar.append(info);
   const candidates = (Array.isArray(words) ? words : []).filter(w => {
     const st = String(w?.status || 'UNTESTED').toUpperCase();
@@ -46,7 +46,7 @@ export function createReadingVocabQuickBar(words = [], { onSendToStreamA } = {})
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn secondary small-btn';
-    b.textContent = `📮 将 ${Math.min(12, candidates.length)} 个未稳生词送今晚 Stream A`;
+    b.textContent = `📮 Send ${Math.min(12, candidates.length)} Unstable Word(s) to Tonight's Stream A`;
     b.addEventListener('click', () => onSendToStreamA(candidates.slice(0, 12)));
     bar.append(b);
   }
@@ -67,6 +67,6 @@ export function createReportsMilestoneStrip(reports = []) {
   if (!s.count) return null;
   const bar = document.createElement('div');
   bar.className = 'tiny yd-reports-milestone-strip';
-  bar.textContent = `📜 本机累计归档 ${s.count} 份战报 · 有效修炼 ${s.totalMinutes} 分钟 · 评级作答 ${s.totalRated} 次`;
+  bar.textContent = `📜 ${s.count} archived report(s) · ${s.totalMinutes} active min · ${s.totalRated} rated responses`;
   return bar;
 }

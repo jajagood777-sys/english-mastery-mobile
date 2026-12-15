@@ -13,16 +13,16 @@ export const MINI_432_SECONDS = [24, 18, 14];
 export const STEADY_REFINE_SECONDS = [20, 20, 20];
 
 export const DISCOVERY_DIAGNOSIS_TAGS = [
-  { id: 'known_word_unheard', label: '熟词听不出', action: '次日词卡强制音频优先' },
-  { id: 'connected_speech_blur', label: '连读切不断', action: '加入连读弱读微练池' },
-  { id: 'working_memory_drop', label: '听后忘前', action: '下次缩短意群 / 0.9x 过渡' }
+  { id: 'known_word_unheard', label: 'Known Word Unheard', action: 'Prioritize audio-first cards tomorrow' },
+  { id: 'connected_speech_blur', label: 'Connected Speech Blur', action: 'Queue for linking & weak-form drill' },
+  { id: 'working_memory_drop', label: 'Working Memory Drop', action: 'Shorten thought groups / use 0.9x bridge' }
 ];
 
 export const FOCUSED_SELF_CHECK_DIMENSIONS = [
-  { id: 'stress', prompt: '句核重音与词重音位置准吗？' },
-  { id: 'weak_forms', prompt: '功能词（to/for/of/can）有轻读压缩吗？' },
-  { id: 'thought_groups', prompt: '意群停顿与句尾升降自然吗？' },
-  { id: 'vowels_endings', prompt: '目标易混元音与词尾辅音清晰吗？' }
+  { id: 'stress', prompt: 'Are nuclear sentence stress and word stress accurate?' },
+  { id: 'weak_forms', prompt: 'Are function words (to/for/of/can) reduced naturally?' },
+  { id: 'thought_groups', prompt: 'Are thought-group pauses and intonation natural?' },
+  { id: 'vowels_endings', prompt: 'Are confusable vowels and final consonants crisp?' }
 ];
 
 export const CIRCUMLOCUTION_CUES = [
@@ -263,8 +263,8 @@ export function buildThreeAnchorSpeakingCue(task = {}) {
     totalWords,
     recoveryMove: 'What I mean is...',
     deferredChecks: [
-      { id: 'used_target_chunk', label: '✓ 本轮用上目标词块' },
-      { id: 'pron_target_clean', label: '✓ 本轮读准盯防发音词' }
+      { id: 'used_target_chunk', label: '✓ Used target chunk this round' },
+      { id: 'pron_target_clean', label: '✓ Pronounced target watch-word cleanly' }
     ]
   };
 }

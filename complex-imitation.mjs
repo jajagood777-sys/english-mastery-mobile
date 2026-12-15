@@ -1,4 +1,4 @@
-// YanDao v20.1.0 — Spoken Complex Sentence Imitation Lab (口语复杂句仿说工坊)
+// YanDao v20.1.0 — Spoken Complex Sentence Imitation Lab
 // SLA-backed 3-stage syntactic priming loop:
 //   Stage 1: Full Spoken Model + Thought-Group Slashes (/) + Highlighted Frame
 //   Stage 2: Skeleton Fading (keeps grammar frame + anchor slots, hides filler)
@@ -7,72 +7,72 @@
 export const COMPLEX_FRAME_TYPES = [
   {
     id: 'wh_cleft',
-    label: 'Wh-Cleft 强调句',
+    label: 'Wh-Cleft Emphasis',
     pattern: 'What really matters is (that)...',
-    tip: '口语中 94.6% 会在 is 前后分成两个语调意群，停顿自然最提分。',
+    tip: 'In natural speech, 94.6% of speakers split around "is" into two thought groups — a crisp pause boosts fluency.',
     triggers: ['What really matters is', "What I've noticed is", 'What surprised me is', 'What makes it tough is']
   },
   {
     id: 'conditional',
-    label: '条件连锁句',
+    label: 'Conditional Chain',
     pattern: "If you [V], you'll end up [V-ing]...",
-    tip: '用真实口语结果动词 end up / tend to，别背僵硬书面虚拟式。',
+    tip: 'Use spoken consequence verbs like "end up" or "tend to" instead of stiff textbook conditionals.',
     triggers: ['If you', "you'll end up", 'unless you', 'as long as']
   },
   {
     id: 'concession',
-    label: '让步转折句',
+    label: 'Concession Frame',
     pattern: 'Even though [clause], [main clause]...',
-    tip: '先让步再亮观点，Even though 轻读起调，主句重音落核心词。',
+    tip: 'Concede first, then land your point: keep "Even though" light and stress the key word in the main clause.',
     triggers: ['Even though', 'Although']
   },
   {
     id: 'contrast',
-    label: '对比平衡句',
+    label: 'Balanced Contrast',
     pattern: 'While [clause A], [clause B]...',
-    tip: '雅思口语 Part 3 黄金句型：前半分句微升调，后半分句稳稳降调。',
+    tip: 'IELTS Speaking Part 3 staple: slight rise on the first clause, steady falling tone on the second.',
     triggers: ['While']
   },
   {
     id: 'cause_result',
-    label: '因果推进句',
+    label: 'Cause-to-Result',
     pattern: 'Since [clause], [main clause]...',
-    tip: '口语里用 Since / Because 开头比书面 Therefore 更自然流畅。',
+    tip: 'Opening with "Since" or "Because" sounds far more natural in speech than formal "Therefore".',
     triggers: ['Since', 'Because']
   },
   {
     id: 'frame_relative',
-    label: '框架定语从句',
+    label: 'Shell Relative Clause',
     pattern: 'One of the things I [V] is ... that ...',
-    tip: '先抛外壳词块争取 1 秒思考时间，再接 that 定语从句展开。',
+    tip: 'Launch with a shell chunk to buy a second of thinking time, then expand with a "that" clause.',
     triggers: ['One of the things', 'The kind of', 'that']
   },
   {
     id: 'which_comment',
-    label: 'Which 评论尾句',
+    label: 'Which-Comment Clause',
     pattern: '..., which makes it [adj] to ...',
-    tip: '先说完一个简单句，再自然顺接 which 补一句评价，零卡顿升级复杂句。',
+    tip: 'Finish a clean base clause, then glide into a "which" comment to upgrade complexity without stalling.',
     triggers: [', which makes it', ', which is why', ', which means']
   },
   {
     id: 'cognitive_comp',
-    label: '观点缓冲补语',
+    label: 'Stance Hedging',
     pattern: 'I tend to think (that) ...',
-    tip: '用 I tend to think / It seems to me 柔和引出观点，流利度高且显地道。',
+    tip: 'Frame opinions smoothly with "I tend to think" or "It seems to me" for natural spoken fluency.',
     triggers: ['I tend to think', 'It seems to me', "I've found that"]
   }
 ];
 
 export const COMPLEX_STAGE_META = [
-  { id: 'imitate', label: '1. 原句仿说', hint: '看意群斜杠 `/` 与高亮骨架，先听示范再模仿语调。' },
-  { id: 'skeleton', label: '2. 骨架挖空', hint: '遮住细节词，只看语法骨架把整句顺口说出来。' },
-  { id: 'swap', label: '3. 换词自造', hint: '保留同一口语骨架，把下方「已学词」换进去造你自己的话！' }
+  { id: 'imitate', label: '1. Model Imitation', hint: 'Follow the `/` thought-group slashes and highlighted frame; listen first, then mirror the rhythm.' },
+  { id: 'skeleton', label: '2. Frame Cloze', hint: 'Hide the detail words and speak the full sentence smoothly from the grammar frame alone.' },
+  { id: 'swap', label: '3. Free Slot-Swap', hint: 'Keep the same spoken frame and swap in your target words below to say something true to you!' }
 ];
 
 export const COMPLEX_IMITATION_TOPICS = [
   {
     id: 'work_routine',
-    label: '工作与日常',
+    label: 'Work & Daily Routine',
     drills: [
       {
         id: 'work-wh-1',
@@ -80,7 +80,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "What really matters is keeping a steady pace, rather than burning out in the first two hours.",
         chunks: "What really matters / is keeping a steady pace, / rather than burning out / in the first two hours.",
         skeleton: "What really matters / is [keeping ___], / rather than [___] / in the first two hours.",
-        swapTemplate: "What really matters is [V-ing + 已学词], rather than [contrast].",
+        swapTemplate: "What really matters is [V-ing + target word], rather than [contrast].",
         defaultWords: ['steady', 'pace', 'burn out']
       },
       {
@@ -89,7 +89,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "Even though my morning schedule gets tight, setting clear priorities keeps me from feeling scattered.",
         chunks: "Even though my morning schedule gets tight, / setting clear priorities / keeps me from feeling scattered.",
         skeleton: "Even though [morning ___ gets ___], / [setting ___] / keeps me from [___].",
-        swapTemplate: "Even though [situation], [action + 已学词] keeps me from [problem].",
+        swapTemplate: "Even though [situation], [action + target word] keeps me from [problem].",
         defaultWords: ['priority', 'schedule', 'scattered']
       },
       {
@@ -98,7 +98,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "I try to finish the toughest task before lunch, which makes it much easier to stay calm in the afternoon.",
         chunks: "I try to finish / the toughest task before lunch, / which makes it much easier / to stay calm in the afternoon.",
         skeleton: "I try to [___] before lunch, / which makes it much easier / to [___] in the afternoon.",
-        swapTemplate: "I try to [habit + 已学词], which makes it much easier to [benefit].",
+        swapTemplate: "I try to [habit + target word], which makes it much easier to [benefit].",
         defaultWords: ['task', 'calm', 'routine']
       },
       {
@@ -107,14 +107,14 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "If you leave small admin tasks until Friday, you'll end up wasting half your weekend catching up.",
         chunks: "If you leave small admin tasks until Friday, / you'll end up wasting / half your weekend catching up.",
         skeleton: "If you [leave ___ until ___], / you'll end up [___-ing] / half your [___].",
-        swapTemplate: "If you [action + 已学词], you'll end up [V-ing consequence].",
+        swapTemplate: "If you [action + target word], you'll end up [V-ing consequence].",
         defaultWords: ['admin', 'catch up', 'deadline']
       }
     ]
   },
   {
     id: 'teaching_learning',
-    label: '教学与学习',
+    label: 'Teaching & Learning',
     drills: [
       {
         id: 'teach-contrast-1',
@@ -122,7 +122,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "While memorizing word lists feels productive, using new words in short spoken stories actually makes them stick.",
         chunks: "While memorizing word lists feels productive, / using new words in short spoken stories / actually makes them stick.",
         skeleton: "While [___ feels ___], / [using ___ in ___] / actually makes them [___].",
-        swapTemplate: "While [old habit], [better method + 已学词] actually makes [result].",
+        swapTemplate: "While [old habit], [better method + target word] actually makes [result].",
         defaultWords: ['productive', 'stick', 'spoken']
       },
       {
@@ -131,7 +131,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "One of the things I notice with young learners is that quick visual cues work far better than long explanations.",
         chunks: "One of the things I notice / with young learners / is that quick visual cues / work far better than long explanations.",
         skeleton: "One of the things I notice / with [___] / is that [___] / work far better than [___].",
-        swapTemplate: "One of the things I notice is that [noun + 已学词] works better than [alternative].",
+        swapTemplate: "One of the things I notice is that [noun + target word] works better than [alternative].",
         defaultWords: ['cue', 'explanation', 'learner']
       },
       {
@@ -140,14 +140,14 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "Since kids lose focus after a few minutes, switching to a quick movement game brings their attention right back.",
         chunks: "Since kids lose focus / after a few minutes, / switching to a quick movement game / brings their attention right back.",
         skeleton: "Since [___ lose ___], / [switching to ___] / brings [___] right back.",
-        swapTemplate: "Since [reason], [action + 已学词] brings [positive result].",
+        swapTemplate: "Since [reason], [action + target word] brings [positive result].",
         defaultWords: ['focus', 'attention', 'switch']
       }
     ]
   },
   {
     id: 'city_living',
-    label: '城市与生活',
+    label: 'City & Lifestyle',
     drills: [
       {
         id: 'city-contrast-1',
@@ -155,7 +155,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "While big cities offer endless convenience, quieter towns give you the breathing room to hear yourself think.",
         chunks: "While big cities offer endless convenience, / quieter towns give you / the breathing room / to hear yourself think.",
         skeleton: "While [___ offer ___], / [___ give you] / [the ___] / to [___].",
-        swapTemplate: "While [place A], [place B + 已学词] gives you [benefit].",
+        swapTemplate: "While [place A], [place B + target word] gives you [benefit].",
         defaultWords: ['convenience', 'breathing room', 'quiet']
       },
       {
@@ -164,7 +164,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "Everything in my neighborhood is within walking distance, which is why I barely ever feel stressed about commuting.",
         chunks: "Everything in my neighborhood / is within walking distance, / which is why / I barely ever feel stressed about commuting.",
         skeleton: "Everything in [___] / is [___], / which is why / I barely ever [___].",
-        swapTemplate: "[Fact about your area + 已学词], which is why I [personal habit].",
+        swapTemplate: "[Fact about your area + target word], which is why I [personal habit].",
         defaultWords: ['neighborhood', 'commute', 'distance']
       },
       {
@@ -173,14 +173,14 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "I tend to think that a livable city depends more on friendly public spaces than on shiny skyscrapers.",
         chunks: "I tend to think / that a livable city / depends more on friendly public spaces / than on shiny skyscrapers.",
         skeleton: "I tend to think / that [___] / depends more on [___] / than on [___].",
-        swapTemplate: "I tend to think that [topic] depends more on [已学词] than on [contrast].",
+        swapTemplate: "I tend to think that [topic] depends more on [target word] than on [contrast].",
         defaultWords: ['livable', 'public space', 'depend']
       }
     ]
   },
   {
     id: 'travel_changes',
-    label: '出行与变化',
+    label: 'Travel & Change',
     drills: [
       {
         id: 'travel-wh-1',
@@ -188,7 +188,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "What surprised me most about moving to a new place is how quickly small local habits start feeling familiar.",
         chunks: "What surprised me most / about moving to a new place / is how quickly / small local habits start feeling familiar.",
         skeleton: "What surprised me most / about [___] / is how quickly / [___] start feeling [___].",
-        swapTemplate: "What surprised me most about [change] is how [已学词] ...",
+        swapTemplate: "What surprised me most about [change] is how [target word] ...",
         defaultWords: ['familiar', 'local', 'adapt']
       },
       {
@@ -197,7 +197,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "Even though long train journeys test your patience, watching the landscape shift outside the window clears my head.",
         chunks: "Even though long train journeys / test your patience, / watching the landscape shift / outside the window clears my head.",
         skeleton: "Even though [___] / test your [___], / [___] / clears my head.",
-        swapTemplate: "Even though [travel hassle], [experience + 已学词] makes it worth it.",
+        swapTemplate: "Even though [travel hassle], [experience + target word] makes it worth it.",
         defaultWords: ['landscape', 'patience', 'shift']
       },
       {
@@ -206,14 +206,14 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "The kind of trip that stays with me longest is one where I slow down and talk to local people.",
         chunks: "The kind of trip / that stays with me longest / is one where I slow down / and talk to local people.",
         skeleton: "The kind of [___] / that stays with me longest / is one where [___] / and [___].",
-        swapTemplate: "The kind of [noun] that [verb + 已学词] is one where [detail].",
+        swapTemplate: "The kind of [noun] that [verb + target word] is one where [detail].",
         defaultWords: ['slow down', 'local', 'memorable']
       }
     ]
   },
   {
     id: 'tech_habits',
-    label: '科技与习惯',
+    label: 'Tech & Habits',
     drills: [
       {
         id: 'tech-cond-1',
@@ -221,7 +221,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "If you keep notifications turned on all day, you'll end up reacting to everyone else instead of doing real work.",
         chunks: "If you keep notifications turned on all day, / you'll end up reacting / to everyone else / instead of doing real work.",
         skeleton: "If you keep [___] all day, / you'll end up [___-ing] / instead of [___].",
-        swapTemplate: "If you [tech habit + 已学词], you'll end up [result].",
+        swapTemplate: "If you [tech habit + target word], you'll end up [result].",
         defaultWords: ['notification', 'react', 'distract']
       },
       {
@@ -230,7 +230,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "Offline audio lets me review English while walking, which means I don't have to stare at a screen at night.",
         chunks: "Offline audio lets me review English / while walking, / which means / I don't have to stare at a screen at night.",
         skeleton: "[___] lets me [___] / while [___], / which means / I don't have to [___].",
-        swapTemplate: "[Tool + 已学词] lets me [action], which means [benefit].",
+        swapTemplate: "[Tool + target word] lets me [action], which means [benefit].",
         defaultWords: ['offline', 'review', 'screen']
       },
       {
@@ -239,14 +239,14 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "It seems to me that AI tools help most when they cut out repetitive prep work rather than doing the thinking for you.",
         chunks: "It seems to me / that AI tools help most / when they cut out repetitive prep work / rather than doing the thinking for you.",
         skeleton: "It seems to me / that [___] help most / when they [___] / rather than [___].",
-        swapTemplate: "It seems to me that [tech + 已学词] helps most when [condition].",
+        swapTemplate: "It seems to me that [tech + target word] helps most when [condition].",
         defaultWords: ['repetitive', 'prep', 'tool']
       }
     ]
   },
   {
     id: 'health_energy',
-    label: '精力与健康',
+    label: 'Energy & Health',
     drills: [
       {
         id: 'health-cause-1',
@@ -254,7 +254,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "Since bright morning sunlight resets my body clock, stepping outside right after waking gives me cleaner energy than coffee.",
         chunks: "Since bright morning sunlight / resets my body clock, / stepping outside right after waking / gives me cleaner energy than coffee.",
         skeleton: "Since [___] / resets [___], / [stepping ___] / gives me [___].",
-        swapTemplate: "Since [health trigger + 已学词], [daily action] gives me [benefit].",
+        swapTemplate: "Since [health trigger + target word], [daily action] gives me [benefit].",
         defaultWords: ['sunlight', 'reset', 'steady']
       },
       {
@@ -263,7 +263,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "Even though a ten-minute afternoon rest sounds tiny, closing my eyes without scrolling completely restores my focus.",
         chunks: "Even though a ten-minute afternoon rest / sounds tiny, / closing my eyes without scrolling / completely restores my focus.",
         skeleton: "Even though [___] / sounds [___], / [___] / completely restores my [___].",
-        swapTemplate: "Even though [small habit] sounds tiny, [action + 已学词] restores my [state].",
+        swapTemplate: "Even though [small habit] sounds tiny, [action + target word] restores my [state].",
         defaultWords: ['restore', 'focus', 'scroll']
       },
       {
@@ -272,7 +272,7 @@ export const COMPLEX_IMITATION_TOPICS = [
         sentence: "What I've noticed is that protecting my sleep schedule makes every other habit fall into place naturally.",
         chunks: "What I've noticed / is that protecting my sleep schedule / makes every other habit / fall into place naturally.",
         skeleton: "What I've noticed / is that [protecting ___] / makes [___] / fall into place naturally.",
-        swapTemplate: "What I've noticed is that [habit + 已学词] makes [outcome].",
+        swapTemplate: "What I've noticed is that [habit + target word] makes [outcome].",
         defaultWords: ['protect', 'schedule', 'naturally']
       }
     ]
@@ -309,7 +309,7 @@ export function extractLearnedVocabPool(data = {}, maxCount = 24) {
       const target = row?.target || row?.word || row?.term;
       const cue = row?.cue || row?.meaning || row?.gloss || '';
       const isWeak = Boolean(row?.isReviewMistake || row?.is_review_mistake);
-      pushWord(target, cue, isWeak ? '今日错词' : '今日新词', isWeak ? 0 : 1);
+      pushWord(target, cue, isWeak ? 'Today\'s Miss' : 'Today\'s Word', isWeak ? 0 : 1);
     }
   }
 
@@ -317,7 +317,7 @@ export function extractLearnedVocabPool(data = {}, maxCount = 24) {
   if (Array.isArray(data?.readingMarks)) {
     for (const mark of data.readingMarks) {
       if (mark?.harvestTier === 'drop') continue;
-      pushWord(mark?.wordText || mark?.normalizedWord || mark?.word || mark?.text, mark?.savedGloss?.en || mark?.note || mark?.originalSentence || '', '阅读生词', 1);
+      pushWord(mark?.wordText || mark?.normalizedWord || mark?.word || mark?.text, mark?.savedGloss?.en || mark?.note || mark?.originalSentence || '', 'Reading Word', 1);
     }
   }
 
@@ -327,22 +327,22 @@ export function extractLearnedVocabPool(data = {}, maxCount = 24) {
       .filter(it => it?.kind === 'word' && (it?.target || it?.word))
       .sort((a, b) => Number(b?.attempts || 0) - Number(a?.attempts || 0));
     for (const it of sortedItems) {
-      pushWord(it.target || it.word, it.cue || '', it.attempts > 0 ? '已练词库' : '词库', it.attempts > 0 ? 1 : 2);
+      pushWord(it.target || it.word, it.cue || '', it.attempts > 0 ? 'Practiced' : 'Lexicon', it.attempts > 0 ? 1 : 2);
     }
   }
 
   // 4. Mastered / Whitelist vocab words (reserve up to 4 priority slots so whitelisted words stay active in sentence building)
   if (Array.isArray(data?.masteredVocabWords)) {
     const masteredList = data.masteredVocabWords.filter(Boolean);
-    masteredList.slice(-4).forEach((w) => pushWord(w, '', '白名单复现', 0.5));
-    masteredList.slice(0, -4).forEach((w) => pushWord(w, '', '白名单复现', 2));
+    masteredList.slice(-4).forEach((w) => pushWord(w, '', 'Mastered Echo', 0.5));
+    masteredList.slice(0, -4).forEach((w) => pushWord(w, '', 'Mastered Echo', 2));
   }
 
   // 5. FSRS state keys (skip non-word IDs with colons/underscores)
   if (data?.fsrsState && typeof data.fsrsState === 'object') {
     for (const key of Object.keys(data.fsrsState)) {
       if (key.includes(':') || key.includes('_') || /\d/.test(key)) continue;
-      pushWord(key, '', '记忆库', 3);
+      pushWord(key, '', 'Memory Pool', 3);
     }
   }
 
@@ -405,7 +405,7 @@ export function buildLinkedComplexDrill({ topicId = 'work_routine', drillIndex =
   const frame = getComplexFrameById(drill.frameId);
 
   const normalizedPool = (Array.isArray(learnedWords) ? learnedWords : [])
-    .map(item => typeof item === 'string' ? { word: cleanWordToken(item), cue: '', source: '已学词' } : item)
+    .map(item => typeof item === 'string' ? { word: cleanWordToken(item), cue: '', source: 'Learned Word' } : item)
     .filter(item => item && item.word);
 
   const sentenceLower = String(drill.sentence || '').toLowerCase();
@@ -432,14 +432,14 @@ export function buildLinkedComplexDrill({ topicId = 'work_routine', drillIndex =
   }
   if (linkedWords.length === 0 && Array.isArray(drill.defaultWords)) {
     for (const w of drill.defaultWords.slice(0, 3)) {
-      linkedWords.push({ word: w, cue: '', source: '本句核心词', inModel: true });
+      linkedWords.push({ word: w, cue: '', source: 'Core Sentence Word', inModel: true });
     }
   }
 
   const swapWords = linkedWords.slice(0, 2).map(w => w.word);
   const stage3Prompt = swapWords.length
-    ? `保留「${frame.label}」骨架（${frame.pattern}），把 ${swapWords.map(w => `「${w}」`).join(' + ')} 换进你关于「${topic.label}」的真实句子里并录音。`
-    : `保留「${frame.label}」骨架（${frame.pattern}），围绕「${topic.label}」自己造一句口语复杂句并录音。`;
+    ? `Keep the "${frame.label}" frame (${frame.pattern}), weave ${swapWords.map(w => `"${w}"`).join(' + ')} into a real sentence about ${topic.label}, and record it.`
+    : `Keep the "${frame.label}" frame (${frame.pattern}), build your own spoken complex sentence about ${topic.label}, and record it.`;
 
   const stage3Starter = buildComplexStage3Starter(drill, frame, linkedWords);
   return {
@@ -528,7 +528,7 @@ export function parseAiComplexSentenceResponse(rawText, { topicId = 'work_routin
     sentence,
     chunks,
     skeleton,
-    swapTemplate: `${getComplexFrameById(frameId).pattern} (+ 已学词)`,
+    swapTemplate: `${getComplexFrameById(frameId).pattern} (+ target word)`,
     defaultWords,
     isAiGenerated: true
   };
@@ -562,10 +562,10 @@ export function buildComplexSwapCritiquePrompt({ userSentence = '', frame = null
     `Target frame: ${frame?.pattern || 'complex spoken sentence'}`,
     words ? `Target vocabulary to weave in: ${words}` : '',
     `Learner sentence: "${String(userSentence || '').trim()}"`,
-    'Reply in EXACTLY 3 short lines (plain Chinese + English, zero jargon):',
-    '点评: <1句肯定亮点 + 指出1处最影响地道/流利的小毛病>',
-    '升级版: <1句更地道的 Band 7.5 口语自然版英文，带 / 意群停顿>',
-    '语调提示: <1句中文提示哪个词该重读或在哪停顿>'
+    'Reply in EXACTLY 3 short lines (crisp plain English, zero jargon):',
+    'Feedback: <1 sentence praising one strength + naming the 1 biggest naturalness or fluency fix>',
+    'Upgrade: <1 more natural Band 7.5 spoken English version with / thought-group pauses>',
+    'Intonation: <1 short cue on which word to stress or where to pause>'
   ].filter(Boolean).join('\n');
 }
 /**
@@ -618,25 +618,25 @@ export function evaluateComplexSwapOffline({ userSentence = '', frame = null, ta
     hasComplexClause: hasClauseJoin
   };
 
-  let nextTip = '结构很稳！点下方「开始录音」脱稿大声说一遍，把嘴部肌肉记忆定下来。';
+  let nextTip = 'Solid structure! Tap Start Recording below and say it aloud off-script to lock in muscle memory.';
   if (!text) {
-    nextTip = '先点「一键填入骨架起步句」或用语音口述一句话。';
+    nextTip = 'Tap Insert Frame Starter or dictate a sentence to begin.';
   } else if (!triggerHit) {
-    nextTip = `试着用上「${resolvedFrame.pattern}」的骨架开头词（如 ${triggers[0] || resolvedFrame.pattern}）。`;
+    nextTip = `Try opening with the "${resolvedFrame.pattern}" frame cue (e.g., ${triggers[0] || resolvedFrame.pattern}).`;
   } else if (wordCount < 10) {
-    nextTip = '句子偏短，试着把后半句原因或结果补完整（12–22 词最符合雅思口语自然度）。';
+    nextTip = 'A bit short — flesh out the reason or outcome clause (12–22 words hits the IELTS Speaking sweet spot).';
   } else if (cleanTargets.length > 0 && matchedWords.length === 0) {
-    nextTip = `骨架已命中！再试着把「${cleanTargets[0]}」揉进句子里就更棒了。`;
+    nextTip = `Frame hit! Now try weaving "${cleanTargets[0]}" into the sentence.`;
   }
 
   const passedCount = Object.values(checks).filter(Boolean).length;
   const levelLabel = !text
-    ? '待输入'
+    ? 'Waiting for input'
     : passedCount === 4
-      ? '✅ 结构达标 (Band 7.5+ 口语骨架)'
+      ? '✅ Solid Frame (Band 7.5+ Spoken Structure)'
       : passedCount >= 3
-        ? '👍 基本成型，微调一下更地道'
-        : '🛠 继续完善骨架';
+        ? '👍 Taking shape — one quick polish away'
+        : '🛠 Refine the frame';
 
   return {
     wordCount,
@@ -644,8 +644,8 @@ export function evaluateComplexSwapOffline({ userSentence = '', frame = null, ta
     checks,
     levelLabel,
     summary: text
-      ? `${levelLabel} · 骨架${triggerHit ? '✓' : '未命中'} · 联动词 ${matchedWords.length}/${cleanTargets.length} · ${wordCount} 词`
-      : '尚未输入句子',
+      ? `${levelLabel} · Frame ${triggerHit ? '✓' : 'missed'} · Linked words ${matchedWords.length}/${cleanTargets.length} · ${wordCount} words`
+      : 'No sentence entered yet',
     nextTip
   };
 }
@@ -716,9 +716,9 @@ export function extractSpeechComplexDrills(speeches = []) {
         sentence: sent,
         chunks,
         skeleton: skeletonParts.join(' / '),
-        swapTemplate: `${frame.pattern}（来自今日演讲）`,
+        swapTemplate: `${frame.pattern} (from Today's Speech)`,
         defaultWords: contentWords.length ? contentWords : ['moment', 'benefit', 'conflict'],
-        fromSpeechTitle: sp?.title || '今日演讲',
+        fromSpeechTitle: sp?.title || 'Today\'s Speech',
         isFromTodaySpeech: true
       });
     }

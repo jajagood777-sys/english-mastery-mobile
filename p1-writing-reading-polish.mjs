@@ -8,11 +8,11 @@
  */
 
 const CASUAL_ACADEMIC_PATTERNS = [
-  { re: /\b(?:gonna|wanna|gotta|kinda|sorta)\b/i, tip: '避免口语缩略（gonna/wanna），学术写作请用 going to / want to' },
-  { re: /\ba\s+lot\s+of\b|\blots\s+of\b/i, tip: '学术写作建议将 a lot of 升级为 a substantial number of / considerable' },
-  { re: /\b(?:stuff|things)\b/i, tip: '避免泛词 stuff/things，改用具体名词（factors / aspects / resources）' },
-  { re: /\bkids\b/i, tip: '学术语域建议将 kids 升级为 children / young learners' },
-  { re: /\b(?:can't|don't|doesn't|isn't|aren't|won't|wouldn't|shouldn't|it's|that's)\b/i, tip: '雅思学术写作建议展开缩写（cannot / do not / it is）' }
+  { re: /\b(?:gonna|wanna|gotta|kinda|sorta)\b/i, tip: 'Avoid informal reductions (gonna/wanna); use going to / want to in academic writing' },
+  { re: /\ba\s+lot\s+of\b|\blots\s+of\b/i, tip: 'Upgrade "a lot of" to "a substantial number of" or "considerable" in academic prose' },
+  { re: /\b(?:stuff|things)\b/i, tip: 'Replace vague words (stuff/things) with precise nouns (factors / aspects / resources)' },
+  { re: /\bkids\b/i, tip: 'Upgrade "kids" to "children" or "young learners" for an academic register' },
+  { re: /\b(?:can't|don't|doesn't|isn't|aren't|won't|wouldn't|shouldn't|it's|that's)\b/i, tip: 'Expand contractions (cannot / do not / it is) in IELTS Academic writing' }
 ];
 
 export function scanAcademicRegisterHints(rawText = '') {
@@ -47,10 +47,10 @@ export function attachWritingGoalAndRegisterBar(textareaEl, hostEl, { minWords =
     fill.style.width = `${pct}%`;
     fill.classList.toggle('is-target', wc >= minWords && wc <= maxWords);
     fill.classList.toggle('is-over', wc > maxWords);
-    if (wc === 0) status.textContent = `目标区间：${minWords}–${maxWords} 词`;
-    else if (wc < minWords) status.textContent = `进度 ${wc}/${minWords} 词（还差 ${minWords - wc} 词达标）`;
-    else if (wc <= maxWords) status.textContent = `✅ 已达黄金字数区间（${wc} 词）`;
-    else status.textContent = `已写 ${wc} 词（超出建议 ${wc - maxWords} 词，可适当精炼）`;
+    if (wc === 0) status.textContent = `Target range: ${minWords}–${maxWords} words`;
+    else if (wc < minWords) status.textContent = `Progress: ${wc}/${minWords} words (${minWords - wc} more to target)`;
+    else if (wc <= maxWords) status.textContent = `✅ Sweet spot reached (${wc} words)`;
+    else status.textContent = `${wc} words (${wc - maxWords} over target—consider tightening)`;
 
     const tips = scanAcademicRegisterHints(text);
     regBox.innerHTML = '';
@@ -61,7 +61,7 @@ export function attachWritingGoalAndRegisterBar(textareaEl, hostEl, { minWords =
       tips.slice(0, 2).forEach(tip => {
         const chip = document.createElement('div');
         chip.className = 'tiny yd-register-tip';
-        chip.textContent = `🎓 语域提醒：${tip}`;
+        chip.textContent = `🎓 Register tip: ${tip}`;
         regBox.append(chip);
       });
     }
@@ -88,7 +88,7 @@ export function createVocabStreakPill(attempts = []) {
   if (streak < 3) return null;
   const pill = document.createElement('span');
   pill.className = 'chip tiny yd-vocab-streak-pill';
-  pill.textContent = `🔥 连续首对 ${streak} 题`;
+  pill.textContent = `🔥 ${streak} first-try streak`;
   return pill;
 }
 
@@ -101,16 +101,16 @@ export function createDualChannelReadinessCard(state = {}, { onExportStreamA } =
   card.className = 'settings-card yd-dual-readiness-card';
   const eb = document.createElement('div');
   eb.className = 'eyebrow';
-  eb.textContent = '双端同步与 Stream A 状态 · DUAL-CHANNEL STATUS';
+  eb.textContent = 'DUAL-CHANNEL & STREAM A STATUS';
   const summary = document.createElement('p');
   summary.className = 'subtle';
-  summary.textContent = `本机已追踪 FSRS 词卡 ${fsrsCount} 张 · 纸网桥接 ${bridgeCount} 项 · 今晚 Stream A 队列 ${streamACount} 项（已随交接包 ZIP 自动打包）。`;
+  summary.textContent = `Tracking ${fsrsCount} FSRS cards locally · ${bridgeCount} dual-channel items · ${streamACount} in tonight's Stream A queue (auto-bundled in handoff ZIP).`;
   card.append(eb, summary);
   if (streamACount > 0 && typeof onExportStreamA === 'function') {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn secondary small-btn';
-    b.textContent = `📦 单独导出 Stream A 队列（${streamACount} 项）`;
+    b.textContent = `📦 Export Stream A Queue Only (${streamACount})`;
     b.addEventListener('click', () => onExportStreamA());
     card.append(b);
   }

@@ -41,19 +41,19 @@ export function syncNativeLoopAndAudioSession(audioEl, { singleLoop = false, pla
   } catch {}
 }
 
-export function createMp3UploadBanner({ onUploadMp3, trackCount = 0, channelLabel = '励志演讲 / 我的音频' } = {}) {
+export function createMp3UploadBanner({ onUploadMp3, trackCount = 0, channelLabel = 'Speeches / My Audio' } = {}) {
   if (typeof document === 'undefined') return null;
   const box = document.createElement('div');
   box.className = 'yd-mp3-upload-banner';
   const info = document.createElement('div');
   info.className = 'tiny';
   info.textContent = trackCount > 0
-    ? `🎵 ${channelLabel}：已存 ${trackCount} 首本地音频（支持锁屏连播 / 睡前定时）`
-    : `🎵 直接上传 MP3 / M4A / 音频包即可睡前锁屏收听（0 云端依赖）`;
+    ? `🎵 ${channelLabel}: ${trackCount} local tracks saved (lock-screen playback & sleep timer ready)`
+    : `🎵 Upload MP3 / M4A / audio packs for offline bedtime lock-screen listening (zero cloud dependency)`;
   const uploadBtn = document.createElement('button');
   uploadBtn.type = 'button';
   uploadBtn.className = 'btn primary small-btn';
-  uploadBtn.textContent = '🎵 上传 MP3 / 音频包';
+  uploadBtn.textContent = '🎵 Upload MP3 / Audio Pack';
   if (typeof onUploadMp3 === 'function') {
     uploadBtn.addEventListener('click', () => onUploadMp3());
   }
@@ -61,7 +61,7 @@ export function createMp3UploadBanner({ onUploadMp3, trackCount = 0, channelLabe
   return box;
 }
 
-export function createCleanMoreDrawer(summaryLabel = '⋯ 更多工具与设置', children = [], { open = false } = {}) {
+export function createCleanMoreDrawer(summaryLabel = '⋯ More Tools & Settings', children = [], { open = false } = {}) {
   if (typeof document === 'undefined') return null;
   const valid = (Array.isArray(children) ? children : []).filter(Boolean);
   if (!valid.length) return null;

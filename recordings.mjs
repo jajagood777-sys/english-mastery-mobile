@@ -11,9 +11,9 @@ export function chooseRecordingMimeType(mediaRecorder=globalThis.MediaRecorder){
 export function recordingCapability(env=globalThis){
   const media=env?.MediaRecorder,navigatorValue=env?.navigator;
   const getUserMedia=navigatorValue?.mediaDevices?.getUserMedia;
-  if(typeof media!=='function'||typeof getUserMedia!=='function')return {supported:false,mimeType:null,fallback:'text',reason:'当前浏览器不支持本地录音。'};
+  if(typeof media!=='function'||typeof getUserMedia!=='function')return {supported:false,mimeType:null,fallback:'text',reason:'This browser does not support local audio recording.'};
   const mimeType=chooseRecordingMimeType(media);
-  if(!mimeType)return {supported:false,mimeType:null,fallback:'text',reason:'当前浏览器没有可用的录音格式。'};
+  if(!mimeType)return {supported:false,mimeType:null,fallback:'text',reason:'No supported recording format is available in this browser.'};
   return {supported:true,mimeType,fallback:'text',reason:null};
 }
 export function recordingMetadata(raw={}){
@@ -27,14 +27,14 @@ function openDatabase(indexedDBValue=globalThis.indexedDB){
   return new Promise((resolve,reject)=>{const request=indexedDBValue.open(RECORDING_DB_NAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(RECORDING_STORE_NAME))request.result.createObjectStore(RECORDING_STORE_NAME,{keyPath:'id'});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Unable to open recording storage.'));});
 }
 export async function putRecording(raw,blob,{indexedDB:db=globalThis.indexedDB}={}){
-  const metadata=recordingMetadata(raw);if(!blob||Number(blob.size||0)<=0)throw new Error('录音为空，未保存。');const database=await openDatabase(db);return new Promise((resolve,reject)=>{const tx=database.transaction(RECORDING_STORE_NAME,'readwrite');tx.objectStore(RECORDING_STORE_NAME).put({...metadata,blob});tx.oncomplete=()=>{database.close();resolve(metadata);};tx.onerror=()=>{database.close();reject(tx.error||new Error('录音保存失败。'));};});
+  const metadata=recordingMetadata(raw);if(!blob||Number(blob.size||0)<=0)throw new Error('Recording is empty and was not saved.');const database=await openDatabase(db);return new Promise((resolve,reject)=>{const tx=database.transaction(RECORDING_STORE_NAME,'readwrite');tx.objectStore(RECORDING_STORE_NAME).put({...metadata,blob});tx.oncomplete=()=>{database.close();resolve(metadata);};tx.onerror=()=>{database.close();reject(tx.error||new Error('Failed to save recording.'));};});
 }
 export async function listRecordings({weaknessId='',taskId='',indexedDB:db=globalThis.indexedDB}={}){
-  const database=await openDatabase(db);return new Promise((resolve,reject)=>{const tx=database.transaction(RECORDING_STORE_NAME,'readonly');const request=tx.objectStore(RECORDING_STORE_NAME).getAll();request.onsuccess=()=>{const rows=request.result.filter(row=>(!weaknessId||row.weaknessId===weaknessId)&&(!taskId||row.taskId===taskId)).map(({blob,...metadata})=>metadata);resolve(rows);};request.onerror=()=>reject(request.error||new Error('录音读取失败。'));tx.oncomplete=()=>database.close();});
+  const database=await openDatabase(db);return new Promise((resolve,reject)=>{const tx=database.transaction(RECORDING_STORE_NAME,'readonly');const request=tx.objectStore(RECORDING_STORE_NAME).getAll();request.onsuccess=()=>{const rows=request.result.filter(row=>(!weaknessId||row.weaknessId===weaknessId)&&(!taskId||row.taskId===taskId)).map(({blob,...metadata})=>metadata);resolve(rows);};request.onerror=()=>reject(request.error||new Error('Failed to read recording.'));tx.oncomplete=()=>database.close();});
 }
 export async function getRecording(id,{indexedDB:db=globalThis.indexedDB}={}){
-  const database=await openDatabase(db);return new Promise((resolve,reject)=>{const tx=database.transaction(RECORDING_STORE_NAME,'readonly');const request=tx.objectStore(RECORDING_STORE_NAME).get(id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error||new Error('录音读取失败。'));tx.oncomplete=()=>database.close();});
+  const database=await openDatabase(db);return new Promise((resolve,reject)=>{const tx=database.transaction(RECORDING_STORE_NAME,'readonly');const request=tx.objectStore(RECORDING_STORE_NAME).get(id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error||new Error('Failed to read recording.'));tx.oncomplete=()=>database.close();});
 }
 export async function deleteRecording(id,{indexedDB:db=globalThis.indexedDB}={}){
-  const database=await openDatabase(db);return new Promise((resolve,reject)=>{const tx=database.transaction(RECORDING_STORE_NAME,'readwrite');tx.objectStore(RECORDING_STORE_NAME).delete(id);tx.oncomplete=()=>{database.close();resolve(true);};tx.onerror=()=>{database.close();reject(tx.error||new Error('录音删除失败。'));};});
+  const database=await openDatabase(db);return new Promise((resolve,reject)=>{const tx=database.transaction(RECORDING_STORE_NAME,'readwrite');tx.objectStore(RECORDING_STORE_NAME).delete(id);tx.oncomplete=()=>{database.close();resolve(true);};tx.onerror=()=>{database.close();reject(tx.error||new Error('Failed to delete recording.'));};});
 }

@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '21.7.2';
+export const APP_VERSION = '22.0.0';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -206,10 +206,10 @@ export function normalizeListeningDiagnostics(value=[],packId=''){
   return rows.map((raw,index)=>({id:clean(raw?.id)||`listening-diagnostic-${index+1}`,itemId:clean(raw?.item_id||raw?.itemId),audioSegmentId:clean(raw?.audio_segment_id||raw?.audioSegmentId),prompt:clean(raw?.prompt||raw?.question),retestPrompt:clean(raw?.retest_prompt||raw?.retestPrompt),difficultyOptions:listValue(raw?.difficulty_options||raw?.difficultyOptions||['unknown_vocabulary','sound_recognition','connected_speech','processing_speed','other_unknown']).slice(0,8),revealTextAfterSubmit:raw?.reveal_text_after_submit!==false&&raw?.revealTextAfterSubmit!==false,packId})).filter(row=>row.prompt||row.itemId||row.audioSegmentId);
 }
 const COMIC_THEATER_MODE_LABELS = Object.freeze({
-  missing_panel: '补全缺失格',
-  aperture_gambit: '仙窍博弈推理',
-  silent_chain: '无声连环叙事',
-  boss_remix: '终局反转改编'
+  missing_panel: 'Complete the Missing Panel',
+  aperture_gambit: 'Aperture Gambit Deduction',
+  silent_chain: 'Silent Chain Narrative',
+  boss_remix: 'Boss Twist Remix'
 });
 export function normalizeComicTheater(rawList=[], packId=''){
   const rows = Array.isArray(rawList) ? rawList : [];
@@ -343,7 +343,7 @@ export function normalizeReadingChoiceAnswer(answer, options=[]) {
 }
 export function compareReadingChoice(userAnswer, expectedAnswer, options=[]) {
   const user=normalizeReadingChoiceAnswer(userAnswer,options), expected=normalizeReadingChoiceAnswer(expectedAnswer,options);
-  if(!user.valid||!expected.valid) return {status:'invalid',user,expected,message:'阅读选择题答案键或选项文本无效。'};
+  if(!user.valid||!expected.valid) return {status:'invalid',user,expected,message:'Invalid reading comprehension answer key or option text.'};
   return {status:user.index===expected.index?'correct':'incorrect',user,expected};
 }
 export function compareSpellingAnswer(answer,target) {
@@ -422,7 +422,7 @@ export function buildMasteryAnalytics({items=[],attempts=[],sessions=[],transfer
   for(const row of (Array.isArray(transferAttempts)?transferAttempts:[])){if(row.delayed&&row.rating==='K')evidence.delayedReviewSuccess++;else if(row.firstAnswer||row.retryAnswer){const delayedDate=row.nextReviewAt||row.delayedAt;if(delayedDate&&!row.delayed)evidence.delayedReviewPending++;}}
   const current=new Date(now).getTime();const windowStats=days=>{const cutoff=current-days*86400000;const recent=(Array.isArray(sessions)?sessions:[]).filter(row=>{const at=new Date(row.endedAt||row.startedAt||0).getTime();return Number.isFinite(at)&&at>=cutoff&&at<=current;});return {sessions:recent.length,activeSeconds:Math.round(summarizeSessionTime(sessions,dateKeyInTimeZone(new Date(cutoff)),dateKeyInTimeZone(new Date(current))).knownMs/1000),tasks:recent.reduce((sum,row)=>sum+Number(row.count||0),0),rated:recent.reduce((sum,row)=>sum+Number(row.K||0)+Number(row.V||0)+Number(row.N||0),0)};};
   const errors={};for(const row of rows){if(row.status==='N'||row.initial_check?.status==='incorrect'||row.retry_check?.status==='incorrect'){const key=clean(row.errorType||row.error_type||row.taskType||row.kind||'unclassified');errors[key]=(errors[key]||0)+1;}}for(const row of (Array.isArray(transferAttempts)?transferAttempts:[])){if(row.rating==='N'||row.autoCheck?.status==='incorrect'){const key=clean(row.weaknessType||row.taskType||'transfer');errors[key]=(errors[key]||0)+1;}}
-  return {evidence,windows:{days7:windowStats(7),days30:windowStats(30)},errors:Object.entries(errors).sort((a,b)=>b[1]-a[1]).map(([type,count])=>({type,count})),unmeasured,notes:['这些指标只由本机真实作答、提示、重答和延迟复测字段推导。','UNTESTED、阅读接触和自评不会自动变成掌握。']};
+  return {evidence,windows:{days7:windowStats(7),days30:windowStats(30)},errors:Object.entries(errors).sort((a,b)=>b[1]-a[1]).map(([type,count])=>({type,count})),unmeasured,notes:['These metrics are derived strictly from authentic local attempts, hints, retries, and delayed retests.','UNTESTED items, passive reading exposure, and self-ratings never auto-promote to mastery.']};
 }
 function baseRecord(item) {
   const importedAt = item.importedAt || item.createdAt || new Date().toISOString(); return { status:'UNTESTED', attempts:0, lastAt:null, dueAt:null, intervalDays:0, successStreak:0, errorCount:0, learningStage:'new', promptCount:0, viewedAnswerCount:0, createdAt:importedAt, importedAt, ...item };
@@ -663,7 +663,7 @@ export function persistState(storage, key, state, previousRaw=null) {
         const existingRev = Number(existing?.stateRevision || 0);
         const incomingRev = Number(payload.stateRevision || 0);
         if (existingRev > 0 && incomingRev > 0 && incomingRev < existingRev) {
-          return {ok:false, conflict:'stale_tab_revision', error:'检测到另一标签页有更新的学习记录，已阻止旧页面覆盖。', serialized:null};
+          return {ok:false, conflict:'stale_tab_revision', error:'Newer study progress was detected in another tab; blocked stale overwrite.', serialized:null};
         }
         payload = { ...payload, stateRevision: Math.max(existingRev, incomingRev) + 1 };
       }
@@ -832,24 +832,24 @@ export function collectReadingMarkEvidence(marks = [], readings = [], items = []
 export function readingVocabularyHandoff(rows = [], {exportedAt = ''} = {}) {
   const entries = Array.isArray(rows) ? rows : [];
   const lines = [
-    '# 言道修炼殿｜阅读生词回传',
-    '导出时间（设备）：' + (exportedAt || '未提供'),
-    '项目：阅读时保存的生词卡片（' + entries.length + ' 条）',
-    '重要说明：保存生词不代表做错或已经掌握；UNTESTED 表示尚未经过测试，不能推定为 N。',
-    '供中央仙窍使用：按卡片ID和来源去重，优先安排真实 V/N 或未测词的独立提取，并用新语境出题；本次复制不等于同步至 Sheets/Notion。',
+    '# YanDao | Reading Vocabulary Export',
+    'Exported at (device): ' + (exportedAt || 'N/A'),
+    'Items: Vocabulary cards saved during reading (' + entries.length + ')',
+    'Note: Saving a word does not indicate an error or mastery; UNTESTED means unassessed and must not be inferred as N.',
+    'For Central Immortal Aperture: deduplicate by card ID and source, prioritize independent retrieval for V/N or UNTESTED words in fresh contexts; copying does not auto-sync to Sheets/Notion.',
     ''
   ];
   entries.forEach((row, index) => {
     const status = ['K','V','N'].includes(row.status) ? row.status : 'UNTESTED';
     lines.push(
       String(index + 1) + '. ' + String(row.target || '').trim(),
-      '   K/V/N：' + (status === 'UNTESTED' ? '未测试（UNTESTED）' : status),
-      '   阅读来源：' + (row.sourceTitle || '未记录'),
-      '   原文例句：' + (row.originalSentence || '未记录'),
-      '   阅读ID：' + (row.readingId || '未记录'),
-      '   卡片ID：' + (row.id || '未记录'),
-      '   学习包ID：' + (row.packId || '未记录'),
-      '   保存时间：' + (row.savedAt || '未记录'),
+      '   K/V/N: ' + (status === 'UNTESTED' ? 'UNTESTED' : status),
+      '   Reading source: ' + (row.sourceTitle || 'Unrecorded'),
+      '   Source sentence: ' + (row.originalSentence || 'Unrecorded'),
+      '   Reading ID: ' + (row.readingId || 'Unrecorded'),
+      '   Card ID: ' + (row.id || 'Unrecorded'),
+      '   Pack ID: ' + (row.packId || 'Unrecorded'),
+      '   Saved at: ' + (row.savedAt || 'Unrecorded'),
       ''
     );
   });
@@ -876,22 +876,22 @@ export function normalizeMicroLessons(raw=[], packId='') {
 export function normalizeSpeechEntries(raw=[],packId='') {
   const errors=[],speeches=[],seenIds=new Set(),seenTexts=new Set();
   if(raw===undefined||raw===null)return {speeches,errors};
-  if(!Array.isArray(raw))return {speeches,errors:['speeches 必须是数组。']};
+  if(!Array.isArray(raw))return {speeches,errors:['speeches must be an array.']};
   for(const [i,row] of raw.entries()){
     const sourceId=clean(row?.speech_id||row?.speechId||row?.id);
     const title=clean(row?.title);
     const scriptEn=clean(row?.script_en||row?.scriptEn||row?.text);
     const canonical=scriptEn.normalize('NFKC').replace(/\s+/g,' ').trim();
     if(!row||typeof row!=='object'||!sourceId||sourceId.length>150||!title||title.length>200||scriptEn.length<40||scriptEn.length>40000){
-      errors.push(`演讲第 ${i+1} 篇缺少有效 ID、标题或长度为 40–40000 字符的英文正文。`);continue;
+      errors.push(`Speech #${i+1} is missing a valid ID, title, or English text (40–40000 chars).`);continue;
     }
     const textKey=canonical.toLocaleLowerCase();
-    if(seenIds.has(sourceId)||seenTexts.has(textKey)){errors.push(`重复演讲：${sourceId}`);continue;}
+    if(seenIds.has(sourceId)||seenTexts.has(textKey)){errors.push(`Duplicate speech: ${sourceId}`);continue;}
     seenIds.add(sourceId);seenTexts.add(textKey);
     const voice=clean(row.audio_voice||row.audioVoice)||'af_heart';
-    if(voice!=='af_heart'){errors.push(`演讲 ${sourceId} 当前仅支持已有 af_heart 整篇配音工序。`);continue;}
+    if(voice!=='af_heart'){errors.push(`Speech ${sourceId} currently only supports the af_heart full-audio pipeline.`);continue;}
     const expectedHash=clean(row.script_sha256||row.scriptSha256).toLowerCase();
-    if(expectedHash&&!/^[a-f0-9]{64}$/.test(expectedHash)){errors.push(`演讲 ${sourceId} 文稿 SHA-256 格式无效。`);continue;}
+    if(expectedHash&&!/^[a-f0-9]{64}$/.test(expectedHash)){errors.push(`Speech ${sourceId} has an invalid SHA-256 transcript hash.`);continue;}
     const sourceReference=clean(row.source_reference||row.sourceReference);
     speeches.push({
       id:`speech:pack:${stableHash(packId+'|'+sourceId)}`,sourceId,packId,title,scriptEn,
@@ -910,19 +910,19 @@ export function clampSpeechSeek(time,delta,duration){
 }
 
 export function recordsFromLearningPack(value, {source='Central Immortal Aperture'} = {}) {
-  if(!value||typeof value!=='object') throw Error('学习包 JSON 必须是对象。');
+  if(!value||typeof value!=='object') throw Error('Learning pack JSON must be an object.');
   const hasStoryPayload=Boolean(value.story_practice||value.storyPractice||(Array.isArray(value.stories)&&value.stories.length));
   const hasSpeechPayload=Array.isArray(value.speeches)&&value.speeches.length>0;
   const hasVocabPayload=Array.isArray(value.vocabulary_practice||value.vocabularyPractice)&&(value.vocabulary_practice||value.vocabularyPractice).length>0;
   const hasMicroPayload=Array.isArray(value.micro_lessons||value.microLessons)&&(value.micro_lessons||value.microLessons).length>0;
   const hasComicPayload=Array.isArray(value.comic_theater||value.comicTheater)&&(value.comic_theater||value.comicTheater).length>0;
-  if(!Array.isArray(value.items)&&!hasStoryPayload&&!hasSpeechPayload&&!hasVocabPayload&&!hasMicroPayload&&!hasComicPayload) throw Error('学习包 JSON 缺少 items 或有效练习模块。');
+  if(!Array.isArray(value.items)&&!hasStoryPayload&&!hasSpeechPayload&&!hasVocabPayload&&!hasMicroPayload&&!hasComicPayload) throw Error('Learning pack JSON is missing items or valid practice modules.');
   const rawItems=Array.isArray(value.items)?value.items:[];
-  if(rawItems.length>1000)throw Error('单份学习包最多包含 1000 项卡片。');
-  if(value.readings!==undefined&&!Array.isArray(value.readings))throw Error('readings 必须是阅读文章数组。');
-  if((value.readings||[]).length>20)throw Error('单份学习包最多包含 20 篇阅读文章。');
+  if(rawItems.length>1000)throw Error('A single learning pack may contain at most 1000 cards.');
+  if(value.readings!==undefined&&!Array.isArray(value.readings))throw Error('readings must be an array of articles.');
+  if((value.readings||[]).length>20)throw Error('A single learning pack may contain at most 20 reading articles.');
   const packId=clean(value.pack_id)||`pack:${stableHash(JSON.stringify(value.items||[])+'|'+JSON.stringify(value.readings||[])+'|'+JSON.stringify(value.speeches||[]))}`;
-  const title=clean(value.title)||'今日综合英语学习包';
+  const title=clean(value.title)||'Daily English Study Pack';
   const importedAt=new Date().toISOString();
   const errors=[],items=[],readings=[];
   const speechSource=normalizeSpeechEntries(value.speeches,packId);
@@ -941,16 +941,16 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
   const transferTasks=[];
   const spellingTasks=[];
   const rawSpellingList=value.spelling_tasks!==undefined?value.spelling_tasks:(value.spelling_forge!==undefined?value.spelling_forge:value.spellingTasks);
-  if(rawSpellingList!==undefined&&!Array.isArray(rawSpellingList)) errors.push('spelling_tasks 必须是数组；已跳过拼写强化。');
+  if(rawSpellingList!==undefined&&!Array.isArray(rawSpellingList)) errors.push('spelling_tasks must be an array; skipped spelling practice.');
   for(const [index,raw] of (Array.isArray(rawSpellingList)?rawSpellingList:[]).entries()){
-    const task=normalizeSpellingTask(raw,index,packId); if(!task){errors.push(`拼写任务第 ${index+1} 项缺少有效 target 或 prompt_mode。`);continue;} spellingTasks.push(task);
+    const task=normalizeSpellingTask(raw,index,packId); if(!task){errors.push(`Spelling task #${index+1} is missing a valid target or prompt_mode.`);continue;} spellingTasks.push(task);
   }
   const inferTaskType=(raw,tags)=>{const explicit=normalized(raw.task_type||raw.taskType||'').replaceAll('-','_').replaceAll(' ','_');if(['speaking','writing','grammar','reading_to_speaking','general_transfer','exit_ticket'].includes(explicit))return explicit;const joined=tags.map(tag=>normalized(tag).replaceAll('-','_').replaceAll(' ','_'));if(joined.some(tag=>tag.includes('exit_ticket')||tag.includes('exit')))return 'exit_ticket';if(joined.some(tag=>tag.includes('reading_to_speaking')||tag.includes('retell')))return 'reading_to_speaking';if(joined.some(tag=>tag.includes('speaking')||tag.includes('oral')))return 'speaking';if(joined.some(tag=>tag.includes('writing')||tag.includes('essay')))return 'writing';if(joined.some(tag=>tag.includes('grammar')||tag.includes('syntax')))return 'grammar';return 'general_transfer';};
-  if(value.transfer_tasks!==undefined&&!Array.isArray(value.transfer_tasks)) errors.push('transfer_tasks 必须是数组；已跳过迁移挑战。');
+  if(value.transfer_tasks!==undefined&&!Array.isArray(value.transfer_tasks)) errors.push('transfer_tasks must be an array; skipped transfer tasks.');
   for(const [index,raw] of (Array.isArray(value.transfer_tasks)?value.transfer_tasks:[]).entries()){
-    if(!raw||typeof raw!=='object'||!clean(raw.prompt||raw.question)){errors.push(`迁移挑战第 ${index+1} 项缺少 prompt。`);continue;}
+    if(!raw||typeof raw!=='object'||!clean(raw.prompt||raw.question)){errors.push(`Transfer task #${index+1} is missing a prompt.`);continue;}
     const prompt=clean(raw.prompt||raw.question),reference=clean(raw.model_answer||raw.modelAnswer||raw.reference_answer||raw.referenceAnswer);
-    if(prompt.length>1200||reference.length>1200){errors.push(`迁移挑战第 ${index+1} 项过长。`);continue;}
+    if(prompt.length>1200||reference.length>1200){errors.push(`Transfer task #${index+1} exceeds maximum length.`);continue;}
     const taskId=clean(raw.id)||`transfer-${index+1}`;
     const taskSource=normalizeSourceMeta(raw,{sourceType:'daily_pack',sourceId:packId,sourceItemId:taskId,sourceName:clean(value.source)||source});
     const taskHints=Array.isArray(raw.hints)?raw.hints.map(clean).filter(Boolean).slice(0,3):listValue(raw.hint);
@@ -966,7 +966,7 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
   const recommendedMinutes=Number.isFinite(planned)&&planned>0?Math.max(5,Math.min(180,Math.round(planned))):null;
   rawItems.forEach((raw,index)=>{
     try{
-      if(!raw||typeof raw!=='object')throw Error('学习项目必须是对象。');
+      if(!raw||typeof raw!=='object')throw Error('Learning item must be an object.');
       const type=clean(raw.type||raw.kind).toLowerCase();
       const sourceName=clean(raw.source||raw.source_name||raw.sourceName||value.source)||source;
       const sourceId=clean(raw.id||raw.item_id)||`${packId}:${index+1}`;
@@ -974,41 +974,41 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
       const itemSource=normalizeSourceMeta(raw,{sourceType:'daily_pack',sourceId:packId,sourceItemId:sourceId,sourceName});
       if(type==='word'){
         const target=clean(raw.target||raw.english_target||raw.text),example=clean(raw.example||raw.example_en||raw.sentence);
-        if(!target||!example||target.length>150||example.length>800)throw Error('word 需要 target、example，且长度必须合理。');
+        if(!target||!example||target.length>150||example.length>800)throw Error('word item requires target and example within valid length limits.');
         items.push(baseRecord({id:`w:pack:${stableHash(packId+'|'+sourceId)}`,sourceItemId:sourceId,packId,packTitle:title,kind:'word',module:'words',contentType:'Words',atomic_code:clean(raw.atomic_code||raw.atomicCode)||null,receptive_only_productive_gap:Boolean(raw.receptive_only_productive_gap??raw.receptiveOnlyProductiveGap),target,example,cue:clean(raw.cue||raw.hint_zh),group:clean(raw.group)||'Daily pack',source:sourceName,...itemSource,...normalizeReviewMeta(raw),...normalizeExamMeta(raw),evidence:clean(raw.evidence),tags,meaningZh:clean(raw.meaning_zh||raw.meaningZh||raw.hint_zh||raw.cue),definitionEn:clean(raw.definition_en||raw.definitionEn),partOfSpeech:clean(raw.part_of_speech||raw.partOfSpeech),collocations:listValue(raw.collocations),additionalContexts:listValue(raw.additional_contexts||raw.additionalContexts||raw.extra_contexts||raw.extraContexts),acceptedAnswers:listValue(raw.accepted_answers||raw.acceptedAnswers),learningStage:clean(raw.learning_stage||raw.learningStage)||'new',importedAt}));
       }else if(type==='sentence'||type==='listening'){
         const text=clean(raw.text||raw.sentence||raw.english);
-        if(text.length<10||text.length>800)throw Error('句子或听力材料需要长度 10–800 的英文文本。');
+        if(text.length<10||text.length>800)throw Error('Sentence or listening item requires English text between 10 and 800 characters.');
         const module=type==='listening'?'listening':'sentences';
         const diagnostic=listeningDiagnostics.find(row=>row.itemId===sourceId);
         items.push(baseRecord({id:`s:pack:${stableHash(packId+'|'+sourceId+'|'+module+'|'+normalized(text))}`,sourceItemId:sourceId,packId,packTitle:title,kind:'sentence',module,contentType:module==='listening'?'Listening':'Sentences',atomic_code:clean(raw.atomic_code||raw.atomicCode)||null,receptive_only_productive_gap:Boolean(raw.receptive_only_productive_gap??raw.receptiveOnlyProductiveGap),text,audioUrl:safeAudioUrl(raw.audioUrl||raw.audio_url),source:sourceName,listeningDiagnostic:diagnostic||null,...itemSource,...normalizeReviewMeta(raw),...normalizeExamMeta(raw),group:clean(raw.group)||'Daily pack',clozeTarget:clean(raw.cloze_target||raw.clozeTarget||raw.target),clozeAnswer:clean(raw.cloze_answer||raw.clozeAnswer),acceptedAnswers:listValue(raw.accepted_answers||raw.acceptedAnswers),tags,learningStage:clean(raw.learning_stage||raw.learningStage)||'new',importedAt}));
-      }else throw Error('type 仅支持 word、sentence 或 listening。');
-    }catch(error){errors.push(`第 ${index+1} 项：${error.message}`);}
+      }else throw Error('type must be word, sentence, or listening.');
+    }catch(error){errors.push(`Item #${index+1}: ${error.message}`);}
   });
   (value.readings||[]).forEach((raw,index)=>{
     try{
-      if(!raw||typeof raw!=='object')throw Error('阅读文章必须是对象。');
+      if(!raw||typeof raw!=='object')throw Error('Reading article must be an object.');
       const text=clean(raw.text||raw.content),articleTitle=clean(raw.title);
-      if(!articleTitle||text.length<20||text.length>40000)throw Error('readings 需要 title 和长度 20–40000 的英文正文。');
+      if(!articleTitle||text.length<20||text.length>40000)throw Error('Reading article requires a title and English text between 20 and 40000 characters.');
       const sourceId=clean(raw.id)||`reading-${index+1}`;
       const questions=(Array.isArray(raw.questions)?raw.questions:[]).slice(0,40).map((question,qIndex)=>{const rawType=clean(question?.type||question?.question_type||question?.questionType||'open').toLowerCase().replaceAll('-','_').replaceAll(' ','_');const type=rawType==='choice'||rawType==='multiple_choice'?'choice':rawType==='true_false_not_given'?'true_false_not_given':rawType==='yes_no_not_given'?'yes_no_not_given':rawType==='matching_headings'?'matching_headings':rawType==='matching_information'?'matching_information':rawType==='matching_features'?'matching_features':rawType==='sentence_completion'?'sentence_completion':rawType==='summary_completion'||rawType==='note_completion'||rawType==='table_completion'?'summary_completion':rawType==='short_answer'?'short_answer':'open';const options=Array.isArray(question?.options)?question.options.map(option=>typeof option==='object'?clean(option.text||option.label||option.value):clean(option)).filter(Boolean).slice(0,10):[];return {id:clean(question?.id)||`${sourceId}:q${qIndex+1}`,type,questionType:type,prompt:clean(question?.prompt||question?.question),options,answer:clean(question?.answer||question?.correct_answer||question?.correctAnswer),acceptedAnswers:listValue(question?.accepted_answers||question?.acceptedAnswers),modelAnswer:clean(question?.model_answer||question?.modelAnswer),explanation:clean(question?.explanation),answerConstraints:clean(question?.answer_constraints||question?.answerConstraints),sourceReference:clean(question?.source_reference||question?.sourceReference),...normalizeReviewMeta({...raw,...question}),...normalizeExamMeta({...raw,...question,questionId:question?.id||`${sourceId}:q${qIndex+1}`})};}).filter(question=>question.prompt);
       const readingSource=normalizeSourceMeta(raw,{sourceType:'reading',sourceId:packId,sourceItemId:sourceId,sourceName:clean(raw.source||value.source)||source});
       readings.push({id:`reading:pack:${stableHash(packId+'|'+sourceId)}`,sourceId,title:articleTitle,text,source:clean(raw.source||value.source)||source,packId,questions,createdAt:importedAt,...normalizeReviewMeta(raw),...normalizeExamMeta(raw),...normalizeStoryMeta(raw),...readingSource});
-    }catch(error){errors.push(`阅读第 ${index+1} 篇：${error.message}`);}
+    }catch(error){errors.push(`Reading #${index+1}: ${error.message}`);}
   });
   const unique=[],seen=new Set();
   for(const item of items){
     const key=item.kind==='word'?`word|${normalized(item.target)}`:`${item.module}|${normalized(item.text)}`;
-    if(seen.has(key)){errors.push(`重复项目：${item.sourceItemId||item.id}`);continue;}
+    if(seen.has(key)){errors.push(`Duplicate item: ${item.sourceItemId||item.id}`);continue;}
     seen.add(key);unique.push(item);
   }
   const uniqueReadings=[],seenReading=new Set();
   for(const reading of readings){
     const key=normalized(reading.text);
-    if(seenReading.has(key)){errors.push(`重复阅读：${reading.title}`);continue;}
+    if(seenReading.has(key)){errors.push(`Duplicate reading: ${reading.title}`);continue;}
     seenReading.add(key);uniqueReadings.push(reading);
   }
-  if(!unique.length&&!uniqueReadings.length&&!storyPractice&&!transferTasks.length&&!spellingTasks.length&&!speeches.length&&!vocabularyPractice.length&&!microLessons.length&&!comicTheater.length)throw Error(`学习包没有可导入项目。${errors[0]||''}`);
+  if(!unique.length&&!uniqueReadings.length&&!storyPractice&&!transferTasks.length&&!spellingTasks.length&&!speeches.length&&!vocabularyPractice.length&&!microLessons.length&&!comicTheater.length)throw Error(`Learning pack contains no importable items. ${errors[0]||''}`);
   return {items:unique,readings:uniqueReadings,speeches,transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,errors,sourceType:'pack',sourceRows:rawItems.length+vocabularyPractice.length,pack:{packId,title,createdAt:clean(value.created_at)||null,source:clean(value.source)||source,language:clean(value.language)||'en',recommendedMinutes,readingIds:uniqueReadings.map(x=>x.id),speechIds:speeches.map(x=>x.id),listeningIds:unique.filter(x=>x.module==='listening').map(x=>x.id),transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,schemaVersion:clean(value.schema_version)||'1'}};
 }
 
@@ -1042,16 +1042,16 @@ function isUkUsSpellingVariant(uNorm, rNorm) {
   return changed;
 }
 export function compareAnswer(user, reference, {accepted=[]} = {}) {
-  const rawUser=clean(user), rawReference=clean(reference); if(!rawUser) return {status:'blank',user:rawUser,reference:rawReference,message:'没有填写答案。'};
+  const rawUser=clean(user), rawReference=clean(reference); if(!rawUser) return {status:'blank',user:rawUser,reference:rawReference,message:'No answer entered.'};
   const userNorm=normalizeAnswer(rawUser), refNorm=normalizeAnswer(rawReference);
-  if(rawUser===rawReference) return {status:'correct',user:rawUser,reference:rawReference,message:'答案正确。'};
-  if(userNorm===refNorm) return {status:'case_or_punctuation',user:rawUser,reference:rawReference,message:'内容一致，只有大小写或标点不同。'};
-  const acceptedNorm=accepted.map(normalizeAnswer); if(acceptedNorm.includes(userNorm)) return {status:'correct',user:rawUser,reference:rawReference,message:'答案符合允许表达。'};
-  if(isUkUsSpellingVariant(userNorm,refNorm)) return {status:'correct',variant_accepted:true,user:rawUser,reference:rawReference,message:'英美拼写变体等效，已保留你的原答。'};
-  if(answerKey(rawUser)===answerKey(rawReference)) return {status:'case_or_punctuation',user:rawUser,reference:rawReference,message:'内容一致，只有大小写或标点不同。'};
+  if(rawUser===rawReference) return {status:'correct',user:rawUser,reference:rawReference,message:'Correct.'};
+  if(userNorm===refNorm) return {status:'case_or_punctuation',user:rawUser,reference:rawReference,message:'Matches the reference — only capitalization or punctuation differs.'};
+  const acceptedNorm=accepted.map(normalizeAnswer); if(acceptedNorm.includes(userNorm)) return {status:'correct',user:rawUser,reference:rawReference,message:'Matches an accepted expression.'};
+  if(isUkUsSpellingVariant(userNorm,refNorm)) return {status:'correct',variant_accepted:true,user:rawUser,reference:rawReference,message:'Equivalent UK/US spelling variant accepted; original answer preserved.'};
+  if(answerKey(rawUser)===answerKey(rawReference)) return {status:'case_or_punctuation',user:rawUser,reference:rawReference,message:'Matches the reference — only capitalization or punctuation differs.'};
   const distance=editDistance(answerKey(rawUser),answerKey(rawReference));
-  if(distance===1&&answerKey(rawReference).length>=4) return {status:'minor_spelling',user:rawUser,reference:rawReference,message:describeReferenceDifference(rawUser,rawReference)||'可能有一个拼写差异，请比较参考表达。'};
-  return {status:'incorrect',user:rawUser,reference:rawReference,message:describeReferenceDifference(rawUser,rawReference)||'答案与参考表达不同，请自行比较。'};
+  if(distance===1&&answerKey(rawReference).length>=4) return {status:'minor_spelling',user:rawUser,reference:rawReference,message:describeReferenceDifference(rawUser,rawReference)||'Possible single-character spelling difference — compare with the reference.'};
+  return {status:'incorrect',user:rawUser,reference:rawReference,message:describeReferenceDifference(rawUser,rawReference)||'Differs from the reference — compare closely.'};
 }
 /**
  * Compare a vocabulary response without claiming that a free alternative is
@@ -1080,11 +1080,11 @@ export function describeReferenceDifference(user, reference) {
   while(endUser>start&&endReference>start&&userWords[endUser-1]===referenceWords[endReference-1]){endUser--;endReference--;}
   const changedUser=userWords.slice(start,endUser),changedReference=referenceWords.slice(start,endReference);
   if(changedUser.length===1&&changedReference.length===1){
-    return '参考表达第'+(start+1)+'个词：你写的是「'+changedUser[0]+'」，参考为「'+changedReference[0]+'」。请检查拼写、时态或用词；这只是文本差异，不代表已判定语法错误。';
+    return 'Word #'+(start+1)+': you wrote "'+changedUser[0]+'" vs. reference "'+changedReference[0]+'". Check spelling, tense, or word choice (text diff only, not an official grammar ruling).';
   }
-  if(changedUser.length===0&&changedReference.length<=3)return '参考表达第'+(start+1)+'处包含「'+changedReference.join(' ')+'」，你的答案没有这一段。请按语境核对。';
-  if(changedReference.length===0&&changedUser.length<=3)return '你在第'+(start+1)+'处写了「'+changedUser.join(' ')+'」，参考表达没有这一段。请按语境核对。';
-  return '存在多处用词或词序差异；请对照参考表达核查。开放表达未经过人工语法或语义评分。';
+  if(changedUser.length===0&&changedReference.length<=3)return 'Reference includes "'+changedReference.join(' ')+'" at position '+(start+1)+', omitted in your answer. Check in context.';
+  if(changedReference.length===0&&changedUser.length<=3)return 'You added "'+changedUser.join(' ')+'" at position '+(start+1)+', which is absent from the reference. Check in context.';
+  return 'Multiple wording or word-order differences detected — compare with the reference. Open-ended responses are not automatically scored for grammar or semantics.';
 }
 
 /** User-triggered, privacy-local copy/export: last real report and saved reading vocabulary. */
@@ -1094,30 +1094,30 @@ export function centralLearningHandoff({report=null,readingWords=[],generatedAt=
   const currentCardIds=new Set(marks.filter(mark=>mark.savedStatus==='SAVED'&&mark.savedItemId).map(mark=>String(mark.savedItemId)));
   const historicalWords=words.filter(row=>!currentCardIds.has(String(row?.id||'')));
   const markLines=[
-    '## 本次阅读标记（随本次战报）',
-    '本次阅读标记生词：'+marks.length+'条',
-    marks.length?'以下标记未自动视为 N；请按真实 K/V/N 或新题复测：':'本次没有标记阅读生词。',
+    '## Reading Marks (This Battle Report)',
+    'Words marked during reading: '+marks.length,
+    marks.length?'These marks are not auto-treated as N; verify via authentic K/V/N or fresh-context testing:':'No reading words marked in this session.',
     ...marks.flatMap((row,index)=>[
-      `${index+1}. ${row.wordText||row.normalizedWord||'未记录'}`,
-      '   标记ID：'+(row.markId||row.id||'未记录')+' · 状态：'+(row.savedStatus==='SAVED'?'已保存为卡片':'仅标记未保存')+' · K/V/N：'+(row.status||'UNTESTED'),
-      '   阅读来源：'+(row.sourceTitle||'未记录')+' · 阅读ID：'+(row.readingId||'未记录'),
-      '   原文例句：'+(row.originalSentence||'未记录'),
+      `${index+1}. ${row.wordText||row.normalizedWord||'Unrecorded'}`, 
+      '   Mark ID: '+(row.markId||row.id||'Unrecorded')+' · Status: '+(row.savedStatus==='SAVED'?'Saved as card':'Marked only')+' · K/V/N: '+(row.status||'UNTESTED'),
+      '   Reading source: '+(row.sourceTitle||'Unrecorded')+' · Reading ID: '+(row.readingId||'Unrecorded'),
+      '   Source sentence: '+(row.originalSentence||'Unrecorded'),
       ''
     ])
   ];
   const lines=[
-    '# 中央仙窍｜英语学习交接',
-    '生成时间（设备）：'+(generatedAt||'未提供'),
-    '范围：当前战报中的本次阅读标记＋未重复的已保存阅读生词；不是全部历史，复制不等于外部同步。',
-    '批改要求：保留真实原答和初稿，区分网站自动检查、用户K/V/N与AI严判；口语未附音频不得判断真实发音。',
-    '后续选题：对核实错误进行新语境回炉；V/N仅是自评，未测不能算不会；依稳定report_id和card_id查重。',
+    '# Central Immortal Aperture | English Study Handover',
+    'Generated at (device): '+(generatedAt||'N/A'),
+    'Scope: Current battle report reading marks + deduplicated saved reading vocabulary (not full history; copying does not auto-sync externally).',
+    'Grading rules: Preserve authentic first drafts, separate automated site checks from user K/V/N and strict AI evaluation; never judge pronunciation without attached audio.',
+    'Next-pack selection: Recycle verified misses in fresh contexts; V/N are self-ratings and UNTESTED never implies N; deduplicate by stable report_id and card_id.',
     '',
-    '## 最近一份Battle Report',
-    report?battleReportMarkdown(report):'本机暂无已生成的战报。',
+    '## Latest Battle Report',
+    report?battleReportMarkdown(report):'No battle report generated on this device yet.',
     '',
     ...markLines,
     '',
-    '## 阅读生词（设备原始记录）',
+    '## Reading Vocabulary (Raw Device Log)',
     readingVocabularyHandoff(historicalWords,{exportedAt:generatedAt})
   ];
   return lines.join('\n').trim()+'\n';
@@ -1128,10 +1128,10 @@ export function buildCentralLearningFeedback({report=null,generatedAt='' }={}) {
   const attempts=Array.isArray(report?.attempts)?report.attempts:[];
   const transfers=Array.isArray(report?.transfer_attempts)?report.transfer_attempts:[];
   const candidate=(attempt,priority,reason)=>({priority,reason,item_id:attempt.item_id||null,target:attempt.target||null,module:attempt.module||attempt.content_type||null,rating:attempt.rating||'UNRATED',suggested_review_date:attempt.suggested_review_date||null,attempt_id:attempt.attempt_id||null,session_id:attempt.session_id||report?.session_id||null,source:attempt.source||null,independent:!attempt.prompt_used&&!attempt.viewed_answer});
-  const p0=attempts.filter(attempt=>attempt.rating==='N').map(attempt=>candidate(attempt,'P0','真实 N 自评或客观训练记录需要重新提取'));
-  const p1=attempts.filter(attempt=>attempt.rating==='V'||attempt.prompt_used||attempt.retried_after_error).map(attempt=>candidate(attempt,'P1',attempt.rating==='V'?'V · 模糊，需要独立复测':'使用提示或经历重练，掌握程度仍待核验'));
-  const p2=attempts.filter(attempt=>attempt.rating==='K').map(attempt=>candidate(attempt,'P2','已记录 K，可安排保持性复测而非历史错题'));
-  const unmeasured=attempts.filter(attempt=>attempt.rating==='UNRATED'||!attempt.rating).map(attempt=>candidate(attempt,'UNKNOWN','没有 K/V/N 或自动判定证据，不能推断掌握状态'));
+  const p0=attempts.filter(attempt=>attempt.rating==='N').map(attempt=>candidate(attempt,'P0','Authentic N rating or objective miss requires fresh retrieval'));
+  const p1=attempts.filter(attempt=>attempt.rating==='V'||attempt.prompt_used||attempt.retried_after_error).map(attempt=>candidate(attempt,'P1',attempt.rating==='V'?'V · Vague — needs independent retest':'Hint used or retried after error — mastery unverified'));
+  const p2=attempts.filter(attempt=>attempt.rating==='K').map(attempt=>candidate(attempt,'P2','Recorded as K — schedule maintenance review rather than error remediation'));
+  const unmeasured=attempts.filter(attempt=>attempt.rating==='UNRATED'||!attempt.rating).map(attempt=>candidate(attempt,'UNKNOWN','No K/V/N or automated evidence — mastery cannot be inferred'));
   const transferEvidence=transfers.map(attempt=>({attempt_id:attempt.id||null,task_id:attempt.taskId||attempt.contextId||null,task_type:attempt.taskType||'general_transfer',prompt:attempt.prompt||null,first_answer:attempt.firstAnswer||'',retry_answer:attempt.retryAnswer||'',first_submitted_at:attempt.firstSubmittedAt||null,retry_submitted_at:attempt.retrySubmittedAt||null,hint_used:Boolean(attempt.hintUsed),reference_viewed:Boolean(attempt.referenceViewed),reference_displayed_after_submit:Boolean(attempt.referenceDisplayedAutomatically),rating:attempt.rating||'UNRATED',recording_only:Boolean(attempt.recordingOnly),recording_ids:Array.isArray(attempt.recordingIds)?attempt.recordingIds:[],ai_critique:attempt.aiCritique||null,evidence_type:attempt.evidenceType||null,review_of:attempt.reviewOf||null,previous_report_id:attempt.previousReportId||null}));
   return {
     feedback_schema_version:'1.0',
@@ -1451,7 +1451,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     cohesionMarkersUsed: [...new Set(discourseItems.flatMap(d => d.cohesionUsed))],
     items: discourseItems,
     isAutomatedScore: false,
-    integrityNotice: '本汇总仅包含词块命中、衔接词与句长客观统计，不代表 AI 语法评分或官方雅思分数。'
+    integrityNotice: 'Objective summary only (chunk hits, linkers, and sentence length); not an AI grammar score or official IELTS band.'
   };
   const readingPassageMetrics = (Array.isArray(readings) ? readings : []).map(r => ({
     readingId: r.id,
@@ -1538,23 +1538,23 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
 export function battleReportMarkdown(report) {
   const r = report.ratings_summary || {K:0,V:0,N:0};
   const inline = value => String(value ?? '').replaceAll('|','\\|').replaceAll('\n','<br>');
-  const block = value => { const text=String(value ?? '').trim(); return text ? text.split('\n').map(line=>`  ${line}`).join('\n') : '  （未提交）'; };
+  const block = value => { const text=String(value ?? '').trim(); return text ? text.split('\n').map(line=>`  ${line}`).join('\n') : '  (Not submitted)'; };
   const transferType = value => ({writing:'Writing',speaking:'Speaking',grammar:'Grammar',reading_to_speaking:'Reading to Speaking',exit_ticket:'Exit Ticket',general_transfer:'Transfer'})[value] || 'Transfer';
-  const readingChecks = (report.reading_analysis?.comprehension_checks||[]).flatMap(check=>(check.answers||[]).map(answer=>`- ${inline(answer.questionId||'未命名题目')} · 原答：${inline(answer.answer)} · 判定：${inline(answer.autoCheck?.status||'未判定')} · 提交：${inline(answer.at||'未记录')}`));
-  const readingExamLines = (report.reading_analysis?.articles||[]).flatMap(article=>article.examSource?[`- ${inline(article.examSource)} · ${inline(article.examType||'')} · ${inline(article.testNumber||'')} · ${inline(article.skill||'')} · ${article.isAuthenticIelts?'原版真题':'练习材料'} · ${inline(article.sourcePage||'页码未记录')}`,...(article.questions||[]).map(question=>`  - ${inline(question.questionId||question.id)} · ${inline(question.questionType||question.type||'')} · ${inline(question.prompt||'')}`)]:[]);
+  const readingChecks = (report.reading_analysis?.comprehension_checks||[]).flatMap(check=>(check.answers||[]).map(answer=>`- ${inline(answer.questionId||'Untitled Question')} · Answer: ${inline(answer.answer)} · Check: ${inline(answer.autoCheck?.status||'Unchecked')} · At: ${inline(answer.at||'Unrecorded')}`));
+  const readingExamLines = (report.reading_analysis?.articles||[]).flatMap(article=>article.examSource?[`- ${inline(article.examSource)} · ${inline(article.examType||'')} · ${inline(article.testNumber||'')} · ${inline(article.skill||'')} · ${article.isAuthenticIelts?'Authentic IELTS':'Practice Material'} · ${inline(article.sourcePage||'Page unrecorded')}`,...(article.questions||[]).map(question=>`  - ${inline(question.questionId||question.id)} · ${inline(question.questionType||question.type||'')} · ${inline(question.prompt||'')}`)]:[]);
   const transferLines = (report.transfer_attempts||[]).flatMap((attempt,index)=>[
-    `### 题目 ${index+1}｜${transferType(attempt.taskType)} · ${inline(attempt.taskId||attempt.contextId||'未命名任务')}`,
-    `- 学习包：${inline(attempt.packId||report.pack_id||'未记录')} · Journey：${inline(attempt.journeyId||report.session_id||'未记录')}`,
-    `- 题目原文：${inline(attempt.prompt||'未记录')}`,
-    ...(attempt.examSource?[`- IELTS来源：${inline(attempt.examSource)} · ${inline(attempt.examType||'')} · ${inline(attempt.testNumber||'')} · ${inline(attempt.skill||'')} · 题目ID：${inline(attempt.questionId||attempt.taskId||'未记录')} · ${attempt.isAuthenticIelts?'原版真题':'练习材料'}`]:[]),
-    ...(attempt.practiceRole==='review'?[`- 回炉来源：${inline(attempt.reviewOf||'历史证据待核验')} · 历史报告：${inline(attempt.previousReportId||'未记录')} · 历史作答：${inline(attempt.previousAttemptId||'未记录')} · 日期：${inline(attempt.previousDate||'未记录')} · 状态：${inline(attempt.previousStatus||'待核验')} · 证据：${inline(attempt.evidenceType||'未记录')} · 第 ${inline(attempt.reviewRound||'未记录')} 轮`]:[]),
-    `- 原始英文初稿（${attempt.firstSubmittedAt||'未记录'}）：`, block(attempt.firstAnswer || (attempt.recordingOnly?'录音未转写':'')),
-    `- 使用提示：${attempt.hintUsed?'是':'否'} · 参考表达：${attempt.referenceDisplayedAutomatically?'初答提交后自动显示':attempt.referenceViewed?'已手动查看':'未查看'}${attempt.referenceViewedAt?`（${attempt.referenceViewedAt}）`:''}`,
-    `- 参考答案：${inline(attempt.referenceAnswer||'未记录')}`,
-    `- 修改稿：${attempt.retryAnswer?`已提交（${attempt.retrySubmittedAt||'时间未记录'}）`:'未提交'}`, ...(attempt.retryAnswer?[block(attempt.retryAnswer)]:[]),
-    `- K/V/N 自评：${attempt.rating||'未自评'} · AI 评分：未评分，待中央仙窍批改`,
-    ...(attempt.aiCritique?[`- 站内 AI 导师辅导记录（非官方评分）：`, block(attempt.aiCritique)]:[]),
-    `- 状态：${attempt.skipped?'跳过':attempt.firstAnswer||attempt.recordingOnly?'已提交':'未提交'} · 录音：${attempt.recordingOnly?'已保存但未转写':'无文字录音记录'}`,
+    `### Task ${index+1} | ${transferType(attempt.taskType)} · ${inline(attempt.taskId||attempt.contextId||'Untitled Task')}`, 
+    `- Pack: ${inline(attempt.packId||report.pack_id||'Unrecorded')} · Journey: ${inline(attempt.journeyId||report.session_id||'Unrecorded')}`, 
+    `- Prompt: ${inline(attempt.prompt||'Unrecorded')}`, 
+    ...(attempt.examSource?[`- IELTS Source: ${inline(attempt.examSource)} · ${inline(attempt.examType||'')} · ${inline(attempt.testNumber||'')} · ${inline(attempt.skill||'')} · Question ID: ${inline(attempt.questionId||attempt.taskId||'Unrecorded')} · ${attempt.isAuthenticIelts?'Authentic IELTS':'Practice Material'}`]:[]),
+    ...(attempt.practiceRole==='review'?[`- Review Source: ${inline(attempt.reviewOf||'Prior evidence pending')} · Prior Report: ${inline(attempt.previousReportId||'Unrecorded')} · Prior Attempt: ${inline(attempt.previousAttemptId||'Unrecorded')} · Date: ${inline(attempt.previousDate||'Unrecorded')} · Status: ${inline(attempt.previousStatus||'Pending')} · Evidence: ${inline(attempt.evidenceType||'Unrecorded')} · Round ${inline(attempt.reviewRound||'Unrecorded')}`]:[]),
+    `- Original First Draft (${attempt.firstSubmittedAt||'Unrecorded'}):`, block(attempt.firstAnswer || (attempt.recordingOnly?'Audio recorded (not transcribed)':'')),
+    `- Hint used: ${attempt.hintUsed?'Yes':'No'} · Reference: ${attempt.referenceDisplayedAutomatically?'Auto-shown after first submit':attempt.referenceViewed?'Viewed manually':'Not viewed'}${attempt.referenceViewedAt?` (${attempt.referenceViewedAt})`:''}`, 
+    `- Reference Answer: ${inline(attempt.referenceAnswer||'Unrecorded')}`, 
+    `- Revision: ${attempt.retryAnswer?`Submitted (${attempt.retrySubmittedAt||'Time unrecorded'})`:'Not submitted'}`, ...(attempt.retryAnswer?[block(attempt.retryAnswer)]:[]),
+    `- K/V/N Self-Rating: ${attempt.rating||'Unrated'} · AI Score: Unscored (pending Central Aperture review)`, 
+    ...(attempt.aiCritique?[`- In-App AI Tutor Notes (unofficial):`, block(attempt.aiCritique)]:[]),
+    `- Status: ${attempt.skipped?'Skipped':attempt.firstAnswer||attempt.recordingOnly?'Submitted':'Not submitted'} · Recording: ${attempt.recordingOnly?'Saved (untranscribed)':'No audio-only record'}`, 
     ''
   ]);
   const lines = [
@@ -1563,26 +1563,26 @@ export function battleReportMarkdown(report) {
     `- Active study time: ${report.active_seconds} seconds`, `- Mode: ${report.mode}`, `- Words: ${report.mode_breakdown?.words||0}`, `- Sentences: ${report.mode_breakdown?.sentences||0}`, `- Listening: ${report.mode_breakdown?.listening||0}`,
     `- Rated attempts: ${report.total_rated_attempts}`, `- Unrated attempts: ${report.unrated_attempts||0}`, `- Skipped items: ${report.skipped_items}`, `- K / V / N: ${r.K} / ${r.V} / ${r.N}`, `- First independent answers: ${report.prompt_stats?.first_attempt_independent||0}`, `- Prompted answers: ${report.prompt_stats?.prompted||0}`, `- Chinese hints viewed: ${report.prompt_stats?.viewed_chinese||0}`, `- Viewed-answer flows: ${report.prompt_stats?.viewed_answer||0}`, `- Retry-after-error flows: ${report.prompt_stats?.retried_after_error||0}`, ``,
     ...(Array.isArray(report.module_coverage)?[
-      '## 今日综合学习模块', '',
+      '## Daily Integrated Study Modules', '',
       `- Recommended time (not a completion condition): ${report.target_minutes||'not set'} minutes`,
       `- Actual reading time: ${report.reading_seconds||0} seconds`,
       `- Completed reading articles (self-reported): ${report.reading_completed||0}`,
       ...report.module_coverage.map(m=>`- ${m.label||m.stage}: ${m.status==='completed'?'completed':m.status==='partial'?'partially completed':'skipped'}; ${m.count??0} items`),
       ''
     ]:[]),
-    `## Practice details`, ``, `| 项目 | 类型 | 评价 | 初答 | 检查 | 重练 | 复习 |`, `|---|---|---|---|---|---|---|`,
-    ...(report.attempts || []).map(a => `| ${(a.target||a.item_id||'').replaceAll('|','\\|')} | ${a.module||a.content_type} | ${a.rating} | ${(a.user_answer||'').replaceAll('|','\\|').replaceAll('\n',' ')} | ${a.initial_check?.status||''} | ${a.retried_after_error?'是':'否'} | ${a.suggested_review_date||''} |`),
-    ``, `## 本次阅读标记生词`, ``, `本次阅读标记生词：${report.reading_analysis?.mark_count||0}条`,
-    ...(report.reading_analysis?.marks||[]).map(mark=>`- ${inline(mark.wordText||mark.normalizedWord||'未记录')} · ${mark.savedStatus==='SAVED'?'已保存为卡片':'仅标记未保存'} · K/V/N：${inline(mark.status||'UNTESTED')}${mark.harvestTier?` · 收割分流：${mark.harvestTier==='promote'?'🔥明日必考':mark.harvestTier==='passive'?'👁️仅混眼熟':'🗑️略过'}${typeof mark.harvestRecalled==='boolean'?`（挖空回忆：${mark.harvestRecalled?'想起来':'未想起'}）`:''}`:''} · ${inline(mark.sourceTitle||'未记录')} · ${inline(mark.originalSentence||'')}`),
-    ``, `## 阅读标记即时回忆`, ``, `实际参加即时回忆：${(report.reading_analysis?.immediate_recall||[]).length}条`,
-    ...(report.reading_analysis?.immediate_recall||[]).map(row=>`- ${inline(row.word||row.mark_id||'未记录')} · ${inline(row.status||'UNTESTED')} · 原答：${inline(row.user_answer||'')} · 来源：${inline(row.source_title||'未记录')}`),
+    `## Practice details`, ``, `| Item | Type | Rating | First Answer | Check | Retried | Next Review |`, `|---|---|---|---|---|---|---|`,
+    ...(report.attempts || []).map(a => `| ${(a.target||a.item_id||'').replaceAll('|','\\|')} | ${a.module||a.content_type} | ${a.rating} | ${(a.user_answer||'').replaceAll('|','\\|').replaceAll('\n',' ')} | ${a.initial_check?.status||''} | ${a.retried_after_error?'Yes':'No'} | ${a.suggested_review_date||''} |`),
+    ``, `## Reading Words Marked`, ``, `Words marked during reading: ${report.reading_analysis?.mark_count||0}`, 
+    ...(report.reading_analysis?.marks||[]).map(mark=>`- ${inline(mark.wordText||mark.normalizedWord||'Unrecorded')} · ${mark.savedStatus==='SAVED'?'Saved as card':'Marked only'} · K/V/N: ${inline(mark.status||'UNTESTED')}${mark.harvestTier?` · Harvest: ${mark.harvestTier==='promote'?'🔥 Test Tomorrow':mark.harvestTier==='passive'?'👁️ Passive Only':'🗑️ Skip'}${typeof mark.harvestRecalled==='boolean'?` (Cloze recall: ${mark.harvestRecalled?'Recalled':'Missed'})`:''}`:''} · ${inline(mark.sourceTitle||'Unrecorded')} · ${inline(mark.originalSentence||'')}`),
+    ``, `## Reading Mark Immediate Recall`, ``, `Completed immediate recall: ${(report.reading_analysis?.immediate_recall||[]).length}`, 
+    ...(report.reading_analysis?.immediate_recall||[]).map(row=>`- ${inline(row.word||row.mark_id||'Unrecorded')} · ${inline(row.status||'UNTESTED')} · Answer: ${inline(row.user_answer||'')} · Source: ${inline(row.source_title||'Unrecorded')}`),
     ...(readingExamLines.length?[``, `## IELTS reading source`, ``, ...readingExamLines]:[]),
     ...(readingChecks.length?[``, `## IELTS / reading comprehension checks`, ``, ...readingChecks]:[]),
     ...(report.transfer_attempts?.length?[``, `## Transfer challenge`, ``, ...transferLines]:[]),
     ...(report.spelling_evidence?[``, `## Spelling Forge`, ``, `- Total: ${report.spelling_evidence.summary?.total||0}`, `- First correct: ${report.spelling_evidence.summary?.firstCorrect||0}`, `- First incorrect: ${report.spelling_evidence.summary?.firstIncorrect||0}`, `- Retry correct: ${report.spelling_evidence.summary?.retryCorrect||0}`]:[]),
     ...(report.vocabulary_practice_evidence?.summary?.total?[``, `## Smart Vocabulary & Interference Radar`, ``, `- Total recognition items: ${report.vocabulary_practice_evidence.summary.total}`, `- First recognition correct: ${report.vocabulary_practice_evidence.summary.correctFirst}`, `- First recognition incorrect: ${report.vocabulary_practice_evidence.summary.incorrectFirst}`, `- Intra-session micro-rehearsal recovered: ${report.vocabulary_practice_evidence.summary.rehearsedCorrect||0}`, ...(report.vocabulary_practice_evidence.interferenceRadar?.pairs?.length?[`- Confused lexical pairs (${report.vocabulary_practice_evidence.interferenceRadar.totalConfusedPairs}):`, ...report.vocabulary_practice_evidence.interferenceRadar.pairs.slice(0,10).map(p=>`  - ${inline(p.target)} vs ${inline(p.distractor)} (${inline(p.contrastAnchor||p.questionType)})`)]:[])]:[]),
     ...(report.discourse_summary?.analyzedResponses?[
-      ``, `## Objective Expression X-Ray（零幻觉客观表达体检）`, ``,
+      ``, `## Objective Expression X-Ray`, ``,
       `- Analyzed written/retelling responses: ${report.discourse_summary.analyzedResponses}`,
       `- Total English output words: ${report.discourse_summary.totalOutputWords}`,
       `- Avg sentence length: ${report.discourse_summary.avgSentenceWords} words · Avg lexical diversity: ${Math.round((report.discourse_summary.avgLexicalDiversity||0)*100)}%`,
@@ -1593,28 +1593,28 @@ export function battleReportMarkdown(report) {
       `- Note: Deterministic lexical/structural metrics only; NOT an AI grammar or IELTS band score.`
     ]:[]),
     ...(report.reading_analysis?.passage_metrics?.length?[
-      ``, `## Reading Passage Metrics（阅读词数与今日核心词覆盖）`, ``,
+      ``, `## Reading Passage Metrics`, ``,
       ...report.reading_analysis.passage_metrics.map(pm => `- ${inline(pm.title)}: ${pm.wordCount} words · Pack target words covered: ${pm.matchedPackCount}${pm.matchedPackWords?.length ? ` (${pm.matchedPackWords.slice(0,6).join(', ')})` : ''}`)
     ]:[]),
-    ...(report.manual_review_marks?.length?[``, `## Manual Review Marks（离线查词手动标为待复习）`, ``, ...report.manual_review_marks.map(m=>`- ${inline(m.word)}（标记时间：${inline(m.markedAt||'未记录')} · 来源：${inline(m.source||'离线查词')}）`)]:[]),
-    ...(Array.isArray(report.stream_a_queue)&&report.stream_a_queue.length?[``, `## Stream A Nightly Print Queue（今晚纸质修错单）`, ``, ...(report.next_review_schedule_bjt?.summaryText?[`- ${report.next_review_schedule_bjt.summaryText}`]:[]), ...report.stream_a_queue.map(q=>`- **${inline(q.term||q.word||q.id||'未命名')}** (${inline(q.kind||'word')})${q.note?` — ${inline(q.note)}`:''} · source: ${inline(q.source||'webapp')}`)]:[]),
-    ...(report.muted_words_until&&Object.keys(report.muted_words_until).length?[``, `## Muted Words（14天暂缓静音词）`, ``, ...Object.entries(report.muted_words_until).map(([w,u])=>`- ${inline(w)}（暂缓至 ${inline(u)}）`)]:[]),
-    ...(report.radio_exposure?.clipsPlayed?[``, `## Pocket Radio Passive Exposure（随身电台磨耳朵曝光，不计入 K）`, ``, `- Clips listened: ${report.radio_exposure.clipsPlayed} · Passive listening seconds: ${report.radio_exposure.activeSeconds}s · Channel: ${report.radio_exposure.channelUsed||'default'} (exposure only, countsAsMasteryK: false)`]:[]),
+    ...(report.manual_review_marks?.length?[``, `## Manual Review Marks (Offline Lookup)`, ``, ...report.manual_review_marks.map(m=>`- ${inline(m.word)} (Marked at: ${inline(m.markedAt||'Unrecorded')} · Source: ${inline(m.source||'Offline Lookup')})`)]:[]),
+    ...(Array.isArray(report.stream_a_queue)&&report.stream_a_queue.length?[``, `## Stream A Nightly Print Queue`, ``, ...(report.next_review_schedule_bjt?.summaryText?[`- ${report.next_review_schedule_bjt.summaryText}`]:[]), ...report.stream_a_queue.map(q=>`- **${inline(q.term||q.word||q.id||'Untitled')}** (${inline(q.kind||'word')})${q.note?` — ${inline(q.note)}`:''} · source: ${inline(q.source||'webapp')}`)]:[]),
+    ...(report.muted_words_until&&Object.keys(report.muted_words_until).length?[``, `## Muted Words (14-Day Snooze)`, ``, ...Object.entries(report.muted_words_until).map(([w,u])=>`- ${inline(w)} (muted until ${inline(u)})`)]:[]),
+    ...(report.radio_exposure?.clipsPlayed?[``, `## Pocket Radio Passive Exposure (Does Not Count as K)`, ``, `- Clips listened: ${report.radio_exposure.clipsPlayed} · Passive listening seconds: ${report.radio_exposure.activeSeconds}s · Channel: ${report.radio_exposure.channelUsed||'default'} (exposure only, countsAsMasteryK: false)`]:[]),
     ...(report.fsrs_shadow?[
-      ``, `## FSRS 6.3.2 Shadow Stability（独立回忆稳定度影子调度）`, ``,
+      ``, `## FSRS 6.3.2 Shadow Stability`, ``,
       `- Qualified independent recall events: ${report.fsrs_shadow.qualifiedIndependentEvents||0} (excluded choice/prompted/unrated: ${report.fsrs_shadow.excludedNonIndependentOrUnrated||0})`,
       `- Tracked cards: ${report.fsrs_shadow.trackedCards||0} · Avg stability: ${report.fsrs_shadow.avgStabilityDays||0} days · High-risk/due: ${report.fsrs_shadow.highRiskCount||0}`
     ]:[]),
     ``, `## Review recommendations`, ``, `- Due tomorrow: ${(report.review_items?.due_tomorrow || []).length}`,
     `- Needs practice: ${(report.review_items?.needing_practice || []).length}`, `- Review soon: ${(report.review_items?.review_soon || []).length}`, `- Stronger recall: ${(report.review_items?.stronger_recall || []).length}`, ``,
     `## Central Immortal Aperture handoff`, ``,
-    `请中央仙窍（Gemini）处理这份言道修炼殿 ${report.app_version||APP_VERSION} 学习战报：1）先按 report_id 和 session_id 去重，避免重复录入；2）将真实训练时间、K/V/N 与独立产出证据增量同步至 Google Sheets 唯一成长数据库，并将正式战报归档至 Google Drive 及更新重要信息墙；3）结合本战报中的「顽固易混词对雷达」「零幻觉客观表达体检（未命中词块）」与「FSRS 6.3.2 高风险到期词」，按 YANDAO-PACK-GEN-11.0 规范生成下一份单 ZIP 学习包。所有写入必须回读验证，触控选择题与微回炉不得冒充 K，严禁凭空填补学习记录。`
+    `Please process this YanDao ${report.app_version||APP_VERSION} Battle Report in the Central Immortal Aperture (Gemini): 1) Deduplicate by report_id and session_id first; 2) Incrementally sync authentic active time, K/V/N ratings, and independent output evidence to the Google Sheets master ledger, archive the formal report to Google Drive, and update the info wall; 3) Use the Interference Radar, Objective Expression X-Ray (missed chunks), and FSRS 6.3.2 at-risk due words to build the next single-ZIP pack per YANDAO-PACK-GEN-11.0. Verify all writes by read-back; tap-choice items and micro-rehearsals never count as K, and never fabricate study records.`
   ];
   const clEv = report.complex_imitation_evidence;
   if (clEv && (clEv.mastered_total > 0 || (Array.isArray(clEv.swap_entries) && clEv.swap_entries.length > 0))) {
-    lines.push('', '## Complex Imitation Lab（复杂句仿说工坊）', `- 今日练熟：${clEv.today_count || 0} 句 · 累计练熟：${clEv.mastered_total || 0} 句（不虚计 K）`);
+    lines.push('', '## Complex Imitation Lab', `- Practiced today: ${clEv.today_count || 0} · Total mastered: ${clEv.mastered_total || 0} (does not count as K)`);
     for (const ent of (clEv.swap_entries || []).slice(-10)) {
-      lines.push(`- [${inline(ent.frameId || 'frame')}] 自造句：${inline(ent.sentence || '')}${ent.aiFeedback ? ` ｜ AI 点评：${inline(ent.aiFeedback)}` : ''}`);
+      lines.push(`- [${inline(ent.frameId || 'frame')}] Sentence: ${inline(ent.sentence || '')}${ent.aiFeedback ? ` | AI Feedback: ${inline(ent.aiFeedback)}` : ''}`);
     }
   }
   const ctEv = report.comic_theater_evidence;
@@ -1622,7 +1622,7 @@ export function battleReportMarkdown(report) {
     const ctSum = ctEv.summary || {};
     lines.push(
       '',
-      '## Comic Theater Storytelling（看图推理小剧场）',
+      '## Comic Theater Storytelling',
       `- Total prompts: ${ctSum.total_prompts ?? ctEv.attempts.length} · Recorded: ${ctSum.recorded_count ?? 0} · Tapped words: ${ctSum.tapped_word_count ?? 0} · Hint peeked: ${ctSum.hint_peeked_count ?? 0} · Total duration: ${ctSum.total_seconds ?? 0}s (counts_as_mastery_k: false)`
     );
     const fmtComicWord = (entry, codeMap) => {

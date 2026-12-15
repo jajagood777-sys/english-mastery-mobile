@@ -1,19 +1,19 @@
-// v20.8.42 — Per-Stage Checkpoint Battle Report (分环节即时上传战报)
+// v20.8.42 — Per-Stage Checkpoint Battle Report
 // Lets the learner export a non-destructive, idempotent Battle Report & Handover ZIP
 // right after finishing (or progressing in) any single stage, while preserving the
 // full end-of-day journey Battle Report intact.
 
 export const STAGE_CHECKPOINT_LABELS = {
-  vocabulary: '触控词汇',
-  words: '炼词',
-  spelling: '炼字拼写',
-  sentences: '炼句',
-  reading: '阅读',
-  listening: '听力',
-  speech: '演讲跟读',
-  complexLab: '复杂句仿说',
-  comicTheater: '看图小剧场',
-  transfer: '综合输出',
+  vocabulary: 'Tap Vocab',
+  words: 'Word Drill',
+  spelling: 'Spelling Forge',
+  sentences: 'Sentence Craft',
+  reading: 'Reading',
+  listening: 'Listening',
+  speech: 'Speech Shadowing',
+  complexLab: 'Complex Sentence Lab',
+  comicTheater: 'Comic Theater',
+  transfer: 'Transfer Output',
 };
 
 function safeArray(v) {
@@ -217,7 +217,7 @@ export function buildStageCheckpointReport({
   report.reading_partial = safeArray(journey.readingPartialIds);
   report.reading_seconds = Math.round(Number(journey.readingMs || 0) / 1000);
   report.target_minutes = journey.targetMinutes;
-  report.checkpoint_note = `【分环节即时战报 #${seq}｜${stageLabel}】本战报仅上传截至「${stageLabel}」的真实训练与错词证据（journey_id=${journey.id}）。请中央仙窍先按 report_id / attempt_id 增量吸收并提前安排复习；今日其余环节完成后可继续分批上传，或由终局完整总战报自动合并去重。`;
+  report.checkpoint_note = `[Stage Checkpoint #${seq} | ${stageLabel}] Incremental battle report covering training and error evidence through "${stageLabel}" (journey_id=${journey.id}). Ingest incrementally by report_id / attempt_id to schedule early review; remaining stages can be uploaded incrementally or merged automatically via the final full report.`;
   return report;
 }
 
@@ -225,8 +225,8 @@ export function appendCheckpointHeaderToMarkdown(md, report) {
   const base = String(md || '');
   if (!report || report.report_scope !== 'stage_checkpoint') return base;
   const header = [
-    `> **分环节即时战报 #${report.checkpoint_seq || 1}（${report.checkpoint_stage_label || report.checkpoint_stage}）**`,
-    `> \`journey_id\`: \`${report.journey_id || ''}\` · \`is_partial_journey\`: \`true\` · 已完成环节: ${report.modules_completed || 0}/${report.modules_planned || 0}`,
+    `> **Stage Checkpoint Report #${report.checkpoint_seq || 1} (${report.checkpoint_stage_label || report.checkpoint_stage})**`,
+    `> \`journey_id\`: \`${report.journey_id || ''}\` · \`is_partial_journey\`: \`true\` · Stages completed: ${report.modules_completed || 0}/${report.modules_planned || 0}`,
     `> ${report.checkpoint_note || ''}`,
     '',
   ].join('\n');
@@ -242,10 +242,10 @@ export function createStageCheckpointStrip({ stages = [], onExportZip, onCopyMar
   head.className = 'stage-checkpoint-head';
   const title = document.createElement('span');
   title.className = 'stage-checkpoint-title';
-  title.textContent = '📤 分环节即时交接 · 做了哪关先发哪关';
+  title.textContent = '📤 Stage Checkpoint Export · Send as You Finish';
   const sub = document.createElement('span');
   sub.className = 'tiny stage-checkpoint-sub';
-  sub.textContent = '提前发给 Gemini 安排复习；全部做完后终局总战报仍保留';
+  sub.textContent = 'Send to Gemini early to schedule review; the full final report stays available when all stages finish.';
   head.append(title, sub);
   wrap.append(head);
 
@@ -258,7 +258,7 @@ export function createStageCheckpointStrip({ stages = [], onExportZip, onCopyMar
     const label = document.createElement('span');
     label.className = 'stage-checkpoint-name';
     const icon = (st.status === 'completed' || st.status === 'partial') ? '✓' : '◐';
-    label.textContent = `${icon} ${st.label}${st.exported ? '（已导）' : ''}`;
+    label.textContent = `${icon} ${st.label}${st.exported ? ' (Exported)' : ''}`;
 
     const acts = document.createElement('div');
     acts.className = 'stage-checkpoint-actions';
@@ -266,7 +266,7 @@ export function createStageCheckpointStrip({ stages = [], onExportZip, onCopyMar
     const zipBtn = document.createElement('button');
     zipBtn.type = 'button';
     zipBtn.className = st.exported ? 'btn ghost small-btn' : 'btn secondary small-btn';
-    zipBtn.textContent = st.exported ? '重导 ZIP' : '导出 ZIP';
+    zipBtn.textContent = st.exported ? 'Re-export ZIP' : 'Export ZIP';
     zipBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (typeof onExportZip === 'function') onExportZip(st.stage);
@@ -275,7 +275,7 @@ export function createStageCheckpointStrip({ stages = [], onExportZip, onCopyMar
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'btn ghost small-btn';
-    copyBtn.textContent = '复制文字';
+    copyBtn.textContent = 'Copy Text';
     copyBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (typeof onCopyMarkdown === 'function') onCopyMarkdown(st.stage);

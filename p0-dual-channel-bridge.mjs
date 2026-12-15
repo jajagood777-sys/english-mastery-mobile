@@ -2,33 +2,33 @@
  * P0 Batch 2 Dual-Channel Bridge & Carryover Module (v20.8.5)
  * Pure-additive root ES module covering:
  * - #011: 7-Track Dual-Channel Bridge Panel (Paper <-> Web non-suppressive sync)
- * - #012: Non-Suppressive "纸端已背 N 次" badge on Vocab / Practice / Spelling cards
- * - #013: 1-Tap "送今晚 Stream A" queue + Battle Report / Feedback JSON export
+ * - #012: Non-Suppressive "Paper ×N" badge on Vocab / Practice / Spelling cards
+ * - #013: 1-Tap "Send to Stream A" queue + Battle Report / Feedback JSON export
  * - #014: Cross-Day Unfinished Module Carryover Banner on Home
  */
 
 export const DUAL_CHANNEL_TRACKS = Object.freeze([
-  { id: 'vocabulary', label: '词汇词块', icon: 'Aa' },
-  { id: 'grammar_clauses', label: '语法从句', icon: '§' },
-  { id: 'collocations_writing', label: '搭配写作', icon: '✍' },
-  { id: 'reading_comprehension', label: '阅读理解', icon: '文' },
-  { id: 'speaking_expression', label: '口语表达', icon: '🗣' },
-  { id: 'pronunciation_speech', label: '发音演讲', icon: '🎙' },
-  { id: 'spelling_phonics', label: '拼写自然拼读', icon: '🔤' }
+  { id: 'vocabulary', label: 'Vocab & Chunks', icon: 'Aa' },
+  { id: 'grammar_clauses', label: 'Grammar & Clauses', icon: '§' },
+  { id: 'collocations_writing', label: 'Collocations & Writing', icon: '✍' },
+  { id: 'reading_comprehension', label: 'Reading', icon: '📖' },
+  { id: 'speaking_expression', label: 'Speaking', icon: '🗣' },
+  { id: 'pronunciation_speech', label: 'Pronunciation & Speech', icon: '🎙' },
+  { id: 'spelling_phonics', label: 'Spelling & Phonics', icon: '🔤' }
 ]);
 
 const TRACK_MAP = new Map(DUAL_CHANNEL_TRACKS.map(t => [t.id, t]));
 
 const STAGE_LABELS = Object.freeze({
-  vocabulary: '触控词汇',
-  reading: '阅读理解',
-  spelling: '拼写锻造',
-  words: '炼词训练',
-  sentences: '炼句训练',
-  listening: '盲听训练',
-  speech: '演讲跟读',
-  complexLab: '复杂句仿说',
-  transfer: '迁移实战'
+  vocabulary: 'Tap Vocab',
+  reading: 'Reading',
+  spelling: 'Spelling Forge',
+  words: 'Word Drill',
+  sentences: 'Sentence Craft',
+  listening: 'Blind Listening',
+  speech: 'Speech Shadowing',
+  complexLab: 'Complex Sentence Lab',
+  transfer: 'Transfer Practice'
 });
 
 function normKey(value) {
@@ -176,7 +176,7 @@ export function createPaperExposureBadge(exposureInfo) {
   const badge = document.createElement('div');
   badge.className = 'p0-paper-badge';
   badge.setAttribute('role', 'status');
-  badge.textContent = `📄 纸端已背 ${exposureInfo.exposures} 次 · 网页照常练`;
+  badge.textContent = `📄 Paper ×${exposureInfo.exposures} · Full web drill active`;
   return badge;
 }
 
@@ -268,7 +268,7 @@ export function appendStreamAToBattleReport(markdown, state) {
 }
 
 /**
- * #013: 1-Tap "送今晚 Stream A" toggle button.
+ * #013: 1-Tap "Send to Stream A" toggle button.
  */
 export function createStreamAQueueButton(state, entry, { onChange } = {}) {
   if (typeof document === 'undefined' || !entry?.term) return null;
@@ -277,7 +277,7 @@ export function createStreamAQueueButton(state, entry, { onChange } = {}) {
   const syncLabel = () => {
     const active = isInStreamAQueue(state, entry.term);
     button.className = active ? 'btn secondary small-btn p0-stream-a-btn is-queued' : 'btn ghost small-btn p0-stream-a-btn';
-    button.textContent = active ? '✅ 已进今晚 Stream A' : '📌 送今晚 Stream A';
+    button.textContent = active ? '✅ In Tonight\'s Stream A' : '📌 Send to Stream A';
     button.setAttribute('aria-pressed', active ? 'true' : 'false');
   };
   syncLabel();
@@ -325,7 +325,7 @@ export function computeCarryoverSummary(state, todayKeyInput) {
       items.push({
         type: 'active_session',
         stage: active.journeyStage || 'practice',
-        label: `未完训练（剩 ${Math.max(0, active.queue.length - (Number(active.index) || 0))} 题）`,
+        label: `Unfinished drill (${Math.max(0, active.queue.length - (Number(active.index) || 0))} left)`,
         date: aDate
       });
     }
@@ -336,7 +336,7 @@ export function computeCarryoverSummary(state, todayKeyInput) {
     const sDate = beijingDateKeyFromIso(story.startedAt);
     if (sDate && sDate < todayKey) {
       sourceDate = sourceDate || sDate;
-      items.push({ type: 'paper_story', stage: 'storyPractice', label: '纸质故事伴练', date: sDate });
+      items.push({ type: 'paper_story', stage: 'storyPractice', label: 'Paper Story Companion', date: sDate });
     }
   }
 
@@ -347,7 +347,7 @@ export function computeCarryoverSummary(state, todayKeyInput) {
   });
   if (oldDeferred.length) {
     sourceDate = sourceDate || beijingDateKeyFromIso(oldDeferred[0].deferredAt || oldDeferred[0].createdAt || oldDeferred[0].at);
-    items.push({ type: 'deferred_speaking', stage: 'transfer', label: `昨日待开口 ${oldDeferred.length} 项`, date: sourceDate });
+    items.push({ type: 'deferred_speaking', stage: 'transfer', label: `${oldDeferred.length} deferred speaking item(s)`, date: sourceDate });
   }
 
   return {
@@ -373,11 +373,11 @@ export function createCarryoverBanner(state, { todayKey, onResume, onDismiss } =
 
   const eyebrow = document.createElement('div');
   eyebrow.className = 'eyebrow';
-  eyebrow.textContent = `跨天结转 · CARRYOVER (${info.sourceDate || '昨日'})`;
+  eyebrow.textContent = `CARRYOVER (${info.sourceDate || 'Yesterday'})`;
 
   const text = document.createElement('p');
   text.className = 'subtle';
-  text.textContent = `上一次未完成：${info.items.map(x => x.label).join('、')}。先补完遗留再开新任务更稳。`;
+  text.textContent = `Unfinished from last session: ${info.items.map(x => x.label).join(', ')}. Clear these before starting new tasks.`;
 
   const actions = document.createElement('div');
   actions.className = 'row wrap';
@@ -385,7 +385,7 @@ export function createCarryoverBanner(state, { todayKey, onResume, onDismiss } =
   const resumeBtn = document.createElement('button');
   resumeBtn.type = 'button';
   resumeBtn.className = 'btn primary small-btn';
-  resumeBtn.textContent = '继续补完遗留';
+  resumeBtn.textContent = 'Resume Carryover';
   resumeBtn.addEventListener('click', () => {
     if (typeof onResume === 'function') onResume(info);
   });
@@ -393,7 +393,7 @@ export function createCarryoverBanner(state, { todayKey, onResume, onDismiss } =
   const dismissBtn = document.createElement('button');
   dismissBtn.type = 'button';
   dismissBtn.className = 'btn ghost small-btn';
-  dismissBtn.textContent = '今天先收起';
+  dismissBtn.textContent = 'Dismiss for Today';
   dismissBtn.addEventListener('click', () => {
     if (typeof onDismiss === 'function') onDismiss(todayKey || beijingDateKeyFromIso(new Date()));
   });
@@ -419,16 +419,16 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
   const left = document.createElement('div');
   const eyebrow = document.createElement('div');
   eyebrow.className = 'eyebrow';
-  eyebrow.textContent = '纸网双端联动 · 7-TRACK DUAL-CHANNEL BRIDGE';
+  eyebrow.textContent = '7-TRACK DUAL-CHANNEL BRIDGE';
   const title = document.createElement('h3');
   title.textContent = summary.totalItems > 0
-    ? `已同步 ${summary.totalItems} 项（纸端累计 ${summary.totalPaperExposures} 次）`
-    : '纸端与网页双向增强';
+    ? `${summary.totalItems} items synced (${summary.totalPaperExposures} paper exposures)`
+    : 'Paper + Web Two-Way Reinforcement';
   left.append(eyebrow, title);
 
   const guardTag = document.createElement('span');
   guardTag.className = 'p0-bridge-guard';
-  guardTag.textContent = '纸网互不压制';
+  guardTag.textContent = 'Non-Suppressive';
   head.append(left, guardTag);
   box.append(head);
 
@@ -438,7 +438,7 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
     const pill = document.createElement('div');
     pill.className = t.count > 0 ? 'p0-bridge-track-pill is-active' : 'p0-bridge-track-pill';
     pill.textContent = `${t.icon} ${t.label} ${t.count}`;
-    if (t.paperExposures > 0) pill.title = `纸端曝光 ${t.paperExposures} 次`;
+    if (t.paperExposures > 0) pill.title = `${t.paperExposures} paper exposure(s)`;
     trackGrid.append(pill);
   }
   box.append(trackGrid);
@@ -449,8 +449,8 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
   const trayTitle = document.createElement('div');
   trayTitle.className = 'tiny';
   trayTitle.textContent = streamA.length
-    ? `📌 今晚 Stream A 队列（${streamA.length} 项，已自动并入战报导出）：${streamA.slice(0, 6).map(x => x.term).join(' · ')}${streamA.length > 6 ? ' …' : ''}`
-    : '📌 今晚 Stream A 队列为空：在炼词、练习或拼写页点击“送今晚 Stream A”即可随时加入。';
+    ? `📌 Tonight's Stream A Queue (${streamA.length} item${streamA.length === 1 ? '' : 's'}, bundled in Battle Report): ${streamA.slice(0, 6).map(x => x.term).join(' · ')}${streamA.length > 6 ? ' …' : ''}`
+    : '📌 Tonight\'s Stream A queue is empty. Tap "Send to Stream A" on any Vocab, Practice, or Spelling card to add items.';
   tray.append(trayTitle);
 
   const actions = document.createElement('div');
@@ -468,7 +468,7 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
       const parsed = JSON.parse(raw);
       if (typeof onImportJson === 'function') onImportJson(parsed);
     } catch (err) {
-      if (typeof onImportJson === 'function') onImportJson({ __parseError: err?.message || 'JSON 解析失败' });
+      if (typeof onImportJson === 'function') onImportJson({ __parseError: err?.message || 'Failed to parse JSON' });
     } finally {
       fileInput.value = '';
     }
@@ -477,7 +477,7 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
   const importBtn = document.createElement('button');
   importBtn.type = 'button';
   importBtn.className = 'btn secondary small-btn';
-  importBtn.textContent = '导入双端同步 JSON';
+  importBtn.textContent = 'Import Sync JSON';
   importBtn.addEventListener('click', () => fileInput.click());
   actions.append(importBtn, fileInput);
 
@@ -485,7 +485,7 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'btn primary small-btn';
-    copyBtn.textContent = '复制 Stream A 清单';
+    copyBtn.textContent = 'Copy Stream A List';
     copyBtn.addEventListener('click', () => {
       if (typeof onCopyStreamA === 'function') onCopyStreamA(streamA);
     });
@@ -493,7 +493,7 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
     const exportBtn = document.createElement('button');
     exportBtn.type = 'button';
     exportBtn.className = 'btn ghost small-btn';
-    exportBtn.textContent = '导出 JSON';
+    exportBtn.textContent = 'Export JSON';
     exportBtn.addEventListener('click', () => {
       if (typeof onExportStreamA === 'function') onExportStreamA(streamA);
     });
@@ -501,7 +501,7 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.className = 'btn ghost small-btn';
-    clearBtn.textContent = '清空队列';
+    clearBtn.textContent = 'Clear Queue';
     clearBtn.addEventListener('click', () => {
       if (typeof onClearStreamA === 'function') onClearStreamA();
     });
@@ -517,7 +517,7 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
     const details = document.createElement('details');
     details.className = 'p0-bridge-details';
     const sum = document.createElement('summary');
-    sum.textContent = `查看全部 ${items.length} 条纸网联动项`;
+    sum.textContent = `View all ${items.length} synced items`;
     details.append(sum);
     const list = document.createElement('ul');
     list.className = 'p0-bridge-list';
@@ -525,7 +525,7 @@ export function createDualChannelBridgePanel(state, { onImportJson, onCopyStream
       const li = document.createElement('li');
       const pair = row.wrong_form && row.right_form ? `${row.wrong_form} → ${row.right_form}` : (row.right_form || row.title || row.id);
       const exp = Math.max(0, Number(row.paper_exposures) || 0);
-      li.textContent = `${pair}${exp > 0 ? `（纸端 ${exp} 次）` : ''}`;
+      li.textContent = `${pair}${exp > 0 ? ` (Paper ×${exp})` : ''}`;
       list.append(li);
     }
     details.append(list);

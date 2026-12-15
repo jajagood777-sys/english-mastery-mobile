@@ -38,7 +38,7 @@ export function computeAtomicNextDueBjt({ grade = 'K', currentStreak = 0, todayB
 }
 
 /**
- * Formats a compact atomic-code pill (e.g. "#V014 · 下次 +3天") for WebApp/Paper parity.
+ * Formats a compact atomic-code pill (e.g. "#V014 · Next +3d") for WebApp/Paper parity.
  */
 export function createAtomicCodeBadge({ atomicCode = '', streak = 0, grade = '', receptiveOnly = false } = {}) {
   if (typeof document === 'undefined' || !atomicCode) return null;
@@ -48,8 +48,8 @@ export function createAtomicCodeBadge({ atomicCode = '', streak = 0, grade = '',
   if (grade || receptiveOnly) {
     const info = computeAtomicNextDueBjt({ grade, currentStreak: streak, receptiveOnly });
     span.textContent = info.receptiveOnly
-      ? `#${code} · ✓(0) 看懂不会说 → +${info.intervalDays}天`
-      : `#${code} · ${info.grade} → +${info.intervalDays}天`;
+      ? `#${code} · ✓(0) Receptive Only → +${info.intervalDays}d`
+      : `#${code} · ${info.grade} → +${info.intervalDays}d`;
   } else {
     span.textContent = `#${code}`;
   }
@@ -66,7 +66,7 @@ export function nextSleepPresetValue(currentVal = 0) {
 
 export function formatSleepPresetLabel(val = 0) {
   const v = Number(val) || 0;
-  if (v === -1) return '🌙 本集停';
-  if (v > 0) return `🌙 ${v}分`;
-  return '🌙 定时';
+  if (v === -1) return '🌙 End of Ep';
+  if (v > 0) return `🌙 ${v}m`;
+  return '🌙 Timer';
 }

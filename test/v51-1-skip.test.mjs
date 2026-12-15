@@ -23,8 +23,8 @@ test('V5.1.1 routes every transfer advance through the safe boundary function',(
 
 test('V5.1.1 has a recoverable render path instead of clearing to a blank work area',()=>{
   assert.match(app,/function renderError\(error\)/);
-  assert.match(app,/返回学习总览/);
-  assert.match(app,/恢复当前学习/);
+  assert.match(app,/Back to Overview/);
+  assert.match(app,/Resume Session/);
   assert.match(app,/function renderTransferRecovery\(/);
   assert.match(app,/if\(recordingController\?\.recorder\?\.state==='recording'\)/);
 });

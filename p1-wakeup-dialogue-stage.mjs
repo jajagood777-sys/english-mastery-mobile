@@ -30,9 +30,9 @@ export function buildWakeupDialogueTurns(task) {
   const custom = task.wakeupDialogues || task.wakeup_dialogues || task.dialogues;
   if (Array.isArray(custom) && custom.length >= 1) {
     return custom.slice(0, 2).map((d, idx) => ({
-      title: d.title || `对话语境 ${idx + 1}`,
+      title: d.title || `Dialogue Context ${idx + 1}`,
       lines: (Array.isArray(d.lines) ? d.lines : []).map((ln, li) => ({
-        speaker: ln.speaker || (li % 2 === 0 ? '👨 男' : '👩 女'),
+        speaker: ln.speaker || (li % 2 === 0 ? '👨 Speaker A' : '👩 Speaker B'),
         gender: ln.gender || (li % 2 === 0 ? 'male' : 'female'),
         text: String(ln.text || '').trim(),
       })).filter(ln => ln.text),
@@ -46,22 +46,22 @@ export function buildWakeupDialogueTurns(task) {
   const hasDistinctAlt = Boolean(altExample && altExample.toLowerCase() !== cleanExample.toLowerCase());
 
   const d1 = {
-    title: '对话 1 · 日常实景（先听/看语境猜词义）',
+    title: 'Dialogue 1 · Everyday Context (guess from context first)',
     lines: [
-      { speaker: '👨 男', gender: 'male', text: cleanExample },
-      { speaker: '👩 女', gender: 'female', text: `Right — notice how "${word}" fits the mood of that scene.` },
+      { speaker: '👨 Speaker A', gender: 'male', text: cleanExample },
+      { speaker: '👩 Speaker B', gender: 'female', text: `Right — notice how "${word}" fits the mood of that scene.` },
     ],
   };
   const d2 = {
-    title: '对话 2 · 换个角度再听一遍',
+    title: 'Dialogue 2 · Hear It from Another Angle',
     lines: hasDistinctAlt
       ? [
-          { speaker: '👩 女', gender: 'female', text: `Can you give me another quick example with "${word}"?` },
-          { speaker: '👨 男', gender: 'male', text: altExample },
+          { speaker: '👩 Speaker B', gender: 'female', text: `Can you give me another quick example with "${word}"?` },
+          { speaker: '👨 Speaker A', gender: 'male', text: altExample },
         ]
       : [
-          { speaker: '👩 女', gender: 'female', text: `Wait — how do you pronounce "${word}", and what clue gives it away?` },
-          { speaker: '👨 男', gender: 'male', text: `Say "${word}" aloud once, picture the scene above, then tap reveal to check.` },
+          { speaker: '👩 Speaker B', gender: 'female', text: `Wait — how do you pronounce "${word}", and what clue gives it away?` },
+          { speaker: '👨 Speaker A', gender: 'male', text: `Say "${word}" aloud once, picture the scene above, then tap reveal to check.` },
         ],
   };
   return [d1, d2];
@@ -106,10 +106,10 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
 
   const eye = document.createElement('div');
   eye.className = 'eyebrow';
-  eye.textContent = isStubbornLeechTask(task) ? '🔥 顽固错词破局 · 第 1 步：双人对话重编码（稍后再考）' : '🌙 沉睡词唤醒 · 第 1 步：听双人对话猜词义（稍后再考）';
+  eye.textContent = isStubbornLeechTask(task) ? '🔥 Leech Breakthrough · Step 1: Dialogue Re-encoding (tested later)' : '🌙 Dormant Wakeup · Step 1: Listen & Guess in Context (tested later)';
 
   const title = document.createElement('h2');
-  title.textContent = word || '沉睡唤醒词';
+  title.textContent = word || 'Wakeup Word';
 
   const ipaText = extractTaskIpa(task);
   let ipaEl = null;
@@ -121,7 +121,7 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
 
   const hint = document.createElement('p');
   hint.className = 'tiny subtle';
-  hint.textContent = '很久没见的词别硬蒙选择题：先听两段男女对话，凭语境猜一下高亮词的意思，再点揭晓对照；稍后几题会再考你一次。';
+  hint.textContent = 'Don\'t blind-guess a rusty word: listen to both short dialogues, infer the highlighted word from context, then reveal to check. You\'ll be tested on it again in a few cards.';
 
   if (ipaEl) wrap.append(eye, title, ipaEl, hint);
   else wrap.append(eye, title, hint);
@@ -172,19 +172,19 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
   const playAllBtn = document.createElement('button');
   playAllBtn.type = 'button';
   playAllBtn.className = 'btn secondary small-btn';
-  playAllBtn.textContent = '🔊 听两段对话';
+  playAllBtn.textContent = '🔊 Play Both Dialogues';
   playAllBtn.addEventListener('click', async () => {
     if (playingAll) {
       seqRunId++;
       playingAll = false;
-      playAllBtn.textContent = '🔊 听两段对话';
+      playAllBtn.textContent = '🔊 Play Both Dialogues';
       lineNodes.forEach(n => n.classList.remove('is-active'));
       if (typeof onStopSpeech === 'function') onStopSpeech();
       return;
     }
     const myRun = ++seqRunId;
     playingAll = true;
-    playAllBtn.textContent = '⏹ 停止播放';
+    playAllBtn.textContent = '⏹ Stop Audio';
     const highlightLine = idx => {
       if (myRun !== seqRunId) return;
       activeSpeakIdx = idx;
@@ -203,7 +203,7 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
     } finally {
       if (myRun === seqRunId) {
         playingAll = false;
-        playAllBtn.textContent = '🔊 听两段对话';
+        playAllBtn.textContent = '🔊 Play Both Dialogues';
       }
     }
   });
@@ -211,7 +211,7 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
   const playWordBtn = document.createElement('button');
   playWordBtn.type = 'button';
   playWordBtn.className = 'btn ghost small-btn';
-  playWordBtn.textContent = '🔊 读单词';
+  playWordBtn.textContent = '🔊 Pronounce Word';
   playWordBtn.addEventListener('click', () => {
     if (typeof onSpeakLine === 'function') onSpeakLine(word, 'female');
   });
@@ -225,7 +225,7 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
   revealBox.hidden = true;
   const meaningEl = document.createElement('p');
   meaningEl.className = 'lead';
-  meaningEl.textContent = meaning ? `💡 核心释义：${meaning}` : '💡 对照上面的对话线索记住它在语境里的用法，稍后选择题再检验！';
+  meaningEl.textContent = meaning ? `💡 Core meaning: ${meaning}` : '💡 Anchor the meaning to the dialogue clues above—you\'ll verify it shortly!';
   revealBox.append(meaningEl);
 
   const afterActions = document.createElement('div');
@@ -235,7 +235,7 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
   const gotItBtn = document.createElement('button');
   gotItBtn.type = 'button';
   gotItBtn.className = 'btn primary';
-  gotItBtn.textContent = '✅ 猜中 / 看懂了 → 稍后再考';
+  gotItBtn.textContent = '✅ Got it → Test me later';
   gotItBtn.addEventListener('click', () => {
     if (typeof onCompleteDiscovery === 'function') onCompleteDiscovery({ guessed: true });
   });
@@ -243,7 +243,7 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
   const missedBtn = document.createElement('button');
   missedBtn.type = 'button';
   missedBtn.className = 'btn secondary';
-  missedBtn.textContent = '🔁 没猜中 → 记住它，稍后再考';
+  missedBtn.textContent = '🔁 Missed it → Lock in & retest later';
   missedBtn.addEventListener('click', () => {
     if (typeof onCompleteDiscovery === 'function') onCompleteDiscovery({ guessed: false });
   });
@@ -258,7 +258,7 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
   const revealBtn = document.createElement('button');
   revealBtn.type = 'button';
   revealBtn.className = 'btn primary';
-  revealBtn.textContent = '👁️ 猜好了，揭晓词义';
+  revealBtn.textContent = '👁️ Reveal Meaning';
   revealBtn.addEventListener('click', () => {
     revealBox.hidden = false;
     preActions.hidden = true;
@@ -267,7 +267,7 @@ export function createWakeupDialogueDiscoveryCard(task, { onSpeakLine, onSpeakSe
   const skipBtn = document.createElement('button');
   skipBtn.type = 'button';
   skipBtn.className = 'btn ghost small-btn';
-  skipBtn.textContent = '⚡ 我记得这个词，直接考选择题';
+  skipBtn.textContent = '⚡ I know this word—quiz me now';
   skipBtn.addEventListener('click', () => {
     if (typeof onSkipToQuiz === 'function') onSkipToQuiz();
   });
@@ -300,7 +300,7 @@ function deterministicShuffle(list, seedStr = '') {
 /**
  * v20.8.36 Anti-Spoiler Immediate Test:
  * When the learner JUST saw the target word on the Wakeup Discovery card and clicks
- * "⚡ 我记得这个词，直接考选择题", NEVER serve a contextual_cloze where the target word
+ * "⚡ I know this word—quiz me now", NEVER serve a contextual_cloze where the target word
  * itself is one of the 4 choices (0-effort spoiler). Flip to a genuine Meaning-Match
  * quiz using 3 real distractor meanings from the pack!
  */
@@ -342,7 +342,7 @@ export function buildAntiSpoilerMeaningQuizTask(task, allTasks = []) {
   return {
     ...task,
     type: 'meaning_match',
-    typeLabel: '抗剧透释义检验 · MEANING RECALL',
+    typeLabel: 'ANTI-SPOILER · MEANING RECALL',
     prompt: `Choose the meaning that accurately matches "${target}" (no word-pick spoiler).`,
     options: nextOptions,
     correctOptionIds: correctIds,
@@ -363,7 +363,7 @@ export function buildAntiSpoilerDelayedRetestTask(task) {
   if (!meaning) return task;
   return {
     ...task,
-    typeLabel: '延迟真回炉 · MEANING TO WORD',
+    typeLabel: 'DELAYED RECALL · MEANING TO WORD',
     prompt: `Choose the word that matches this meaning (delayed recall without dialogue echo):
 Meaning: ${meaning}`,
     antiSpoilerDelayed: true,

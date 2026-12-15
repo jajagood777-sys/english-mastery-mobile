@@ -44,8 +44,8 @@ export function buildAllStoriesPlaylist(readings = [], splitFn = splitStoryParag
       id: `story:${rd.id || i + 1}`,
       readingId: rd.id || `r-${i + 1}`,
       title,
-      badge: '📚 全部故事连播',
-      source: String(rd.source || '本机已存故事').trim(),
+      badge: '📚 All Stories Continuous',
+      source: String(rd.source || 'Saved Local Story').trim(),
       text: segs.join(' '),
       segments: segs,
       trackCount: segs.length,
@@ -53,7 +53,7 @@ export function buildAllStoriesPlaylist(readings = [], splitFn = splitStoryParag
       isStoryEpisode: true,
       tracksIncluded: segs.map((seg, idx) => ({
         id: `story:${rd.id || i + 1}:p${idx + 1}`,
-        title: `${title} · 第 ${idx + 1} 段`,
+        title: `${title} · Part ${idx + 1}`,
         text: seg,
       })),
     });
@@ -66,7 +66,7 @@ export function createAllStoriesPlayButton({ storyCount = 0, onPlayAllStories } 
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'btn primary small-btn yd-all-stories-play-btn';
-  b.textContent = `🎧 睡前连播全部故事（${storyCount} 篇）`;
+  b.textContent = `🎧 Bedtime Play All Stories (${storyCount})`;
   if (typeof onPlayAllStories === 'function') {
     b.addEventListener('click', () => onPlayAllStories());
   }

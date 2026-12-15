@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v21.7.2 defines captureCurrentSelectionText and wires quick-lookup chips & backdrop close in AI lexicon drawer', () => {
+test('v22.0.0 defines captureCurrentSelectionText and wires quick-lookup chips & backdrop close in AI lexicon drawer', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 
@@ -14,7 +14,7 @@ test('v21.7.2 defines captureCurrentSelectionText and wires quick-lookup chips &
   assert.match(cssSrc, /\.lexicon-input-row/);
 });
 
-test('v21.7.2 auto-reads example sentence after Smart Vocab choice and adds clickable replay + 1-tap lookup', () => {
+test('v22.0.0 auto-reads example sentence after Smart Vocab choice and adds clickable replay + 1-tap lookup', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 
@@ -22,6 +22,6 @@ test('v21.7.2 auto-reads example sentence after Smart Vocab choice and adds clic
   assert.match(appSrc, /vocab-reveal-ex:/);
   assert.match(appSrc, /vocab-ex:/);
   assert.match(appSrc, /vocab-example-play-btn/);
-  assert.match(appSrc, /btn\('🔍 查词',\(\)=>\{clearVocabFastAdvance\(\);openAiLexiconDrawer\(task\.target\);\}/);
+  assert.match(appSrc, /btn\("🔍 Lookup",\(\)=>\{clearVocabFastAdvance\(\);openAiLexiconDrawer\(task\.target\);\}/);
   assert.match(cssSrc, /\.vocab-example-play-btn/);
 });

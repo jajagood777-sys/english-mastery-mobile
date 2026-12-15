@@ -20,7 +20,7 @@ export function createVocabEtaPill(currentIndex = 0, totalTasks = 0) {
   if (remaining <= 0) return null;
   const pill = document.createElement('span');
   pill.className = 'chip tiny yd-vocab-eta-pill';
-  pill.textContent = `⏳ 剩 ${remaining} 题 · 约 ${estMinutes} 分钟`;
+  pill.textContent = `⏳ ${remaining} left · ~${estMinutes} min`;
   return pill;
 }
 
@@ -36,7 +36,7 @@ export function createSpeechPaceBadge(scriptEn = '') {
   if (!words) return null;
   const badge = document.createElement('div');
   badge.className = 'tiny yd-speech-pace-badge';
-  badge.textContent = `🎙 原稿 ${words} 词 · 自然语速目标约 ${targetSec} 秒（145 词/分）`;
+  badge.textContent = `🎙 ${words} words · Natural pace target ~${targetSec}s (145 WPM)`;
   return badge;
 }
 
@@ -46,9 +46,9 @@ export function buildSessionHighlightLine(report = {}, streamACount = 0) {
   const vocabDone = Number(report?.vocabulary_practice_evidence?.summary?.total) || 0;
   const totalTouch = rated + vocabDone;
   const sa = Math.max(0, Number(streamACount) || 0);
-  const parts = [`本轮有效投入 ${mins} 分钟`];
-  if (totalTouch > 0) parts.push(`完成 ${totalTouch} 次作答`);
-  if (sa > 0) parts.push(`今晚 Stream A 待修错 ${sa} 项`);
+  const parts = [`${mins} min active study`];
+  if (totalTouch > 0) parts.push(`${totalTouch} responses`);
+  if (sa > 0) parts.push(`${sa} queued for tonight's Stream A`);
   return parts.join(' · ');
 }
 

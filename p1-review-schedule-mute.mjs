@@ -27,7 +27,7 @@ export function computeReviewLadderBjt(now = new Date()) {
   });
   const nextBlindCheck = ladder[0].dueDate;
   const shortDates = ladder.slice(1).map(x => x.dueDate.slice(5).replace('-', '/')).join(' → ');
-  const summaryText = `📅 下次盲测：${nextBlindCheck.slice(5).replace('-', '/')}（+1天）· 过关阶梯：${shortDates}`;
+  const summaryText = `📅 Next blind check: ${nextBlindCheck.slice(5).replace('-', '/')} (+1d) · Review ladder: ${shortDates}`;
   return { baseDate, nextBlindCheck, ladder, summaryText };
 }
 

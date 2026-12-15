@@ -9,7 +9,7 @@
 
 export const PRON_RESCUE_CHANNEL = Object.freeze({
   id: 'pron_rescue',
-  label: '🗣️ 石化纠音急救'
+  label: '🗣️ Pronunciation Rescue'
 });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -68,7 +68,7 @@ export function startRetrievalPauseCountdown(durationMs) {
     const elapsed = Date.now() - startedAt;
     const left = Math.max(0, total - elapsed);
     const pct = Math.max(0, Math.min(100, (left / total) * 100));
-    label.textContent = `⏳ 主动回忆停顿中 · 还剩 ${(left / 1000).toFixed(1)}s（先自己开口再听下一条）`;
+    label.textContent = `⏳ Active recall pause · ${(left / 1000).toFixed(1)}s left (speak aloud before the next track)`;
     fill.style.width = `${pct.toFixed(1)}%`;
     if (left <= 0) {
       clearRetrievalPauseCountdown();
@@ -86,28 +86,28 @@ export function buildHandoverChecklist({ report, data, expectedRecordingIds = []
   const hasReport = Boolean(report && (report.report_id || report.session_id));
   items.push({
     id: 'report',
-    label: '修炼战报',
+    label: 'Battle Report',
     ok: hasReport,
     severity: hasReport ? 'ok' : 'warn',
-    detail: hasReport ? `已就绪（${report.total_rated_attempts || 0} 条评级作答）` : '尚未生成本次战报'
+    detail: hasReport ? `Ready (${report.total_rated_attempts || 0} rated attempts)` : 'No battle report generated yet'
   });
 
   const hasPack = Boolean(data?.dailyPack && (data.dailyPack.packId || data.dailyPack.title));
   items.push({
     id: 'pack',
-    label: '原始学习包',
+    label: 'Source Study Pack',
     ok: hasPack,
     severity: hasPack ? 'ok' : 'info',
-    detail: hasPack ? `${data.dailyPack.title || data.dailyPack.packId}` : '当前无绑定学习包（仅导出战报）'
+    detail: hasPack ? `${data.dailyPack.title || data.dailyPack.packId}` : 'No linked study pack (exporting report only)'
   });
 
   const streamACount = Array.isArray(data?.streamAQueue) ? data.streamAQueue.filter(x => x && x.term).length : 0;
   items.push({
     id: 'stream_a',
-    label: 'Stream A 队列',
+    label: 'Stream A Queue',
     ok: true,
     severity: streamACount > 0 ? 'ok' : 'info',
-    detail: streamACount > 0 ? `已自动并入 ${streamACount} 项待背清单` : '当前队列为空'
+    detail: streamACount > 0 ? `${streamACount} items auto-merged into review queue` : 'Queue is currently empty'
   });
 
   const selfCheckCount = data?.deferredSpeakingChecks && typeof data.deferredSpeakingChecks === 'object'
@@ -115,10 +115,10 @@ export function buildHandoverChecklist({ report, data, expectedRecordingIds = []
     : 0;
   items.push({
     id: 'self_check',
-    label: '口语录后自检',
+    label: 'Speaking Self-Check',
     ok: true,
     severity: selfCheckCount > 0 ? 'ok' : 'info',
-    detail: selfCheckCount > 0 ? `已记录 ${selfCheckCount} 题自检结果` : '本轮暂无口语自检'
+    detail: selfCheckCount > 0 ? `${selfCheckCount} self-checks recorded` : 'No speaking self-checks this session'
   });
 
   const expCount = Array.isArray(expectedRecordingIds) ? expectedRecordingIds.length : 0;
@@ -126,21 +126,21 @@ export function buildHandoverChecklist({ report, data, expectedRecordingIds = []
   const recOk = expCount === 0 || avail >= expCount;
   items.push({
     id: 'recordings',
-    label: '本机口语录音',
+    label: 'Local Voice Recordings',
     ok: recOk,
     severity: recOk ? 'ok' : 'warn',
     detail: expCount === 0
-      ? '本份战报无关联录音'
+      ? 'No recordings linked to this report'
       : recOk
-        ? `${avail}/${expCount} 条录音完整可读`
-        : `仅可读 ${avail}/${expCount} 条（有录音缺失，其余材料仍可导出）`
+        ? `${avail}/${expCount} recordings verified & readable`
+        : `Only ${avail}/${expCount} readable (some recordings missing; remaining materials can still be exported)`
   });
 
   const allReady = items.every(i => i.ok);
   return {
     allReady,
     items,
-    summaryText: allReady ? '✅ 交接材料齐全，可一键下载 ZIP' : '⚠️ 部分材料需留意（仍可正常导出）'
+    summaryText: allReady ? '✅ All handover materials ready — tap to download ZIP' : '⚠️ Some items need attention (export still available)'
   };
 }
 
@@ -157,7 +157,7 @@ export function createHandoverChecklistPanel({ report, data, expectedRecordingId
     box.innerHTML = '';
     const head = document.createElement('div');
     head.className = check.allReady ? 'p0-check-head is-ok' : 'p0-check-head is-warn';
-    head.textContent = `交接前自检 · ${check.summaryText}`;
+    head.textContent = `Pre-Handover Check · ${check.summaryText}`;
     box.append(head);
 
     const ul = document.createElement('ul');
@@ -166,7 +166,7 @@ export function createHandoverChecklistPanel({ report, data, expectedRecordingId
       const li = document.createElement('li');
       li.className = `p0-check-item is-${row.severity}`;
       const icon = row.severity === 'ok' ? '✓' : row.severity === 'warn' ? '!' : '·';
-      li.textContent = `${icon} ${row.label}：${row.detail}`;
+      li.textContent = `${icon} ${row.label}: ${row.detail}`;
       ul.append(li);
     }
     box.append(ul);
@@ -259,12 +259,12 @@ export function createStorageQuotaPanel({ listRecordingsFn, deleteRecordingFn, o
 
   const eyebrow = document.createElement('div');
   eyebrow.className = 'eyebrow';
-  eyebrow.textContent = '本机存储健康度 · INDEXEDDB QUOTA & AUDIO PRUNER';
+  eyebrow.textContent = 'LOCAL STORAGE HEALTH · INDEXEDDB QUOTA & AUDIO PRUNER';
   const title = document.createElement('h2');
-  title.textContent = '录音容量与 14 天清理';
+  title.textContent = 'Recording Storage & 14-Day Pruner';
   const quotaText = document.createElement('p');
   quotaText.className = 'subtle';
-  quotaText.textContent = '正在读取本机存储配额与录音占用…';
+  quotaText.textContent = 'Checking local storage quota and recording usage…';
 
   const barTrack = document.createElement('div');
   barTrack.className = 'p0-quota-track';
@@ -283,7 +283,7 @@ export function createStorageQuotaPanel({ listRecordingsFn, deleteRecordingFn, o
   const pruneBtn = document.createElement('button');
   pruneBtn.type = 'button';
   pruneBtn.className = 'btn secondary small-btn';
-  pruneBtn.textContent = '🧹 清理 14 天前旧录音';
+  pruneBtn.textContent = '🧹 Prune Recordings Older Than 14 Days';
   pruneBtn.disabled = true;
 
   const refresh = async () => {
@@ -294,36 +294,36 @@ export function createStorageQuotaPanel({ listRecordingsFn, deleteRecordingFn, o
         const quota = Number(est.quota || 0);
         const pct = quota > 0 ? Math.min(100, (usage / quota) * 100) : 0;
         quotaText.textContent = quota > 0
-          ? `已用 ${formatBytesCompact(usage)} / 总配额 ${formatBytesCompact(quota)}（${pct.toFixed(1)}%）${pct >= 80 ? ' · 建议清理旧录音' : ' · 空间充裕'}`
-          : `已用 ${formatBytesCompact(usage)}（当前浏览器未公开总配额）`;
+          ? `Used ${formatBytesCompact(usage)} / ${formatBytesCompact(quota)} (${pct.toFixed(1)}%)${pct >= 80 ? ' · Cleanup recommended' : ' · Plenty of space'}`
+          : `Used ${formatBytesCompact(usage)} (total quota not exposed by browser)`;
         barFill.style.width = `${Math.max(2, pct).toFixed(1)}%`;
         barFill.classList.toggle('is-warn', pct >= 70 && pct < 85);
         barFill.classList.toggle('is-danger', pct >= 85);
       } else {
-        quotaText.textContent = '当前浏览器不支持 Storage Estimate，仅统计本机录音数量。';
+        quotaText.textContent = 'Storage Estimate API not supported; showing local recording count only.';
       }
     } catch {
-      quotaText.textContent = '无法读取浏览器总配额，仍可统计并清理旧录音。';
+      quotaText.textContent = 'Unable to read browser quota; recording count and cleanup remain available.';
     }
 
     if (typeof listRecordingsFn === 'function') {
       try {
         const rows = await listRecordingsFn();
         const scan = findPrunableRecordings(rows, { maxAgeDays: 14 });
-        recInfo.textContent = `本机录音共 ${scan.totalCount} 条（约 ${formatBytesCompact(scan.totalBytes)}） · 超过 14 天可清理：${scan.prunableCount} 条（约 ${formatBytesCompact(scan.prunableBytes)}）。仅删除旧音频，不影响战报与学习记录。`;
+        recInfo.textContent = `${scan.totalCount} local recordings (~${formatBytesCompact(scan.totalBytes)}) · Prunable (>14 days): ${scan.prunableCount} (~${formatBytesCompact(scan.prunableBytes)}). Only old audio is removed; battle reports and study logs stay intact.`;
         pruneBtn.disabled = scan.prunableCount === 0;
         pruneBtn.textContent = scan.prunableCount > 0
-          ? `🧹 清理 ${scan.prunableCount} 条 14 天前旧录音（释放 ${formatBytesCompact(scan.prunableBytes)}）`
-          : '✓ 暂无 14 天前旧录音';
+          ? `🧹 Prune ${scan.prunableCount} Old Recordings (Free ${formatBytesCompact(scan.prunableBytes)})`
+          : '✓ No recordings older than 14 days';
       } catch {
-        recInfo.textContent = '录音列表暂时无法读取。';
+        recInfo.textContent = 'Unable to read local recordings list right now.';
       }
     }
   };
 
   pruneBtn.addEventListener('click', async () => {
     pruneBtn.disabled = true;
-    pruneBtn.textContent = '清理中…';
+    pruneBtn.textContent = 'Pruning…';
     const res = await pruneOldRecordings({ listRecordingsFn, deleteRecordingFn, maxAgeDays: 14 });
     if (typeof onPruned === 'function') onPruned(res);
     await refresh();
