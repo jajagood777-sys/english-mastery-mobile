@@ -1638,7 +1638,7 @@ html[data-theme="night"] .daily-module-list {
 
 
 /* ==========================================================================
-   v21.5.0 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
+   v21.6.0 Apple HIG Minimal Craft · Calm Typography, Generous Whitespace & Tactile Polish
    Inspired by Apple iOS HIG, Things 3, Readwise Reader & Linear
    ========================================================================== */
 
@@ -4524,7 +4524,7 @@ button:disabled {
 }
 
 
-/* v21.5.0 Mobile One-Screen Vocab Compact Layout */
+/* v21.6.0 Mobile One-Screen Vocab Compact Layout */
 .vocab-stage-header.is-compact-mobile {
   margin: 0 0 6px !important;
   padding: 0 !important;
@@ -4711,7 +4711,7 @@ button:disabled {
 .reading-dict-jump-link{display:inline-flex;align-items:center;padding:5px 11px;font-size:12px;font-weight:600;color:#0f766e;text-decoration:none;line-height:1.2;transition:background .15s ease}
 .reading-dict-jump-link+.reading-dict-jump-link{border-left:1px solid rgba(15,118,110,.22)}
 .reading-dict-jump-link:active,.reading-dict-jump-link:hover{background:rgba(15,118,110,.12)}
-/* v21.5.0 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
+/* v21.6.0 Reading Font Size Authority, Cohesive Night Surface, Full-Width AI Breakdown, Slim Popover Dict Links & Speech Single-Row Bar */
 #reading-article.reading-article.font-sm p.reading-paragraph,
 body.pure-book-mode #reading-article.font-sm p.reading-paragraph,
 body.sentence-focus-mode #reading-article.font-sm p.reading-paragraph{font-size:14.5px !important;line-height:1.72 !important}
@@ -4758,7 +4758,7 @@ body.reading-night-surface .reading-dict-mini-link{color:#5eead4;background:rgba
 .speech-quick-row-single::-webkit-scrollbar{display:none}
 .speech-quick-row-single .btn{flex:0 0 auto !important;white-space:nowrap !important;padding:6px 9px !important;font-size:12px !important;min-height:34px !important}
 
-/* === v21.5.0 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
+/* === v21.6.0 Holistic UX Polish: Global Instant E-E Dict, Reading Screen-1 Prose, Speech Lookup, Night Surface === */
 .lexicon-instant-dict-box{background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.18);border-radius:14px;padding:12px 14px;margin:10px 0 6px}
 .lexicon-instant-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .lexicon-instant-title-group{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
@@ -4814,7 +4814,7 @@ body.reading-night-surface .btn.ghost{background:#1e2533 !important;border-color
 body.reading-night-surface .reading-top-fab{background:rgba(22,27,36,.92) !important;border-color:rgba(94,234,212,.28) !important;color:#5eead4 !important}
 
 /* ==========================================================================
-   YanDao v21.5.0 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
+   YanDao v21.6.0 — Flagship Apple HIG Liquid Glass & Open-Source UX Overhaul
    ========================================================================== */
 
 :root {
@@ -5344,7 +5344,7 @@ body[data-theme="night"] .yd-diff-ins { color: #4ade80; }
 
 
 /* ==========================================================================
- * v21.5.0 Flagship Fortune-500 Luxury Design System
+ * v21.6.0 Flagship Fortune-500 Luxury Design System
  * Synthesized from open-source GitHub design systems:
  *   - Vercel Geist Design System (three-weight precision, negative headline
  *     tracking, dual radius scale, ghost-first & double focus ring)
@@ -5808,7 +5808,7 @@ html[data-theme="night"] .theme-toggle {
 
 
 /* ==========================================================================
- * v21.5.0 Mobile Anti-Clip Long-Label Guard & Luxury Form / Details Controls
+ * v21.6.0 Mobile Anti-Clip Long-Label Guard & Luxury Form / Details Controls
  * ========================================================================== */
 .btn.is-long-label {
   white-space: normal;
@@ -5882,7 +5882,7 @@ details > summary {
 }
 
 /* ==========================================================================
-   v21.5.0 — Pocket Radio Flagship Clean UI & Dark-Native High-Contrast Playlist
+   v21.6.0 — Pocket Radio Flagship Clean UI & Dark-Native High-Contrast Playlist
    ========================================================================== */
 .pocket-radio-panel.is-music-app {
   gap: 10px;
@@ -6022,7 +6022,7 @@ details > summary {
 }
 
 /* ==========================================================================
-   v21.5.0 — Apple Music Single-Screen Now Playing & Bulletproof iOS Playlist Scroll
+   v21.6.0 — Apple Music Single-Screen Now Playing & Bulletproof iOS Playlist Scroll
    ========================================================================== */
 .pocket-radio-panel.is-music-app {
   background: linear-gradient(175deg, #1a1b26 0%, #11131c 48%, #0a0b10 100%) !important;
@@ -6215,7 +6215,7 @@ details > summary {
   flex: 0 0 auto !important;
 }
 
-/* v21.5.0 Opaque Dictionary Popover, Tappable Definition Words & Compact Reading HUD */
+/* v21.6.0 Opaque Dictionary Popover, Tappable Definition Words & Compact Reading HUD */
 .reading-word-popover,
 .reading-word-popover.yd-swipe-sheet{background:rgba(255,255,255,.98) !important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 16px 40px rgba(15,23,42,.22) !important}
 body.reading-night-surface .reading-word-popover,
@@ -6235,7 +6235,7 @@ body.reading-night-surface .reading-word-popover.yd-swipe-sheet,
 
 
 /* ==========================================================================
- * v21.5.0 Echo ×3 Shadowing Repeat Capsule — Apple HIG Pill (Gate-Safe)
+ * v21.6.0 Echo ×3 Shadowing Repeat Capsule — Apple HIG Pill (Gate-Safe)
  * ========================================================================== */
 .yd-music-sub-actions {
   display: flex;
@@ -6321,7 +6321,7 @@ body.reading-night-surface .reading-word-popover.yd-swipe-sheet,
   }
 }
 
-/* === v21.5.0 Speech Chamber & Complex Imitation Lab Upgrade + Night Nav Contrast === */
+/* === v21.6.0 Speech Chamber & Complex Imitation Lab Upgrade + Night Nav Contrast === */
 .speech-432-desc { margin: 2px 0 8px; line-height: 1.45; }
 .speech-432-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .speech-retell-rec-panel {
@@ -6374,4 +6374,639 @@ html[data-theme="night"] .mobile-nav button {
 html[data-theme="night"] .mobile-nav button.is-active,
 html[data-theme="night"] .mobile-nav button[aria-current="page"] {
   color: #6ee7b7;
+}
+
+/* === v21.6.0 Comic Theater Storytelling (看图推理小剧场) === */
+.comic-theater-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: 16px;
+  border-radius: var(--radius-lg, 24px);
+  border: 1px solid var(--theme-border, rgba(15, 23, 42, 0.08));
+  background: var(--theme-card, rgba(255, 255, 255, 0.88));
+  box-shadow: var(--shadow, 0 12px 32px -12px rgba(15, 23, 42, 0.09));
+  color: var(--theme-text, #0b0f19);
+  box-sizing: border-box;
+}
+.comic-theater-card *,
+.comic-theater-card *::before,
+.comic-theater-card *::after {
+  box-sizing: border-box;
+}
+.comic-theater-topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.comic-theater-topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.comic-theater-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent-soft, rgba(79, 70, 229, 0.09));
+  border: 1px solid var(--accent-border, rgba(79, 70, 229, 0.24));
+  color: var(--accent, #4f46e5);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.comic-theater-mode-icon {
+  font-size: 15px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.comic-theater-mode-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comic-theater-progress {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+  font-size: 12px;
+  padding-left: 4px;
+  border-left: 1px solid currentColor;
+}
+.comic-theater-plan-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--quiet-line-strong, rgba(15, 23, 42, 0.14));
+  background: var(--surface-solid, #ffffff);
+  color: var(--theme-text, #0b0f19);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+.comic-theater-plan-btn:active {
+  transform: scale(0.97);
+}
+.comic-theater-plan-btn.is-running {
+  background: var(--warning-soft, rgba(217, 119, 6, 0.12));
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #b45309;
+}
+.comic-theater-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--theme-text, #0b0f19);
+}
+.comic-theater-mission {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 12px);
+  background: var(--surface-elevated, rgba(241, 243, 247, 0.85));
+  border: 1px solid var(--theme-border, rgba(15, 23, 42, 0.075));
+  font-size: 13.5px;
+  line-height: 1.45;
+  min-width: 0;
+  max-width: 100%;
+}
+.comic-theater-mission-tag {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--cta-bg, #0f172a);
+  color: var(--cta-text, #ffffff);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+.comic-theater-mission-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--theme-text, #0b0f19);
+}
+
+/* Center 2x2 Comic Stage & Zoom Lightbox */
+.comic-theater-stage {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.comic-theater-frame {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-md, 16px);
+  border: 1.5px solid var(--quiet-line-strong, rgba(15, 23, 42, 0.14));
+  background: var(--surface-solid, #ffffff);
+  overflow: hidden;
+  box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.18);
+}
+.comic-theater-img-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.comic-theater-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.comic-theater-zoom-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.comic-theater-frame.is-zoomed {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: rgba(7, 10, 16, 0.94);
+  padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.comic-theater-frame.is-zoomed .comic-theater-img-btn {
+  cursor: zoom-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.comic-theater-frame.is-zoomed .comic-theater-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.comic-theater-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  border: 0;
+  background: var(--surface-elevated, rgba(241, 243, 247, 0.82));
+  color: var(--theme-muted, #636b7c);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.comic-theater-placeholder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(210px, 76%);
+  aspect-ratio: 1 / 1;
+}
+.comic-theater-placeholder-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1.5px dashed var(--quiet-line-strong, rgba(15, 23, 42, 0.18));
+  background: var(--surface-solid, #ffffff);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--theme-muted, #636b7c);
+}
+.comic-theater-placeholder-caption {
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Word-Chip Dock (>= 44px touch targets) */
+.comic-theater-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.comic-theater-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.comic-theater-dock-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--theme-muted, #636b7c);
+  letter-spacing: 0.01em;
+}
+.comic-theater-counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--success-soft, rgba(5, 150, 105, 0.1));
+  color: var(--success, #059669);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.comic-theater-chip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.comic-theater-chip-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.comic-theater-chip-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.comic-theater-chip {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm, 12px);
+  border: 1.5px solid var(--quiet-line-strong, rgba(15, 23, 42, 0.14));
+  background: var(--surface-solid, #ffffff);
+  color: var(--theme-text, #0b0f19);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+.comic-theater-chip:active {
+  transform: scale(0.98);
+}
+.comic-theater-chip-check {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.55;
+}
+.comic-theater-chip-word {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comic-theater-chip.is-used {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.13), rgba(217, 119, 6, 0.10));
+  border-color: rgba(5, 150, 105, 0.55);
+  color: #065f46;
+  box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.22);
+}
+.comic-theater-chip.is-used .comic-theater-chip-check {
+  opacity: 1;
+  color: #059669;
+}
+.comic-theater-chip-action {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm, 12px);
+  border: 1px solid var(--quiet-line-strong, rgba(15, 23, 42, 0.14));
+  background: var(--surface-elevated, rgba(241, 243, 247, 0.85));
+  color: var(--theme-text, #0b0f19);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.comic-theater-chip-action:active {
+  transform: scale(0.95);
+}
+.comic-theater-chip-hint {
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--warning-soft, rgba(217, 119, 6, 0.1));
+  border-left: 3px solid var(--warning, #d97706);
+  color: var(--theme-text, #0b0f19);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Collapsible Connector Spark */
+.comic-connector-spark {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-sm, 12px);
+  border: 1px solid var(--theme-border, rgba(15, 23, 42, 0.08));
+  background: var(--surface-elevated, rgba(241, 243, 247, 0.72));
+  overflow: hidden;
+}
+.comic-theater-spark-summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--theme-text, #0b0f19);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.comic-theater-connector-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+.comic-theater-connector-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-solid, #ffffff);
+  border: 1px solid var(--quiet-line-strong, rgba(15, 23, 42, 0.14));
+  color: var(--theme-text, #0b0f19);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Recording Slot & Submit Action */
+.comic-theater-recording-slot {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.comic-theater-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.comic-theater-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: var(--radius-md, 16px);
+  border: 0;
+  background: var(--cta-bg, #0f172a);
+  color: var(--cta-text, #ffffff);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--cta-shadow, 0 10px 24px -8px rgba(15, 23, 42, 0.35));
+  transition: transform 120ms ease, opacity 160ms ease;
+}
+.comic-theater-submit-btn:active {
+  transform: scale(0.985);
+}
+.comic-theater-submit-btn.is-saved {
+  background: var(--success, #059669);
+  color: #ffffff;
+}
+
+/* Post-Recording C1 Model Unlock Card */
+.comic-theater-model-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md, 16px);
+  border: 1px solid rgba(5, 150, 105, 0.32);
+  background: var(--success-soft, rgba(5, 150, 105, 0.08));
+  min-width: 0;
+  max-width: 100%;
+}
+.comic-theater-model-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.comic-theater-model-badge {
+  font-size: 13px;
+  font-weight: 700;
+  color: #065f46;
+}
+.comic-theater-model-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid rgba(5, 150, 105, 0.42);
+  background: var(--surface-solid, #ffffff);
+  color: #065f46;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.comic-theater-model-transcript {
+  border-radius: 10px;
+  background: var(--surface-solid, #ffffff);
+  border: 1px solid var(--theme-border, rgba(15, 23, 42, 0.08));
+  overflow: hidden;
+}
+.comic-theater-model-summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--theme-text, #0b0f19);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.comic-theater-model-text {
+  margin: 0;
+  padding: 0 12px 12px;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--theme-text, #0b0f19);
+  overflow-wrap: anywhere;
+}
+
+/* Night Theme Overrides */
+html[data-theme="night"] .comic-theater-card {
+  background: var(--theme-card, rgba(20, 22, 29, 0.84));
+  border-color: var(--theme-border, rgba(255, 255, 255, 0.1));
+  color: var(--theme-text, #f5f7fa);
+}
+html[data-theme="night"] .comic-theater-plan-btn {
+  background: rgba(30, 33, 44, 0.9);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f5f7fa;
+}
+html[data-theme="night"] .comic-theater-plan-btn.is-running {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+}
+html[data-theme="night"] .comic-theater-frame {
+  background: #10131a;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html[data-theme="night"] .comic-theater-placeholder {
+  background: rgba(30, 33, 44, 0.78);
+  color: #94a3b8;
+}
+html[data-theme="night"] .comic-theater-placeholder-cell {
+  background: rgba(15, 18, 26, 0.9);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+}
+html[data-theme="night"] .comic-theater-chip {
+  background: rgba(24, 27, 36, 0.92);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f5f7fa;
+}
+html[data-theme="night"] .comic-theater-chip.is-used {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.18), rgba(251, 191, 36, 0.14));
+  border-color: rgba(52, 211, 153, 0.62);
+  color: #a7f3d0;
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.25);
+}
+html[data-theme="night"] .comic-theater-chip.is-used .comic-theater-chip-check {
+  color: #34d399;
+}
+html[data-theme="night"] .comic-theater-chip-action {
+  background: rgba(34, 38, 50, 0.9);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+}
+html[data-theme="night"] .comic-theater-chip-hint {
+  background: rgba(251, 191, 36, 0.14);
+  border-left-color: #fbbf24;
+  color: #fef3c7;
+}
+html[data-theme="night"] .comic-connector-spark {
+  background: rgba(26, 29, 39, 0.85);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+html[data-theme="night"] .comic-theater-connector-pill {
+  background: rgba(16, 19, 26, 0.92);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+}
+html[data-theme="night"] .comic-theater-submit-btn.is-saved {
+  background: #059669;
+  color: #ffffff;
+}
+html[data-theme="night"] .comic-theater-model-card {
+  background: rgba(52, 211, 153, 0.11);
+  border-color: rgba(52, 211, 153, 0.36);
+}
+html[data-theme="night"] .comic-theater-model-badge {
+  color: #6ee7b7;
+}
+html[data-theme="night"] .comic-theater-model-audio-btn {
+  background: rgba(20, 24, 32, 0.92);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+}
+html[data-theme="night"] .comic-theater-model-transcript {
+  background: rgba(15, 18, 26, 0.9);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comic-theater-plan-btn,
+  .comic-theater-chip,
+  .comic-theater-chip-action,
+  .comic-theater-submit-btn {
+    transition: none !important;
+    transform: none !important;
+  }
 }

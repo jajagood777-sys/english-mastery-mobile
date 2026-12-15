@@ -24,7 +24,12 @@ export function readZipStore(input){
 export async function sha256Hex(input){const bytes=input instanceof Uint8Array?input:new Uint8Array(input||[]);if(globalThis.crypto?.subtle){const hash=await globalThis.crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');}return null;}
 
 export function handoverEntries({report=null,feedback=null,pack=null,sourcePack=null,recordings=[],generatedAt=new Date().toISOString()}={}){
-  const expected=[...new Set([...(Array.isArray(report?.attempts)?report.attempts.flatMap(row=>Array.isArray(row.recording_ids)?row.recording_ids:[]):[]),...(Array.isArray(report?.transfer_attempts)?report.transfer_attempts.flatMap(row=>Array.isArray(row.recordingIds)?row.recordingIds:(Array.isArray(row.recording_ids)?row.recording_ids:[])):[]),...(Array.isArray(report?.reading_analysis?.retelling_attempts)?report.reading_analysis.retelling_attempts.flatMap(row=>Array.isArray(row.recordingIds)?row.recordingIds:(Array.isArray(row.recording_ids)?row.recording_ids:[])):[])].filter(Boolean))];
+  const expected=[...new Set([
+    ...(Array.isArray(report?.attempts)?report.attempts.flatMap(row=>Array.isArray(row.recording_ids)?row.recording_ids:[]):[]),
+    ...(Array.isArray(report?.transfer_attempts)?report.transfer_attempts.flatMap(row=>Array.isArray(row.recordingIds)?row.recordingIds:(Array.isArray(row.recording_ids)?row.recording_ids:[])):[]),
+    ...(Array.isArray(report?.reading_analysis?.retelling_attempts)?report.reading_analysis.retelling_attempts.flatMap(row=>Array.isArray(row.recordingIds)?row.recordingIds:(Array.isArray(row.recording_ids)?row.recording_ids:[])):[]),
+    ...(Array.isArray(report?.comic_theater_evidence?.attempts)?report.comic_theater_evidence.attempts.flatMap(row=>Array.isArray(row?.recordingIds)?row.recordingIds:(Array.isArray(row?.recording_ids)?row.recording_ids:[])):[])
+  ].filter(Boolean))];
   const abnormal=recordings.filter(row=>!row.bytes||row.bytes.length===0||row.error).map(row=>({recording_id:row.id||null,reason:row.error||'empty_bytes'}));
   const fallbackSource=sourcePack||pack?.sourcePack||null;
   const sourceBytes=fallbackSource?.bytes instanceof Uint8Array?fallbackSource.bytes:(typeof fallbackSource?.raw==='string'?encoder.encode(fallbackSource.raw):null);
@@ -76,6 +81,7 @@ export function describeHandoverRecordings({report=null,manifest=null,includeRec
   };
   register(report?.reading_analysis?.retelling_attempts,'阅读复述');
   register(report?.transfer_attempts,'综合输出');
+  register(report?.comic_theater_evidence?.attempts,'看图小剧场');
   register(report?.attempts,'听说练习');
 
   const expectedCount=Number(manifest?.expected_recording_count??labelMap.size);

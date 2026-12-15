@@ -12,6 +12,7 @@ export const STAGE_CHECKPOINT_LABELS = {
   listening: '听力',
   speech: '演讲跟读',
   complexLab: '复杂句仿说',
+  comicTheater: '看图小剧场',
   transfer: '综合输出',
 };
 
@@ -40,6 +41,9 @@ function stageActivityCount(stage, data, journey) {
   }
   if (stage === 'complexLab') {
     return Math.max(0, Number(d.complexLabProgress?.todayCount || 0));
+  }
+  if (stage === 'comicTheater') {
+    return safeArray(j.comicTheaterAttempts).length;
   }
   if (stage === 'transfer') {
     return safeArray(j.transferAttempts).length;
@@ -142,7 +146,8 @@ export function buildStageCheckpointReport({
     Number(journey.speechMs || 0) +
     Number(journey.transferMs || 0) +
     Number(journey.spellingMs || 0) +
-    Number(journey.complexLabMs || 0);
+    Number(journey.complexLabMs || 0) +
+    Number(journey.comicTheaterMs || 0);
 
   const sessionId = `${journey.id}:checkpoint:${stage}`;
   const session = {
@@ -177,6 +182,7 @@ export function buildStageCheckpointReport({
     radioLog: radioSessionLog,
     manualReviewMarks: safeArray(d.manualReviewMarks),
     complexLabProgress: d.complexLabProgress || null,
+    comicTheaterAttempts: safeArray(journey.comicTheaterAttempts),
     companionEvidence,
     masteredVocabWords: safeArray(d.masteredVocabWords),
     streamAQueue: safeArray(streamAQueue),
