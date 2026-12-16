@@ -1,4 +1,4 @@
-// v22.0.1 Pure-English UI Release // v22.0.1 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 const todayKey = () => shanghaiDateStamp();
 import {READING_THEMES,READING_FONT_FAMILIES,READING_FONT_SIZES,normalizeReadingPrefs,computeReadingProgressStats,recordReadingScrollProgress,getResumeReadingPrompt,buildEditorialByline,compactInlineGloss,resolveInlineWordGloss,buildLearnerDictionaryLinks,readCachedEnglishDictionary,fetchEnglishDictionaryEntry} from './reading-studio.mjs';
@@ -6544,8 +6544,11 @@ function renderVocabularyStage(){
     box.append(mBox);
   }
 
-  const promptCard=section('vocab-prompt-card');
+  const _leechFsrsCard=task.target?data.fsrsState?.[String(task.target).toLowerCase().trim()]:null;
+  const _isLeechAmber=Boolean((Number(task.lapses||0)>=2)||(Number(_leechFsrsCard?.lapses||0)>=2)||(_leechFsrsCard&&isLeechCard(_leechFsrsCard)));
+  const promptCard=section(`vocab-prompt-card${_isLeechAmber?' is-leech-amber':''}`);
   const vocabKindRow=div('vocab-kind-pill-row');
+  if(_isLeechAmber)vocabKindRow.append(el('span',"⚠️ Leech",'vocab-kind-pill is-leech-amber-pill'));
   const _isWakeup=Boolean(isDormantWakeupTask(task)||isDialogueDiscoveryTask(task)||task.fromWakeupDiscovery||task.antiSpoilerTransformed||task.antiSpoilerDelayed);
   if(_isWakeup)vocabKindRow.append(el('span',"⚡ Wakeup",'vocab-kind-pill is-wakeup'));
   if(task.isDelayedRetry)vocabKindRow.append(el('span',"🔄 Delayed Retry",'vocab-kind-pill is-retry'));
@@ -6731,7 +6734,7 @@ function renderVocabularyStage(){
     box.append(footerActions);
   }else{
     const cdtl=buildCdtlCard(task,prior.selectedOptionId,data.dailyPack?.originalWordArchive||[]);
-    const feedbackBox=section(`vocab-feedback-card ${prior.skipped?'is-skipped':prior.correct?'is-correct':'is-wrong'}`);
+    const feedbackBox=section(`vocab-feedback-card ${prior.skipped?'is-skipped':prior.correct?'is-correct':'is-wrong'}${_isLeechAmber?' is-leech-amber':''}`);
     const nextLabel=j.vocabularyIndex+1>=tasks.length?"Finish Vocab & Next Stage →":"Next Item →";
     const speakFeedback=async()=>{
       const ex=String(cdtl?.correct?.exampleEn||task.archivedExample||'').trim();
@@ -6828,6 +6831,28 @@ function renderVocabularyStage(){
     }
     const lookalikes=findLookAlikeWords(task,data.dailyPack?.originalWordArchive||[]);
     const lookAlikeOpen=vocabLookAlikeOpenId===task.id;
+    const triggerBlindTapHaptic=()=>{try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(12);}catch{}};
+    const handleBlindTapRating=(rating)=>{
+      triggerBlindTapHaptic();
+      clearVocabFastAdvance();
+      if(task.target){
+        const tk=String(task.target).toLowerCase().trim();
+        data.fsrsState=data.fsrsState||{};
+        data.fsrsState[tk]=scheduleFsrsReview(data.fsrsState[tk],rating,{desiredRetention:data.settings?.desiredRetention??FSRS_DEFAULTS.desiredRetention});
+      }
+      if(rating===1&&!task.isDelayedRetry&&!j.vocabularyDelayedQueue.some(x=>x?.task?.originalTaskId===task.id)){
+        const retryWrapped=scheduleInSessionDelayedRetry([task],0,task,{delayGap:1}).find(x=>x&&x.isDelayedRetry);
+        if(retryWrapped)j.vocabularyDelayedQueue.push({showAtIndex:Math.min(tasks.length,j.vocabularyIndex+10),done:false,task:retryWrapped});
+      }
+      advanceNext();
+    };
+    const blindTapBar=div('vocab-blind-tap-bar');
+    const againTapBtn=btn('Again',()=>handleBlindTapRating(1),'vocab-blind-tap-btn is-again');
+    againTapBtn.setAttribute('data-blind-tap','again');
+    const goodTapBtn=btn('Good',()=>handleBlindTapRating(3),'vocab-blind-tap-btn is-good');
+    goodTapBtn.setAttribute('data-blind-tap','good');
+    blindTapBar.append(againTapBtn,goodTapBtn);
+    feedbackBox.append(blindTapBar);
     const stickyBar=div('vocab-sticky-next-bar');
     stickyBar.append(
       btn(nextLabel,advanceNext,'btn primary vocab-next-btn'),
@@ -10566,7 +10591,7 @@ function enhanceP0Batch1Overlays(){try{syncScreenWakeLock({page,radioOpen,record
 }
 
 
-// === v22.0.1 Comic Theater Storytelling Stage ===
+// === v22.1.0 Comic Theater Storytelling Stage ===
 let comicTheaterSession = null;
 let comicTheaterPlanTimer = null;
 let comicTheaterImageUrlCache = {};
