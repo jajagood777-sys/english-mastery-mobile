@@ -319,34 +319,223 @@ export function computeHomeRingMetrics(data = {}, summary = {}, dateKeyFn = null
   return { reviewPct, inputPct, outputPct, overallPct, minsToday: liveMinsToday };
 }
 
-export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0, totalDays = 0 } = {}) {
+export function computeStreakMilestone(streak = 0) {
+  const s = Math.max(0, Math.floor(Number(streak) || 0));
+  const landmarks = [7, 14, 30, 50, 75, 100, 150, 180, 250, 365, 500, 730, 1000];
+  if (s > 0 && landmarks.includes(s)) {
+    return { nextMilestone: s, daysToNext: 0, isMilestoneToday: true, badgeText: `${s}d milestone` };
+  }
+  const next = landmarks.find(m => m > s) || (Math.ceil((s + 1) / 100) * 100);
+  const daysToNext = Math.max(1, next - s);
+  return { nextMilestone: next, daysToNext, isMilestoneToday: false, badgeText: `${daysToNext}d to ${next}` };
+}
+
+export function buildRingNudgeCopy(metrics = {}, focusedKey = null) {
+  const clamp = v => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  const vals = {
+    review: clamp(metrics.reviewPct),
+    input: clamp(metrics.inputPct),
+    output: clamp(metrics.outputPct)
+  };
+  const labels = { review: 'Review', input: 'Input', output: 'Output' };
+
+  if (focusedKey && labels[focusedKey]) {
+    const pct = vals[focusedKey];
+    const lbl = labels[focusedKey];
+    if (pct >= 100) {
+      return { text: `${lbl} ring closed · 100% locked in`, actionKey: null, closed: true };
+    }
+    if (pct >= 50) {
+      return { text: `${100 - pct}% left to close ${lbl} — tap to finish`, actionKey: focusedKey, closed: false };
+    }
+    return { text: `${lbl} at ${pct}% — tap to build momentum`, actionKey: focusedKey, closed: false };
+  }
+
+  const openRings = ['review', 'input', 'output']
+    .map(k => ({ key: k, label: labels[k], pct: vals[k] }))
+    .filter(r => r.pct < 100);
+
+  if (openRings.length === 0) {
+    return { text: 'All 3 rings closed today · Streak locked in', actionKey: null, closed: true };
+  }
+
+  // Koo & Fishbach Small-Area Hypothesis: prioritize the ring closest to closing (>=50%)
+  const pastHalf = openRings.filter(r => r.pct >= 50).sort((a, b) => b.pct - a.pct);
+  if (pastHalf.length > 0) {
+    const top = pastHalf[0];
+    return {
+      text: `${100 - top.pct}% left to close ${top.label} — tap to finish`,
+      actionKey: top.key,
+      closed: false
+    };
+  }
+
+  const next = openRings[0];
+  return {
+    text: next.pct > 0
+      ? `${next.label} at ${next.pct}% — tap to continue`
+      : `Start with ${next.label} to wake today's rings`,
+    actionKey: next.key,
+    closed: false
+  };
+}
+
+function triggerRingCompleteBurst(stageEl) {
+  if (typeof window === 'undefined' || !stageEl || typeof stageEl.animate !== 'function') return;
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  } catch {}
+  try {
+    stageEl.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.045)', offset: 0.42 }, { transform: 'scale(1)' }],
+      { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
+    const colors = ['#fa114f', '#30d158', '#0a84ff', '#ff9f0a'];
+    const count = 8;
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'yd-ring-spark';
+      dot.style.background = colors[i % colors.length];
+      const rad = ((360 / count) * i * Math.PI) / 180;
+      const dist = 54 + (i % 2) * 8;
+      const tx = Math.cos(rad) * dist;
+      const ty = Math.sin(rad) * dist;
+      stageEl.appendChild(dot);
+      const anim = dot.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 0.95 },
+          { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(1)`, opacity: 0.85, offset: 0.55 },
+          { transform: `translate(calc(-50% + ${tx * 1.15}px), calc(-50% + ${ty * 1.15}px)) scale(0)`, opacity: 0 }
+        ],
+        { duration: 540, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+      );
+      anim.onfinish = () => dot.remove();
+    }
+  } catch {}
+}
+
+function animatePctNumber(el, target) {
+  const end = Math.max(0, Math.min(100, Math.round(Number(target) || 0)));
+  if (!el) return;
+  if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function') {
+    el.textContent = `${end}%`;
+    return;
+  }
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = `${end}%`;
+      return;
+    }
+  } catch {}
+  const from = Math.max(0, end - Math.min(28, end));
+  const duration = 560;
+  const t0 = performance.now();
+  const step = now => {
+    const progress = Math.min(1, (now - t0) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = `${Math.round(from + (end - from) * eased)}%`;
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0, totalDays = 0, historyDays14 = null, onRingAction = null } = {}) {
   if (typeof document === 'undefined') return null;
   const wrap = document.createElement('div');
   wrap.className = 'yd-rings-card';
 
-  const rev = Math.max(4, Math.min(100, Number(metrics.reviewPct || 0)));
-  const inp = Math.max(4, Math.min(100, Number(metrics.inputPct || 0)));
-  const out = Math.max(4, Math.min(100, Number(metrics.outputPct || 0)));
-  const overall = Math.max(0, Math.min(100, Number(metrics.overallPct || 0)));
+  const revRaw = Math.max(0, Math.min(100, Math.round(Number(metrics.reviewPct || 0))));
+  const inpRaw = Math.max(0, Math.min(100, Math.round(Number(metrics.inputPct || 0))));
+  const outRaw = Math.max(0, Math.min(100, Math.round(Number(metrics.outputPct || 0))));
+  const rev = Math.max(3, revRaw);
+  const inp = Math.max(3, inpRaw);
+  const out = Math.max(3, outRaw);
+  const overall = Math.max(0, Math.min(100, Math.round(Number(metrics.overallPct ?? Math.round((revRaw + inpRaw + outRaw) / 3)))));
+
+  const safeWeek = Array.isArray(weekDays) ? weekDays : [];
+  const safe14 = Array.isArray(historyDays14) && historyDays14.length > 7 ? historyDays14 : null;
+  const active7 = safeWeek.filter(d => Number(d?.mins || 0) > 0).length;
+  const milestone = computeStreakMilestone(streak);
+
+  // --- Band 1: Clean Single-Line Header ---
+  const header = document.createElement('div');
+  header.className = 'yd-rings-header';
+
+  const titleCluster = document.createElement('div');
+  titleCluster.className = 'yd-rings-title-cluster';
+  const st = document.createElement('strong');
+  st.className = 'yd-streak-main';
+  st.textContent = `${streak}-day streak`;
+  const sub = document.createElement('span');
+  sub.className = 'yd-streak-sub';
+  sub.textContent = `· ${totalDays} total`;
+  titleCluster.append(st, sub);
+  if (streak > 0 && milestone.badgeText) {
+    const ms = document.createElement('span');
+    ms.className = `yd-milestone-tag${milestone.isMilestoneToday ? ' is-hit' : ''}`;
+    ms.textContent = milestone.isMilestoneToday ? `★ ${milestone.badgeText}` : milestone.badgeText;
+    titleCluster.append(ms);
+  }
+
+  const rightHeader = document.createElement('div');
+  rightHeader.className = 'yd-rings-header-right';
+  const cp = document.createElement('span');
+  cp.className = 'yd-consistency-pill';
+  cp.textContent = `${active7}/${Math.max(1, safeWeek.length || 7)} wk`;
+  rightHeader.append(cp);
+
+  let rangeMode = '7d';
+  let btn7d = null;
+  let btn14d = null;
+  if (safe14) {
+    const seg = document.createElement('div');
+    seg.className = 'yd-range-toggle';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', 'Activity history range');
+    btn7d = document.createElement('button');
+    btn7d.type = 'button';
+    btn7d.className = 'yd-range-btn is-active';
+    btn7d.textContent = '7d';
+    btn7d.setAttribute('aria-pressed', 'true');
+    btn14d = document.createElement('button');
+    btn14d.type = 'button';
+    btn14d.className = 'yd-range-btn';
+    btn14d.textContent = '14d';
+    btn14d.setAttribute('aria-pressed', 'false');
+    seg.append(btn7d, btn14d);
+    rightHeader.append(seg);
+  }
+  header.append(titleCluster, rightHeader);
+
+  // --- Band 2: Hero 3-Ring Cluster + Apple Fitness 3-Row Legend ---
+  const heroRow = document.createElement('div');
+  heroRow.className = 'yd-rings-hero-row';
+
+  const stageBtn = document.createElement('button');
+  stageBtn.type = 'button';
+  stageBtn.className = 'yd-ring-stage';
+  stageBtn.setAttribute('aria-label', `Today's 3-ring progress ${overall}%. Tap to cycle ring details.`);
 
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('viewBox', '0 0 120 120');
   svg.setAttribute('class', 'yd-activity-rings');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `Today's 3-ring progress ${overall}%`);
+  svg.setAttribute('shape-rendering', 'geometricPrecision');
+  svg.setAttribute('aria-hidden', 'true');
 
+  const uid = Math.random().toString(36).slice(2, 7);
   const defs = document.createElementNS(svgNS, 'defs');
   const grads = [
-    ['yd-g-rev', '#ff375f', '#ff7a90'],
-    ['yd-g-in', '#30d158', '#7ef29d'],
-    ['yd-g-out', '#0a84ff', '#64d2ff']
+    [`yd-g-rev-${uid}`, '#fa114f', '#ff6b8b'],
+    [`yd-g-in-${uid}`, '#28cd41', '#7ef29d'],
+    [`yd-g-out-${uid}`, '#0a84ff', '#64d2ff']
   ];
   for (const [id, c1, c2] of grads) {
     const lg = document.createElementNS(svgNS, 'linearGradient');
     lg.setAttribute('id', id);
-    lg.setAttribute('x1', '0%'); lg.setAttribute('y1', '0%');
-    lg.setAttribute('x2', '100%'); lg.setAttribute('y2', '100%');
+    lg.setAttribute('gradientUnits', 'userSpaceOnUse');
+    lg.setAttribute('x1', '12'); lg.setAttribute('y1', '12');
+    lg.setAttribute('x2', '108'); lg.setAttribute('y2', '108');
     const s1 = document.createElementNS(svgNS, 'stop'); s1.setAttribute('offset', '0%'); s1.setAttribute('stop-color', c1);
     const s2 = document.createElementNS(svgNS, 'stop'); s2.setAttribute('offset', '100%'); s2.setAttribute('stop-color', c2);
     lg.append(s1, s2);
@@ -354,18 +543,25 @@ export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0,
   }
   svg.append(defs);
 
-  const g = document.createElementNS(svgNS, 'g');
-  g.setAttribute('transform', 'rotate(-90 60 60)');
-  g.setAttribute('fill', 'none');
-  g.setAttribute('stroke-width', '8.5');
-  g.setAttribute('stroke-linecap', 'round');
-
-  const rings = [
-    { r: 50, track: '#ff375f', url: 'url(#yd-g-rev)', p: rev },
-    { r: 38.5, track: '#30d158', url: 'url(#yd-g-in)', p: inp },
-    { r: 27, track: '#0a84ff', url: 'url(#yd-g-out)', p: out }
+  const ringsSpec = [
+    { key: 'review', r: 49, track: '#fa114f', url: `url(#yd-g-rev-${uid})`, tipColor: '#ff6b8b', p: rev, raw: revRaw, delay: '0ms' },
+    { key: 'input', r: 37, track: '#28cd41', url: `url(#yd-g-in-${uid})`, tipColor: '#7ef29d', p: inp, raw: inpRaw, delay: '80ms' },
+    { key: 'output', r: 25, track: '#0a84ff', url: `url(#yd-g-out-${uid})`, tipColor: '#64d2ff', p: out, raw: outRaw, delay: '160ms' }
   ];
-  for (const ring of rings) {
+
+  const ringGroups = {};
+  const arcEls = [];
+  for (const ring of ringsSpec) {
+    const grp = document.createElementNS(svgNS, 'g');
+    grp.setAttribute('class', `yd-ring-group is-${ring.key}`);
+    grp.setAttribute('data-ring', ring.key);
+
+    const rot = document.createElementNS(svgNS, 'g');
+    rot.setAttribute('transform', 'rotate(-90 60 60)');
+    rot.setAttribute('fill', 'none');
+    rot.setAttribute('stroke-width', '9.5');
+    rot.setAttribute('stroke-linecap', 'round');
+
     const tr = document.createElementNS(svgNS, 'circle');
     tr.setAttribute('class', 'yd-ring-track');
     tr.setAttribute('cx', '60'); tr.setAttribute('cy', '60'); tr.setAttribute('r', String(ring.r));
@@ -376,66 +572,282 @@ export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0,
     arc.setAttribute('cx', '60'); arc.setAttribute('cy', '60'); arc.setAttribute('r', String(ring.r));
     arc.setAttribute('stroke', ring.url);
     arc.setAttribute('pathLength', '100');
-    arc.style.setProperty('--p', String(ring.p));
-    g.append(tr, arc);
+    arc.style.setProperty('--delay', ring.delay);
+    arc.style.setProperty('--p', '0');
+    arc.dataset.targetP = String(ring.p);
+    rot.append(tr, arc);
+    grp.append(rot);
+
+    // Subtle Apple lap-over tip cue when ring is closed (>=98%) without expensive SVG <filter>
+    if (ring.raw >= 98) {
+      const tipShadow = document.createElementNS(svgNS, 'circle');
+      tipShadow.setAttribute('class', 'yd-ring-tip-shadow');
+      tipShadow.setAttribute('cx', '61.6');
+      tipShadow.setAttribute('cy', String(60 - ring.r));
+      tipShadow.setAttribute('r', '4.75');
+      const tipCap = document.createElementNS(svgNS, 'circle');
+      tipCap.setAttribute('class', 'yd-ring-tip-cap');
+      tipCap.setAttribute('cx', '60');
+      tipCap.setAttribute('cy', String(60 - ring.r));
+      tipCap.setAttribute('r', '4.75');
+      tipCap.setAttribute('fill', ring.tipColor);
+      grp.append(tipShadow, tipCap);
+    }
+
+    svg.append(grp);
+    ringGroups[ring.key] = grp;
+    arcEls.push(arc);
   }
-  svg.append(g);
 
-  const txt = document.createElementNS(svgNS, 'text');
-  txt.setAttribute('x', '60'); txt.setAttribute('y', '64');
-  txt.setAttribute('text-anchor', 'middle');
-  txt.setAttribute('class', 'yd-ring-center-text');
-  txt.textContent = `${overall}%`;
-  svg.append(txt);
+  const centerWrap = document.createElement('div');
+  centerWrap.className = 'yd-ring-center-wrap';
+  const centerPct = document.createElement('span');
+  centerPct.className = 'yd-ring-center-pct';
+  centerPct.textContent = `${overall}%`;
+  const centerSub = document.createElement('span');
+  centerSub.className = 'yd-ring-center-sub';
+  centerSub.textContent = '';
+  centerWrap.append(centerPct, centerSub);
 
-  const right = document.createElement('div');
-  right.className = 'yd-rings-meta';
+  stageBtn.append(svg, centerWrap);
 
-  const legend = document.createElement('div');
-  legend.className = 'yd-rings-legend';
-  const items = [
-    ['is-rev', 'Review', `${metrics.reviewPct || 0}%`],
-    ['is-in', 'Input', `${metrics.inputPct || 0}%`],
-    ['is-out', 'Output', `${metrics.outputPct || 0}%`]
+  // Trigger smooth spring sweep on mount (double rAF for iOS Safari)
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        for (const arc of arcEls) arc.style.setProperty('--p', arc.dataset.targetP || '0');
+      });
+    });
+  } else {
+    for (const arc of arcEls) arc.style.setProperty('--p', arc.dataset.targetP || '0');
+  }
+  animatePctNumber(centerPct, overall);
+  if (overall >= 100) {
+    setTimeout(() => triggerRingCompleteBurst(stageBtn), 480);
+  }
+
+  // Right: 3 clean unboxed Apple Fitness-style rows
+  const rowsCol = document.createElement('div');
+  rowsCol.className = 'yd-rings-rows';
+  const rowDefs = [
+    { key: 'review', cls: 'is-rev', icon: '↻', label: 'Review', val: revRaw },
+    { key: 'input', cls: 'is-in', icon: '◫', label: 'Input', val: inpRaw },
+    { key: 'output', cls: 'is-out', icon: '✦', label: 'Output', val: outRaw }
   ];
-  for (const [cls, label, val] of items) {
-    const pill = document.createElement('span');
-    pill.className = `yd-ring-pill ${cls}`;
-    pill.textContent = `${label} ${val}`;
-    legend.append(pill);
+  const rowBtns = {};
+  for (const r of rowDefs) {
+    const rb = document.createElement('button');
+    rb.type = 'button';
+    rb.className = `yd-ring-row ${r.cls}${r.val >= 100 ? ' is-closed' : ''}`;
+    rb.setAttribute('data-ring-key', r.key);
+    rb.setAttribute('aria-pressed', 'false');
+
+    const leftPart = document.createElement('span');
+    leftPart.className = 'yd-ring-row-left';
+    const dot = document.createElement('span');
+    dot.className = `yd-ring-icon ${r.cls}`;
+    dot.setAttribute('aria-hidden', 'true');
+    dot.textContent = r.icon;
+    const lbl = document.createElement('span');
+    lbl.className = 'yd-ring-row-label';
+    lbl.textContent = r.label;
+    leftPart.append(dot, lbl);
+
+    const rightPart = document.createElement('span');
+    rightPart.className = 'yd-ring-row-right';
+    const valSpan = document.createElement('span');
+    valSpan.className = `yd-ring-row-val ${r.cls}`;
+    valSpan.textContent = `${r.val}%`;
+    const mark = document.createElement('span');
+    mark.className = 'yd-ring-row-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = r.val >= 100 ? '✓' : '›';
+    rightPart.append(valSpan, mark);
+
+    rb.append(leftPart, rightPart);
+    rowsCol.append(rb);
+    rowBtns[r.key] = rb;
   }
 
-  const active7 = weekDays.filter(d => d.mins > 0).length;
-  const pct7 = Math.round((active7 / Math.max(1, weekDays.length || 7)) * 100);
-  const head = document.createElement('div');
-  head.className = 'yd-momentum-head';
-  const st = document.createElement('strong');
-  st.textContent = `${streak}-day streak · ${totalDays} total days`;
-  const cp = document.createElement('span');
-  cp.className = 'yd-consistency-pill';
-  cp.textContent = `7d: ${active7}/7 (${pct7}%)`;
-  head.append(st, cp);
+  heroRow.append(stageBtn, rowsCol);
+
+  // --- Goal-Gradient Action Nudge Bar ---
+  const nudgeEl = document.createElement('button');
+  nudgeEl.type = 'button';
+  nudgeEl.className = 'yd-ring-nudge';
+  nudgeEl.setAttribute('aria-live', 'polite');
+
+  let focusedKey = null;
+  let currentNudgeAction = null;
+
+  const applyFocus = nextKey => {
+    focusedKey = nextKey;
+    if (focusedKey) {
+      wrap.dataset.focus = focusedKey;
+    } else {
+      delete wrap.dataset.focus;
+    }
+    for (const r of rowDefs) {
+      const isSelected = focusedKey === r.key;
+      rowBtns[r.key].classList.toggle('is-selected', isSelected);
+      rowBtns[r.key].setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    }
+    if (focusedKey) {
+      const found = rowDefs.find(x => x.key === focusedKey);
+      centerPct.textContent = `${found ? found.val : overall}%`;
+      centerSub.textContent = found ? found.label : '';
+    } else {
+      centerPct.textContent = `${overall}%`;
+      centerSub.textContent = '';
+    }
+    const nudge = buildRingNudgeCopy({ reviewPct: revRaw, inputPct: inpRaw, outputPct: outRaw }, focusedKey);
+    currentNudgeAction = nudge.actionKey;
+    nudgeEl.textContent = nudge.text;
+    nudgeEl.classList.toggle('is-closed', Boolean(nudge.closed));
+    nudgeEl.classList.toggle('is-actionable', Boolean(nudge.actionKey && typeof onRingAction === 'function'));
+    nudgeEl.disabled = !(nudge.actionKey && typeof onRingAction === 'function');
+  };
+
+  for (const r of rowDefs) {
+    rowBtns[r.key].addEventListener('click', () => {
+      applyFocus(focusedKey === r.key ? null : r.key);
+    });
+  }
+  stageBtn.addEventListener('click', () => {
+    const order = ['review', 'input', 'output', null];
+    if (!focusedKey) {
+      const firstOpen = rowDefs.find(r => r.val < 100);
+      applyFocus(firstOpen ? firstOpen.key : 'review');
+      return;
+    }
+    const idx = order.indexOf(focusedKey);
+    applyFocus(order[(idx + 1) % order.length]);
+  });
+  nudgeEl.addEventListener('click', () => {
+    if (currentNudgeAction && typeof onRingAction === 'function') {
+      onRingAction(currentNudgeAction);
+    }
+  });
+  applyFocus(null);
+
+  // --- Band 3: Full-Width 7d / 14d Interactive Strip + Inline Day Detail Tray ---
+  const stripSection = document.createElement('div');
+  stripSection.className = 'yd-strip-section';
 
   const row = document.createElement('div');
   row.className = 'yd-week-micro-row';
-  for (const d of weekDays) {
-    const cell = document.createElement('div');
-    cell.className = 'yd-micro-day';
-    if (d.today) cell.dataset.today = '1';
-    const ringDot = document.createElement('div');
-    ringDot.className = 'yd-micro-ring';
-    const pct = d.mins > 0 ? Math.min(100, Math.max(25, Math.round((d.mins / 20) * 100))) : 0;
-    ringDot.style.setProperty('--p', String(pct));
-    ringDot.title = `${d.dateKey}: ${d.mins} min`;
-    const lb = document.createElement('span');
-    lb.className = 'yd-micro-label';
-    lb.textContent = d.label;
-    cell.append(ringDot, lb);
-    row.append(cell);
+
+  const drawer = document.createElement('div');
+  drawer.className = 'yd-day-drawer';
+  drawer.setAttribute('aria-live', 'polite');
+  drawer.hidden = true;
+
+  let selectedDateKey = null;
+
+  const renderDrawer = dayObj => {
+    if (!dayObj) {
+      drawer.hidden = true;
+      drawer.textContent = '';
+      return;
+    }
+    drawer.hidden = false;
+    drawer.textContent = '';
+    const left = document.createElement('span');
+    left.className = 'yd-drawer-date';
+    const niceDate = dayObj.today ? 'Today' : (dayObj.shortDate || dayObj.dateKey || dayObj.label);
+    left.textContent = `${niceDate} · ${Number(dayObj.mins || 0)} min`;
+
+    const right = document.createElement('span');
+    right.className = 'yd-drawer-stats';
+    if (dayObj.today) {
+      right.textContent = `Rev ${revRaw}% · In ${inpRaw}% · Out ${outRaw}%`;
+    } else if (Number(dayObj.mins || 0) > 0) {
+      const ev = Number(dayObj.events || 0);
+      right.textContent = ev > 0 ? `${ev} actions · Active day` : 'Active study day';
+    } else {
+      right.textContent = 'Rest day';
+    }
+    drawer.append(left, right);
+  };
+
+  const renderStrip = () => {
+    row.textContent = '';
+    const days = rangeMode === '14d' && safe14 ? safe14 : safeWeek;
+    row.classList.toggle('is-14d', rangeMode === '14d' && Boolean(safe14));
+    const activeCount = days.filter(d => Number(d?.mins || 0) > 0).length;
+    cp.textContent = rangeMode === '14d' && safe14
+      ? `${activeCount}/${days.length} · 14d`
+      : `${active7}/${Math.max(1, safeWeek.length || 7)} wk`;
+
+    for (const d of days) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'yd-micro-day';
+      if (d.today) cell.dataset.today = '1';
+      if (selectedDateKey && selectedDateKey === d.dateKey) cell.classList.add('is-selected');
+      cell.setAttribute('aria-pressed', selectedDateKey === d.dateKey ? 'true' : 'false');
+
+      // Honest Today ring: reflects live overall% instead of falsely showing solid 100%
+      const rawPct = d.today
+        ? overall
+        : (Number(d.mins || 0) > 0 ? Math.min(100, Math.max(25, Math.round((Number(d.mins || 0) / 20) * 100))) : 0);
+
+      cell.setAttribute('aria-label', `${d.today ? 'Today' : (d.dateKey || d.label)}: ${Number(d.mins || 0)} min, ${rawPct}%`);
+
+      const ringDot = document.createElement('span');
+      ringDot.className = `yd-micro-ring${rawPct >= 100 ? ' is-full' : rawPct > 0 ? ' is-part' : ' is-empty'}`;
+      ringDot.style.setProperty('--p', String(rawPct));
+      ringDot.setAttribute('aria-hidden', 'true');
+
+      const glyph = document.createElement('span');
+      glyph.className = 'yd-micro-glyph';
+      glyph.textContent = rawPct >= 100 ? '✓' : rawPct > 0 ? '•' : '';
+      ringDot.append(glyph);
+
+      const lb = document.createElement('span');
+      lb.className = 'yd-micro-label';
+      lb.textContent = d.label;
+
+      cell.append(ringDot, lb);
+      cell.addEventListener('click', () => {
+        if (selectedDateKey === d.dateKey) {
+          selectedDateKey = null;
+          renderDrawer(null);
+        } else {
+          selectedDateKey = d.dateKey;
+          renderDrawer(d);
+        }
+        renderStrip();
+      });
+      row.append(cell);
+    }
+  };
+
+  if (btn7d && btn14d) {
+    btn7d.addEventListener('click', () => {
+      if (rangeMode === '7d') return;
+      rangeMode = '7d';
+      btn7d.classList.add('is-active'); btn7d.setAttribute('aria-pressed', 'true');
+      btn14d.classList.remove('is-active'); btn14d.setAttribute('aria-pressed', 'false');
+      selectedDateKey = null;
+      renderDrawer(null);
+      renderStrip();
+    });
+    btn14d.addEventListener('click', () => {
+      if (rangeMode === '14d') return;
+      rangeMode = '14d';
+      btn14d.classList.add('is-active'); btn14d.setAttribute('aria-pressed', 'true');
+      btn7d.classList.remove('is-active'); btn7d.setAttribute('aria-pressed', 'false');
+      selectedDateKey = null;
+      renderDrawer(null);
+      renderStrip();
+    });
   }
 
-  right.append(head, legend, row);
-  wrap.append(svg, right);
+  renderStrip();
+  stripSection.append(row, drawer);
+
+  wrap.append(header, heroRow, nudgeEl, stripSection);
   return wrap;
 }
 
