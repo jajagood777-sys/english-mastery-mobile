@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.2.0';
+export const APP_VERSION = '22.3.1';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -898,7 +898,8 @@ export function normalizeSpeechEntries(raw=[],packId='') {
       scriptSha256:expectedHash||null,audioVoice:voice,
       sourceType:clean(row.source_type||row.sourceType)||'user_supplied',
       sourceReference:safeSourceUrl(sourceReference)||null,
-      authorOrSpeaker:clean(row.author_or_speaker||row.authorOrSpeaker)||null
+      authorOrSpeaker:clean(row.author_or_speaker||row.authorOrSpeaker)||null,
+      surgery:(row.surgery&&typeof row.surgery==='object')?row.surgery:((row.side_by_side_surgery&&typeof row.side_by_side_surgery==='object')?row.side_by_side_surgery:((row.sideBySideSurgery&&typeof row.sideBySideSurgery==='object')?row.sideBySideSurgery:null))
     });
   }
   return {speeches,errors};
