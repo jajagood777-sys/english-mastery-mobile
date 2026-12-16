@@ -11,18 +11,18 @@ const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const flagship = fs.readFileSync(new URL('../p2-flagship-v21.mjs', import.meta.url), 'utf8');
 
-test('v22.1.0 version & service worker bumped cleanly', () => {
-  assert.equal(pkg.version, '22.1.0');
-  assert.match(sw, /english-cultivation-static-v22\.1\.0/);
+test('v22.2.0 version & service worker bumped cleanly', () => {
+  assert.equal(pkg.version, '22.2.0');
+  assert.match(sw, /english-cultivation-static-v22\.2\.0/);
 });
 
-test('v22.1.0 index.html navigation, footer, and theme aria-label are English', () => {
+test('v22.2.0 index.html navigation, footer, and theme aria-label are English', () => {
   assert.match(html, /aria-label="Main Navigation"/);
   assert.match(html, /English-first · Stored locally/);
   assert.match(html, /aria-label="Toggle light\/dark theme"/);
 });
 
-test('v22.1.0 Home hero, actions, rings, pacing, warm-up, and mode cards are English', () => {
+test('v22.2.0 Home hero, actions, rings, pacing, warm-up, and mode cards are English', () => {
   for (const phrase of [
     "Turn today's friction into real fluency.",
     "statistic('Due Review'",
@@ -47,14 +47,14 @@ test('v22.1.0 Home hero, actions, rings, pacing, warm-up, and mode cards are Eng
   ]) {
     assert.ok(app.includes(phrase), `Expected Home/Nav English phrase in app.js: ${phrase}`);
   }
-  assert.ok(flagship.includes("['is-rev', 'Review'"));
-  assert.ok(flagship.includes("['is-in', 'Input'"));
-  assert.ok(flagship.includes("['is-out', 'Output'"));
+  assert.ok(flagship.includes("cls: 'is-rev'") && flagship.includes("label: 'Review'"));
+  assert.ok(flagship.includes("cls: 'is-in'") && flagship.includes("label: 'Input'"));
+  assert.ok(flagship.includes("cls: 'is-out'") && flagship.includes("label: 'Output'"));
   assert.equal(SESSION_PACING_MODES[0].label, '⚡ 10-Min Essential');
   assert.equal(SESSION_PACING_MODES[1].label, '🔥 25-Min Deep Session');
 });
 
-test('v22.1.0 buildHomeResumeBanner & health footer output crisp English', () => {
+test('v22.2.0 buildHomeResumeBanner & health footer output crisp English', () => {
   const b = buildHomeResumeBanner({
     dailyPack: { packId: 'p1', readings: [{ id: 'r1' }] },
     dailyJourney: { packId: 'p1', steps: ['reading'], index: 0, readingDoneIds: [] },
@@ -64,6 +64,6 @@ test('v22.1.0 buildHomeResumeBanner & health footer output crisp English', () =>
   assert.equal(b.primaryLabel, 'Resume Reading #1');
   assert.match(b.envSummary, /Silent-ready: Reading/);
   assert.match(b.deferredSummary, /1 speaking retell queued/);
-  const footer = buildHomeHealthFooterText({ appVersion: '22.1.0', itemCount: 42, streamACount: 3 });
-  assert.match(footer, /YanDao v22\.1\.0 · Local backup active · 42 items · Stream A: 3/);
+  const footer = buildHomeHealthFooterText({ appVersion: '22.2.0', itemCount: 42, streamACount: 3 });
+  assert.match(footer, /YanDao v22\.2\.0 · Local backup active · 42 items · Stream A: 3/);
 });

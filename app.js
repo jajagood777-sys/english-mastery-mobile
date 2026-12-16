@@ -1,4 +1,4 @@
-// v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 const todayKey = () => shanghaiDateStamp();
 import {READING_THEMES,READING_FONT_FAMILIES,READING_FONT_SIZES,normalizeReadingPrefs,computeReadingProgressStats,recordReadingScrollProgress,getResumeReadingPrompt,buildEditorialByline,compactInlineGloss,resolveInlineWordGloss,buildLearnerDictionaryLinks,readCachedEnglishDictionary,fetchEnglishDictionaryEntry} from './reading-studio.mjs';
@@ -4902,21 +4902,27 @@ function renderHome(){
   const _actMap=collectDailyStudyActivityMap(data,dateKeyInTimeZone);
   const _allDays=new Set();
   for(const [dk,rec] of _actMap.entries()){if(rec.ms>0||rec.events>0)_allDays.add(dk);}
-  const _weekDaysV21=[];
+  const _historyDays14=[];
   let _activeDays7Real=0;
-  for(let d=6;d>=0;d--){
+  for(let d=13;d>=0;d--){
     const dt=new Date(todayBase.getTime()-d*86400000);
     const dk=dateKeyInTimeZone(dt);
     const rec=_actMap.get(dk)||{ms:0,events:0};
     const mins=Math.max(Math.round(summarizeSessionTime(data.sessions||[],dk,dk).knownMs/60000),Math.round(rec.ms/60000),rec.events>0?1:0);
-    if(mins>0)_activeDays7Real++;
-    _weekDaysV21.push({dateKey:dk,mins,label:d===0?'Today':dk.slice(8),today:d===0});
+    if(d<=6&&mins>0)_activeDays7Real++;
+    _historyDays14.push({dateKey:dk,shortDate:dk.slice(5),mins,events:rec.events||0,label:d===0?'Today':dk.slice(8),today:d===0});
   }
+  const _weekDaysV21=_historyDays14.slice(-7);
   const _totalDays=Math.max(_activeDays7Real,_allDays.size);
   let _streak=0;
   for(let k=0;k<3650;k++){const dk=dateKeyInTimeZone(new Date(todayBase.getTime()-k*86400000));if(_allDays.has(dk))_streak++;else if(k>0)break;}
   weekWrap.append(el('span',`${_totalDays} total days · ${_streak}-day streak · Last 7d ${_activeDays7Real}/7`,'tiny'),weekStrip);
-  const _ringsWidget=createHomeRingsWidget(computeHomeRingMetrics(data,s,dateKeyInTimeZone),_weekDaysV21,{streak:_streak,totalDays:_totalDays});
+  const _onRingAction=ringKey=>{
+    if(ringKey==='review'){if(data.dailyPack)startDailyJourney();else setPage('vocab');}
+    else if(ringKey==='input'){if(data.readings?.length)setPage('reading');else if(data.dailyPack)startDailyJourney();else setPage('reading');}
+    else if(ringKey==='output'){setPage('transferHub');}
+  };
+  const _ringsWidget=createHomeRingsWidget(computeHomeRingMetrics(data,s,dateKeyInTimeZone),_weekDaysV21,{streak:_streak,totalDays:_totalDays,historyDays14:_historyDays14,onRingAction:_onRingAction});
   hero.append(heroVisual,heroCopy,_ringsWidget||weekWrap,summary,heroActions);
   if(homeUx.draftPreview)hero.append(p(homeUx.draftPreview,'tiny subtle'));
   if(homeUx.lastLeaveReceipt)hero.append(p(`🧾 ${homeUx.lastLeaveReceipt}`,'tiny'));
