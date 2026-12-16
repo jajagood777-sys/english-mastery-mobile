@@ -1,4 +1,4 @@
-// v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 const todayKey = () => shanghaiDateStamp();
 import {READING_THEMES,READING_FONT_FAMILIES,READING_FONT_SIZES,normalizeReadingPrefs,computeReadingProgressStats,recordReadingScrollProgress,getResumeReadingPrompt,buildEditorialByline,compactInlineGloss,resolveInlineWordGloss,buildLearnerDictionaryLinks,readCachedEnglishDictionary,fetchEnglishDictionaryEntry} from './reading-studio.mjs';
@@ -29,6 +29,7 @@ import {isStudyActivePage,computeSafeTickDeltaMs,addBjtDailyStudyMs,summarizeWee
 let dialogueSeqToken=0;
 let generalStudyLastTick=0;
 import {shouldAutoPauseAtSegmentEnd,appendStatusAnnotatedSubtitle,computeSpellingCharDiff} from './p1-oss-immersion-upgrades.mjs';
+import {BUILTIN_SURGERY_SPEECHES,resolveSpeechSurgery,mergeBuiltinSurgerySpeeches,buildInlineSurgeryRowContent} from './p2-speech-surgery.mjs';
 import {tactileSynth,splitWordSyllables,createLiveSpellingSlotBoard,computeFsrsRetrievability,createFsrsRetrievabilityBar,collectDailyStudyActivityMap,computeHomeRingMetrics,createHomeRingsWidget,createProgressFlagshipAnalytics,buildFullLearnerDictionaryLinks,fetchEnrichedDictionaryExtras,buildWordStatusLookup,computePassageStatusStats,createReadingCoverageHud,analyzeOutputRichness,createUpgradeDiffCard,bindSwipeToDismissSheet,installFlagshipInteractions,createEchoShadowWidget} from './p2-flagship-v21.mjs';
 let ydSpellingStreak=0; let ydReadingStatusCue=false;
 import {createOfflineStatusStrip,createReadingVocabQuickBar,createReportsMilestoneStrip} from './p1-offline-focus-polish.mjs';
@@ -7282,7 +7283,7 @@ function renderReadingVocabulary(){
 }
 
 /** Speech practice uses the existing private Kokoro blob cache, never an invented stream. */
-function currentSpeech(){const j=journeyStage()==='speech'?data.dailyJourney:null;const pool=j?journeySpeeches():(data.speeches||[]);return pool.find(s=>s.id===selectedSpeechId)||pool.find(s=>!j||!(j.speechDoneIds||[]).includes(s.id))||pool[0]||null;}
+function currentSpeech(){const j=journeyStage()==='speech'?data.dailyJourney:null;const rawPool=j?journeySpeeches():(data.speeches||[]);const pool=typeof mergeBuiltinSurgerySpeeches==='function'?mergeBuiltinSurgerySpeeches(rawPool):rawPool;return pool.find(s=>s.id===selectedSpeechId)||pool.find(s=>!j||!(j.speechDoneIds||[]).includes(s.id))||pool[0]||null;}
 function speechProgressKey(speech){const j=journeyStage()==='speech'?data.dailyJourney:null;return `${j?.id||'standalone'}:${speech.id}`;}
 function accrueJourneySpeech(){
  const j=data.dailyJourney;if(!j||journeyStage()!=='speech'||!j.speechRunning)return;
@@ -7997,7 +7998,7 @@ function renderSpeechChamber(){
 
   if(complexLabOpen){app.append(renderComplexImitationLab());}
   const j=journeyStage()==='speech'?data.dailyJourney:null;
-  const pool=j?journeySpeeches():(data.speeches||[]);
+  const _rawPool=j?journeySpeeches():(data.speeches||[]);const pool=typeof mergeBuiltinSurgerySpeeches==='function'?mergeBuiltinSurgerySpeeches(_rawPool):_rawPool;
   const box=section('reading-page speech-chamber');
   if(pool.length>1){const select=el('select','','select');for(const item of pool){const opt=el('option',item.title);opt.value=item.id;select.append(opt);}select.value=speech.id;
   select.addEventListener('change',()=>{pauseJourneySpeech();selectedSpeechId=select.value;render();});box.append(field("Select Speech",select));}
@@ -8080,7 +8081,7 @@ function renderSpeechChamber(){
   const status=p("Checking local full-speech audio…",'tiny speech-status-line');
 
   const back=btn('-5s',()=>{const at=clampSpeechSeek(audio.currentTime,-5,audio.duration);if(at!==null)audio.currentTime=at;},'btn secondary radio-seek-btn',true);
-  const play=btn("▶ Play",()=>{if(audio.paused)audio.play().catch(()=>{status.textContent="Tap Play once more to start audio.";});else audio.pause();},'btn primary radio-play-btn',true);
+  const play=btn("▶ Play",()=>{if(!Number.isFinite(audio.duration)||audio.duration<=0){speakComplexModel(speech.scriptEn,Number(rate.value)||1.0);return;}if(audio.paused)audio.play().catch(()=>{status.textContent="Tap Play once more to start audio.";});else audio.pause();},'btn primary radio-play-btn',true);
   const forward=btn('+5s',()=>{const at=clampSpeechSeek(audio.currentTime,5,audio.duration);if(at!==null)audio.currentTime=at;},'btn secondary radio-seek-btn',true);
 
   const rate=el('select','','select speech-rate-select');for(const speed of [.75,.9,1,1.15,1.25]){const option=el('option',speed+'×');option.value=String(speed);rate.append(option);}rate.value='1';rate.setAttribute('aria-label',"Speech playback speed");rate.addEventListener('change',()=>{audio.playbackRate=Number(rate.value);});
@@ -8160,9 +8161,45 @@ function renderSpeechChamber(){
   let programmaticScroll=false;
   subList.addEventListener('scroll',()=>{if(!programmaticScroll){userScrolled=true;recenterBtn.hidden=false;}},{passive:true});
 
+  const activeSurgery = typeof resolveSpeechSurgery === 'function' ? resolveSpeechSurgery(speech) : null;
   const rowEls=[];
   const renderSubtitleRows=()=>{
     subList.replaceChildren();rowEls.length=0;
+    if(activeSurgery && Array.isArray(activeSurgery.rows) && activeSurgery.rows.length && typeof buildInlineSurgeryRowContent==='function'){
+      activeSurgery.rows.forEach((sRow,idx)=>{
+        const seg=speechSegments[idx]||{startSec:0,endSec:0,text:sRow.speakText};
+        const rowBtn=el('button','','radio-sub-line yd-sub-surgery-line'+(masked?' is-masked':''));
+        rowBtn.type='button';
+        const meta=div('radio-sub-line-meta');
+        const lookupBtn=el('span',"🔍 Lookup",'radio-sub-lookup-btn');
+        lookupBtn.setAttribute('role','button');
+        lookupBtn.setAttribute('aria-label',"Look up words in this line");
+        lookupBtn.addEventListener('click',(ev)=>{
+          ev.stopPropagation();
+          selectedParagraphText=sRow.speakText||seg.text;
+          openAiLexiconDrawer('');
+        });
+        meta.append(el('span',`${sRow.label} → ${sRow.fixLabel}`,'radio-sub-role-badge'),el('span',Number.isFinite(audio.duration)&&audio.duration>0?audioTime(seg.startSec):'🔊 Tap to hear','radio-sub-time'),lookupBtn);
+        rowBtn.append(meta,buildInlineSurgeryRowContent(sRow));
+        rowBtn.addEventListener('click',()=>{
+          activeEchoSentenceIdx = idx;
+          clearEchoPlaybackWaiter({ ok: false });
+          if(!Number.isFinite(audio.duration)||audio.duration<=0){
+            speakComplexModel(sRow.speakText||seg.text,Number(rate.value)||1.0);
+            refreshSubtitleHighlights(idx);
+            return;
+          }
+          audio.currentTime=Math.max(0,Math.min(audio.duration-0.05,seg.startSec));
+          if(segLoop){segLoopIdx=idx;btnSegLoop.textContent=`🔁 Loop Line #${idx+1}`;}
+          userScrolled=false;recenterBtn.hidden=true;
+          if(audio.paused)audio.play().catch(()=>{});
+          refreshSubtitleHighlights(idx);
+        });
+        rowEls.push(rowBtn);
+        subList.append(rowBtn);
+      });
+      return;
+    }
     if(!speechSegments.length){
       const fallback=div('speech-script');fallback.textContent=speech.scriptEn;subList.append(fallback);return;
     }
@@ -8357,7 +8394,7 @@ function renderSpeechChamber(){
    const hash=await speechTextHash(speech.scriptEn);
    if(speech.scriptSha256&&speech.scriptSha256!==hash)throw Error("Speech script SHA-256 does not match the normalized original");
    const blob=await getSpeechClip(speech.scriptEn,speech.audioVoice||'af_heart');
-   if(!blob){status.textContent="Full MP3 for this speech isn't on this device; include speech audio in your next ZIP.";return;}
+   if(!blob){play.disabled=false;status.textContent=activeSurgery?"Tap Play or any 1-to-1 line below to shadow (voice TTS ready).":"Full MP3 for this speech isn't on this device; tap Play for voice TTS.";return;}
    if(activeAudio!==audio||!audio.isConnected)return;
    speechObjectUrl=URL.createObjectURL(blob);audio.src=speechObjectUrl;audio.load();play.disabled=false;
    status.textContent="Full audio ready · Tap any subtitle line to jump and shadow.";
