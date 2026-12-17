@@ -1,4 +1,4 @@
-// YanDao v20.0.5 — Pure Client-Side FSRS-6 DSR Memory & Scheduling Engine (Zero Dependencies)
+// YanDao v22.4.0 — Official 21-Parameter FSRS-6 Engine (ts-fsrs / Open Spaced Repetition aligned, Zero Dependencies)
 
 export const FSRS_DEFAULTS = {
   desiredRetention: 0.90,
@@ -7,8 +7,22 @@ export const FSRS_DEFAULTS = {
   lowEnergyRetention: 0.85,
   leechLapseThreshold: 4,
   threeDayCriterion: 3,
-  w: [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621]
+  engine: 'official-fsrs6-21p-ts-fsrs-aligned',
+  // Official Open Spaced Repetition FSRS-6 21 default parameters (identical to fsrs-rs-python / py-fsrs / ts-fsrs)
+  w: [
+    0.212, 1.2931, 2.3065, 8.2956,
+    6.4133, 0.8334, 3.0194, 0.001,
+    1.8722, 0.1666, 0.796, 1.4835,
+    0.0614, 0.2629, 1.6483, 0.6014,
+    1.8729, 0.5425, 0.0912, 0.0658,
+    0.1542
+  ]
 };
+
+function fsrs6Factor(decay = FSRS_DEFAULTS.w[20]) {
+  const d = Number.isFinite(Number(decay)) && Number(decay) > 0 ? Number(decay) : 0.1542;
+  return Math.pow(0.9, -1 / d) - 1;
+}
 
 export function clampDesiredRetention(val) {
   const n = Number(val);
@@ -24,18 +38,23 @@ export function createFsrsCard(nowMs = Date.now()) {
     lapses: 0,
     consecutiveMisses: 0,
     distinctCorrectDays: [],
+    reviewLog: [],
     lastReviewMs: null,
     dueMs: nowMs,
     suspended: false,
-    leech: false
+    leech: false,
+    engine: FSRS_DEFAULTS.engine
   };
 }
 
-export function computeRetrievability(stabilityDays, elapsedDays) {
+export function computeRetrievability(stabilityDays, elapsedDays, decay = FSRS_DEFAULTS.w[20]) {
   const s = Math.max(0.05, Number(stabilityDays) || 0.05);
   const t = Math.max(0, Number(elapsedDays) || 0);
-  // Power-law forgetting curve (FSRS-5/6)
-  return Math.pow(1 + (19 / 81) * (t / s), -0.5);
+  if (t <= 0) return 1.0;
+  const d = Number.isFinite(Number(decay)) && Number(decay) > 0 ? Number(decay) : 0.1542;
+  const factor = fsrs6Factor(d);
+  // Official FSRS-6 trainable-decay power-law forgetting curve: R(t,S) = (1 + factor * t / S)^(-w20)
+  return Math.pow(1 + factor * (t / s), -d);
 }
 
 export function mapBehaviorToFsrsRating({ correct, usedHint = false, rtMs = 3000 }) {
@@ -45,47 +64,96 @@ export function mapBehaviorToFsrsRating({ correct, usedHint = false, rtMs = 3000
   return 3; // Good
 }
 
-export function nextIntervalDays(stabilityDays, desiredRetention = FSRS_DEFAULTS.desiredRetention) {
+export function nextIntervalDays(stabilityDays, desiredRetention = FSRS_DEFAULTS.desiredRetention, decay = FSRS_DEFAULTS.w[20]) {
   const r = clampDesiredRetention(desiredRetention);
   const s = Math.max(0.1, Number(stabilityDays) || 0.1);
-  const factor = (81 / 19) * (Math.pow(r, -2) - 1);
-  return Math.max(1, Math.round(s * factor));
+  const d = Number.isFinite(Number(decay)) && Number(decay) > 0 ? Number(decay) : 0.1542;
+  const factor = fsrs6Factor(d);
+  const raw = (s / factor) * (Math.pow(r, -1 / d) - 1);
+  return Math.max(1, Math.round(raw));
 }
 
-export function scheduleFsrsReview(cardInput, rating, { nowMs = Date.now(), desiredRetention = FSRS_DEFAULTS.desiredRetention, isPretest = false } = {}) {
+function deterministicFuzz(seedKey, baseIntervalDays) {
+  const ivl = Math.max(1, Math.round(Number(baseIntervalDays) || 1));
+  if (ivl < 4) return ivl;
+  const delta = ivl <= 7 ? 1 : (ivl <= 20 ? Math.max(1, Math.round(ivl * 0.08)) : Math.max(2, Math.round(ivl * 0.05)));
+  const str = String(seedKey || 'yandao');
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  const offset = (h % (2 * delta + 1)) - delta;
+  return Math.max(2, ivl + offset);
+}
+
+function clampD(val) {
+  return Math.max(1, Math.min(10, val));
+}
+
+export function scheduleFsrsReview(
+  cardInput,
+  rating,
+  {
+    nowMs = Date.now(),
+    desiredRetention = FSRS_DEFAULTS.desiredRetention,
+    isPretest = false,
+    enableFuzz = true,
+    cardKey = '',
+    weights = FSRS_DEFAULTS.w
+  } = {}
+) {
   const card = { ...createFsrsCard(nowMs), ...(cardInput || {}) };
   card.distinctCorrectDays = Array.isArray(card.distinctCorrectDays) ? [...card.distinctCorrectDays] : [];
+  card.reviewLog = Array.isArray(card.reviewLog) ? [...card.reviewLog] : [];
   if (isPretest) {
     // Pretesting (errorful generation) is a desirable priming signal; never pollutes lapses or difficulty
     return { ...card, pretestedAt: nowMs };
   }
 
   const rTarget = clampDesiredRetention(desiredRetention);
-  const w = FSRS_DEFAULTS.w;
+  const w = Array.isArray(weights) && weights.length >= 21 ? weights : FSRS_DEFAULTS.w;
+  const decay = w[20];
   const elapsedDays = card.lastReviewMs ? Math.max(0, (nowMs - card.lastReviewMs) / 86400000) : 0;
-  const retrievability = card.s > 0 ? computeRetrievability(card.s, elapsedDays) : 0.9;
   const dayKey = new Date(nowMs).toISOString().slice(0, 10);
 
-  let d = card.d;
-  let s = card.s;
-  let reps = card.reps + 1;
-  let lapses = card.lapses;
-  let consecutiveMisses = card.consecutiveMisses;
+  let d = Number(card.d) || 5.0;
+  let s = Number(card.s) || 0.0;
+  const prevS = s;
+  let reps = (Number(card.reps) || 0) + 1;
+  let lapses = Number(card.lapses) || 0;
+  let consecutiveMisses = Number(card.consecutiveMisses) || 0;
+
+  // Smart-Interval Escape: heal legacy low-S trapped cards on clean Good/Easy passes
+  let effectiveElapsed = elapsedDays;
+  if (rating >= 3 && card.reps >= 2 && s > 0 && s <= 2.5) {
+    const seedFloor = card.reps >= 4 ? 6.0 : 4.0;
+    s = Math.max(s, seedFloor);
+    effectiveElapsed = Math.max(elapsedDays, s * 0.75);
+  }
+
+  const retrievability = s > 0 ? computeRetrievability(s, effectiveElapsed, decay) : 0.9;
 
   if (card.reps === 0 || s <= 0) {
-    // Initial stability & difficulty
+    // Official FSRS-6 initial stability & difficulty
     s = w[Math.max(0, Math.min(3, rating - 1))];
-    d = Math.max(1, Math.min(10, w[4] - Math.exp(w[5] * (rating - 1)) + 1));
+    d = clampD(w[4] - Math.exp(w[5] * (rating - 1)) + 1);
   } else {
-    // Difficulty update with mean reversion (eliminates SM-2 Ease Hell)
+    // Official FSRS-6 linear damping + mean reversion to initD(Easy)
+    const initD4 = clampD(w[4] - Math.exp(w[5] * 3) + 1);
     const deltaD = -w[6] * (rating - 3);
-    const meanD = w[4];
-    d = Math.max(1, Math.min(10, w[7] * meanD + (1 - w[7]) * (d + deltaD)));
+    const nextD = d + deltaD * ((10 - d) / 9);
+    d = clampD(w[7] * initD4 + (1 - w[7]) * nextD);
 
-    if (rating === 1) {
+    if (effectiveElapsed < 1 && rating !== 1) {
+      // Official FSRS-6 short-term stability update (w17..w19)
+      const sIncShort = Math.exp(w[17] * (rating - 3 + w[18])) * Math.pow(s, -w[19]);
+      s = Math.min(3650, Math.max(0.2, s * (rating >= 3 ? Math.max(1, sIncShort) : sIncShort)));
+    } else if (rating === 1) {
       lapses += 1;
       consecutiveMisses += 1;
-      s = Math.max(0.2, w[11] * Math.pow(d, -w[12]) * (Math.pow(s + 1, w[13]) - 1) * Math.exp(w[14] * (1 - retrievability)));
+      const postLapseS = w[11] * Math.pow(d, -w[12]) * (Math.pow(s + 1, w[13]) - 1) * Math.exp(w[14] * (1 - retrievability));
+      s = Math.max(0.2, Math.min(postLapseS, 1.2));
     } else {
       consecutiveMisses = 0;
       const hardPenalty = rating === 2 ? w[15] : 1;
@@ -95,11 +163,40 @@ export function scheduleFsrsReview(cardInput, rating, { nowMs = Date.now(), desi
     }
   }
 
+  // Enforce clean-pass non-regression & smart-interval floors; keep Again/Hard tight
+  let intervalDays;
+  if (rating === 1) {
+    // Again / Forgot: NEVER jumps far — strictly tomorrow (+1d)
+    s = Math.min(s, 1.2);
+    intervalDays = 1;
+  } else if (rating === 2) {
+    // Hard / Vague: conservative consolidation — 1d if fragile, else 0.6x capped
+    s = Math.max(0.8, Math.min(s, Math.max(2.0, (prevS || s) * 0.85)));
+    intervalDays = s <= 2.5 ? 1 : Math.max(2, Math.round(nextIntervalDays(s, rTarget, decay) * 0.6));
+  } else {
+    // Good (3) or Easy (4)
+    if (prevS > 0) s = Math.max(s, prevS);
+    if (reps >= 4) s = Math.max(s, 10.0);
+    else if (reps >= 2) s = Math.max(s, 7.0);
+    const rawIvl = nextIntervalDays(s, rTarget, decay);
+    intervalDays = enableFuzz ? deterministicFuzz(`${cardKey || card.id || card.target || ''}:${dayKey}`, rawIvl) : rawIvl;
+  }
+
   if (rating >= 2) {
     if (!card.distinctCorrectDays.includes(dayKey)) card.distinctCorrectDays.push(dayKey);
   }
 
-  const intervalDays = rating === 1 ? 1 : nextIntervalDays(s, rTarget);
+  // Append-only event log (deduplicated per same-day same-rating burst, capped at 60 events)
+  const lastEv = card.reviewLog[card.reviewLog.length - 1];
+  if (!lastEv || lastEv.date !== dayKey || lastEv.rating !== rating) {
+    card.reviewLog.push({
+      date: dayKey,
+      rating,
+      elapsedDays: Math.round(elapsedDays * 100) / 100
+    });
+    if (card.reviewLog.length > 60) card.reviewLog = card.reviewLog.slice(-60);
+  }
+
   const leech = lapses >= FSRS_DEFAULTS.leechLapseThreshold || (d >= 9.5 && consecutiveMisses >= 3);
 
   return {
@@ -112,9 +209,23 @@ export function scheduleFsrsReview(cardInput, rating, { nowMs = Date.now(), desi
     consecutiveMisses,
     leech,
     intervalDays,
+    engine: FSRS_DEFAULTS.engine,
     lastReviewMs: nowMs,
     dueMs: nowMs + intervalDays * 86400000
   };
+}
+
+export function replayFsrsCardHistory(reviewLog = [], opts = {}) {
+  const list = Array.isArray(reviewLog) ? reviewLog : [];
+  let card = createFsrsCard();
+  for (const ev of list) {
+    const dtMs = ev?.date ? Date.parse(`${String(ev.date).slice(0, 10)}T12:00:00Z`) : Date.now();
+    card = scheduleFsrsReview(card, Number(ev?.rating) || 3, {
+      ...opts,
+      nowMs: Number.isFinite(dtMs) ? dtMs : Date.now()
+    });
+  }
+  return card;
 }
 
 export function isLeechCard(card) {

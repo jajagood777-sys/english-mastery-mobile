@@ -57,8 +57,8 @@ function makeEl(tag, { classes = [], dataset = {}, children = [], parent = null 
   return el;
 }
 
-test('v22.3.1 Bug #1: computeCleanOffsetInParagraph skips .reading-inline-gloss so words after a marked word resolve accurately', () => {
-  assert.equal(APP_VERSION, '22.3.1');
+test('v22.4.0 Bug #1: computeCleanOffsetInParagraph skips .reading-inline-gloss so words after a marked word resolve accurately', () => {
+  assert.equal(APP_VERSION, '22.4.0');
   const paraText = 'Red banners fluttered above the stage while tea steamed.';
   const tBefore = makeTextNode('Red ');
   const tWord = makeTextNode('banners');
@@ -97,7 +97,7 @@ test('v22.3.1 Bug #1: computeCleanOffsetInParagraph skips .reading-inline-gloss 
   assert.equal(extractCleanMarkWord(markNoData), 'banners');
 });
 
-test('v22.3.1 Bug #2: stopGeminiAudio preserves readingPopoverState while setPage clears it, and popover buttons use popSnap fallback', () => {
+test('v22.4.0 Bug #2: stopGeminiAudio preserves readingPopoverState while setPage clears it, and popover buttons use popSnap fallback', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const p2Src = fs.readFileSync(new URL('../p2-flagship-v21.mjs', import.meta.url), 'utf8');
 
