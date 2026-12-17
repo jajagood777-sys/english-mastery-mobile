@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { autoSentenceClozeParts, sentenceClozeParts } from '../core.mjs';
 
-test('v22.3.1 autoSentenceClozeParts falls back to strongest content word when no explicit target is set', () => {
+test('v22.4.0 autoSentenceClozeParts falls back to strongest content word when no explicit target is set', () => {
   const s = 'She suggested checking the original record before making an accusation.';
   assert.equal(sentenceClozeParts(s, ''), null);
   const auto = autoSentenceClozeParts(s, '');
@@ -16,7 +16,7 @@ test('v22.3.1 autoSentenceClozeParts falls back to strongest content word when n
   assert.equal(explicit.answer, 'checking');
 });
 
-test('v22.3.1 app.js enables cloze listen-and-fill, mode switch in listening, and hides false no-audio banner', () => {
+test('v22.4.0 app.js enables cloze listen-and-fill, mode switch in listening, and hides false no-audio banner', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /autoSentenceClozeParts\(item\.text/);
   assert.match(app, /Listen to the sentence and fill in only the missing word\./);

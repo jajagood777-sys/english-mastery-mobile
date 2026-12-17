@@ -5,15 +5,15 @@ import { APP_VERSION } from '../core.mjs';
 import { buildHomeResumeBanner } from '../ux-100.mjs';
 import { collectCrossModuleLexicon, matchCrossModuleWordsInText } from '../cross-link.mjs';
 
-test('v22.3.1 bumps APP_VERSION and registers cross-link.mjs in sw.js', () => {
-  assert.equal(APP_VERSION, '22.3.1');
+test('v22.4.0 bumps APP_VERSION and registers cross-link.mjs in sw.js', () => {
+  assert.equal(APP_VERSION, '22.4.0');
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /english-cultivation-static-v22\.3\.1/);
+  assert.match(sw, /english-cultivation-static-v22\.4\.0/);
   assert.match(sw, /'\.\/cross-link\.mjs'/);
   assert.match(sw, /'\.\/release-safety\.mjs'/);
 });
 
-test('v22.3.1 preserves legacy spelling Home CTA for scripts/test-spelling-progress.mjs', () => {
+test('v22.4.0 preserves legacy spelling Home CTA for scripts/test-spelling-progress.mjs', () => {
   const res = buildHomeResumeBanner({
     dailyPack: { packId: 'P1', spellingTasks: [{ id: 's1', target: 'scramble' }] },
     dailyJourney: {
@@ -27,7 +27,7 @@ test('v22.3.1 preserves legacy spelling Home CTA for scripts/test-spelling-progr
   assert.equal(res.primaryLabel, "Start / Resume Today's Session");
 });
 
-test('v22.3.1 cross-module linkage matches vocab misses, reading marks & historical learned words', () => {
+test('v22.4.0 cross-module linkage matches vocab misses, reading marks & historical learned words', () => {
   const data = {
     dailyPack: {
       packId: 'P1',
