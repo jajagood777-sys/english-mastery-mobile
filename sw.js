@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v22.4.3';
+const CACHE='english-cultivation-static-v22.4.5';
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './discourse.mjs',
   './immersion.mjs',
@@ -15,7 +15,7 @@ const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './p1-atomic-kvn-and-sleeptimer.mjs',
   './p1-ielts-writing-preflight.mjs',
   './p1-study-timer-engine.mjs','./p1-all-stories-player.mjs','./p1-button-design-system.mjs','./p1-wakeup-dialogue-stage.mjs','./p1-phonics-7day-sync.mjs','./p1-reading-doubletap-mark.mjs','./p1-stage-checkpoint-report.mjs','./p1-oss-immersion-upgrades.mjs','./p2-flagship-v21.mjs','./p2-comic-theater.mjs','./p2-speech-surgery.mjs','./complex-imitation.mjs','./reading-harvest.mjs','./reading-studio.mjs','./pipeline-mastery.mjs','./visuals.mjs','./manifest.webmanifest','./assets/icon.svg','./assets/visuals/calligraphy-01.webp','./assets/visuals/calligraphy-02.webp','./assets/visuals/archive-03.webp','./assets/visuals/calligraphy-04.webp','./assets/visuals/quote-05.webp','./assets/visuals/archive-06.webp','./assets/visuals/portrait-07.webp','./assets/visuals/portrait-08.webp','./assets/visuals/hero-09.webp'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'}))))));
 self.addEventListener('message',event=>{if(event.data&&event.data.type==='SKIP_WAITING')self.skipWaiting();});
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('english-cultivation-static-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

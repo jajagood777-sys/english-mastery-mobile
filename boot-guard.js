@@ -3,6 +3,7 @@
   const GUARD_KEY = 'yandao_boot_recovery_v20_8_1';
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(async () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       const appEl = document.getElementById('app');
       if (!appEl || appEl.children.length > 0) return;
       try {

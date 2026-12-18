@@ -232,7 +232,7 @@ export function recordTtsApiCall(model = GEMINI_TTS_DEFAULT_MODEL, storage = typ
  */
 export function makeTtsCacheKey(text = '', voice = GEMINI_TTS_DEFAULT_VOICE) {
   const normText = cleanAi(text).replace(/\s+/g, ' ');
-  const normVoice = validVoiceId(voice);
+  const normVoice = cleanAi(voice).startsWith('sf:') ? cleanAi(voice) : validVoiceId(voice);
   let h1 = 0x811c9dc5;
   let h2 = 0x01000193;
   for (let i = 0; i < normText.length; i++) {
@@ -882,7 +882,7 @@ export async function synthesizeSiliconFlowSpeech(text, config = null, fetchImpl
 
 export async function synthesizeCloudSpeech(text, config = null, fetchImpl = typeof fetch !== 'undefined' ? fetch : null) {
   const cfg = config || loadAiConfig();
-  if (cfg?.ttsEngine === 'siliconflow' && isSiliconFlowTtsReady(cfg)) {
+  if ((cfg?.ttsEngine === 'siliconflow' || !isGeminiTtsReady(cfg)) && isSiliconFlowTtsReady(cfg)) {
     return synthesizeSiliconFlowSpeech(text, cfg, fetchImpl);
   }
   return synthesizeGeminiSpeech(text, cfg, fetchImpl);

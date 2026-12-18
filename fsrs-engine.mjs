@@ -1,3 +1,9 @@
+export function bjtDateKey(ms = Date.now()) {
+  const n = Number(ms);
+  const safe = Number.isFinite(n) ? n : Date.now();
+  return new Date(safe + 8 * 3600000).toISOString().slice(0, 10);
+}
+
 // YanDao v22.4.1 — Official 21-Parameter FSRS-6 Engine (ts-fsrs / Open Spaced Repetition aligned, Zero Dependencies)
 
 export const FSRS_DEFAULTS = {
@@ -59,8 +65,8 @@ export function computeRetrievability(stabilityDays, elapsedDays, decay = FSRS_D
 
 export function mapBehaviorToFsrsRating({ correct, usedHint = false, rtMs = 3000 }) {
   if (!correct) return 1; // Again
-  if (usedHint || rtMs > 6500) return 2; // Hard
-  if (rtMs > 0 && rtMs <= 1800) return 4; // Easy
+  if (usedHint || rtMs > 18000) return 2; // Hard (allow realistic 18s sentence-reading window)
+  if (rtMs > 0 && rtMs <= 3500) return 4; // Easy
   return 3; // Good
 }
 
@@ -116,8 +122,9 @@ export function scheduleFsrsReview(
   const rTarget = clampDesiredRetention(desiredRetention);
   const w = Array.isArray(weights) && weights.length >= 21 ? weights : FSRS_DEFAULTS.w;
   const decay = w[20];
+  const prevConsecutiveMisses = Number(card.consecutiveMisses) || 0;
   const elapsedDays = card.lastReviewMs ? Math.max(0, (nowMs - card.lastReviewMs) / 86400000) : 0;
-  const dayKey = new Date(nowMs).toISOString().slice(0, 10);
+  const dayKey = bjtDateKey(nowMs);
   const lapsedToday = (card.reviewLog || []).some(ev => ev && ev.date === dayKey && ev.rating === 1);
   const lastEv = card.reviewLog[card.reviewLog.length - 1];
 
@@ -204,13 +211,13 @@ export function scheduleFsrsReview(
     intervalDays = 1;
   } else if (rating === 2) {
     // Hard / Vague: conservative consolidation — 1d if fragile, else 0.6x capped
-    s = Math.max(0.8, Math.min(s, Math.max(2.0, (prevS || s) * 0.85)));
+    s = prevS > 0 ? Math.max(prevS, Math.min(s, Math.max(2.4, prevS * 1.15))) : Math.max(0.8, Math.min(s, 2.4));
     intervalDays = s <= 2.5 ? 1 : Math.max(2, Math.round(nextIntervalDays(s, rTarget, decay) * 0.6));
   } else {
     // Good (3) or Easy (4)
     if (prevS > 0) s = Math.max(s, prevS);
-    if (reps >= 4) s = Math.max(s, 10.0);
-    else if (reps >= 2) s = Math.max(s, 7.0);
+    if (reps >= 4 && prevConsecutiveMisses === 0 && !lapsedToday && prevS >= 1.5) s = Math.max(s, 10.0);
+    else if (reps >= 2 && prevConsecutiveMisses === 0 && !lapsedToday && prevS >= 1.0) s = Math.max(s, 7.0);
     const rawIvl = nextIntervalDays(s, rTarget, decay);
     intervalDays = enableFuzz ? deterministicFuzz(`${cardKey || card.id || card.target || ''}:${dayKey}`, rawIvl) : rawIvl;
   }
@@ -307,10 +314,10 @@ export function applySmartFuzzLoadBalance(baseIntervalDays, futureLoadByDay = {}
   let bestScore = Infinity;
   for (let delta = -fuzz; delta <= fuzz; delta++) {
     const cand = Math.max(2, base + delta);
-    const dt = new Date(nowMs + cand * 86400000);
-    const key = dt.toISOString().slice(0, 10);
+    const dtBjt = new Date(nowMs + cand * 86400000 + 8 * 3600000);
+    const key = dtBjt.toISOString().slice(0, 10);
     const rawLoad = Number(futureLoadByDay[key] || 0);
-    const isEasyDay = Array.isArray(easyWeekdays) && easyWeekdays.includes(dt.getUTCDay());
+    const isEasyDay = Array.isArray(easyWeekdays) && easyWeekdays.includes(dtBjt.getUTCDay());
     const score = rawLoad + (isEasyDay ? 25 : 0) + Math.abs(delta) * 0.01;
     if (score < bestScore) {
       bestScore = score;
@@ -425,13 +432,15 @@ export const FSRS_SKILL_PRESETS = Object.freeze({
 export function applyRtPseudoMasteryGuard({
   correct = false,
   rtMs = 2000,
-  fluentBaselineMs = 1500,
-  slowCapMs = 2500,
-  lapseMs = 8000,
+  fluentBaselineMs = 3500,
+  slowCapMs = 18000,
+  lapseMs = Infinity,
 } = {}) {
   if (!correct) return { rating: 1, pseudoMastery: false, reason: 'incorrect_lapse' };
   const rt = Number(rtMs) || 0;
-  if (rt > lapseMs) return { rating: 1, pseudoMastery: true, reason: 'extreme_hesitation_lapse' };
+  // v22.4.5: A correct answer NEVER wipes FSRS stability to Lapse (rating 1) just for reading the sentence.
+  // > slowCapMs (18s) gently caps to Hard (rating 2); <= 18s earns normal Good (3) or Easy (4).
+  if (Number.isFinite(lapseMs) && rt > lapseMs) return { rating: 2, pseudoMastery: true, reason: 'hesitant_downgrade_hard' };
   if (rt > slowCapMs) return { rating: 2, pseudoMastery: true, reason: 'hesitant_downgrade_hard' };
   if (rt > 0 && rt <= fluentBaselineMs) return { rating: 4, pseudoMastery: false, reason: 'fluent_automatic' };
   return { rating: 3, pseudoMastery: false, reason: 'normal_good' };

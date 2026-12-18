@@ -49,7 +49,7 @@ export function createComplexLabMasteryBadge(progress = null) {
 }
 
 export function buildHomeHealthFooterText({ appVersion = '', itemCount = 0, streamACount = 0 } = {}) {
-  const ver = String(appVersion || '').trim() || 'v22.4.3';
+  const ver = String(appVersion || '').trim() || 'v22.4.5';
   const items = Math.max(0, Number(itemCount) || 0);
   const sa = Math.max(0, Number(streamACount) || 0);
   return `YanDao v${ver.replace(/^v/i, '')} · Local backup active · ${items} items${sa ? ` · Stream A: ${sa}` : ''}`;

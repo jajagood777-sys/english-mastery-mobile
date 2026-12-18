@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.4.3';
+export const APP_VERSION = '22.4.5';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -348,7 +348,15 @@ export function compareReadingChoice(userAnswer, expectedAnswer, options=[]) {
 }
 export function compareSpellingAnswer(answer,target) {
   const raw=clean(answer), expected=clean(target), normalize=s=>s.toLocaleLowerCase().replace(/[\u200B\s.,!?;:'"“”‘’_\-]+/g,'');
+  const normUkUs=s=>normalize(s)
+    .replace(/([bcdfghjklmnpqrstvwxyz])our(s|ed|ing|ite|ites|ful|less|able)?$/,'$1or$2')
+    .replace(/([a-z]{3,})is(e|es|ed|ing|ation|ations)$/,'$1iz$2')
+    .replace(/([a-z]{2,})re(s)?$/,(m,stem,s)=>['cent','theat','met','lit','fib','somb','meag','spect','lust','sab'].some(p=>stem.endsWith(p))?`${stem}er${s||''}`:m)
+    .replace(/([a-z]{2,})lled$/,'$1led').replace(/([a-z]{2,})lling$/,'$1ling')
+    .replace(/defence/g,'defense').replace(/offence/g,'offense').replace(/licence/g,'license').replace(/practise/g,'practice')
+    .replace(/catalogue/g,'catalog').replace(/dialogue/g,'dialog').replace(/programme/g,'program').replace(/grey/g,'gray').replace(/cheque/g,'check');
   if(normalize(raw)===normalize(expected)) return {status:raw===expected?'correct':'case_or_punctuation',errorType:raw===expected?null:'case_or_punctuation',answer:raw,target:expected};
+  if(normUkUs(raw)===normUkUs(expected)) return {status:'correct',errorType:null,answer:raw,target:expected,ukUsVariant:true};
   const a=normalize(raw), b=normalize(expected); let distance=0, i=0,j=0;
   while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}distance++;if(a[i+1]===b[j])i++;else if(a[i]===b[j+1])j++;else{i++;j++;}}
   distance+=a.length-i+b.length-j;
@@ -1449,7 +1457,7 @@ export function validateBackup(value){
   }:null;
   const items=value.items.map(item=>({...item,learningStage:item.learningStage||((item.attempts||0)>0?'review':'new'),promptCount:Number(item.promptCount||0),viewedAnswerCount:Number(item.viewedAnswerCount||0),acceptedAnswers:listValue(item.acceptedAnswers),collocations:listValue(item.collocations),archived:Boolean(item.archived),paused:Boolean(item.paused)}));
   const paperStoryPractice=value.paperStoryPractice&&typeof value.paperStoryPractice==='object'?{...value.paperStoryPractice,attempts:Array.isArray(value.paperStoryPractice.attempts)?value.paperStoryPractice.attempts:[],index:Math.max(0,Number(value.paperStoryPractice.index)||0),finishedAt:value.paperStoryPractice.finishedAt||null}:null;
-  return {version:VERSION,items,attempts:value.attempts,sessions:value.sessions,readings,speeches,
+  return {version:VERSION,items,attempts:value.attempts,sessions:value.sessions,readings,speeches,vocabAuditLog:Array.isArray(value.vocabAuditLog)?value.vocabAuditLog.slice(-500):[],
     speechAttempts:Array.isArray(value.speechAttempts)?value.speechAttempts:[],
     speechProgress:value.speechProgress&&typeof value.speechProgress==='object'&&!Array.isArray(value.speechProgress)?value.speechProgress:{},speechTransferAttempts:Array.isArray(value.speechTransferAttempts)?value.speechTransferAttempts:[],speechTransferHints:value.speechTransferHints&&typeof value.speechTransferHints==='object'&&!Array.isArray(value.speechTransferHints)?value.speechTransferHints:{},readingMarks,readingChecks:Array.isArray(value.readingChecks)?value.readingChecks:[],readingRetellingAttempts:Array.isArray(value.readingRetellingAttempts)?value.readingRetellingAttempts:[],weaknesses,transferAttempts,listeningDiagnosticAttempts:Array.isArray(value.listeningDiagnosticAttempts)?value.listeningDiagnosticAttempts:[],vocabularyAttempts:Array.isArray(value.vocabularyAttempts)?value.vocabularyAttempts:[],
     manualReviewMarks:Array.isArray(value.manualReviewMarks)?value.manualReviewMarks:[],
