@@ -27,15 +27,15 @@ function extractFunctionSlice(src, signature, nextAnchor, fallbackLen = 1200) {
   return src.slice(start, end > start ? end : start + fallbackLen);
 }
 
-test('v22.4.6 version alignment across package.json, sw.js, and APP_VERSION (with static-v19.5.1 anchor)', () => {
-  assert.equal(pkgJson.version, '22.4.6');
-  assert.equal(APP_VERSION, '22.4.6');
-  assert.match(swSrc, /english-cultivation-static-v22\.4\.6/);
+test('v22.5.0 version alignment across package.json, sw.js, and APP_VERSION (with static-v19.5.1 anchor)', () => {
+  assert.equal(pkgJson.version, '22.5.0');
+  assert.equal(APP_VERSION, '22.5.0');
+  assert.match(swSrc, /english-cultivation-static-v22\.5\.0/);
   assert.match(swSrc, /static-v19\.5\.1/);
   assert.match(swSrc, /\.\/release-safety\.mjs/);
 });
 
-test('v22.4.6 P0: Listening "Start Dictation" does not set s.promptUsed = true', () => {
+test('v22.5.0 P0: Listening "Start Dictation" does not set s.promptUsed = true', () => {
   const idx = appSrc.indexOf('Start Dictation');
   assert.ok(idx >= 0, 'Expected "Start Dictation" button in app.js');
   const snippet = appSrc.slice(idx, idx + 180);
@@ -43,7 +43,7 @@ test('v22.4.6 P0: Listening "Start Dictation" does not set s.promptUsed = true',
   assert.doesNotMatch(snippet, /s\.promptUsed\s*=\s*true/);
 });
 
-test('v22.4.6 P0: revealAnswer preserves existing s.viewedAnswer = true instead of overwriting with skipped', () => {
+test('v22.5.0 P0: revealAnswer preserves existing s.viewedAnswer = true instead of overwriting with skipped', () => {
   const slice = extractFunctionSlice(appSrc, 'function revealAnswer(', '\nfunction ', 450);
   assert.doesNotMatch(slice, /s\.viewedAnswer\s*=\s*Boolean\(\s*skipped\s*\)\s*;/);
   assert.match(
@@ -52,7 +52,7 @@ test('v22.4.6 P0: revealAnswer preserves existing s.viewedAnswer = true instead 
   );
 });
 
-test('v22.4.6 P0: pickBusyDayMvdQueue output is mapped to item IDs before startSession in app.js', () => {
+test('v22.5.0 P0: pickBusyDayMvdQueue output is mapped to item IDs before startSession in app.js', () => {
   const callIdx = appSrc.indexOf('pickBusyDayMvdQueue(');
   assert.ok(callIdx >= 0, 'Expected pickBusyDayMvdQueue() call in app.js');
   const snippet = appSrc.slice(callIdx, callIdx + 260);
@@ -60,7 +60,7 @@ test('v22.4.6 P0: pickBusyDayMvdQueue output is mapped to item IDs before startS
   assert.doesNotMatch(snippet, /queue\s*:\s*q\s*[,}]/);
 });
 
-test('v22.4.6 P1: createClipPlayer accepts and applies getPlaybackRate to audio playbackRate', () => {
+test('v22.5.0 P1: createClipPlayer accepts and applies getPlaybackRate to audio playbackRate', () => {
   assert.equal(typeof createClipPlayer, 'function');
   const player = createClipPlayer({ getPlaybackRate: () => 0.85 });
   assert.equal(typeof player.speak, 'function');
@@ -70,7 +70,7 @@ test('v22.4.6 P1: createClipPlayer accepts and applies getPlaybackRate to audio 
   assert.match(appSrc, /createClipPlayer\([^)]*getPlaybackRate/);
 });
 
-test('v22.4.6 P0: collectReadingMarkEvidence preserves structured savedGloss object and normalizes add/active -> promote', () => {
+test('v22.5.0 P0: collectReadingMarkEvidence preserves structured savedGloss object and normalizes add/active -> promote', () => {
   const glossObj = {
     en: 'an instrument for measuring pressure',
     zh: '测量计',
@@ -131,7 +131,7 @@ test('v22.4.6 P0: collectReadingMarkEvidence preserves structured savedGloss obj
   assert.equal(r4.harvestTier, 'drop');
 });
 
-test('v22.4.6 P1: isUkUsSpellingVariant matches punctuated tokens ("colour, centre" vs "color, center")', () => {
+test('v22.5.0 P1: isUkUsSpellingVariant matches punctuated tokens ("colour, centre" vs "color, center")', () => {
   const res1 = compareAnswer('colour, centre', 'color, center');
   assert.equal(res1.status, 'correct');
   assert.equal(res1.variant_accepted, true);
@@ -144,7 +144,7 @@ test('v22.4.6 P1: isUkUsSpellingVariant matches punctuated tokens ("colour, cent
   assert.equal(mismatch.status, 'incorrect');
 });
 
-test('v22.4.6 P1: buildBattleReport populates passage_metrics[].observedWpm from readingMs and readingMsById', () => {
+test('v22.5.0 P1: buildBattleReport populates passage_metrics[].observedWpm from readingMs and readingMsById', () => {
   const words120 = Array.from({ length: 120 }, () => 'resilient').join(' ');
   const session = {
     id: 'sess-wpm',
@@ -182,7 +182,7 @@ test('v22.4.6 P1: buildBattleReport populates passage_metrics[].observedWpm from
   assert.ok(pm1.observedWpm > pm2.observedWpm, `Expected r1 (${pm1.observedWpm}) > r2 (${pm2.observedWpm})`);
 });
 
-test('v22.4.6 P0: buildBattleReport excludes correction_attempt rows from mode_breakdown', () => {
+test('v22.5.0 P0: buildBattleReport excludes correction_attempt rows from mode_breakdown', () => {
   const session = {
     id: 'sess-mb',
     startedAt: '2026-12-18T01:00:00Z',
@@ -210,7 +210,7 @@ test('v22.4.6 P0: buildBattleReport excludes correction_attempt rows from mode_b
   assert.equal(report.mode_breakdown.listening, 0);
 });
 
-test('v22.4.6 P1: battleReportMarkdown includes Listening Diagnostics section when diagnostics exist', () => {
+test('v22.5.0 P1: battleReportMarkdown includes Listening Diagnostics section when diagnostics exist', () => {
   const report = buildBattleReport({
     session: {
       id: 'sess-ld',
@@ -237,12 +237,12 @@ test('v22.4.6 P1: battleReportMarkdown includes Listening Diagnostics section wh
   assert.match(md, /s-1/);
 });
 
-test('v22.4.6 P0: compactStateForStorage preserves sync_status: "NOT_SUBMITTED" reports unstripped', () => {
+test('v22.5.0 P0: compactStateForStorage preserves sync_status: "NOT_SUBMITTED" reports unstripped', () => {
   const olderSubmitted = {
     report_id: 'report:old-sub',
     session_id: 'old-sub',
     created_at: '2026-12-16T01:00:00Z',
-    app_version: '22.4.6',
+    app_version: '22.5.0',
     sync_status: 'SUBMITTED',
     attempts: [{ attempt_id: 'a-old' }],
     reading_analysis: { mark_count: 1, marks: [{ markId: 'm-old' }] },
@@ -251,7 +251,7 @@ test('v22.4.6 P0: compactStateForStorage preserves sync_status: "NOT_SUBMITTED" 
     report_id: 'report:old-unsynced',
     session_id: 'old-unsynced',
     created_at: '2026-12-17T01:00:00Z',
-    app_version: '22.4.6',
+    app_version: '22.5.0',
     sync_status: 'NOT_SUBMITTED',
     attempts: [{ attempt_id: 'a-unsynced' }],
     reading_analysis: { mark_count: 1, marks: [{ markId: 'm-unsynced' }] },
@@ -260,7 +260,7 @@ test('v22.4.6 P0: compactStateForStorage preserves sync_status: "NOT_SUBMITTED" 
     report_id: 'report:latest',
     session_id: 'latest',
     created_at: '2026-12-18T01:00:00Z',
-    app_version: '22.4.6',
+    app_version: '22.5.0',
     sync_status: 'SUBMITTED',
     attempts: [{ attempt_id: 'a-latest' }],
   };
@@ -279,7 +279,7 @@ test('v22.4.6 P0: compactStateForStorage preserves sync_status: "NOT_SUBMITTED" 
   assert.ok(Array.isArray(outLatest.attempts) && outLatest.attempts.length === 1, 'Latest report must remain unstripped');
 });
 
-test('v22.4.6 P1: parseHarvestAiGlossResponse handles leading whitespace on labeled lines', () => {
+test('v22.5.0 P1: parseHarvestAiGlossResponse handles leading whitespace on labeled lines', () => {
   const parsed = parseHarvestAiGlossResponse(
     '   ZH: 测量计\n  EN: an instrument for measuring pressure\n   PHRASES: pressure gauge | fuel gauge\n  TRAP1: gauge a movie\n  TRAP2: heavy gauge'
   );
@@ -290,18 +290,18 @@ test('v22.4.6 P1: parseHarvestAiGlossResponse handles leading whitespace on labe
   assert.deepEqual(parsed.traps, ['gauge a movie', 'heavy gauge']);
 });
 
-test('v22.4.6 P1: readingRecallQueueFor uses word-boundary cloze without leaking target word in fallback', () => {
+test('v22.5.0 P1: readingRecallQueueFor uses word-boundary cloze without leaking target word in fallback', () => {
   const slice = extractFunctionSlice(appSrc, 'function readingRecallQueueFor(', 'function finishReadingArticle(', 900);
   assert.match(slice, /\\b/);
   assert.doesNotMatch(slice, /Use the marked word [“"]\$\{word\}[”"]/);
 });
 
-test('v22.4.6 P0: finishReadingArticle has zero stray renderV19ToolsInMore calls', () => {
+test('v22.5.0 P0: finishReadingArticle has zero stray renderV19ToolsInMore calls', () => {
   const slice = extractFunctionSlice(appSrc, 'function finishReadingArticle(', 'function renderReadingRecall(', 900);
   assert.doesNotMatch(slice, /renderV19ToolsInMore/);
 });
 
-test('v22.4.6 P1: buildStageCheckpointReport includes active_time_by_day and mid-stage activeSession', () => {
+test('v22.5.0 P1: buildStageCheckpointReport includes active_time_by_day and mid-stage activeSession', () => {
   const report = buildStageCheckpointReport({
     stage: 'vocabulary',
     data: {
@@ -327,7 +327,7 @@ test('v22.4.6 P1: buildStageCheckpointReport includes active_time_by_day and mid
       completed: [{ stage: 'vocabulary', status: 'completed', count: 5 }],
     },
     buildBattleReportFn: buildBattleReport,
-    appVersion: '22.4.6',
+    appVersion: '22.5.0',
     now: new Date('2026-12-18T00:10:00Z'),
   });
 
@@ -337,7 +337,7 @@ test('v22.4.6 P1: buildStageCheckpointReport includes active_time_by_day and mid
   assert.equal(Number(report.active_time_by_day['2026-12-18']), 135000);
 });
 
-test('v22.4.6 P1: STUDY_ACTIVE_PAGES includes "comicTheater" and addActiveInterval uses 5000ms cap in app.js', () => {
+test('v22.5.0 P1: STUDY_ACTIVE_PAGES includes "comicTheater" and addActiveInterval uses 5000ms cap in app.js', () => {
   assert.ok(STUDY_ACTIVE_PAGES.includes('comicTheater'), 'STUDY_ACTIVE_PAGES must include comicTheater');
   assert.equal(isStudyActivePage('comicTheater'), true);
 
@@ -348,7 +348,7 @@ test('v22.4.6 P1: STUDY_ACTIVE_PAGES includes "comicTheater" and addActiveInterv
   }
 });
 
-test('v22.4.6 P1: buildCentralLearningFeedback includes reading_summary and saved_gloss on reading marks', () => {
+test('v22.5.0 P1: buildCentralLearningFeedback includes reading_summary and saved_gloss on reading marks', () => {
   const report = buildBattleReport({
     session: {
       id: 'sess-fb',

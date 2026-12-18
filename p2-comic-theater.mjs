@@ -105,8 +105,63 @@ export function createComicTheaterSessionState(prompt = {}) {
     planningLeftSec,
     planningRunning: false,
     modelUnlocked: false,
+    zoomStep: 0,
+    imageZoomed: false,
+    hintLevel: 0,
+    retellCueSec: 5,
+    tappedPanels: [],
+    reEchoEnabled: false,
     startedAt: Date.now(),
   };
+}
+
+export function stepComicQuadrantZoom(session) {
+  if (!session || typeof session !== 'object') return session;
+  const next = ((Number(session.zoomStep) || 0) + 1) % 5; // 0=Overview, 1..4=Quadrants
+  session.zoomStep = next;
+  session.imageZoomed = next > 0;
+  return session;
+}
+
+export function setComicQuadrantZoom(session, step = 0) {
+  if (!session || typeof session !== 'object') return session;
+  const safe = Math.max(0, Math.min(4, Math.round(Number(step) || 0)));
+  session.zoomStep = safe;
+  session.imageZoomed = safe > 0;
+  return session;
+}
+
+export function advanceComicHintLevel(session) {
+  if (!session || typeof session !== 'object') return session;
+  const cur = Math.max(0, Math.min(3, Math.round(Number(session.hintLevel) || 0)));
+  session.hintLevel = cur < 3 ? cur + 1 : 0;
+  return session;
+}
+
+export function comicHintGradeCeiling(hintLevel = 0) {
+  const lvl = Math.max(0, Math.min(3, Math.round(Number(hintLevel) || 0)));
+  if (lvl === 0) return { hintLevel: 0, maxGrade: 4, label: 'Unassisted (Easy/Good)' };
+  if (lvl <= 2) return { hintLevel: lvl, maxGrade: 3, label: `Guided L${lvl} (Hard/Good)` };
+  return { hintLevel: 3, maxGrade: 1, label: 'Full Scaffold L3 (Retry)' };
+}
+
+export function toggleComicPanelPill(session, panelNum) {
+  if (!session || typeof session !== 'object') return session;
+  const n = Math.max(1, Math.min(4, Math.round(Number(panelNum) || 0)));
+  if (!n) return session;
+  const list = Array.isArray(session.tappedPanels) ? [...session.tappedPanels] : [];
+  const idx = list.indexOf(n);
+  if (idx >= 0) list.splice(idx, 1);
+  else list.push(n);
+  list.sort((a, b) => a - b);
+  session.tappedPanels = list;
+  return session;
+}
+
+export function toggleComicReEcho(session) {
+  if (!session || typeof session !== 'object') return session;
+  session.reEchoEnabled = !session.reEchoEnabled;
+  return session;
 }
 
 export function toggleComicWordTapped(session, word) {
@@ -205,10 +260,16 @@ export function buildComicAttemptPayload({
     tappedCount: tappedWords.length,
     tapped_count: tappedWords.length,
     totalObligatoryWords: obligatoryWords.length,
-    hintPeeked: hintPeekedWords.length > 0,
-    hint_peeked: hintPeekedWords.length > 0,
-    hintPeekedCount: hintPeekedWords.length,
-    hint_peeked_count: hintPeekedWords.length,
+    hintLevel: Math.max(0, Math.min(3, Math.round(Number(s.hintLevel) || 0))),
+    hint_level: Math.max(0, Math.min(3, Math.round(Number(s.hintLevel) || 0))),
+    hintGradeCeiling: comicHintGradeCeiling(s.hintLevel).maxGrade,
+    quadrantZoomStep: Math.max(0, Math.min(4, Math.round(Number(s.zoomStep) || 0))),
+    tappedPanels: Array.isArray(s.tappedPanels) ? [...s.tappedPanels] : [],
+    reEchoEnabled: Boolean(s.reEchoEnabled),
+    hintPeeked: hintPeekedWords.length > 0 || (Number(s.hintLevel) || 0) > 0,
+    hint_peeked: hintPeekedWords.length > 0 || (Number(s.hintLevel) || 0) > 0,
+    hintPeekedCount: hintPeekedWords.length + ((Number(s.hintLevel) || 0) > 0 && hintPeekedWords.length === 0 ? 1 : 0),
+    hint_peeked_count: hintPeekedWords.length + ((Number(s.hintLevel) || 0) > 0 && hintPeekedWords.length === 0 ? 1 : 0),
     hintPeekedWords,
     hint_peeked_words: hintPeekedWords,
     ttsPlayedWords,
@@ -252,7 +313,14 @@ export function renderComicTheaterMarkup({
   const title = clean(p.title);
   const missionEn = clean(p.missionEn || p.mission_en);
   const resolvedImg = imageUrl !== undefined ? clean(imageUrl) : clean(p.imageUrl || p.image_url);
-  const isZoomed = Boolean(s.imageZoomed);
+  const zoomStep = Math.max(0, Math.min(4, Math.round(Number(s.zoomStep) || (s.imageZoomed ? 1 : 0))));
+  const isZoomed = zoomStep > 0;
+  const hintLevel = Math.max(0, Math.min(3, Math.round(Number(s.hintLevel) || 0)));
+  const gradeCeil = comicHintGradeCeiling(hintLevel);
+  const tappedPanels = new Set(Array.isArray(s.tappedPanels) ? s.tappedPanels.map(Number) : []);
+  const reEchoOn = Boolean(s.reEchoEnabled);
+  const retellCueSec = Math.max(0, Math.round(Number(s.retellCueSec ?? 5)));
+  const zoomBadgeLabel = zoomStep === 0 ? 'Tap to Zoom P1' : (zoomStep < 4 ? `Panel ${zoomStep}/4 · Tap Next` : 'Panel 4/4 · Tap Reset');
   const planningLeftSec = Number.isFinite(Number(s.planningLeftSec)) ? Math.max(0, Math.round(Number(s.planningLeftSec))) : 60;
   const planningRunning = Boolean(s.planningRunning);
   const planLabel = formatPlanLabel(planningLeftSec, planningRunning);
@@ -273,8 +341,8 @@ export function renderComicTheaterMarkup({
 
   const stageContent = resolvedImg
     ? `<button type="button" class="comic-theater-img-btn" data-comic-zoom aria-expanded="${isZoomed ? 'true' : 'false'}" aria-label="${escHtml(isZoomed ? 'Reset 4-panel comic zoom' : 'Zoom in on 4-panel comic')}">
-        <img class="comic-theater-img" src="${escHtml(resolvedImg)}" alt="${escHtml(title || '2x2 Comic Story')}" loading="eager" decoding="async" />
-        <span class="comic-theater-zoom-badge">${isZoomed ? 'Tap to Reset' : 'Tap to Zoom'}</span>
+        <img class="comic-theater-img" src="${escHtml(resolvedImg)}" alt="${escHtml(title || '2x2 Comic Story')}" loading="lazy" decoding="async" />
+        <span class="comic-theater-zoom-badge">${escHtml(zoomBadgeLabel)}</span>
       </button>`
     : `<button type="button" class="comic-theater-placeholder" data-comic-zoom aria-expanded="${isZoomed ? 'true' : 'false'}" aria-label="4-panel comic placeholder">
         <span class="comic-theater-placeholder-grid" aria-hidden="true">
@@ -345,9 +413,16 @@ export function renderComicTheaterMarkup({
   </header>
 
   <div class="comic-theater-stage">
-    <div class="comic-theater-frame${isZoomed ? ' is-zoomed' : ''}">
+    <div class="comic-theater-frame${isZoomed ? ' is-zoomed' : ''}" data-comic-zoom-step="${zoomStep}">
       ${stageContent}
     </div>
+    <div class="comic-theater-guided-bar" aria-label="Retell Guidance Controls">
+      <span class="comic-retell-cue" data-comic-retell-cue>💭 ${retellCueSec}s Think Cue</span>
+      <span class="comic-panel-pills">${[1,2,3,4].map((n) => `<button type="button" class="comic-panel-pill${tappedPanels.has(n) ? ' is-done' : ''}${zoomStep === n ? ' is-active' : ''}" data-comic-panel-pill="${n}" aria-pressed="${tappedPanels.has(n) ? 'true' : 'false'}">P${n}</button>`).join('')}</span>
+      <button type="button" class="comic-ladder-btn" data-comic-hint-ladder title="${escHtml(gradeCeil.label)}">Hint L${hintLevel}/3</button>
+      <button type="button" class="comic-reecho-btn${reEchoOn ? ' is-on' : ''}" data-comic-reecho-toggle aria-pressed="${reEchoOn ? 'true' : 'false'}">Re-Echo</button>
+    </div>
+    ${hintLevel > 0 ? `<div class="comic-ladder-banner" data-comic-hint-level="${hintLevel}"><strong>${escHtml(gradeCeil.label)}:</strong> ${hintLevel === 1 ? escHtml(`Connectors: ${connectors.slice(0, 3).join(' · ')}`) : hintLevel === 2 ? escHtml(`Starts: ${words.map((w) => w.word.slice(0, Math.max(2, Math.ceil(w.word.length * 0.45))) + '_'.repeat(Math.max(1, w.word.length - Math.max(2, Math.ceil(w.word.length * 0.45))))).join(' · ')}`) : escHtml(words.map((w) => `${w.word}: ${w.hintEn || 'use naturally'}`).join(' | '))}</div>` : ''}
   </div>
 
   <div class="comic-theater-dock" aria-label="Obligatory Words Dock">
