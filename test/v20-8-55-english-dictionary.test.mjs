@@ -19,7 +19,7 @@ function makeMemoryStorage() {
   };
 }
 
-test('v22.4.5 buildLearnerDictionaryLinks builds combined Longman & Cambridge URLs', () => {
+test('v22.4.6 buildLearnerDictionaryLinks builds combined Longman & Cambridge URLs', () => {
   const links = buildLearnerDictionaryLinks('  "Remember," ');
   assert.equal(links.word, 'Remember');
   assert.equal(links.slug, 'remember');
@@ -27,14 +27,14 @@ test('v22.4.5 buildLearnerDictionaryLinks builds combined Longman & Cambridge UR
   assert.equal(links.cambridge, 'https://dictionary.cambridge.org/dictionary/english/remember');
 });
 
-test('v22.4.5 buildWordLookupCandidates handles inflected English forms', () => {
+test('v22.4.6 buildWordLookupCandidates handles inflected English forms', () => {
   assert.ok(buildWordLookupCandidates('sabotaging').includes('sabotage'));
   assert.ok(buildWordLookupCandidates('stepped').includes('step'));
   assert.ok(buildWordLookupCandidates('studies').includes('study'));
   assert.ok(buildWordLookupCandidates('strikes').includes('strike'));
 });
 
-test('v22.4.5 parseFreeDictionaryResponse extracts IPA and up to 2 concise English senses', () => {
+test('v22.4.6 parseFreeDictionaryResponse extracts IPA and up to 2 concise English senses', () => {
   const parsed = parseFreeDictionaryResponse([
     {
       word: 'sabotage',
@@ -66,7 +66,7 @@ test('v22.4.5 parseFreeDictionaryResponse extracts IPA and up to 2 concise Engli
   assert.ok(parsed.senses[0].example.includes('sabotaged'));
 });
 
-test('v22.4.5 fetchEnglishDictionaryEntry falls back to lemma and caches locally', async () => {
+test('v22.4.6 fetchEnglishDictionaryEntry falls back to lemma and caches locally', async () => {
   const storage = makeMemoryStorage();
   const calls = [];
   const mockFetch = async (url) => {
@@ -107,12 +107,12 @@ test('v22.4.5 fetchEnglishDictionaryEntry falls back to lemma and caches locally
   assert.equal(cachedLemma.senses[0].definition, 'To deliberately spoil or destroy something.');
 });
 
-test('v22.4.5 writeCachedEnglishDictionary rejects empty senses cleanly', () => {
+test('v22.4.6 writeCachedEnglishDictionary rejects empty senses cleanly', () => {
   const storage = makeMemoryStorage();
   assert.equal(writeCachedEnglishDictionary('test', { word: 'test', senses: [] }, storage), false);
 });
 
-test('v22.4.5 app.js wires English-English popover, combined Longman+Cambridge bar, and AI context', () => {
+test('v22.4.6 app.js wires English-English popover, combined Longman+Cambridge bar, and AI context', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(appSrc.includes('fetchEnglishDictionaryEntry'));
   assert.ok(appSrc.includes('buildLearnerDictionaryLinks'));

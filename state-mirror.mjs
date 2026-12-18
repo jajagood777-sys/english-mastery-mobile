@@ -21,6 +21,8 @@ export function computeStateProgressScore(state = null) {
       + (Array.isArray(j.vocabularyAttempts) ? j.vocabularyAttempts.length : 0)
       + (Array.isArray(j.transferAttempts) ? j.transferAttempts.length * 2 : 0)
       + (Array.isArray(j.speechDoneIds) ? j.speechDoneIds.length * 2 : 0)
+      + (Array.isArray(j.comicTheaterAttempts) ? j.comicTheaterAttempts.length * 3 : 0)
+      + (Number(j.comicTheaterIndex) || 0)
     : 0;
   const fsrsCount = state.fsrsState && typeof state.fsrsState === 'object' && !Array.isArray(state.fsrsState) ? Object.keys(state.fsrsState).length : 0;
   const masteredCount = Array.isArray(state.masteredVocabWords) ? state.masteredVocabWords.length : 0;
