@@ -8,9 +8,10 @@
 
 export function shouldAutoPauseAtSegmentEnd(segments = [], prevSec = 0, curSec = 0, { enabled = false, offsetSec = 0, pausedIndices = null } = {}) {
   if (!enabled || !Array.isArray(segments) || !segments.length) return { shouldPause: false, segmentIndex: -1 };
-  const adjPrev = Number(prevSec) - Number(offsetSec || 0);
-  const adjCur = Number(curSec) - Number(offsetSec || 0);
-  if (adjCur <= adjPrev) return { shouldPause: false, segmentIndex: -1 };
+  // v22.4.5: Align offsetSec sign with findActiveTranscriptIndex (+offsetSec) and ignore >4s manual scrub jumps
+  const adjPrev = Number(prevSec) + Number(offsetSec || 0);
+  const adjCur = Number(curSec) + Number(offsetSec || 0);
+  if (adjCur <= adjPrev || (adjCur - adjPrev) > 4.0) return { shouldPause: false, segmentIndex: -1 };
   for (let i = 0; i < segments.length; i++) {
     if (pausedIndices && pausedIndices.has(i)) continue;
     const endSec = Number(segments[i]?.endSec);

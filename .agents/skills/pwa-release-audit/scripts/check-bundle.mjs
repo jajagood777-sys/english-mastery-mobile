@@ -32,7 +32,7 @@ export function auditPwaBundle({packageJson,core,sw,manifest,html,root,exists=ex
   for(const essential of ['./index.html','./styles.css','./app.js','./core.mjs','./manifest.webmanifest']){
     if(!seen.has(essential))errors.push('Essential asset not precached: '+essential);
   }
-  if(!/\bcache(?:s)?\.addAll\(ASSETS\)/.test(sw)&&!/\.addAll\(ASSETS\)/.test(sw))errors.push('Service worker does not appear to precache ASSETS with addAll');
+  if(!/\bcache(?:s)?\.addAll\(ASSETS(?:\.map\(|\))/.test(sw)&&!/\.addAll\(ASSETS(?:\.map\(|\))/.test(sw))errors.push('Service worker does not appear to precache ASSETS with addAll');
   if(!/rel=["']manifest["']/.test(html))errors.push('index.html lacks a manifest link');
   if(!/type=["']module["'][^>]*src=["']app\.js["']/.test(html))errors.push('index.html lacks its app.js module entrypoint');
   if(!mf.name||!mf.start_url||!Array.isArray(mf.icons)||!mf.icons.length)errors.push('PWA manifest missing name/start_url/icons');

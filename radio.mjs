@@ -1695,7 +1695,7 @@ export function computeSegmentWatchdogMs(text = '', rate = 0.9) {
   const words = (cleanRad(text).match(/\b[A-Za-z][A-Za-z'-]*\b/g) || []).length;
   const safeRate = Math.max(0.5, Math.min(1.5, Number(rate) || 0.9));
   const estimatedMs = Math.round((words * 650) / safeRate);
-  const ceiling = words > 120 ? 600000 : 45000;
+  const ceiling = 600000;
   return Math.min(ceiling, Math.max(12000, estimatedMs + 8000));
 }
 

@@ -1,4 +1,4 @@
-// p2-stream-ab-fusion.mjs — v22.4.3
+// p2-stream-ab-fusion.mjs — v22.4.5
 // Brings Stream A memory hooks, Stream B half-word C-Test active recall,
 // and Stream A/B 3-Red-Light + Side-by-Side Surgery into YanDao mobile stages with zero UI bloat.
 
@@ -75,30 +75,51 @@ export function buildStreamBCTestDrill(word = '', exampleSentence = '') {
   const mask = `${prefix}${'_'.repeat(Math.max(2, missingTail.length))}`;
 
   let sentencePrompt = '';
+  let matchedSurface = cleanWord;
   const cleanEx = String(exampleSentence || '').trim();
   if (cleanEx) {
     const escaped = cleanWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(`\\b${escaped}[a-z]*\\b`, 'i');
-    if (re.test(cleanEx)) {
-      sentencePrompt = cleanEx.replace(re, mask);
+    const reAll = new RegExp(`\\b${escaped}[a-z]*\\b`, 'gi');
+    const firstMatch = cleanEx.match(reAll);
+    if (firstMatch && firstMatch.length) {
+      matchedSurface = firstMatch[0];
+      sentencePrompt = cleanEx.replace(reAll, mask);
     }
   }
   if (!sentencePrompt) {
     sentencePrompt = `Complete the word from memory: ${mask}`;
   }
 
+  const surfaceTail = matchedSurface.toLowerCase().startsWith(prefix.toLowerCase())
+    ? matchedSurface.slice(prefix.length)
+    : missingTail;
+
   return {
     word: cleanWord,
+    matchedSurface,
     prefix,
     missingTail,
     mask,
     sentencePrompt,
     check(userInput) {
-      const raw = String(userInput || '').trim().toLowerCase();
+      const norm = (s) => String(s || '')
+        .replace(/[\u2018\u2019\u201A\u201B\u02BC\uFF07]/g, "'")
+        .trim()
+        .replace(/^[.,!?;:"'()\[\]]+|[.,!?;:"'()\[\]]+$/g, '')
+        .toLowerCase();
+      const raw = norm(userInput);
       if (!raw) return false;
-      const targetLower = cleanWord.toLowerCase();
-      const tailLower = missingTail.toLowerCase();
-      return raw === targetLower || raw === tailLower || `${prefix.toLowerCase()}${raw}` === targetLower;
+      const targetLower = norm(cleanWord);
+      const surfaceLower = norm(matchedSurface);
+      const prefixLower = norm(prefix);
+      const tailLower = norm(missingTail);
+      const surfaceTailLower = norm(surfaceTail);
+      return raw === targetLower
+        || raw === surfaceLower
+        || raw === tailLower
+        || raw === surfaceTailLower
+        || `${prefixLower}${raw}` === targetLower
+        || `${prefixLower}${raw}` === surfaceLower;
     },
   };
 }
@@ -108,7 +129,8 @@ export function buildStreamBCTestDrill(word = '', exampleSentence = '') {
  * and produce concrete Side-by-Side Surgery fixes (① Draft vs ❶ Band 7.5+ Fix).
  */
 export function analyzeThreeRedLights(text = '') {
-  const src = String(text || '');
+  // v22.4.5: Normalize iOS smart/curly apostrophes so contractions are reliably caught
+  const src = String(text || '').replace(/[\u2018\u2019\u201A\u201B\u02BC\uFF07]/g, "'");
   const surgeries = [];
 
   // Light 1: Contractions ('s / n't)
@@ -119,12 +141,16 @@ export function analyzeThreeRedLights(text = '') {
     const matches = src.match(re);
     if (matches && matches.length) {
       contractionHits.push(shortForm);
+      const capForm = /^[A-Z]/.test(matches[0])
+        ? (fullForm.charAt(0).toUpperCase() + fullForm.slice(1))
+        : fullForm;
+      const curlyRe = new RegExp(`\\b${escaped.replace(/'/g, "['\\u2018\\u2019\\u201A\\u201B\\u02BC\\uFF07]")}\\b`, 'gi');
       surgeries.push({
         kind: 'contraction',
         label: 'Academic Register (No Contractions)',
         original: matches[0],
-        fixed: fullForm,
-        apply: (draft) => String(draft || '').replace(re, fullForm),
+        fixed: capForm,
+        apply: (draft) => String(draft || '').replace(curlyRe, (m) => (/^[A-Z]/.test(m) ? (fullForm.charAt(0).toUpperCase() + fullForm.slice(1)) : fullForm)),
       });
     }
   }
@@ -196,7 +222,7 @@ export function createVocabStreamABWidget(task = {}, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'stream-ab-card';
 
-  if (hook && (isWrong || task.memoryHook || task.mnemonic)) {
+  if (hook && (isWrong || task.memoryHook || task.mnemonic || task.streamAHook)) {
     const hookRow = document.createElement('div');
     hookRow.className = 'stream-ab-hook-row';
     const badge = document.createElement('span');

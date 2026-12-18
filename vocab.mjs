@@ -122,6 +122,7 @@ export function validateVocabularyTask(raw, index = 0) {
       typeLabel: VOCAB_TYPE_LABELS[type] || VOCAB_TYPE_LABELS.definition_recognition,
       target: cleanVocab(raw.target || raw.word || ''),
       targetSense: cleanVocab(raw.target_sense || raw.targetSense || ''),
+    memoryHook: cleanVocab(raw.memory_hook || raw.memoryHook || raw.mnemonic || raw.stream_a_hook || raw.streamAHook || ''),
       prompt,
       options,
       correctOptionIds,

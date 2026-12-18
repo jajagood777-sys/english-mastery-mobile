@@ -67,6 +67,7 @@ export function createSilentHoldController({ hardPauseTimeoutMs = 300000 } = {})
   const silentUri = createSilentHoldWavDataUri();
   let mode = 'IDLE'; // 'IDLE' | 'SILENT_HOLD' | 'TRACK_SWITCH_HOLD' | 'HARD_PAUSED'
   let savedTrack = null;
+  let savedHandlers = null;
   let hardTimer = null;
 
   const clearHardTimer = () => {
@@ -159,7 +160,8 @@ export function createSilentHoldController({ hardPauseTimeoutMs = 300000 } = {})
       try {
         audioEl.loop = Boolean(snap.singleLoop);
         audioEl.muted = false;
-        audioEl.src = snap.trackUrl;
+        if (savedHandlers) { audioEl.onended = savedHandlers.onended; audioEl.onerror = savedHandlers.onerror; savedHandlers = null; }
+      audioEl.src = snap.trackUrl;
         audioEl.playbackRate = Math.max(0.7, Math.min(1.5, Number(snap.rate) || 1));
         const seekTarget = Math.max(0, Number(snap.resumeSec) || 0);
         const applySeek = () => {

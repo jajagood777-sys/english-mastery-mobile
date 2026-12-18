@@ -7560,7 +7560,7 @@ html[data-theme="night"] .yd-surg-orig-hl { background: rgba(255, 255, 255, 0.14
 html[data-theme="night"] .yd-surg-mark-hollow { color: #cbd5e1; }
 html[data-theme="night"] .yd-surg-notes { color: #cbd5e1; }
 
-/* v22.4.3 Stream A/B Fusion & Live 3-Red-Light Surgery */
+/* v22.4.5 Stream A/B Fusion & Live 3-Red-Light Surgery */
 .stream-ab-card{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--surface-2,#f6f7f9);border:1px solid var(--border,#e2e8f0);display:flex;flex-direction:column;gap:8px}
 .stream-ab-hook-row{display:flex;flex-direction:column;gap:4px;font-size:.9rem;line-height:1.45}
 .stream-ab-badge{display:inline-block;width:fit-content;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(37,99,235,.12);color:#1d4ed8}
@@ -7579,3 +7579,27 @@ html[data-theme="night"] .yd-surg-notes { color: #cbd5e1; }
 .stream-ab-surgery-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;background:var(--surface-2,#f8fafc);border:1px solid var(--border,#e2e8f0);font-size:.84rem}
 .stream-ab-orig{background:#e5e7eb;color:#374151;padding:2px 6px;border-radius:4px}
 .stream-ab-fix{font-weight:800;color:var(--text,#111827)}
+
+/* === v22.4.5 10-Agent Mobile & Overlap Fixes === */
+[hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .site-header { padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important; }
+  .notice {
+    top: auto !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    animation: none !important;
+  }
+  .reading-top-fab, .reading-back-to-q-btn {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 65 !important;
+  }
+  .companion-json-input { font-size: 16px !important; }
+}
+.reading-word-popover {
+  max-height: calc(100dvh - 150px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.stream-ab-ctest-input, .vocab-feedback-card {
+  scroll-margin-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+}
