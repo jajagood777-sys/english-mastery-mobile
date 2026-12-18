@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.4.5';
+export const APP_VERSION = '22.4.6';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1435,7 +1435,7 @@ export function validateBackup(value){
     speechRunning:false,speechLastTick:null,speechMs:Math.max(0,Number(journey.speechMs)||0),
     spellingMs:Math.max(0,Number(journey.spellingMs)||0),spellingActiveByDay:sanitizeStudyTimeByDay(journey.spellingActiveByDay),
     complexLabMs:Math.max(0,Number(journey.complexLabMs)||0),complexLabActiveByDay:sanitizeStudyTimeByDay(journey.complexLabActiveByDay),
-    comicTheaterMs:Math.max(0,Number(journey.comicTheaterMs)||0),comicTheaterAttempts:Array.isArray(journey.comicTheaterAttempts)?journey.comicTheaterAttempts:[],comicTheaterIndex:Math.max(0,Number(journey.comicTheaterIndex)||0),
+    comicTheaterMs:Math.max(0,Number(journey.comicTheaterMs)||0),comicTheaterActiveByDay:sanitizeStudyTimeByDay(journey.comicTheaterActiveByDay),comicTheaterRecordingIds:journey.comicTheaterRecordingIds&&typeof journey.comicTheaterRecordingIds==='object'&&!Array.isArray(journey.comicTheaterRecordingIds)?journey.comicTheaterRecordingIds:{},comicTheaterAttempts:Array.isArray(journey.comicTheaterAttempts)?journey.comicTheaterAttempts:[],comicTheaterIndex:Math.max(0,Number(journey.comicTheaterIndex)||0),
     speechDoneIds:Array.isArray(journey.speechDoneIds)?journey.speechDoneIds.filter(x=>typeof x==='string'):[],
     speechAttempts:Array.isArray(journey.speechAttempts)?journey.speechAttempts.filter(x=>x&&typeof x==='object'):[],
     index:Math.max(0,Math.min(journey.steps.length,Number(journey.index)||0)),
@@ -1721,8 +1721,24 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
         if (Array.isArray(a.tapped_words)) return sum + a.tapped_words.length;
         return sum + Math.max(0, Number(a.tappedWordCount ?? a.tapped_word_count ?? 0) || 0);
       }, 0);
-      const hintPeekedCount = list.filter(a => Boolean(a.hintPeeked ?? a.hint_peeked)).length;
-      const totalSeconds = list.reduce((sum, a) => sum + Math.max(0, Math.round(Number(a.durationSeconds ?? a.duration_seconds ?? a.seconds ?? 0) || 0)), 0);
+      const hintPeekedCount = list.filter(a => {
+        if (a.hintPeeked !== undefined && a.hintPeeked !== null) return Boolean(a.hintPeeked);
+        if (a.hint_peeked !== undefined && a.hint_peeked !== null) return Boolean(a.hint_peeked);
+        if (Array.isArray(a.hintPeekedWords) && a.hintPeekedWords.length > 0) return true;
+        if (Array.isArray(a.hint_peeked_words) && a.hint_peeked_words.length > 0) return true;
+        return Number(a.hintPeekedCount ?? a.hint_peeked_count ?? 0) > 0;
+      }).length;
+      const totalSeconds = list.reduce((sum, a) => {
+        const directSec = a.durationSeconds ?? a.duration_seconds ?? a.elapsedSeconds ?? a.elapsed_seconds ?? a.seconds;
+        if (directSec !== undefined && directSec !== null && Number.isFinite(Number(directSec))) {
+          return sum + Math.max(0, Math.round(Number(directSec)));
+        }
+        const ms = a.durationMs ?? a.duration_ms;
+        if (ms !== undefined && ms !== null && Number.isFinite(Number(ms))) {
+          return sum + Math.max(0, Math.round(Number(ms) / 1000));
+        }
+        return sum;
+      }, 0);
       return {
         attempts: list,
         summary: {
@@ -1846,7 +1862,9 @@ export function battleReportMarkdown(report) {
     for (const att of ctEv.attempts) {
       const promptId = inline(att.promptId || att.prompt_id || att.id || 'comic');
       const mode = inline(att.mode || att.modeLabel || att.mode_label || 'missing_panel');
-      const dur = Math.max(0, Math.round(Number(att.durationSeconds ?? att.duration_seconds ?? att.seconds ?? 0) || 0));
+      const _rawSec = att.durationSeconds ?? att.duration_seconds ?? att.elapsedSeconds ?? att.elapsed_seconds ?? att.seconds;
+      const _rawMs = att.durationMs ?? att.duration_ms;
+      const dur = (_rawSec !== undefined && _rawSec !== null && Number.isFinite(Number(_rawSec))) ? Math.max(0, Math.round(Number(_rawSec))) : ((_rawMs !== undefined && _rawMs !== null && Number.isFinite(Number(_rawMs))) ? Math.max(0, Math.round(Number(_rawMs) / 1000)) : 0);
       const codeMap = new Map();
       for (const ow of (Array.isArray(att.obligatoryWords) ? att.obligatoryWords : (Array.isArray(att.obligatory_words) ? att.obligatory_words : []))) {
         if (ow && typeof ow === 'object' && ow.word) {
@@ -1865,7 +1883,7 @@ export function battleReportMarkdown(report) {
       }
       const tappedStr = tappedList.length ? tappedList.map(w => fmtComicWord(w, codeMap)).join(', ') : 'none';
       const missedStr = missedList.length ? missedList.map(w => fmtComicWord(w, codeMap)).join(', ') : 'none';
-      const hintPeeked = Boolean(att.hintPeeked ?? att.hint_peeked);
+      const hintPeeked = (att.hintPeeked !== undefined && att.hintPeeked !== null) ? Boolean(att.hintPeeked) : ((att.hint_peeked !== undefined && att.hint_peeked !== null) ? Boolean(att.hint_peeked) : ((Array.isArray(att.hintPeekedWords) && att.hintPeekedWords.length > 0) || (Array.isArray(att.hint_peeked_words) && att.hint_peeked_words.length > 0) || Number(att.hintPeekedCount ?? att.hint_peeked_count ?? 0) > 0));
       const recIds = Array.isArray(att.recordingIds) ? att.recordingIds : (Array.isArray(att.recording_ids) ? att.recording_ids : []);
       lines.push(`- [${promptId}] mode: ${mode} · duration: ${dur}s · tapped: ${tappedStr} · missed: ${missedStr} · hint_peeked: ${hintPeeked} · recordingIds: ${recIds.length ? recIds.map(inline).join(', ') : 'none'}`);
     }
