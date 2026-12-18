@@ -7,6 +7,8 @@
  * - Lute / LinguaCafe (never test dormant words cold without context)
  */
 
+import { matchesTargetWordOrInflection, maskTargetWordInText } from './vocab.mjs';
+
 export function isDormantWakeupTask(task) {
   if (!task || typeof task !== 'object') return false;
   const tier = String(task.priorityTier || task.priority_tier || '').toUpperCase();
@@ -366,7 +368,7 @@ export function buildAntiSpoilerMeaningQuizTask(task, allTasks = []) {
   if (!task || typeof task !== 'object') return task;
   const target = String(task.target || task.word || '').trim();
   const options = Array.isArray(task.options) ? task.options : [];
-  const optionsLeakTarget = Boolean(target && options.some(o => String(o?.text || '').trim().toLowerCase() === target.toLowerCase()));
+  const optionsLeakTarget = Boolean(target && options.some(o => matchesTargetWordOrInflection(o?.text, target)));
   if (!optionsLeakTarget && task.type === 'meaning_match') return task;
 
   const targetMeaning = extractTaskMeaningText(task);
@@ -416,14 +418,39 @@ export function buildAntiSpoilerMeaningQuizTask(task, allTasks = []) {
  */
 export function buildAntiSpoilerDelayedRetestTask(task) {
   if (!task || typeof task !== 'object') return task;
-  if (task.type !== 'contextual_cloze') return task;
-  const meaning = extractTaskMeaningText(task);
-  if (!meaning) return task;
+  const target = String(task.target || task.word || '').trim();
+  if (task.type === 'contextual_cloze') {
+    const meaning = extractTaskMeaningText(task);
+    if (meaning) {
+      return {
+        ...task,
+        typeLabel: 'DELAYED RECALL · MEANING TO WORD',
+        prompt: `Choose the word that matches this meaning (delayed recall without dialogue echo):
+Meaning: ${meaning}`,
+        antiSpoilerDelayed: true,
+      };
+    }
+  }
+  if (!target) return task;
+  const options = Array.isArray(task.options) ? task.options : [];
+  const optionsLeakTarget = options.some(o => matchesTargetWordOrInflection(o?.text, target));
+  const isPureWordToMeaning = !optionsLeakTarget && [
+    'meaning_match', 'definition_match', 'definition_recognition',
+    'synonym_match', 'context_meaning', 'contextual_inference'
+  ].includes(String(task.type || '').trim());
+  if (isPureWordToMeaning) return task;
+
+  const nextPrompt = typeof task.prompt === 'string' && matchesTargetWordOrInflection(task.prompt, target)
+    ? maskTargetWordInText(task.prompt, target, '______')
+    : task.prompt;
+  const nextContext = typeof task.context === 'string' && matchesTargetWordOrInflection(task.context, target)
+    ? maskTargetWordInText(task.context, target, '______')
+    : task.context;
+  if (nextPrompt === task.prompt && nextContext === task.context) return task;
   return {
     ...task,
-    typeLabel: 'DELAYED RECALL · MEANING TO WORD',
-    prompt: `Choose the word that matches this meaning (delayed recall without dialogue echo):
-Meaning: ${meaning}`,
+    ...(nextPrompt !== task.prompt ? { prompt: nextPrompt } : {}),
+    ...(nextContext !== task.context ? { context: nextContext } : {}),
     antiSpoilerDelayed: true,
   };
 }

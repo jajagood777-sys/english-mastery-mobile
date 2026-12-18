@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.4.0';
+export const APP_VERSION = '22.4.1';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -367,14 +367,17 @@ export function findExistingSpellingAttempt(attempts=[],taskId=''){
 export function spellingPassed(check){
   return ['correct','case_or_punctuation'].includes(check?.status);
 }
-export function createSpellingFirstAttempt(task,answer,{packId='',sessionId='',inputMode='free_text',submittedAt=new Date().toISOString()}={}){
+export function createSpellingFirstAttempt(task,answer,{packId='',sessionId='',inputMode='free_text',submittedAt=new Date().toISOString(),hintUsed=false,referenceViewed=false,activeSeconds=0,errorCause=null}={}){
   const value=String(answer??'').trim(),target=String(task?.target??'').trim();
   if(!value||!target)return null;
   const firstCheck=compareSpellingAnswer(value,target);
   return {id:`spelling:${task.id}:${submittedAt}`,taskId:task.id,packId,sessionId,target,
+    atomic_code:clean(task?.atomic_code||task?.atomicCode)||null,
+    receptive_only_productive_gap:Boolean(task?.receptive_only_productive_gap??task?.receptiveOnlyProductiveGap),
     promptMode:task.promptMode||'',firstAnswer:value,firstCheck,firstSubmittedAt:submittedAt,
-    retryAnswer:'',retryCheck:null,hintUsed:false,referenceViewed:false,
-    inputMode,activeSeconds:0,completedAt:spellingPassed(firstCheck)?submittedAt:null};
+    retryAnswer:'',retryCheck:null,hintUsed:Boolean(hintUsed),referenceViewed:Boolean(referenceViewed),
+    inputMode,activeSeconds:Math.max(0,Number(activeSeconds)||0),errorCause:errorCause?clean(errorCause):null,
+    completedAt:spellingPassed(firstCheck)?submittedAt:null};
 }
 export function normalizeSpellingTask(raw={}, index=0, packId='') {
   const target=clean(raw.target||raw.answer); if(!target) return null;
@@ -383,7 +386,7 @@ export function normalizeSpellingTask(raw={}, index=0, packId='') {
   return {id:clean(raw.id)||`spelling-${index+1}`,type:'spelling',target,promptMode:mode,cueZh:clean(raw.cue_zh||raw.cueZh||raw.hint_zh),cueEn:clean(raw.cue_en||raw.cueEn||raw.definition_en||raw.definitionEn),example:clean(raw.example||raw.example_en||raw.exampleEn),atomic_code:clean(raw.atomic_code||raw.atomicCode)||null,receptive_only_productive_gap:Boolean(raw.receptive_only_productive_gap??raw.receptiveOnlyProductiveGap),additionalContexts:listValue(raw.additional_contexts||raw.additionalContexts),ttsText:clean(raw.tts_text||raw.ttsText)||target,sourceItemId:clean(raw.source_item_id||raw.sourceItemId)||null,packId};
 }
 export function buildSpellingSummary(attempts=[]) {
-  const rows=Array.isArray(attempts)?attempts:[], first=rows.filter(r=>r.firstCheck?.status==='correct'||r.first_check?.status==='correct'), retry=rows.filter(r=>r.retryCheck?.status==='correct'||r.retry_check?.status==='correct'), errors={};
+  const rows=Array.isArray(attempts)?attempts:[], first=rows.filter(r=>spellingPassed(r.firstCheck||r.first_check)), retry=rows.filter(r=>spellingPassed(r.retryCheck||r.retry_check)), errors={};
   rows.forEach(r=>{const type=r.firstCheck?.errorType||r.first_check?.error_type;if(type)errors[type]=(errors[type]||0)+1;});
   return {total:rows.length,firstCorrect:first.length,firstIncorrect:rows.filter(r=>r.firstAnswer!==undefined&&!first.includes(r)).length,retryCorrect:retry.length,errorTypes:Object.entries(errors).sort((a,b)=>b[1]-a[1]).map(([type,count])=>({type,count})),pendingDelayedReview:rows.filter(r=>r.firstCheck?.status==='incorrect'&&!r.retryCheck).map(r=>r.target).filter(Boolean)};
 }
@@ -416,7 +419,7 @@ export function buildMasteryAnalytics({items=[],attempts=[],sessions=[],transfer
   const evidence={UNTESTED:0,exposed:0,independentCorrect:0,promptedCorrect:0,correctedAfterError:0,delayedReviewSuccess:0,delayedReviewPending:0,skipped:0,unmeasured:0};const unmeasured=[];
   for(const item of (Array.isArray(items)?items:[])){
     const history=itemRows.get(item.id)||[];if(!history.length){evidence.UNTESTED++;continue;}evidence.exposed++;
-    const answered=history.filter(row=>!row.skipped&&(row.answer||row.retry_answer));const independent=answered.some(row=>row.status==='K'&&!row.prompt_used&&!row.viewed_answer&&!row.promptUsed&&!row.viewedAnswer);const prompted=answered.some(row=>row.status==='K'&&(row.prompt_used||row.viewed_answer||row.promptUsed||row.viewedAnswer));const corrected=history.some(row=>!row.skipped&&row.retried_after_error&&['correct','case_or_punctuation'].includes(row.retry_check?.status));
+    const answered=history.filter(row=>!row.skipped&&(row.answer||row.retry_answer));const independent=answered.some(row=>row.status==='K'&&!row.prompt_used&&!row.viewed_answer&&!row.promptUsed&&!row.viewedAnswer&&!row.correction_attempt&&!row.retried_after_error);const prompted=answered.some(row=>row.status==='K'&&(row.prompt_used||row.viewed_answer||row.promptUsed||row.viewedAnswer));const corrected=history.some(row=>!row.skipped&&row.retried_after_error&&['correct','case_or_punctuation'].includes(row.retry_check?.status));
     if(independent)evidence.independentCorrect++;else if(prompted)evidence.promptedCorrect++;if(corrected)evidence.correctedAfterError++;if(!answered.length){if(history.some(row=>row.skipped))evidence.skipped++;else{evidence.unmeasured++;unmeasured.push(item.id);}}else if(!answered.some(row=>['K','V','N'].includes(row.status))){evidence.unmeasured++;unmeasured.push(item.id);}
   }
   for(const row of (Array.isArray(transferAttempts)?transferAttempts:[])){if(row.delayed&&row.rating==='K')evidence.delayedReviewSuccess++;else if(row.firstAnswer||row.retryAnswer){const delayedDate=row.nextReviewAt||row.delayedAt;if(delayedDate&&!row.delayed)evidence.delayedReviewPending++;}}
@@ -740,7 +743,32 @@ export function mergeBackupState(current={}, restored={}) {
             studyTimeByDay:(()=>{const a=sanitizeStudyTimeByDay(restored.studyTimeByDay),b=sanitizeStudyTimeByDay(current.studyTimeByDay);const out={...a};for(const [k,v] of Object.entries(b))out[k]=Math.max(Number(out[k]||0),Number(v||0));return out;})(),
         radioQueue:uniqueBy([...(current.radioQueue||[]),...(restored.radioQueue||[])],'id'),
         radioBookmarksV2:{...(restored.radioBookmarksV2||{}),...(current.radioBookmarksV2||{})},
-        fsrsState:{...(restored.fsrsState||{}),...(current.fsrsState||{})},
+        fsrsState:(()=>{
+          const a=restored.fsrsState&&typeof restored.fsrsState==='object'&&!Array.isArray(restored.fsrsState)?restored.fsrsState:{};
+          const b=current.fsrsState&&typeof current.fsrsState==='object'&&!Array.isArray(current.fsrsState)?current.fsrsState:{};
+          const out={};
+          for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
+            const ca=a[k]&&typeof a[k]==='object'?a[k]:null;
+            const cb=b[k]&&typeof b[k]==='object'?b[k]:null;
+            if(!ca&&!cb)continue;
+            if(!ca){out[k]={...cb};continue;}
+            if(!cb){out[k]={...ca};continue;}
+            const aMs=Number(ca.lastReviewMs)||0, bMs=Number(cb.lastReviewMs)||0;
+            const newer=bMs>=aMs?cb:ca, older=bMs>=aMs?ca:cb;
+            const seenLog=new Set(), mergedLog=[];
+            for(const ev of [...(Array.isArray(older.reviewLog)?older.reviewLog:[]),...(Array.isArray(newer.reviewLog)?newer.reviewLog:[])]){
+              if(!ev||typeof ev!=='object')continue;
+              const sig=`${ev.date||''}|${ev.rating??''}|${Boolean(ev.isRetry)}`;
+              if(seenLog.has(sig))continue;
+              seenLog.add(sig);
+              mergedLog.push({...ev});
+            }
+            mergedLog.sort((x,y)=>String(x.date||'').localeCompare(String(y.date||'')));
+            const mergedDays=[...new Set([...(Array.isArray(older.distinctCorrectDays)?older.distinctCorrectDays:[]),...(Array.isArray(newer.distinctCorrectDays)?newer.distinctCorrectDays:[])])].sort();
+            out[k]={...older,...newer,distinctCorrectDays:mergedDays,reviewLog:mergedLog.slice(-60)};
+          }
+          return out;
+        })(),
         masteredVocabWords:[...new Set([...(Array.isArray(restored.masteredVocabWords)?restored.masteredVocabWords:[]),...(Array.isArray(current.masteredVocabWords)?current.masteredVocabWords:[])])],
         companionState:(()=>{const a=restored.companionState||{},b=current.companionState||{};const ap=a.progress||{},bp=b.progress||{};const progress={...ap};for(const [k,v] of Object.entries(bp)){const prev=progress[k]||{};const recIds=(Array.isArray(prev.recordingIds)||Array.isArray(v?.recordingIds))?[...new Set([...(Array.isArray(prev.recordingIds)?prev.recordingIds:[]),...(Array.isArray(v?.recordingIds)?v.recordingIds:[])])]:{...(prev.recordingIds||{}),...(v?.recordingIds||{})};progress[k]={...prev,...v,doneIds:[...new Set([...(prev.doneIds||[]),...(v?.doneIds||[])])],pronRescueDoneIds:[...new Set([...(prev.pronRescueDoneIds||[]),...(v?.pronRescueDoneIds||[])])],deferredSpeakingChecks:{...(prev.deferredSpeakingChecks||{}),...(v?.deferredSpeakingChecks||{})},recordingIds:recIds};}return (a.activeModuleId||b.activeModuleId||Object.keys(progress).length)?{activeModuleId:b.activeModuleId||a.activeModuleId||'phonics-d01',progress}:null;})(),
         v19:{disputes:uniqueBy([...(current.v19?.disputes||[]),...(restored.v19?.disputes||[])],'dispute_id'),confidenceLogs:uniqueBy([...(current.v19?.confidenceLogs||[]),...(restored.v19?.confidenceLogs||[])],'attemptId'),lifeTasks:uniqueBy([...(current.v19?.lifeTasks||[]),...(restored.v19?.lifeTasks||[])],'taskId'),exactResume:current.v19?.exactResume||restored.v19?.exactResume||null,stopCheckpoint:current.v19?.stopCheckpoint||restored.v19?.stopCheckpoint||null,prefs:{largeText:false,oneHandMode:false,aiOutboundPreview:true,...(restored.v19?.prefs||{}),...(current.v19?.prefs||{})},speechRecallMode:current.v19?.speechRecallMode||restored.v19?.speechRecallMode||'full_text'},
@@ -818,6 +846,7 @@ export function collectReadingMarkEvidence(marks = [], readings = [], items = []
       position:Number.isFinite(Number(mark.position))?Number(mark.position):null,
       savedStatus:mark.savedStatus==='SAVED'?'SAVED':'UNSAVED',
       savedItemId:mark.savedItemId?String(mark.savedItemId):null,
+      savedGloss:String(mark.savedGloss||'').trim(),
       status:card&&['K','V','N'].includes(card.status)?card.status:'UNTESTED',
       harvestTier:['promote','passive','drop'].includes(mark.harvestTier)?mark.harvestTier:null,
       harvestRecalled:typeof mark.harvestRecalled==='boolean'?mark.harvestRecalled:null,
@@ -1179,10 +1208,14 @@ export function buildCentralLearningFeedback({report=null,generatedAt='' }={}) {
       avg_stability_days:report.fsrs_shadow.avgStabilityDays||0,
       high_risk_count:report.fsrs_shadow.highRiskCount||0
     }:null,
+    spelling_evidence:report?.spelling_evidence||null,
+    fsrs_state:report?.fsrs_state||null,
+    fsrs_state_summary:report?.fsrs_state_summary||null,
+    vocab_audit_log:Array.isArray(report?.vocab_audit_log)?report.vocab_audit_log:[],
     transfer_evidence:transferEvidence,
-    complex_imitation_evidence:report.complex_imitation_evidence||null,
-    comic_theater_evidence:report.comic_theater_evidence||null,
-    companion_lab_evidence:report.companion_lab_evidence||null,
+    complex_imitation_evidence:report?.complex_imitation_evidence||null,
+    comic_theater_evidence:report?.comic_theater_evidence||null,
+    companion_lab_evidence:report?.companion_lab_evidence||null,
     integrity:{source:'local Battle Report only',ai_score:false,official_exam_score:false,external_sync:false,choice_recognition_never_counted_as_K:true}
   };
 }
@@ -1347,7 +1380,56 @@ export function validateBackup(value){
         v19:value.v19&&typeof value.v19==='object'&&!Array.isArray(value.v19)?{disputes:Array.isArray(value.v19.disputes)?value.v19.disputes:[],confidenceLogs:Array.isArray(value.v19.confidenceLogs)?value.v19.confidenceLogs:[],lifeTasks:Array.isArray(value.v19.lifeTasks)?value.v19.lifeTasks:[],exactResume:value.v19.exactResume&&typeof value.v19.exactResume==='object'?value.v19.exactResume:null,stopCheckpoint:value.v19.stopCheckpoint&&typeof value.v19.stopCheckpoint==='object'?value.v19.stopCheckpoint:null,prefs:{largeText:false,oneHandMode:false,aiOutboundPreview:true,...(value.v19.prefs&&typeof value.v19.prefs==='object'?value.v19.prefs:{})},speechRecallMode:typeof value.v19.speechRecallMode==='string'?value.v19.speechRecallMode:'full_text'}:undefined,reports:Array.isArray(value.reports)?value.reports:[],dailyPack,packHistory,dailyJourney,paperStoryPractice,activeSession:null,settings:{duration:40,speechRate:.9,theme:'system',chineseHints:true,retryAfterError:true,newLimit:10,reviewLimit:20,...(value.settings||{})}};
 }
 
-export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}}) {
+function sanitizeFsrsStateForReport(fsrsState, now = new Date()) {
+  if (!fsrsState || typeof fsrsState !== 'object' || Array.isArray(fsrsState)) {
+    return {
+      fsrs_state: {},
+      fsrs_state_summary: { totalCards: 0, leechCount: 0, suspendedCount: 0, lapsedTodayCount: 0, totalReviewLogEntries: 0 }
+    };
+  }
+  const todayKey = (now instanceof Date ? now : new Date(now)).toISOString().slice(0, 10);
+  const sanitized = {};
+  let totalCards = 0, leechCount = 0, suspendedCount = 0, lapsedTodayCount = 0, totalReviewLogEntries = 0;
+  for (const [wordKey, raw] of Object.entries(fsrsState)) {
+    if (!wordKey || !raw || typeof raw !== 'object') continue;
+    const reviewLog = Array.isArray(raw.reviewLog)
+      ? raw.reviewLog.filter(ev => ev && typeof ev === 'object').map(ev => ({
+          date: String(ev.date || '').slice(0, 10),
+          rating: Number(ev.rating) || 0,
+          ...(ev.elapsedDays !== undefined ? { elapsedDays: Number(ev.elapsedDays) || 0 } : {}),
+          ...(ev.isRetry ? { isRetry: true } : {})
+        }))
+      : [];
+    const card = {
+      d: Number(raw.d) || 5.0,
+      s: Number(raw.s) || 0.0,
+      r: Number.isFinite(Number(raw.r)) ? Number(raw.r) : null,
+      reps: Number(raw.reps) || 0,
+      lapses: Number(raw.lapses) || 0,
+      consecutiveMisses: Number(raw.consecutiveMisses) || 0,
+      distinctCorrectDays: Array.isArray(raw.distinctCorrectDays) ? raw.distinctCorrectDays.map(x => String(x || '').slice(0, 10)).filter(Boolean) : [],
+      intervalDays: Number.isFinite(Number(raw.intervalDays)) ? Number(raw.intervalDays) : 0,
+      dueMs: Number.isFinite(Number(raw.dueMs)) ? Number(raw.dueMs) : null,
+      lastReviewMs: Number.isFinite(Number(raw.lastReviewMs)) ? Number(raw.lastReviewMs) : null,
+      leech: Boolean(raw.leech),
+      suspended: Boolean(raw.suspended),
+      engine: String(raw.engine || 'official-fsrs6-21p-ts-fsrs-aligned'),
+      reviewLog
+    };
+    sanitized[wordKey] = card;
+    totalCards++;
+    if (card.leech) leechCount++;
+    if (card.suspended) suspendedCount++;
+    if (reviewLog.some(ev => ev.date === todayKey && ev.rating === 1)) lapsedTodayCount++;
+    totalReviewLogEntries += reviewLog.length;
+  }
+  return {
+    fsrs_state: sanitized,
+    fsrs_state_summary: { totalCards, leechCount, suspendedCount, lapsedTodayCount, totalReviewLogEntries }
+  };
+}
+
+export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}, fsrsState=null, vocabAuditLog=[], commuteAttempts=[], wakeupMeta=null}) {
   const itemMap = new Map((Array.isArray(items)?items:[]).map(item => [item.id, item]));
   const allowed = new Set((Array.isArray(allowedSessionIds)?allowedSessionIds:[session.id]).filter(Boolean));
   const seen = new Set(); const fingerprints = new Set();
@@ -1400,7 +1482,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
       suggested_review_date: item.dueAt || null
     };
   });
-  const ratedAttempts = sessionAttempts.filter(attempt => ['K','V','N'].includes(attempt.status));
+  const ratedAttempts = sessionAttempts.filter(attempt => ['K','V','N'].includes(attempt.status) && attempt.correction_attempt !== true);
   const count = rating => ratedAttempts.filter(attempt => attempt.status === rating).length;
   const words = detail.filter(attempt => attempt.module === 'words').length;
   const sentences = detail.filter(attempt => attempt.module === 'sentences').length;
@@ -1408,6 +1490,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
   const skipped = sessionAttempts.filter(attempt => attempt.skipped).length;
   const reviewItems = {due_tomorrow:[], review_soon:[], stronger_recall:[], needing_practice:[]};
   for (const attempt of detail) {
+    if (attempt.correction_attempt === true) continue;
     if (attempt.rating === 'N') reviewItems.needing_practice.push(attempt.item_id);
     else if (attempt.rating === 'V') reviewItems.review_soon.push(attempt.item_id);
     else if (attempt.rating === 'K') reviewItems.stronger_recall.push(attempt.item_id);
@@ -1459,6 +1542,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     title: r.title || 'Untitled',
     ...analyzeReadingPassageMetrics(r.text || '', 0, packTargets)
   }));
+  const fsrsTelemetry = sanitizeFsrsStateForReport(fsrsState, now);
   const reportId = `report:${session.id}`;
   return {
     schema_version: REPORT_SCHEMA_VERSION,
@@ -1482,7 +1566,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     learning_breakdown: {new_items:sessionAttempts.filter(a=>a.learning_stage_before==='new').length, learning_stage_items:sessionAttempts.filter(a=>a.learning_stage_before==='learning').length, review_items:sessionAttempts.filter(a=>['review','long_term'].includes(a.learning_stage_before)).length},
     prompt_stats: {prompted:sessionAttempts.filter(a=>a.prompt_used).length, viewed_chinese:sessionAttempts.filter(a=>a.viewed_chinese).length, viewed_answer:sessionAttempts.filter(a=>a.viewed_answer).length, retried_after_error:sessionAttempts.filter(a=>a.retried_after_error).length, first_attempt_independent:sessionAttempts.filter(a=>!a.prompt_used&&!a.viewed_answer).length},
     total_rated_attempts: ratedAttempts.length,
-    unrated_attempts: sessionAttempts.length-ratedAttempts.length,
+    unrated_attempts: sessionAttempts.filter(attempt => attempt.correction_attempt !== true && !['K','V','N'].includes(attempt.status)).length,
     skipped_items: skipped,
     ratings_summary: {K:count('K'), V:count('V'), N:count('N')},
     attempts: detail,
@@ -1504,6 +1588,11 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     spelling_evidence: {attempts:Array.isArray(spellingAttempts)?spellingAttempts:[],summary:buildSpellingSummary(spellingAttempts)},
     vocabulary_practice_evidence: {attempts:Array.isArray(vocabularyAttempts)?vocabularyAttempts:[],summary:summarizeVocabularyPractice(vocabularyTasks,vocabularyAttempts),interferenceRadar:buildInterferenceRadar(vocabularyTasks,vocabularyAttempts,originalWordArchive)},
     fsrs_shadow: replayFsrsShadowHistory(detail, now),
+    fsrs_state: fsrsTelemetry.fsrs_state,
+    fsrs_state_summary: fsrsTelemetry.fsrs_state_summary,
+    vocab_audit_log: (Array.isArray(vocabAuditLog) && vocabAuditLog.filter(Boolean).length) ? vocabAuditLog.filter(Boolean) : (Array.isArray(vocabularyAttempts) ? vocabularyAttempts.filter(Boolean).map(a => ({ source: 'vocabulary_practice', target: a.target || a.word || null, taskId: a.taskId || null, type: a.type || null, correct: a.correct ?? null, selected: a.selected ?? null, at: a.at || null })) : []),
+    commute_attempts: Array.isArray(commuteAttempts) ? commuteAttempts.filter(Boolean) : [],
+    wakeup_meta: wakeupMeta && typeof wakeupMeta === 'object' ? wakeupMeta : null,
     radio_exposure: summarizeRadioExposure(radioLog),
     manual_review_marks: Array.isArray(manualReviewMarks)?manualReviewMarks:[],
     complex_imitation_evidence: (()=>{const cl=complexLabProgress&&typeof complexLabProgress==='object'?complexLabProgress:null;const doneIds=Array.isArray(cl?.doneIds)?[...new Set(cl.doneIds)]:[];const entries=Array.isArray(cl?.entries)?cl.entries.slice(-30):[];return {mastered_total:doneIds.length,today_count:Number(cl?.todayCount||0),today_date:String(cl?.todayDate||''),mastered_ids:doneIds.slice(-40),swap_entries:entries,counts_as_mastery_k:false};})(),
@@ -1698,6 +1787,7 @@ export function fsrsShadowStep(cardState = null, ratingKey = 'K', reviewedAt = n
   const nextInterval = st => Math.max(1, Math.min(36500, Math.round((st / factor) * (Math.pow(desiredRetention, 1 / decay) - 1))));
   const nowDate = reviewedAt instanceof Date ? reviewedAt : new Date(reviewedAt);
 
+  const todayKey = nowDate.toISOString().slice(0, 10);
   if (!cardState || !cardState.stability || !cardState.difficulty || !cardState.lastReviewAt) {
     const stability = initS(r);
     const difficulty = initD(r, true);
@@ -1711,12 +1801,16 @@ export function fsrsShadowStep(cardState = null, ratingKey = 'K', reviewedAt = n
       lastReviewAt: nowDate.toISOString(),
       dueAt,
       reps: 1,
+      lastRating: r,
+      lapsedDate: r === 1 ? todayKey : null,
       model: 'fsrs-6.3.2-shadow'
     };
   }
 
   const lastDate = new Date(cardState.lastReviewAt);
+  const lastKey = lastDate.toISOString().slice(0, 10);
   const elapsedDays = Math.max(0, Math.floor((nowDate.getTime() - lastDate.getTime()) / 86400000));
+  const lapsedToday = (cardState.lapsedDate === todayKey) || (lastKey === todayKey && cardState.lastRating === 1);
   const retrievability = Math.pow(1 + (factor * elapsedDays) / cardState.stability, decay);
 
   let nextS;
@@ -1724,6 +1818,7 @@ export function fsrsShadowStep(cardState = null, ratingKey = 'K', reviewedAt = n
     let inc = Math.exp(w[17] * (r - 3 + w[18])) * Math.pow(cardState.stability, -w[19]);
     if (r >= 2) inc = Math.max(1, inc);
     nextS = clampS(cardState.stability * inc);
+    if (lapsedToday && r >= 2) nextS = Math.min(nextS, 1.2);
   } else if (r === 1) {
     const longTerm = w[11] * Math.pow(cardState.difficulty, -w[12]) * (Math.pow(cardState.stability + 1, w[13]) - 1) * Math.exp((1 - retrievability) * w[14]);
     const shortTerm = cardState.stability / Math.exp(w[17] * w[18]);
@@ -1738,7 +1833,7 @@ export function fsrsShadowStep(cardState = null, ratingKey = 'K', reviewedAt = n
   const deltaD = -(w[6] * (r - 3));
   const damped = cardState.difficulty + ((10 - cardState.difficulty) * deltaD) / 9;
   const nextD = clampD(w[7] * d0Easy + (1 - w[7]) * damped);
-  const intervalDays = r === 1 ? 1 : nextInterval(nextS);
+  const intervalDays = (r === 1 || (lapsedToday && elapsedDays < 1)) ? 1 : nextInterval(nextS);
   const dueAt = new Date(nowDate.getTime() + intervalDays * 86400000).toISOString();
 
   return {
@@ -1749,6 +1844,8 @@ export function fsrsShadowStep(cardState = null, ratingKey = 'K', reviewedAt = n
     lastReviewAt: nowDate.toISOString(),
     dueAt,
     reps: Number(cardState.reps || 1) + 1,
+    lastRating: r,
+    lapsedDate: r === 1 ? todayKey : (lapsedToday ? todayKey : (cardState.lapsedDate || null)),
     model: 'fsrs-6.3.2-shadow'
   };
 }
@@ -1761,7 +1858,7 @@ export function replayFsrsShadowHistory(attempts = [], asOf = new Date()) {
   let excludedEvents = 0;
 
   for (const row of (Array.isArray(attempts) ? attempts : [])) {
-    if (!row || row.skipped) { excludedEvents++; continue; }
+    if (!row || row.skipped || row.correction_attempt === true || row.retried_after_error === true) { excludedEvents++; continue; }
     const rating = row.rating || row.status;
     if (!['K', 'V', 'N'].includes(rating)) { excludedEvents++; continue; }
     const promptUsed = Boolean(row.prompt_used || row.promptUsed || row.viewed_chinese || row.viewedChinese);
@@ -1862,22 +1959,25 @@ export function compactStateForStorage(state = {}, { aggressive = false } = {}) 
     .slice(-maxHistory)
     .map(slimPackHistoryEntry)
     .filter(p => p && p.packId);
-  const slimReports = (Array.isArray(state.reports) ? state.reports : [])
+  const recentReports = (Array.isArray(state.reports) ? state.reports : [])
     .filter(Boolean)
-    .slice(-maxReports)
-    .map(r => ({
-      schema_version: r.schema_version,
-      report_id: r.report_id,
-      session_id: r.session_id,
-      created_at: r.created_at,
-      app_version: r.app_version,
-      active_seconds: r.active_seconds,
-      mode: r.mode,
-      pack_id: r.pack_id,
-      total_rated_attempts: r.total_rated_attempts,
-      ratings_summary: r.ratings_summary,
-      sync_status: r.sync_status
-    }));
+    .slice(-maxReports);
+  const compactReport = r => ({
+    schema_version: r.schema_version,
+    report_id: r.report_id,
+    session_id: r.session_id,
+    created_at: r.created_at,
+    app_version: r.app_version,
+    active_seconds: r.active_seconds,
+    mode: r.mode,
+    pack_id: r.pack_id,
+    total_rated_attempts: r.total_rated_attempts,
+    ratings_summary: r.ratings_summary,
+    sync_status: r.sync_status
+  });
+  const slimReports = recentReports.length > 0
+    ? [...recentReports.slice(0, -1).map(compactReport), recentReports[recentReports.length - 1]]
+    : [];
   let dailyPack = state.dailyPack;
   if (dailyPack && typeof dailyPack === 'object' && dailyPack.sourcePack) {
     dailyPack = { ...dailyPack, sourcePack: null };

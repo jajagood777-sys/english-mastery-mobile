@@ -262,6 +262,21 @@ export function buildIntraSessionRehearsalQueue(tasks = [], attempts = [], { max
   const validTasks = Array.isArray(tasks) ? tasks : [];
   const validAttempts = Array.isArray(attempts) ? attempts : [];
   const taskMap = new Map(validTasks.map(t => [cleanVocab(t?.id), t]));
+  const passedDelayedRetryBaseIds = new Set();
+  for (const att of validAttempts) {
+    if (!att || typeof att !== 'object') continue;
+    const attId = cleanVocab(att.taskId || att.id);
+    const isRetry = Boolean(att.isDelayedRetry) || /__retry$/.test(attId);
+    if (isRetry) {
+      const retryPassed = att.firstCheck != null ? Boolean(att.firstCheck.correct) : Boolean(att.correct);
+      if (retryPassed) {
+        const baseId = cleanVocab(att.originalTaskId || attId.replace(/__retry$/, ''));
+        if (baseId) passedDelayedRetryBaseIds.add(baseId);
+      }
+    } else if (att.delayedRetryPassed === true && attId) {
+      passedDelayedRetryBaseIds.add(attId);
+    }
+  }
   const queue = [];
   const seen = new Set();
 
@@ -269,9 +284,11 @@ export function buildIntraSessionRehearsalQueue(tasks = [], attempts = [], { max
     if (!attempt || attempt.skipped) continue;
     const tid = cleanVocab(attempt.taskId || attempt.id);
     if (!tid || seen.has(tid)) continue;
+    if (Boolean(attempt.isDelayedRetry) || /__retry$/.test(tid)) continue;
     const failedFirst = attempt.firstCheck ? !attempt.firstCheck.correct : attempt.correct === false;
     if (!failedFirst) continue;
     if (attempt.rehearsalCompleted) continue;
+    if (attempt.delayedRetryPassed === true || passedDelayedRetryBaseIds.has(tid)) continue;
     const task = taskMap.get(tid);
     if (!task) continue;
     seen.add(tid);
@@ -308,7 +325,7 @@ export function buildIntraSessionRehearsalQueue(tasks = [], attempts = [], { max
       : '';
     const archivedExample = cleanVocab(task.archivedExample || '');
     const maskedExample = archivedExample && targetWord
-      ? archivedExample.replace(new RegExp(targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), '_____')
+      ? maskTargetWordInText(archivedExample, targetWord, '_____')
       : '';
 
     queue.push({
@@ -335,10 +352,22 @@ export function summarizeVocabularyPractice(tasks = [], attempts = []) {
   const validTasks = Array.isArray(tasks) ? tasks : [];
   const validAttempts = Array.isArray(attempts) ? attempts : [];
   const byTask = new Map();
+  const retryByBaseId = new Map();
   for (const row of validAttempts) {
     if (!row || typeof row !== 'object') continue;
     const tid = cleanVocab(row.taskId || row.id);
-    if (tid && !byTask.has(tid)) byTask.set(tid, row);
+    if (!tid) continue;
+    const isRetry = Boolean(row.isDelayedRetry) || /__retry$/.test(tid);
+    if (isRetry) {
+      if (row.skipped) continue;
+      if (row.selectedOptionId || typeof row.correct === 'boolean' || row.firstCheck != null) {
+        const baseId = cleanVocab(row.originalTaskId || tid.replace(/__retry$/, '')) || tid;
+        const passed = row.firstCheck != null ? Boolean(row.firstCheck.correct) : Boolean(row.correct);
+        retryByBaseId.set(baseId, Boolean(retryByBaseId.get(baseId)) || passed);
+      }
+      continue;
+    }
+    if (!byTask.has(tid)) byTask.set(tid, row);
   }
   let answered = 0;
   let correctFirst = 0;
@@ -356,22 +385,38 @@ export function summarizeVocabularyPractice(tasks = [], attempts = []) {
     }
     if (attempt.selectedOptionId) {
       answered++;
-      if (attempt.firstCheck?.correct || attempt.correct) correctFirst++;
+      const firstCorrect = attempt.firstCheck != null
+        ? Boolean(attempt.firstCheck.correct)
+        : Boolean(attempt.correct);
+      if (firstCorrect) correctFirst++;
       else incorrectFirst++;
     }
     if (cleanVocab(attempt.productionAnswer)) productionSubmitted++;
     if (attempt.rehearsalPassed) rehearsedCorrect++;
+    if (typeof attempt.delayedRetryPassed === 'boolean' && !retryByBaseId.has(task.id)) {
+      retryByBaseId.set(task.id, attempt.delayedRetryPassed);
+    }
   }
+
+  const delayedRetryTotal = retryByBaseId.size;
+  let delayedRetryPassed = 0;
+  for (const passed of retryByBaseId.values()) {
+    if (passed) delayedRetryPassed++;
+  }
+  const accuracy = answered > 0 ? Math.round((correctFirst / answered) * 100) : 0;
 
   return {
     total: validTasks.length,
     answered,
     correctFirst,
     incorrectFirst,
+    accuracy,
     skipped,
     remaining: Math.max(0, validTasks.length - answered - skipped),
     productionSubmitted,
     rehearsedCorrect,
+    delayedRetryTotal,
+    delayedRetryPassed,
     recognitionOnlyNotice: 'Tap-choice items and micro-rehearsal measure contextual recognition and short-term recovery only — they never auto-promote to independent mastery (K).'
   };
 }
@@ -391,28 +436,89 @@ export const HIDE_TARGET_HEADER_TYPES = Object.freeze([
   'morphology_derivation',
   'antonym_contrast',
   'idiom_in_context',
+  'audio_word_recognition',
   'sentence_paraphrase_match',
   'word_choice',
   'meaning_to_word'
 ]);
+
+function escapeVocabRegex(s) {
+  return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildSingleWordInflectionPattern(word) {
+  const w = String(word || '').trim().toLowerCase();
+  if (!w) return '';
+  const esc = escapeVocabRegex(w);
+  if (!/^[a-z]{2,}$/.test(w)) return esc;
+  const alts = [esc, `${esc}(?:s|es|ed|ing|er|est)`];
+  if (w.length >= 3 && w.endsWith('e')) {
+    const stem = escapeVocabRegex(w.slice(0, -1));
+    if (w.endsWith('ee')) {
+      alts.push(`${esc}d`);
+    } else if (w.endsWith('ie')) {
+      const ieStem = escapeVocabRegex(w.slice(0, -2));
+      alts.push(`${ieStem}ying`, `${esc}d`, `${esc}s`);
+    } else {
+      alts.push(`${stem}(?:es|ed|ing|er|est)`);
+    }
+  } else if (w.length >= 3 && /[^aeiou]y$/.test(w)) {
+    const stem = escapeVocabRegex(w.slice(0, -1));
+    alts.push(`${stem}(?:ies|ied|ier|iest|ying)`);
+  } else if (w.length >= 3 && /[aeiou][bcdfghjklmnpqrstvwxz]$/.test(w)) {
+    const last = escapeVocabRegex(w[w.length - 1]);
+    alts.push(`${esc}${last}(?:ed|ing|er|est)`);
+  }
+  return `(?:${alts.join('|')})`;
+}
+
+export function buildTargetInflectionRegex(target, flags = 'gi') {
+  const clean = String(target || '').trim();
+  if (!clean) return null;
+  const parts = clean.split(/\s+/).filter(Boolean);
+  const body = parts.length === 1
+    ? buildSingleWordInflectionPattern(parts[0])
+    : parts.map((part, idx) => (idx === 0 || idx === parts.length - 1)
+        ? buildSingleWordInflectionPattern(part)
+        : escapeVocabRegex(part)
+      ).join('[\\s\\-]+');
+  const lead = /^\w/.test(clean) ? '\\b' : '';
+  const trail = /\w$/.test(clean) ? '\\b' : '';
+  return new RegExp(`${lead}${body}${trail}`, flags);
+}
+
+export function matchesTargetWordOrInflection(text, target) {
+  const hay = String(text || '').trim();
+  const needle = String(target || '').trim();
+  if (!hay || !needle) return false;
+  if (hay.toLowerCase() === needle.toLowerCase()) return true;
+  const re = buildTargetInflectionRegex(needle, 'i');
+  return Boolean(re && re.test(hay));
+}
+
+export function maskTargetWordInText(text, target, replacement = '______') {
+  const src = String(text || '');
+  const re = buildTargetInflectionRegex(target, 'gi');
+  if (!src || !re) return src;
+  return src.replace(re, replacement);
+}
 
 export function checkVocabularyTaskLeak(task = {}) {
   const leaks = [];
   if (!task || typeof task !== 'object') return { hasLeak: false, leaks };
   const target = String(task.target || '').trim();
   if (!target) return { hasLeak: false, leaks };
-  const targetLower = target.toLowerCase();
   const options = Array.isArray(task.options) ? task.options : [];
-  const optionHasTarget = options.some(o => String(o?.text || '').trim().toLowerCase() === targetLower);
-  const promptLower = String(task.prompt || '').toLowerCase();
-  const exampleLower = String(task.archivedExample || task.example || '').toLowerCase();
-  const isMaskedType = HIDE_TARGET_HEADER_TYPES.includes(task.type) || optionHasTarget || /_{2,}/.test(promptLower);
+  const optionHasTarget = options.some(o => matchesTargetWordOrInflection(o?.text, target));
+  const promptStr = String(task.prompt || '');
+  const exampleStr = String(task.archivedExample || task.example || '');
+  const isMaskedType = HIDE_TARGET_HEADER_TYPES.includes(task.type) || optionHasTarget || /_{2,}/.test(promptStr);
 
   if (isMaskedType) {
-    if (promptLower.includes(targetLower) && !/_{2,}/.test(promptLower)) {
+    if (matchesTargetWordOrInflection(promptStr, target) && !/_{2,}/.test(promptStr)) {
       leaks.push(`Prompt directly exposes target word "${target}"`);
     }
-    if (exampleLower && exampleLower.includes(targetLower)) {
+    if (exampleStr && matchesTargetWordOrInflection(exampleStr, target)) {
       leaks.push(`archivedExample directly exposes target word "${target}"`);
     }
   }
@@ -429,16 +535,16 @@ export function scheduleInSessionDelayedRetry(queue = [], currentIndex = 0, task
   const retryId = `${task.id}__retry`;
   if (list.some(item => item && item.id === retryId)) return list;
   const insertAt = Math.min(list.length, Math.max(currentIndex + 1, currentIndex + 1 + delayGap));
-  const targetNorm = String(task.target || '').trim().toLowerCase();
+  const targetNorm = String(task.target || '').trim();
   const opts = Array.isArray(task.options) ? task.options : [];
-  const optionsLeakTarget = Boolean(targetNorm && opts.some(o => String(o?.text || '').trim().toLowerCase() === targetNorm));
+  const optionsLeakTarget = Boolean(targetNorm && opts.some(o => matchesTargetWordOrInflection(o?.text, targetNorm)));
   const isWordToMeaningTask = !optionsLeakTarget && (
-    ['meaning_match', 'definition_match', 'synonym_match', 'context_meaning'].includes(String(task.type || '').trim())
+    ['meaning_match', 'definition_match', 'definition_recognition', 'synonym_match', 'context_meaning', 'contextual_inference'].includes(String(task.type || '').trim())
     || Boolean(task.antiSpoilerTransformed)
     || /choose\s+the\s+meaning\b/i.test(String(task.prompt || ''))
   );
-  const maskedPrompt = task.target
-    ? String(task.prompt || '').replace(new RegExp(task.target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '______')
+  const maskedPrompt = targetNorm
+    ? maskTargetWordInText(task.prompt || '', targetNorm, '______')
     : String(task.prompt || '');
   const retryTask = {
     ...task,
@@ -449,7 +555,7 @@ export function scheduleInSessionDelayedRetry(queue = [], currentIndex = 0, task
     prompt: isWordToMeaningTask
       ? (String(task.prompt || '').replace(/"_{2,}"/g, `"${task.target || ''}"`) || `Choose the meaning that accurately matches "${task.target || ''}".`)
       : (task.archivedExample
-          ? `Remember the word you missed earlier? Pick the word that fits this context: ${String(task.archivedExample).replace(new RegExp((task.target || '___').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '______')}`
+          ? `Remember the word you missed earlier? Pick the word that fits this context: ${maskTargetWordInText(task.archivedExample, targetNorm, '______')}`
           : maskedPrompt)
   };
   list.splice(insertAt, 0, retryTask);

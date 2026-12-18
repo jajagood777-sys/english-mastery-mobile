@@ -1,4 +1,4 @@
-// YanDao v22.4.0 — Official 21-Parameter FSRS-6 Engine (ts-fsrs / Open Spaced Repetition aligned, Zero Dependencies)
+// YanDao v22.4.1 — Official 21-Parameter FSRS-6 Engine (ts-fsrs / Open Spaced Repetition aligned, Zero Dependencies)
 
 export const FSRS_DEFAULTS = {
   desiredRetention: 0.90,
@@ -100,7 +100,9 @@ export function scheduleFsrsReview(
     isPretest = false,
     enableFuzz = true,
     cardKey = '',
-    weights = FSRS_DEFAULTS.w
+    weights = FSRS_DEFAULTS.w,
+    isRelearningRetry = false,
+    allowSameDayDuplicate = false
   } = {}
 ) {
   const card = { ...createFsrsCard(nowMs), ...(cardInput || {}) };
@@ -116,6 +118,26 @@ export function scheduleFsrsReview(
   const decay = w[20];
   const elapsedDays = card.lastReviewMs ? Math.max(0, (nowMs - card.lastReviewMs) / 86400000) : 0;
   const dayKey = new Date(nowMs).toISOString().slice(0, 10);
+  const lapsedToday = (card.reviewLog || []).some(ev => ev && ev.date === dayKey && ev.rating === 1);
+  const lastEv = card.reviewLog[card.reviewLog.length - 1];
+
+  if (isRelearningRetry) {
+    if (!lastEv || lastEv.date !== dayKey || lastEv.rating !== rating || !lastEv.isRetry) {
+      card.reviewLog.push({ date: dayKey, rating, isRetry: true });
+      if (card.reviewLog.length > 60) card.reviewLog = card.reviewLog.slice(-60);
+    }
+    const existingIvl = Number.isFinite(Number(card.intervalDays)) ? Number(card.intervalDays) : (lapsedToday ? 1 : 0);
+    const intervalDays = lapsedToday ? Math.min(existingIvl || 1, 1) : existingIvl;
+    return {
+      ...card,
+      intervalDays,
+      engine: FSRS_DEFAULTS.engine
+    };
+  }
+
+  if (!allowSameDayDuplicate && lastEv && lastEv.date === dayKey && lastEv.rating === rating && !lastEv.isRetry) {
+    return { ...card };
+  }
 
   let d = Number(card.d) || 5.0;
   let s = Number(card.s) || 0.0;
@@ -126,7 +148,7 @@ export function scheduleFsrsReview(
 
   // Smart-Interval Escape: heal legacy low-S trapped cards on clean Good/Easy passes
   let effectiveElapsed = elapsedDays;
-  if (rating >= 3 && card.reps >= 2 && s > 0 && s <= 2.5) {
+  if (rating >= 3 && card.reps >= 2 && s > 0 && s <= 2.5 && elapsedDays >= 1 && consecutiveMisses === 0 && !lapsedToday) {
     const seedFloor = card.reps >= 4 ? 6.0 : 4.0;
     s = Math.max(s, seedFloor);
     effectiveElapsed = Math.max(elapsedDays, s * 0.75);
@@ -138,6 +160,10 @@ export function scheduleFsrsReview(
     // Official FSRS-6 initial stability & difficulty
     s = w[Math.max(0, Math.min(3, rating - 1))];
     d = clampD(w[4] - Math.exp(w[5] * (rating - 1)) + 1);
+    if (card.reps === 0 && rating === 1) {
+      lapses += 1;
+      consecutiveMisses += 1;
+    }
   } else {
     // Official FSRS-6 linear damping + mean reversion to initD(Easy)
     const initD4 = clampD(w[4] - Math.exp(w[5] * 3) + 1);
@@ -149,6 +175,9 @@ export function scheduleFsrsReview(
       // Official FSRS-6 short-term stability update (w17..w19)
       const sIncShort = Math.exp(w[17] * (rating - 3 + w[18])) * Math.pow(s, -w[19]);
       s = Math.min(3650, Math.max(0.2, s * (rating >= 3 ? Math.max(1, sIncShort) : sIncShort)));
+      if (rating >= 3 && !lapsedToday) {
+        consecutiveMisses = 0;
+      }
     } else if (rating === 1) {
       lapses += 1;
       consecutiveMisses += 1;
@@ -169,6 +198,10 @@ export function scheduleFsrsReview(
     // Again / Forgot: NEVER jumps far — strictly tomorrow (+1d)
     s = Math.min(s, 1.2);
     intervalDays = 1;
+  } else if (lapsedToday && rating >= 2) {
+    // Same-day pass after an Again lapse: prevent stability explosion & 3-day mastery pollution
+    s = Math.min(s, 1.2);
+    intervalDays = 1;
   } else if (rating === 2) {
     // Hard / Vague: conservative consolidation — 1d if fragile, else 0.6x capped
     s = Math.max(0.8, Math.min(s, Math.max(2.0, (prevS || s) * 0.85)));
@@ -182,13 +215,12 @@ export function scheduleFsrsReview(
     intervalDays = enableFuzz ? deterministicFuzz(`${cardKey || card.id || card.target || ''}:${dayKey}`, rawIvl) : rawIvl;
   }
 
-  if (rating >= 2) {
+  if (rating >= 2 && !lapsedToday) {
     if (!card.distinctCorrectDays.includes(dayKey)) card.distinctCorrectDays.push(dayKey);
   }
 
   // Append-only event log (deduplicated per same-day same-rating burst, capped at 60 events)
-  const lastEv = card.reviewLog[card.reviewLog.length - 1];
-  if (!lastEv || lastEv.date !== dayKey || lastEv.rating !== rating) {
+  if (!lastEv || lastEv.date !== dayKey || lastEv.rating !== rating || lastEv.isRetry) {
     card.reviewLog.push({
       date: dayKey,
       rating,
@@ -219,9 +251,11 @@ export function replayFsrsCardHistory(reviewLog = [], opts = {}) {
   const list = Array.isArray(reviewLog) ? reviewLog : [];
   let card = createFsrsCard();
   for (const ev of list) {
+    if (!ev) continue;
     const dtMs = ev?.date ? Date.parse(`${String(ev.date).slice(0, 10)}T12:00:00Z`) : Date.now();
     card = scheduleFsrsReview(card, Number(ev?.rating) || 3, {
       ...opts,
+      isRelearningRetry: Boolean(ev?.isRetry),
       nowMs: Number.isFinite(dtMs) ? dtMs : Date.now()
     });
   }

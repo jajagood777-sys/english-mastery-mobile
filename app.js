@@ -1,6 +1,44 @@
-// v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 const todayKey = () => shanghaiDateStamp();
+const nowIso = () => new Date().toISOString();
+const vocabPreFsrsSnapshot = new Map();
+let hvptLastStepAt = 0;
+function pushVocabAudit(event) {
+  if (!data || !event) return;
+  data.vocabAuditLog = Array.isArray(data.vocabAuditLog) ? data.vocabAuditLog : [];
+  data.vocabAuditLog.push({ at: nowIso(), ...event });
+  if (data.vocabAuditLog.length > 500) data.vocabAuditLog = data.vocabAuditLog.slice(-500);
+}
+function buildFsrsDailyLoadMap(fsrsState) {
+  const load = {};
+  for (const c of Object.values(fsrsState || {})) {
+    if (c && Number.isFinite(Number(c.dueMs))) {
+      const k = new Date(Number(c.dueMs)).toISOString().slice(0, 10);
+      load[k] = (load[k] || 0) + 1;
+    }
+  }
+  return load;
+}
+function exampleContainsTargetOrInflection(example, target) {
+  const ex = String(example || '').toLowerCase();
+  const raw = String(target || '').toLowerCase().trim();
+  if (!ex || !raw) return false;
+  if (ex.includes(raw)) return true;
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const words = raw.split(/\s+/).filter(Boolean);
+  if (words.length === 1) {
+    const w = words[0];
+    const stem = w.length >= 5 && /[ey]$/.test(w) ? w.slice(0, -1) : w;
+    if (stem.length >= 4 && new RegExp(`\\b${esc(stem)}[a-z]{0,5}\\b`, 'i').test(ex)) return true;
+  } else if (words.length > 1) {
+    const head = words[0];
+    const headStem = head.length >= 5 && /[ey]$/.test(head) ? head.slice(0, -1) : head;
+    const tail = words.slice(1).map(esc).join('\\s+');
+    if (new RegExp(`\\b${esc(headStem)}[a-z]{0,4}\\s+${tail}\\b`, 'i').test(ex)) return true;
+  }
+  return false;
+}
 import {READING_THEMES,READING_FONT_FAMILIES,READING_FONT_SIZES,normalizeReadingPrefs,computeReadingProgressStats,recordReadingScrollProgress,getResumeReadingPrompt,buildEditorialByline,compactInlineGloss,resolveInlineWordGloss,buildLearnerDictionaryLinks,readCachedEnglishDictionary,fetchEnglishDictionaryEntry} from './reading-studio.mjs';
 let readingPopoverState=null;let readingPopoverLookupSeq=0;
 let readingTapLookupTimer=null;
@@ -40,7 +78,9 @@ import {
   createDisputeRecord,
   recordConfidenceTag,
   summarizeConfidenceDiagnostics,
-  markStopHereCheckpoint
+  markStopHereCheckpoint,
+  classifyErrorCause,
+  redactTransferLeaks
 } from './learning-engines.mjs';
 import {
   analyzeLongSentenceStructure,
@@ -76,7 +116,7 @@ import {RADIO_SOURCE_LABELS,resolveRadioSourceLabel,episodeBookmarkKey,resolveVe
 import {splitStudioSegments,isExtendedListening} from './studio.mjs';
 import {zipStore,handoverEntries,readZipStore,sha256Hex,describeHandoverRecordings,isSupportedSourcePackSchema} from './handover.mjs';
 import {evaluateVocabularyChoice,summarizeVocabularyPractice,buildIntraSessionRehearsalQueue,VOCAB_TYPE_LABELS,scheduleInSessionDelayedRetry,parseVocabPromptParts,resolveOptionMicroGloss,findLookAlikeWords,highlightLookAlikeDiff, hydrateDailyPackVocab} from './vocab.mjs';
-import {FSRS_DEFAULTS,clampDesiredRetention,scheduleFsrsReview,mapBehaviorToFsrsRating,isLeechCard,evaluateThreeDayCriterion,selectDifficultyTierByStability,computeStabilityDistribution} from './fsrs-engine.mjs';
+import {FSRS_DEFAULTS,clampDesiredRetention,scheduleFsrsReview,mapBehaviorToFsrsRating,isLeechCard,evaluateThreeDayCriterion,selectDifficultyTierByStability,computeStabilityDistribution,applyRtPseudoMasteryGuard,burySameDayConfusables,interleaveReviewQueue,applySmartFuzzLoadBalance,FSRS_SKILL_PRESETS} from './fsrs-engine.mjs';
 import {isHypercorrectionError,computeLexicalCoverage,annotateConnectedSpeechAndWeakForms,MINI_432_SECONDS,STEADY_REFINE_SECONDS,DISCOVERY_DIAGNOSIS_TAGS,FOCUSED_SELF_CHECK_DIMENSIONS,CIRCUMLOCUTION_CUES,buildThreeAnchorSpeakingCue} from './sla-enhancers.mjs';
 import {buildCdtlCard,buildInterferenceRadar} from './cdtl.mjs';
 import {analyzeDiscourseAndChunks,analyzeReadingPassageMetrics,buildWeakFormPrepositionCloze} from './discourse.mjs';
@@ -457,8 +497,8 @@ let exitTicketDoneIds = new Set();
 let missionManualChecked = {};
 let listeningDecodeStepMap = {};
 let listeningShadowRepsMap = {};
-function isSilentCommuteOn(){return Boolean(data?.settings?.silentCommuteMode);}
-function toggleSilentCommute(){data.settings=data.settings||{};data.settings.silentCommuteMode=!data.settings.silentCommuteMode;if(data.settings.silentCommuteMode){stopSpeech();stopActiveAudio();stopLocalAudio();}save();notify(data.settings.silentCommuteMode?"🚇 Silent Commute Mode on (autoplay muted, IPA anchors kept)":"🔊 Silent Commute Mode off");render();}
+function isSilentCommuteOn(){return Boolean(data?.settings?.quietCommuteMode ?? data?.settings?.silentCommuteMode);}
+function toggleSilentCommute(){data.settings=data.settings||{};const next=!isSilentCommuteOn();data.settings.quietCommuteMode=next;data.settings.silentCommuteMode=next;if(next){stopSpeech();stopActiveAudio();stopLocalAudio();}save();notify(next?"🚇 Silent Commute Mode on (autoplay muted, IPA anchors kept)":"🔊 Silent Commute Mode off");render();}
 function showFloatingUndoPill(label,onUndo){if(vocabUndoTimer){clearTimeout(vocabUndoTimer);vocabUndoTimer=null;}document.getElementById('yd-floating-undo')?.remove();const bar=div('floating-undo-pill');bar.id='yd-floating-undo';bar.append(el('span',label,'tiny'),btn('Undo',()=>{if(vocabUndoTimer){clearTimeout(vocabUndoTimer);vocabUndoTimer=null;}bar.remove();onUndo();},'btn primary small-btn'));document.body.append(bar);vocabUndoTimer=setTimeout(()=>{vocabUndoTimer=null;bar.remove();},3500);}
 try{if(typeof navigator!=='undefined'&&navigator.storage&&typeof navigator.storage.persist==='function'){void navigator.storage.persist().catch(()=>{});}}catch{}
 
@@ -4386,7 +4426,7 @@ function accrueGeneralStudyPage(){
   }
   data.studyTimeByDay=addBjtDailyStudyMs(data.studyTimeByDay,delta,new Date(now));
 }
-function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.max(0,Date.now()-radioPlayStartAt);radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';clearReadingPopoverGuard();if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary')pauseJourneyVocabulary();if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech')pauseJourneySpeech();if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;if(['spelling','complexLab','companion'].includes(which))generalStudyLastTick=Date.now();else generalStudyLastTick=0;ensureActiveStudyTimerForPage(which);render();window.scrollTo({top:0,behavior:'instant'});}
+function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(companionMicroTimerId){clearInterval(companionMicroTimerId);companionMicroTimerId=null;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.max(0,Date.now()-radioPlayStartAt);radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';clearReadingPopoverGuard();if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary')pauseJourneyVocabulary();if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech')pauseJourneySpeech();if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;if(['spelling','complexLab','companion'].includes(which))generalStudyLastTick=Date.now();else generalStudyLastTick=0;ensureActiveStudyTimerForPage(which);render();window.scrollTo({top:0,behavior:'instant'});}
 function renderError(error){
   console.error('English Cultivation render failed:',error);
   const box=section('panel error-state');
@@ -5114,7 +5154,7 @@ function sourcePackForHandover(report){
 }
 function reportRecordingIds(report){const ids=new Set();for(const row of (report?.attempts||[])){for(const id of (row.recording_ids||[]))ids.add(id);}for(const row of (report?.transfer_attempts||[])){for(const id of (row.recordingIds||row.recording_ids||[]))ids.add(id);}for(const row of (report?.reading_analysis?.retelling_attempts||[])){for(const id of (row.recordingIds||row.recording_ids||[]))ids.add(id);}for(const row of (report?.comic_theater_evidence?.attempts||[])){for(const id of (row.recordingIds||row.recording_ids||[]))ids.add(id);}for(const p of Object.values(data.companionState?.progress||{})){for(const arr of Object.values(p?.recordingIds||{})){for(const id of (Array.isArray(arr)?arr:[]))ids.add(id);}}return [...ids];}
 
-async function exportCentralHandover(includeRecordings=false){const report=reportFor();if(!report)return notify("Complete at least one session before exporting a handoff ZIP.");if(includeRecordings&&!confirm("Recordings will be written into a local ZIP file (never uploaded). Continue?"))return;const ids=includeRecordings?reportRecordingIds(report):[];const recordings=[];try{for(const id of ids){const row=await getRecording(id);if(!row?.blob)continue;const bytes=new Uint8Array(await row.blob.arrayBuffer());recordings.push({...row,bytes,sha256:await sha256Hex(bytes)});}const sourcePack=sourcePackForHandover(report);if(sourcePack.bytes)sourcePack.sha256=await sha256Hex(sourcePack.bytes);const feedback=JSON.parse(centralFeedbackJSON());const liveStreamA=getStreamAQueue(data);const reportWithStreamA=(report&&typeof report==='object')?{...report,stream_a_queue:liveStreamA}:report;const packageData=handoverEntries({report:reportWithStreamA,feedback,pack:data.dailyPack,sourcePack,recordings});const zip=zipStore(packageData.entries);const reread=readZipStore(zip.bytes);const manifestEntry=reread.find(entry=>entry.name==='manifest.json');if(!manifestEntry)throw Error("Export verification failed: missing manifest.json.");const checked=JSON.parse(new TextDecoder().decode(manifestEntry.bytes));if(Number(checked.actual_packaged_count??0)!==recordings.filter(row=>row.bytes.length>0).length)throw Error("Export verification failed: recording count mismatch.");if(checked.source_pack_included){const packEntry=reread.find(entry=>entry.name==='learning-pack.json');if(!packEntry)throw Error("Export verification failed: missing learning-pack.json.");if(checked.source_pack_sha256!==await sha256Hex(packEntry.bytes))throw Error("Export verification failed: original pack SHA-256 mismatch.");}const recStatus=describeHandoverRecordings({report,manifest:checked,includeRecordings});lastHandoverExportStatus={...recStatus,fileCount:packageData.entries.length,reportId:report.report_id||null,at:new Date().toISOString()};downloadBytes(`english-cultivation-central-handover-${report.session_id||Date.now()}.zip`,zip.bytes,'application/zip');if(recStatus.complete){notify(`Handoff ZIP created (${packageData.entries.length} files): ${recStatus.summaryText}. Nothing is uploaded automatically.`);}else{notify(`Saved available materials (${packageData.entries.length} files), recordings incomplete: ${recStatus.summaryText}.`);}render();}catch(error){notify(`Handoff export or verification failed: ${error.message}; original recordings and records are unchanged.`);}}
+async function exportCentralHandover(includeRecordings=false){const report=reportFor();if(!report)return notify("Complete at least one session before exporting a handoff ZIP.");if(includeRecordings&&!confirm("Recordings will be written into a local ZIP file (never uploaded). Continue?"))return;const ids=includeRecordings?reportRecordingIds(report):[];const recordings=[];try{for(const id of ids){const row=await getRecording(id);if(!row?.blob)continue;const bytes=new Uint8Array(await row.blob.arrayBuffer());recordings.push({...row,bytes,sha256:await sha256Hex(bytes)});}const sourcePack=sourcePackForHandover(report);if(sourcePack.bytes)sourcePack.sha256=await sha256Hex(sourcePack.bytes);const feedback=JSON.parse(centralFeedbackJSON());const liveStreamA=getStreamAQueue(data);const reportWithStreamA=(report&&typeof report==='object')?{...report,stream_a_queue:liveStreamA}:report;const packageData=handoverEntries({report:reportWithStreamA,feedback,pack:data.dailyPack,sourcePack,recordings});const zip=zipStore(packageData.entries);const reread=readZipStore(zip.bytes);const manifestEntry=reread.find(entry=>entry.name==='manifest.json');if(!manifestEntry)throw Error("Export verification failed: missing manifest.json.");const checked=JSON.parse(new TextDecoder().decode(manifestEntry.bytes));if(Number(checked.actual_packaged_count??0)!==recordings.filter(row=>row.bytes.length>0).length)throw Error("Export verification failed: recording count mismatch.");if(checked.source_pack_included){const packEntry=reread.find(entry=>entry.name==='learning-pack.json');if(!packEntry)throw Error("Export verification failed: missing learning-pack.json.");if(checked.source_pack_sha256!==await sha256Hex(packEntry.bytes))throw Error("Export verification failed: original pack SHA-256 mismatch.");}const recStatus=describeHandoverRecordings({report,manifest:checked,includeRecordings});lastHandoverExportStatus={...recStatus,fileCount:packageData.entries.length,reportId:report.report_id||null,at:new Date().toISOString()};markReportExported(report);downloadBytes(`english-cultivation-central-handover-${report.session_id||Date.now()}.zip`,zip.bytes,'application/zip');if(recStatus.complete){notify(`Handoff ZIP created (${packageData.entries.length} files): ${recStatus.summaryText}. Nothing is uploaded automatically.`);}else{notify(`Saved available materials (${packageData.entries.length} files), recordings incomplete: ${recStatus.summaryText}.`);}render();}catch(error){notify(`Handoff export or verification failed: ${error.message}; original recordings and records are unchanged.`);}}
 
 
 function renderMore(){
@@ -5155,19 +5195,20 @@ async function exportStageCheckpointHandover(stageKey){
     for(const id of ids){const row=await getRecording(id);if(!row?.blob)continue;const bytes=new Uint8Array(await row.blob.arrayBuffer());recordings.push({...row,bytes,sha256:await sha256Hex(bytes)});}
     const sourcePack=sourcePackForHandover(report);
     if(sourcePack.bytes)sourcePack.sha256=await sha256Hex(sourcePack.bytes);
+    const liveStreamA=getStreamAQueue(data);
+    const reportWithStreamA={...report,stream_a_queue:liveStreamA};
+    data.reports=[...(data.reports||[]).filter(r=>r.report_id!==report.report_id),reportWithStreamA];
     const feedback=JSON.parse(centralFeedbackJSON());
     feedback.report_scope='stage_checkpoint';
     feedback.checkpoint_stage=stage;
     feedback.journey_id=j.id;
-    const liveStreamA=getStreamAQueue(data);
-    const reportWithStreamA={...report,stream_a_queue:liveStreamA};
     const packageData=handoverEntries({report:reportWithStreamA,feedback,pack:data.dailyPack,sourcePack,recordings});
     const zip=zipStore(packageData.entries);
     const reread=readZipStore(zip.bytes);
     const manifestEntry=reread.find(entry=>entry.name==='manifest.json');
     if(!manifestEntry)throw Error("Stage handoff verification failed: missing manifest.json.");
-    data.reports=[...(data.reports||[]).filter(r=>r.report_id!==report.report_id),reportWithStreamA];
     recordStageCheckpointExport(j,stage,reportWithStreamA);
+    markReportExported(reportWithStreamA);
     save();
     const label=STAGE_CHECKPOINT_LABELS[stage]||stage;
     const slug=String(stage).replace(/[^a-z0-9_-]/gi,'');
@@ -5215,7 +5256,40 @@ async function copyStageCheckpointMarkdown(stageKey){
 const JOURNEY_LABELS={vocabulary:'Smart Vocab',words:'Words',spelling:'Spelling Forge',sentences:'Sentences',reading:'Reading',listening:'Listening',speech:'Speech',complexLab:'Complex Sentences',comicTheater:'Comic Theater',transfer:'Transfer Output'};
 function journeyComicTheaters(){return Array.isArray(data.dailyPack?.comicTheater)?data.dailyPack.comicTheater:[];}
 function moduleForItem(item){return item.module==='listening'?'listening':item.kind==='word'?'words':'sentences';}
-function journeyVocabularyTasks(){return Array.isArray(data.dailyPack?.vocabularyPractice)?data.dailyPack.vocabularyPractice:[];}
+function journeyVocabularyTasks(){
+  const rawTasks=Array.isArray(data.dailyPack?.vocabularyPractice)?data.dailyPack.vocabularyPractice:[];
+  if(rawTasks.length<=2)return rawTasks;
+  const j=data.dailyJourney;
+  const samePack=Boolean(j&&!j.finishedAt&&j.packId===data.dailyPack?.packId);
+  if(samePack&&Array.isArray(j.vocabularyOrder)&&j.vocabularyOrder.length){
+    const byId=new Map(rawTasks.map(t=>[t.id,t]));
+    const ordered=[];
+    const seen=new Set();
+    for(const id of j.vocabularyOrder){
+      const t=byId.get(id);
+      if(t&&!seen.has(id)){ordered.push(t);seen.add(id);}
+    }
+    const buriedSet=new Set(Array.isArray(j.vocabularyBuriedIds)?j.vocabularyBuriedIds:[]);
+    for(const t of rawTasks){
+      if(!seen.has(t.id)&&!buriedSet.has(t.id)){ordered.push(t);seen.add(t.id);}
+    }
+    if(ordered.length)return ordered;
+  }
+  if(samePack&&Array.isArray(j.vocabularyAttempts)&&j.vocabularyAttempts.length>0){
+    return rawTasks;
+  }
+  const stabilityByWord={};
+  for(const [k,c] of Object.entries(data.fsrsState||{})){
+    stabilityByWord[String(k).toLowerCase().trim()]=Number(c?.s||0);
+  }
+  const {kept,buried}=burySameDayConfusables(rawTasks,stabilityByWord);
+  const interleaved=interleaveReviewQueue(kept.length?kept:rawTasks);
+  if(samePack){
+    j.vocabularyOrder=interleaved.map(t=>t.id);
+    j.vocabularyBuriedIds=(buried||[]).map(t=>t.id);
+  }
+  return interleaved;
+}
 function journeyStages(){
   const ids=new Set(data.dailyPack?.itemIds||[]);
   const relevant=activeItems().filter(item=>ids.has(item.id));
@@ -5431,7 +5505,7 @@ function finishDailyJourney(){
   const session={id:j.id,startedAt:j.startedAt,endedAt,activeMs,mode:'journey',scope:'today',packId:j.packId};
   const readingIds=new Set(journeyReadings().map(reading=>reading.id));
   const journeyTransferAttempts=journeyTransferAttemptsForReport(j);
-  const report=buildBattleReport({session,attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],spellingAttempts:j.spellingAttempts||[],listeningDiagnostics:data.listeningDiagnosticAttempts||[],vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},timezone:'Asia/Shanghai',appVersion:APP_VERSION});
+  const report=buildBattleReport({session,attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],spellingAttempts:j.spellingAttempts||[],listeningDiagnostics:data.listeningDiagnosticAttempts||[],vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],timezone:'Asia/Shanghai',appVersion:APP_VERSION});
   report.module_coverage=j.completed.map(x=>({...x,label:JOURNEY_LABELS[x.stage]||x.stage}));
   report.reading_completed=j.readingDoneIds.filter(id=>!(j.readingPartialIds||[]).includes(id)).length;
   report.reading_partial=j.readingPartialIds||[];
@@ -5460,8 +5534,8 @@ function rebuildJourneyReport(){
   const sessions=(data.sessions||[]).filter(session=>ids.includes(session.id));
   const readingIds=new Set(journeyReadings().map(reading=>reading.id));
   const journeyTransferAttempts=journeyTransferAttemptsForReport(j);
-  const session={id:j.id,startedAt:j.startedAt,endedAt:j.finishedAt,activeMs:sessions.reduce((sum,item)=>sum+Number(item.activeMs||0),0)+Number(j.readingMs||0)+Number(j.speechMs||0)+Number(j.transferMs||0),mode:'journey',scope:'today',packId:j.packId};
-  const report=buildBattleReport({session,attempts:data.attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],listeningDiagnostics:data.listeningDiagnosticAttempts||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},timezone:'Asia/Shanghai',appVersion:APP_VERSION});
+  const session={id:j.id,startedAt:j.startedAt,endedAt:j.finishedAt,activeMs:sessions.reduce((sum,item)=>sum+Number(item.activeMs||0),0)+Number(j.vocabularyMs||0)+Number(j.readingMs||0)+Number(j.speechMs||0)+Number(j.comicTheaterMs||0)+Number(j.transferMs||0),mode:'journey',scope:'today',packId:j.packId};
+  const report=buildBattleReport({session,attempts:data.attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],spellingAttempts:j.spellingAttempts||[],listeningDiagnostics:data.listeningDiagnosticAttempts||[],vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],timezone:'Asia/Shanghai',appVersion:APP_VERSION});
   report.report_id=`report:${j.id}:recovered`;report.recovered_from_report_id=`report:${j.id}`;report.recovery={source:'local raw attempts and stage sessions',verified:true};
   report.module_coverage=(j.completed||[]).map(x=>({...x,label:JOURNEY_LABELS[x.stage]||x.stage}));report.reading_completed=(j.readingDoneIds||[]).filter(id=>!(j.readingPartialIds||[]).includes(id)).length;report.reading_partial=j.readingPartialIds||[];report.reading_seconds=Math.round(Number(j.readingMs||0)/1000);report.active_time_by_day={};for(const row of [...sessions,{activeByDay:j.vocabularyActiveByDay},{activeByDay:j.readingActiveByDay},{activeByDay:j.speechActiveByDay},{activeByDay:j.transferActiveByDay}])for(const [day,ms] of Object.entries(row.activeByDay||{}))report.active_time_by_day[day]=(report.active_time_by_day[day]||0)+Number(ms||0);report.unallocated_active_ms=Math.max(0,Number(session.activeMs||0)-Object.values(report.active_time_by_day).reduce((a,b)=>a+b,0));report.speech_practice={source:'speech_chamber',audio_active_seconds:Math.round(Number(j.speechMs||0)/1000),attempts:(j.speechAttempts||[]).map(x=>({...x,assessment:'USER_SELF_REPORT_NOT_PRONUNCIATION_SCORE'}))};report.target_minutes=j.targetMinutes;report.modules_completed=(j.completed||[]).filter(x=>x.status==='completed').length;report.modules_planned=j.steps?.length||0;report.data_quality={...report.data_quality,recovered_without_overwriting_original:true,reading_completion_self_reported:true,goal_not_a_completion_rule:true};
   report.transfer_attempts=journeyTransferAttempts;report.transfer_summary={attempted:report.transfer_evidence?.counts.total||0,independent:report.transfer_evidence?.counts.independent||0,prompted:report.transfer_evidence?.counts.prompted||0,self_corrected:journeyTransferAttempts.filter(x=>x.retryAnswer).length,unassessed:journeyTransferAttempts.filter(x=>!x.rating).length};
@@ -5531,7 +5605,7 @@ if(s.journeyStage!=='listening'&&(item.learningStage==='new'||(!item.learningSta
 const content=div();content.append(el('span',item.kind==='word'?"Words & Chunks":(s.journeyStage==='listening'||s.scope==='listening'||s.scope==='today-listening')?"LISTENING":"Sentences",'question-label'));const trace=sourcePanel(item);if(trace)content.append(trace);
 const pracPaperBadge=createPaperExposureBadge(findPaperExposureForItem(data,item));if(pracPaperBadge)content.append(pracPaperBadge);
 const pracStreamBtn=createStreamAQueueButton(data,{id:item.id,term:item.target||item.text||'',kind:item.kind||'word',note:item.meaningZh||'',source:'practice_stage'},{onChange:r=>{save();notify(r.queued?`Added to tonight's Stream A (${r.count} items total).`:`Removed from Stream A (${r.count} remaining).`);}});if(pracStreamBtn)content.append(lines(pracStreamBtn));
-try{const _rBar=createFsrsRetrievabilityBar(item,(data.fsrsState||{})[item.id]);if(_rBar)content.append(_rBar);}catch{}
+try{const _rKey=String(item.target||'').toLowerCase().trim();const _rBar=createFsrsRetrievabilityBar(item,(data.fsrsState||{})[_rKey]||(data.fsrsState||{})[item.id]);if(_rBar)content.append(_rBar);}catch{}
 if(item.kind==='word')buildWordQuestion(content,item,s);else buildSentenceQuestion(content,item,s);
 outer.append(content);app.append(outer);}
 function isNewLearningItem(s,item){return (s.scope==='new'||s.scope==='today')&&item.learningStage==='new';}
@@ -5743,12 +5817,12 @@ function finishExtendedListening(item,s,{skipped=false,level='',summary=''}={}){
     learning_stage_before:item.learningStage||'review',
     learning_stage_after:item.learningStage||'review',at};
   data.attempts.push(row);
-if(item.kind==='sentence'&&status==='V'&&item.text){
+if(item.kind==='sentence'&&!skipped&&level==='partial'&&item.text){
   const wf=buildWeakFormPrepositionCloze(item.text);
   if(wf.hasCloze){
     const diagId=`weak-form:${item.id}`;
     const cur=(data.listeningDiagnosticAttempts||[]).find(r=>r.id===diagId)||{};
-    const wfRow={...cur,id:diagId,diagnosticId:diagId,itemId:item.id,packId:item.packId||data.dailyPack?.packId||null,firstAnswer:s.draft||'',weakFormCloze:wf.clozeText,maskedFunctionWords:wf.maskedWords,replayCount:Number(cur.replayCount||0),status:'vague_weak_form_queued',updatedAt:date};
+    const wfRow={...cur,id:diagId,diagnosticId:diagId,itemId:item.id,packId:item.packId||data.dailyPack?.packId||null,firstAnswer:s.draft||'',weakFormCloze:wf.clozeText,maskedFunctionWords:wf.maskedWords,replayCount:Number(cur.replayCount||0),status:'vague_weak_form_queued',updatedAt:at};
     data.listeningDiagnosticAttempts=[...(data.listeningDiagnosticAttempts||[]).filter(r=>r.id!==diagId),wfRow];
   }
 }
@@ -5846,8 +5920,8 @@ if(item?.kind==='sentence'&&item?.text){
     container.append(wfBox);
   }
 }
-const choices=div('actions');for(const [rating,label,cls] of [['K',"Know",'k'],['V',"Vague",'v'],['N',"Not yet",'n']]){const b=el('button','','self-btn '+cls);b.append(h('strong',rating),el('small',label));b.disabled=(retryNeeded(s))||(!s.draft.trim()&&rating==='K');b.addEventListener('click',()=>grade(item,rating));choices.append(b);}container.append(choices);}
-function grade(item,status){const s=data.activeSession;if(!s||s.step!=='revealed')return;if(retryNeeded(s)){notify("Complete the error retry first, or disable 'Immediate retry after miss' in Settings.");return;}const date=new Date().toISOString();const definition=item.kind==='word'?englishDefinitionFor(item,data.dailyPack?.packId):'';const promptMeta=item.kind==='word'?wordPrompt(item,{definitionEn:definition}):null;const reference=s.referenceAnswer|| (item.kind==='word'?item.target:item.text);const initialCheck=s.answerCheck||(item.kind==='word'?compareWordAnswer(s.draft,item,{definitionEn:definition,confidence:promptMeta?.answerConfidence}):compareAnswer(s.draft,reference,{accepted:item.acceptedAnswers||[]}));const stageBefore=item.learningStage||'review';const schedule=scheduleReview(status,item,new Date(date));const eligibleCorrection=Boolean(s.journeyStage&&['words','sentences'].includes(s.journeyStage)&&!s.correctionOf?.[item.id]&&!s.promptUsed&&!s.viewedAnswer&&!s.skipped&&['incorrect','minor_spelling'].includes(initialCheck.status));const promptType=item.kind==='word'?'cloze':(s.sentenceStyle==='cloze'?'missing_words':(s.sentenceStyle==='listening'?'listening':'recall'));const recordingIds=[...(s.recordingIds||[]),...(s.retryRecordingIds||[])].filter((id,index,array)=>array.indexOf(id)===index);const row={id:`a-${Date.now()}-${Math.random().toString(36).slice(2,5)}`,sessionId:s.id,itemId:item.id,kind:item.kind,status,answer:s.draft,correction_attempt:Boolean(s.correctionOf?.[item.id]),correction_of:s.correctionOf?.[item.id]||null,skipped:Boolean(s.skipped),promptType,referenceAnswer:reference,initial_check:initialCheck,answer_confidence:promptMeta?.answerConfidence||null,clue_source:promptMeta?.clueSource||null,retry_answer:s.retryDraft||'',retry_check:s.retryCheck||null,retried_after_error:Boolean(s.retryCompleted),recording_ids:recordingIds,recording_status:recordingIds.length?'saved_locally':'not_recorded',prompt_used:Boolean(s.promptUsed),prompt_events:s.promptEvents||[],viewed_chinese:Boolean(s.viewedChinese),viewed_answer:Boolean(s.viewedAnswer),reference_viewed:Boolean(s.viewedAnswer),evidence_type:s.viewedAnswer?'viewed_answer':s.promptUsed?'prompted':'independent_retrieval',learning_stage_before:stageBefore,at:date};data.attempts.push(row);if(eligibleCorrection){const max=Math.min(5,Math.max(1,Math.floor((s.baseQueueLength||s.queue.length)*.25)));if((s.correctionIds||[]).length<max){s.correctionIds=[...(s.correctionIds||[]),item.id];s.correctionOf={...(s.correctionOf||{}),[item.id]:row.id};s.queue.push(item.id);}}item.status=status;item.attempts=(item.attempts||0)+1;if(s.promptUsed)item.promptCount=(item.promptCount||0)+1;if(s.viewedAnswer)item.viewedAnswerCount=(item.viewedAnswerCount||0)+1;item.lastAt=date;item.dueAt=schedule.dueAt;item.intervalDays=schedule.intervalDays;item.successStreak=status==='K'?(item.successStreak||0)+1:0;item.errorCount=status==='N'?(item.errorCount||0)+1:(item.errorCount||0);item.learningStage=stageBefore==='new'||stageBefore==='learning'?(item.successStreak>=2?'long_term':'learning'):(item.successStreak>=2?'long_term':'review');row.learning_stage_after=item.learningStage;s.completed.push(row.id);s.index++;s.step=null;s.draft='';s.chunkPickIds=[];s.chunkItemId=null;s.referenceAnswer=null;s.hint=false;s.hintLevel=0;s.skipped=false;s.retryCompleted=false;s.retryDraft='';s.answerCheck=null;s.retryCheck=null;s.recordingIds=[];s.retryRecordingIds=[];s.promptUsed=false;s.promptEvents=[];s.viewedChinese=false;s.meaningShown=false;s.viewedAnswer=false;s.lastTick=Date.now();s.updatedAt=date;if(!save())return;render();if(s.index>=s.queue.length)notify("Card completed. Finish the session to save your Battle Report.");}
+const choices=div('actions');for(const [rating,label,cls] of [['K',"Know",'k'],['V',"Vague",'v'],['N',"Not yet",'n']]){const b=el('button','','self-btn '+cls);b.append(h('strong',rating),el('small',label));b.disabled=(retryNeeded(s))||(rating==='K'&&(!s.draft.trim()||['incorrect','minor_spelling'].includes(s.answerCheck?.status)||Boolean(s.retryCompleted)));b.addEventListener('click',()=>grade(item,rating));choices.append(b);}container.append(choices);}
+function grade(item,status){const s=data.activeSession;if(!s||s.step!=='revealed')return;if(retryNeeded(s)){notify("Complete the error retry first, or disable 'Immediate retry after miss' in Settings.");return;}const date=new Date().toISOString();const definition=item.kind==='word'?englishDefinitionFor(item,data.dailyPack?.packId):'';const promptMeta=item.kind==='word'?wordPrompt(item,{definitionEn:definition}):null;const reference=s.referenceAnswer|| (item.kind==='word'?item.target:item.text);const initialCheck=s.answerCheck||(item.kind==='word'?compareWordAnswer(s.draft,item,{definitionEn:definition,confidence:promptMeta?.answerConfidence}):compareAnswer(s.draft,reference,{accepted:item.acceptedAnswers||[]}));const stageBefore=item.learningStage||'review';const schedule=scheduleReview(status,item,new Date(date));const eligibleCorrection=Boolean(s.journeyStage&&['words','sentences'].includes(s.journeyStage)&&!s.correctionOf?.[item.id]&&!s.promptUsed&&!s.viewedAnswer&&!s.skipped&&['incorrect','minor_spelling'].includes(initialCheck.status));const promptType=item.kind==='word'?'cloze':(s.sentenceStyle==='cloze'?'missing_words':(s.sentenceStyle==='listening'?'listening':'recall'));const recordingIds=[...(s.recordingIds||[]),...(s.retryRecordingIds||[])].filter((id,index,array)=>array.indexOf(id)===index);const row={id:`a-${Date.now()}-${Math.random().toString(36).slice(2,5)}`,sessionId:s.id,itemId:item.id,kind:item.kind,status,answer:s.draft,correction_attempt:Boolean(s.correctionOf?.[item.id]),correction_of:s.correctionOf?.[item.id]||null,skipped:Boolean(s.skipped),promptType,referenceAnswer:reference,initial_check:initialCheck,answer_confidence:promptMeta?.answerConfidence||null,clue_source:promptMeta?.clueSource||null,retry_answer:s.retryDraft||'',retry_check:s.retryCheck||null,retried_after_error:Boolean(s.retryCompleted),recording_ids:recordingIds,recording_status:recordingIds.length?'saved_locally':'not_recorded',prompt_used:Boolean(s.promptUsed),prompt_events:s.promptEvents||[],viewed_chinese:Boolean(s.viewedChinese),viewed_answer:Boolean(s.viewedAnswer),reference_viewed:Boolean(s.viewedAnswer),evidence_type:s.viewedAnswer?'viewed_answer':s.promptUsed?'prompted':'independent_retrieval',learning_stage_before:stageBefore,at:date};data.attempts.push(row);if(eligibleCorrection){const max=Math.min(5,Math.max(1,Math.floor((s.baseQueueLength||s.queue.length)*.25)));if((s.correctionIds||[]).length<max){s.correctionIds=[...(s.correctionIds||[]),item.id];s.correctionOf={...(s.correctionOf||{}),[item.id]:row.id};s.queue.push(item.id);}}item.attempts=(item.attempts||0)+1;if(s.promptUsed)item.promptCount=(item.promptCount||0)+1;if(s.viewedAnswer)item.viewedAnswerCount=(item.viewedAnswerCount||0)+1;item.lastAt=date;if(!row.correction_attempt){item.status=status;item.dueAt=schedule.dueAt;item.intervalDays=schedule.intervalDays;item.successStreak=status==='K'?(item.successStreak||0)+1:0;item.errorCount=status==='N'?(item.errorCount||0)+1:(item.errorCount||0);item.learningStage=stageBefore==='new'||stageBefore==='learning'?(item.successStreak>=2?'long_term':'learning'):(item.successStreak>=2?'long_term':'review');if(item.kind==='word'&&item.target&&!s.skipped){const _tk=String(item.target).toLowerCase().trim();const _kvnRating=status==='K'?3:status==='V'?2:1;data.fsrsState=data.fsrsState||{};const _nowMs=Date.now();const _nextFsrs=scheduleFsrsReview(data.fsrsState[_tk],_kvnRating,{...FSRS_SKILL_PRESETS.vocab,desiredRetention:data.settings?.desiredRetention??FSRS_SKILL_PRESETS.vocab.desiredRetention,nowMs:_nowMs,cardKey:_tk});data.fsrsState[_tk]=_nextFsrs;}}row.learning_stage_after=item.learningStage;s.completed.push(row.id);s.index++;s.step=null;s.draft='';s.chunkPickIds=[];s.chunkItemId=null;s.referenceAnswer=null;s.hint=false;s.hintLevel=0;s.skipped=false;s.retryCompleted=false;s.retryDraft='';s.answerCheck=null;s.retryCheck=null;s.recordingIds=[];s.retryRecordingIds=[];s.promptUsed=false;s.promptEvents=[];s.viewedChinese=false;s.meaningShown=false;s.viewedAnswer=false;s.lastTick=Date.now();s.updatedAt=date;if(!save())return;render();if(s.index>=s.queue.length)notify("Card completed. Finish the session to save your Battle Report.");}
 function finishSession(next=null){accrue();stopSpeech();const s=data.activeSession;if(!s)return;const endedAt=new Date().toISOString();const attempts=data.attempts.filter(x=>x.sessionId===s.id);const sessionRecord={id:s.id,startedAt:s.startedAt,endedAt,activeMs:Math.round(s.activeMs),activeByDay:s.activeByDay||{},mode:s.mode,scope:s.scope||'all',packId:s.packId||null,count:attempts.length,words:attempts.filter(x=>x.kind==='word').length,sentences:attempts.filter(x=>x.kind==='sentence').length,K:attempts.filter(x=>x.status==='K').length,V:attempts.filter(x=>x.status==='V').length,N:attempts.filter(x=>x.status==='N').length};const report=buildBattleReport({session:sessionRecord,attempts,items:data.items,timezone:'Asia/Shanghai',appVersion:APP_VERSION});if(s.journeyStage)report.journey_stage=s.journeyStage;data.sessions.push(sessionRecord);if(!s.journeyStage){data.reports=(data.reports||[]).filter(x=>x.report_id!==report.report_id);data.reports.push(report);}data.activeSession=null;
 const j=data.dailyJourney;
 if(s.journeyStage&&j&&!j.finishedAt&&j.id===s.journeyId&&j.steps[j.index]===s.journeyStage){
@@ -6269,7 +6343,7 @@ function toggleReadingWordAt(reading,paragraphs,{word,paragraphIndex,position,ex
 }
 function saveMarkedReadingWords(reading){const pending=(data.readingMarks||[]).filter(mark=>mark.readingId===reading.id&&mark.savedStatus!=='SAVED');if(!pending.length){notify("No unmarked new words to save in this article.");return;}const incoming=pending.map(mark=>({id:readingCardId({readingId:reading.id,kind:'word',target:mark.wordText,context:mark.originalSentence,source:reading.title}),kind:'word',contentType:'Words',target:mark.wordText,originalText:mark.wordText,example:mark.originalSentence,context:mark.originalSentence,readingId:reading.id,paragraphIndex:mark.paragraphIndex,source:reading.title,sourceTitle:reading.title,group:'Reading',tags:['Reading Materials'],learningStage:'new',createdAt:new Date().toISOString()}));const merged=mergeItems(data.items,incoming);data.items=merged.items;const byWord=new Map(incoming.map(item=>[item.id,item.id]));data.readingMarks=(data.readingMarks||[]).map(mark=>{const itemId=readingCardId({readingId:reading.id,kind:'word',target:mark.wordText,context:mark.originalSentence,source:reading.title});return mark.readingId===reading.id&&mark.savedStatus!=='SAVED'&&byWord.has(itemId)?{...mark,savedStatus:'SAVED',savedItemId:itemId}:mark;});if(!save())return;notify(`Saved ${merged.added} new word(s), ${merged.skipped} already existed; existing K/V/N unchanged.`);render();}
 function saveSelectedReadingText(reading,paragraphs){const selected=currentReadingSelection(reading,paragraphs);const text=(selected?.text||window.getSelection?.()?.toString()||'').trim();if(!text){notify("Long-press or drag to select an English word or sentence first.");return;}const contextInfo=selected?.contextInfo||readingSelectionContext(selectedParagraphText||paragraphs[selectedParagraphIndex]||'',text,{paragraphIndex:selectedParagraphIndex});if(!contextInfo){notify("Could not locate the source sentence; select English text within a single paragraph.");return;}const isSentence=/[.!?]$/.test(text)||text.split(/\s+/).length>7;if(!isSentence&&contextInfo.crossSentence){notify("Words or chunks cannot span multiple sentences; select within one sentence.");return;}const kind=isSentence?'sentence':'word';const item=isSentence?{id:readingCardId({readingId:reading.id,kind,target:text,context:contextInfo.context,source:reading.title}),kind,contentType:'Reading Materials',text,originalText:text,context:contextInfo.context,readingId:reading.id,paragraphIndex:contextInfo.paragraphIndex,source:reading.title,group:'Reading',tags:['Reading Materials'],learningStage:'new',createdAt:new Date().toISOString()}:{id:readingCardId({readingId:reading.id,kind,target:text,context:contextInfo.context,source:reading.title}),kind,contentType:'Words',target:text,originalText:text,example:contextInfo.context,context:contextInfo.context,readingId:reading.id,paragraphIndex:contextInfo.paragraphIndex,source:reading.title,group:'Reading',tags:['Reading Materials'],learningStage:'new',createdAt:new Date().toISOString()};const merged=mergeItems(data.items,[item]);data.items=merged.items;if(!save())return;notify(merged.added?"Saved as a new review card.":"Already exists; linked to the existing card.");}
-function touchSpellingInput(initial='',onSubmit){const wrap=section('spelling-touch-panel');let value=String(initial||'');const display=el('div',value||"(not entered yet)",'spelling-touch-value');display.setAttribute('aria-live','polite');const update=()=>{display.textContent=value||"(not entered yet)";};const grid=div('spelling-letter-grid');for(const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const b=btn(letter,()=>{value+=letter.toLowerCase();update();},'btn spelling-letter');b.setAttribute('aria-label',`Add letter ${letter}`);grid.append(b);}wrap.append(field("Tap-to-spell (no keyboard needed)",display),grid,lines(btn("Delete last letter",()=>{value=value.slice(0,-1);update();},'btn ghost'),btn('Clear',()=>{value='';update();},'btn ghost'),btn("Submit Tap Spelling",()=>onSubmit(value,'touch_assisted'),'btn primary')));return wrap;}
+function touchSpellingInput(initial='',onSubmit,onChange=null){const wrap=section('spelling-touch-panel');let value=String(initial||'');const display=el('div',value||"(not entered yet)",'spelling-touch-value');display.setAttribute('aria-live','polite');const update=()=>{display.textContent=value||"(not entered yet)";if(typeof onChange==='function')onChange(value);};const grid=div('spelling-letter-grid');for(const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const b=btn(letter,()=>{value+=letter.toLowerCase();update();},'btn spelling-letter');b.setAttribute('aria-label',`Add letter ${letter}`);grid.append(b);}wrap.append(field("Tap-to-spell (no keyboard needed)",display),grid,lines(btn("Delete last letter",()=>{value=value.slice(0,-1);update();},'btn ghost'),btn('Clear',()=>{value='';update();},'btn ghost'),btn("Submit Tap Spelling",()=>onSubmit(value,'touch_assisted'),'btn primary')));return wrap;}
 function clearVocabFastAdvance(){if(vocabFastAdvanceTimer){clearTimeout(vocabFastAdvanceTimer);vocabFastAdvanceTimer=null;}}
 function renderVocabularyStage(){
   const j=data.dailyJourney,tasks=journeyVocabularyTasks();
@@ -6278,14 +6352,20 @@ function renderVocabularyStage(){
   j.vocabularyAttempts=Array.isArray(j.vocabularyAttempts)?j.vocabularyAttempts:[];
   j.vocabularyDelayedQueue=Array.isArray(j.vocabularyDelayedQueue)?j.vocabularyDelayedQueue:[];
   j.wakeupDiscoveredIds=Array.isArray(j.wakeupDiscoveredIds)?j.wakeupDiscoveredIds:[];
+  if(!Array.isArray(j.wakeupAntiSpoilerIds))j.wakeupAntiSpoilerIds=[];
   const allAttempts=[...(data.vocabularyAttempts||[]),...j.vocabularyAttempts];
   const findAttempt=taskId=>j.vocabularyAttempts.find(r=>r.taskId===taskId)||allAttempts.find(r=>r.taskId===taskId&&r.packId===j.packId)||null;
+  const remainingDelayedIdx=j.vocabularyDelayedQueue.findIndex(item=>item&&!item.done);
+  const dueDelayedIdx=j.vocabularyIndex>=tasks.length
+    ? remainingDelayedIdx
+    : (vocabTriageFilter==='all'?j.vocabularyDelayedQueue.findIndex(item=>item&&!item.done&&j.vocabularyIndex>=Number(item.showAtIndex||0)):-1);
 
-  if(j.vocabularyIndex>=tasks.length){
+  if(j.vocabularyIndex>=tasks.length&&dueDelayedIdx<0){
     const rehearsalQueue = !j.vocabularyRehearsalDone ? buildIntraSessionRehearsalQueue(tasks, j.vocabularyAttempts, { maxItems: 5 }) : [];
     if (rehearsalQueue.length > 0) {
       const item = rehearsalQueue[0];
       const isDefMode = Boolean(item.optionsAreDefinitions);
+      vocabGuardUntil = Date.now() + 300;
       if (isDefMode && item.target) {
         triggerVocabAutoPronounce(`rehearsal:${item.taskId}`, item.target);
       }
@@ -6319,13 +6399,21 @@ function renderVocabularyStage(){
         b.type = "button";
         b.append(el("span", opt.id, "vocab-option-key"), el("span", opt.text, "vocab-option-text"));
         b.addEventListener("click", () => {
+          if (Date.now() < vocabGuardUntil) return;
+          vocabGuardUntil = Date.now() + 300;
           const isRight = (item.correctOptionIds || []).includes(opt.id);
-          const att = j.vocabularyAttempts.find(r => r.taskId === item.taskId);
-          if (att) {
-            att.rehearsalCompleted = true;
-            att.rehearsalPassed = isRight;
-            att.rehearsalAt = new Date().toISOString();
-          }
+          const rehAt = nowIso();
+          const syncReh = (arr) => {
+            const att = (arr || []).find(r => r.taskId === item.taskId && (!r.packId || r.packId === j.packId));
+            if (att) {
+              att.rehearsalCompleted = true;
+              att.rehearsalPassed = isRight;
+              att.rehearsalSelectedOptionId = opt.id;
+              att.rehearsalAt = rehAt;
+            }
+          };
+          syncReh(j.vocabularyAttempts);
+          syncReh(data.vocabularyAttempts);
           if (!isDefMode && item.target && isVocabAutoPronounceOn()) {
             speakNaturalOrDevice(item.target, null, { silentMissing: true });
           }
@@ -6355,8 +6443,6 @@ function renderVocabularyStage(){
     return;
   }
 
-  if(!Array.isArray(j.wakeupAntiSpoilerIds))j.wakeupAntiSpoilerIds=[];
-  const dueDelayedIdx=vocabTriageFilter==='all'?j.vocabularyDelayedQueue.findIndex(item=>item&&!item.done&&j.vocabularyIndex>=Number(item.showAtIndex||0)):-1;
   const activeDelayedItem=dueDelayedIdx>=0?j.vocabularyDelayedQueue[dueDelayedIdx]:null;
   const rawTask=activeDelayedItem?activeDelayedItem.task:tasks[j.vocabularyIndex];
   const task=activeDelayedItem?.fromWakeupDiscovery
@@ -6408,7 +6494,7 @@ function renderVocabularyStage(){
   const progressPct=Math.round(((j.vocabularyIndex)/Math.max(1,tasks.length))*100);
   const topBar=div('vocab-stage-header is-compact-mobile');
   const topRow=div('row vocab-compact-head-row');
-  topRow.append(h('h1',`Tap Vocab ${j.vocabularyIndex+1} / ${tasks.length}`));
+  topRow.append(h('h1',activeDelayedItem&&j.vocabularyIndex>=tasks.length?`Delayed Retry · ${tasks.length} / ${tasks.length}`:`Tap Vocab ${Math.min(j.vocabularyIndex+1,tasks.length)} / ${tasks.length}`));
   try { const _stPill = createVocabStreakPill(j.vocabularyAttempts || []); if (_stPill) topRow.append(_stPill); } catch {}
   try { const _etaPill = createVocabEtaPill(j.vocabularyIndex || 0, tasks.length); if (_etaPill) topRow.append(_etaPill); } catch {}
   topBar.append(topRow);
@@ -6564,7 +6650,7 @@ function renderVocabularyStage(){
   const _typeShort=String(task.typeLabel||VOCAB_TYPE_LABELS[task.type]||'').split('·')[0].trim();
   if(_typeShort)vocabKindRow.append(el('span',_typeShort,'vocab-kind-pill is-type'));
   if(vocabKindRow.childNodes.length)promptCard.append(vocabKindRow);
-  const streamABtn=createStreamAQueueButton(data,{id:task.id,term:task.target||task.word||'',kind:'word',note:task.meaningZh||'',source:'vocabulary_stage'},{onChange:r=>{save();notify(r.queued?`Added '${task.target||''}' to tonight's Stream A (${r.count} total).`:`Removed from tonight's Stream A (${r.count} left).`);}});
+  const streamABtn=createStreamAQueueButton(data,{id:task.id,term:task.target||task.word||'',kind:'word',note:task.meaningZh||'',source:'vocabulary_stage'},{onChange:r=>{save();notify(r.queued?(hideTargetNow?`Added this item to tonight's Stream A queue (${r.count} total).`:`Added '${task.target||''}' to tonight's Stream A (${r.count} total).`):`Removed from tonight's Stream A (${r.count} left).`);}});
   if(task.target&&!hideTargetNow){
     const wordHead=div('vocab-word-header is-compact-word-head');
     const wordActions=div('row vocab-word-actions');
@@ -6583,27 +6669,28 @@ function renderVocabularyStage(){
   const isBoilerplatePrompt=(txt)=>/^(choose|select|pick|match|identify|complete|fill\s+in)\b/i.test(String(txt||'').trim())||/no\s+word-pick\s+spoiler/i.test(String(txt||''));
   const promptBody=div('vocab-prompt-body');
   promptParts.blocks.forEach(blk=>{
+    const safeBlkText=(hideTargetNow&&task.target)?redactTransferLeaks(blk.text,task.target,false).text:blk.text;
     if(blk.kind==='plain'){
-      if((!hideTargetNow&&task.target&&isBoilerplatePrompt(blk.text))||(hasStructuredBlock&&isBoilerplatePrompt(blk.text)))return;
-      promptBody.append(p(blk.text,'vocab-prompt-text'));
+      if((!hideTargetNow&&task.target&&isBoilerplatePrompt(safeBlkText))||(hasStructuredBlock&&isBoilerplatePrompt(safeBlkText)))return;
+      promptBody.append(p(safeBlkText,'vocab-prompt-text'));
       return;
     }
     const itemBox=div(`vocab-prompt-block is-${blk.kind}`);
     if(blk.label)itemBox.append(el('div',blk.label,'vocab-prompt-chip'));
     const txtEl=p('','vocab-prompt-text'+(blk.kind==='sentence'?' is-sentence-text':' is-meaning-text'));
-    if(blk.kind==='sentence'&&/_{2,}/.test(blk.text)){
-      blk.text.split(/(_{2,})/).forEach(seg=>{
+    if(blk.kind==='sentence'&&/_{2,}/.test(safeBlkText)){
+      safeBlkText.split(/(_{2,})/).forEach(seg=>{
         if(/^_{2,}$/.test(seg))txtEl.append(el('span',seg,'vocab-blank'));
         else if(seg)txtEl.append(document.createTextNode(seg));
       });
     }else{
-      txtEl.textContent=blk.text;
+      txtEl.textContent=safeBlkText;
     }
     itemBox.append(txtEl);
     promptBody.append(itemBox);
   });
   if(promptBody.childNodes.length)promptCard.append(promptBody);
-  const exampleLeaksTarget=Boolean(task.target&&task.archivedExample&&String(task.archivedExample).toLowerCase().includes(String(task.target).toLowerCase()));
+  const exampleLeaksTarget=Boolean(task.target&&task.archivedExample&&exampleContainsTargetOrInflection(task.archivedExample,task.target));
   if(task.archivedExample&&!hideTargetNow&&!exampleLeaksTarget){
     promptCard.append(lines(btn("🔊 Read Example Sentence",()=>speakEnglish(task.archivedExample),'btn ghost small-btn')));
   }
@@ -6619,9 +6706,12 @@ function renderVocabularyStage(){
   );
   toolsBody.append(v20Bar);
   const optionsGrid=div('vocab-options-grid');
+  let vocabChoiceLocked=false;
   const recordChoice=(optionId,skipped=false)=>{
-    if(prior)return;
+    if(prior||vocabChoiceLocked)return;
+    vocabChoiceLocked=true;
     const check=skipped?{status:'skipped',correct:false,selectedOptionId:'',selectedText:'',correctOptionIds:task.correctOptionIds,correctText:task.options.filter(o=>task.correctOptionIds.includes(o.id)).map(o=>`${o.id}. ${o.text}`).join(' / '),recognitionOnly:true,countsAsMasteryK:false}:evaluateVocabularyChoice(task,optionId);
+    const rtMs=vocabQuestionShownAt?Math.max(50,Date.now()-vocabQuestionShownAt):3000;
     const attempt={
       id:`vocab-attempt:${j.id}:${task.id}`,
       taskId:task.id,
@@ -6634,29 +6724,72 @@ function renderVocabularyStage(){
       selectedText:check.selectedText,
       correct:Boolean(check.correct),
       skipped:Boolean(skipped),
+      usedHint:Boolean(skipped),
+      isDelayedRetry:Boolean(task.isDelayedRetry),
+      originalTaskId:task.originalTaskId||null,
+      atomic_code:task.atomic_code||null,
+      receptive_only_productive_gap:Boolean(task.receptive_only_productive_gap),
+      triageFilter:vocabTriageFilter,
+      errorCause:check.correct?null:classifyErrorCause({expected:task.target||'',actual:check.selectedText||'',collocationExpected:String(task.type||'').includes('collocation')}),
       firstCheck:check,
       evidenceType:skipped?'skipped':'recognition_only',
       countsAsMasteryK:false,
       productionAnswer:'',
-      at:new Date().toISOString()
+      rtMs,
+      hypercorrection:isHypercorrectionError({rtMs,correct:Boolean(check.correct)}),
+      at:nowIso()
     };
-    const rtMs=vocabQuestionShownAt?Math.max(50,Date.now()-vocabQuestionShownAt):3000;
-    attempt.rtMs=rtMs;
-    attempt.hypercorrection=isHypercorrectionError({rtMs,correct:attempt.correct});
+    let snapTk='';
+    let prevFsrs=null;
     if(task.target){
       const tk=String(task.target).toLowerCase().trim();
+      snapTk=tk;
       data.fsrsState=data.fsrsState||{};
-      const rating=mapBehaviorToFsrsRating({correct:attempt.correct,usedHint:Boolean(skipped),rtMs});
-      data.fsrsState[tk]=scheduleFsrsReview(data.fsrsState[tk],rating,{desiredRetention:data.settings?.desiredRetention??FSRS_DEFAULTS.desiredRetention});
+      prevFsrs=data.fsrsState[tk]?JSON.parse(JSON.stringify(data.fsrsState[tk])):null;
+      vocabPreFsrsSnapshot.set(task.id,prevFsrs);
+      const nowMs=Date.now();
+      const baseRating=mapBehaviorToFsrsRating({correct:attempt.correct,usedHint:Boolean(skipped),rtMs});
+      const rtGuard=applyRtPseudoMasteryGuard({correct:Boolean(attempt.correct&&!skipped),rtMs});
+      const rating=(attempt.correct&&!skipped)?Math.min(baseRating,rtGuard.rating):baseRating;
+      if(attempt.correct&&!skipped&&rating<baseRating){
+        attempt.rtDowngraded=true;
+      }
+      const desiredRetention=data.settings?.desiredRetention??FSRS_SKILL_PRESETS.vocab.desiredRetention;
+      if(task.isDelayedRetry){
+        data.fsrsState[tk]=scheduleFsrsReview(data.fsrsState[tk],rating,{...FSRS_SKILL_PRESETS.vocab,desiredRetention,nowMs,cardKey:tk,isRelearningRetry:true});
+        const stampOrig=(arr)=>{
+          if(!task.originalTaskId)return;
+          const orig=(arr||[]).find(r=>r.taskId===task.originalTaskId&&(!r.packId||r.packId===j.packId));
+          if(orig)orig.delayedRetryPassed=Boolean(attempt.correct);
+        };
+        stampOrig(j.vocabularyAttempts);
+        stampOrig(data.vocabularyAttempts);
+      }else if(!skipped){
+        const dailyLoad=buildFsrsDailyLoadMap(data.fsrsState);
+        const nextCard=scheduleFsrsReview(data.fsrsState[tk],rating,{...FSRS_SKILL_PRESETS.vocab,desiredRetention,nowMs,cardKey:tk});
+        if(Number(nextCard?.intervalDays||0)>=3){
+          const balancedDays=applySmartFuzzLoadBalance(nextCard.intervalDays,dailyLoad,{nowMs});
+          nextCard.intervalDays=balancedDays;
+          nextCard.dueMs=nowMs+balancedDays*86400000;
+        }
+        data.fsrsState[tk]=nextCard;
+      }
     }
     j.vocabularyAttempts.push(attempt);
     data.vocabularyAttempts=[...(data.vocabularyAttempts||[]).filter(r=>r.id!==attempt.id),attempt];
     if(!attempt.correct){
       const snapAttemptId=attempt.id;
-      showFloatingUndoPill("Mis-tapped? Re-queued in +10 items",()=>{
+      const undoLabel=task.isDelayedRetry?"Mis-tapped? Tap Undo to retry":"Mis-tapped? Re-queued in +10 items";
+      showFloatingUndoPill(undoLabel,()=>{
         j.vocabularyAttempts=j.vocabularyAttempts.filter(r=>r.id!==snapAttemptId);
         data.vocabularyAttempts=(data.vocabularyAttempts||[]).filter(r=>r.id!==snapAttemptId);
         j.vocabularyDelayedQueue=(j.vocabularyDelayedQueue||[]).filter(x=>x?.task?.originalTaskId!==task.id);
+        if(snapTk){
+          data.fsrsState=data.fsrsState||{};
+          if(prevFsrs===null)delete data.fsrsState[snapTk];
+          else data.fsrsState[snapTk]=JSON.parse(JSON.stringify(prevFsrs));
+          pushVocabAudit({type:'undo_vocab_choice',word:snapTk,taskId:task.id});
+        }
         save();render();
       });
     }
@@ -6760,11 +6893,16 @@ function renderVocabularyStage(){
       btn(nextLabel,advanceNext,'btn primary small-btn')
     );
     feedbackBox.append(topFbBar);
+    const lookalikes=findLookAlikeWords(task,data.dailyPack?.originalWordArchive||[]);
     if(prior.hypercorrection){
       feedbackBox.append(div('hypercorrection-banner').appendChild(el('span',"⚡ Hypercorrection alert · Take 2s to compare the meaning and confusable below",'tiny')).parentNode);
     }
+    if(prior.rtDowngraded){
+      feedbackBox.append(el('span',"⏱ Hesitant recall — downgraded",'chip tiny'));
+    }
     if(task.target&&data.fsrsState?.[String(task.target).toLowerCase().trim()]){
-      const fCard=data.fsrsState[String(task.target).toLowerCase().trim()];
+      const fKey=String(task.target).toLowerCase().trim();
+      const fCard=data.fsrsState[fKey];
       const crit=evaluateThreeDayCriterion(fCard);
       const tier=selectDifficultyTierByStability(fCard.s);
       const leechNow=isLeechCard(fCard);
@@ -6775,9 +6913,9 @@ function renderVocabularyStage(){
         leechBox.append(
           el('div',`🚑 Leech Rescue (${fCard.lapses} lapses) · Tackle '${task.target}' a fresh way`,'tiny'),
           lines(
-            btn("🔄 Reset Difficulty & Fresh Context",()=>{fCard.d=5.0;fCard.lapses=0;fCard.consecutiveMisses=0;fCard.leech=false;save();notify(`Reset FSRS difficulty for '${task.target}'—next round will use a fresh context`);render();},'btn ghost small-btn'),
+            btn("🔄 Reset Difficulty & Fresh Context",()=>{fCard.d=5.0;fCard.lapses=0;fCard.consecutiveMisses=0;fCard.leech=false;pushVocabAudit({type:'leech_reset_or_mute',word:fKey,action:'reset_difficulty'});save();notify(`Reset FSRS difficulty for '${task.target}'—next round will use a fresh context`);render();},'btn ghost small-btn'),
             lookalikes.length?btn("🔍 Compare Confusables",()=>{clearVocabFastAdvance();vocabLookAlikeOpenId=task.id;render();},'btn ghost small-btn'):el('span',''),
-            btn("⏸ Mute / Skip Word",()=>{if(!isVocabMastered(task.target))toggleVocabMastered(task.target);fCard.suspended=true;save();showFloatingUndoPill(`Snoozed leech word '${task.target}'`,()=>{if(isVocabMastered(task.target))toggleVocabMastered(task.target);fCard.suspended=false;save();render();});render();},'btn ghost small-btn')
+            btn("⏸ Mute / Skip Word",()=>{if(!isVocabMastered(task.target))toggleVocabMastered(task.target);fCard.suspended=true;pushVocabAudit({type:'leech_reset_or_mute',word:fKey,action:'mute_skip'});save();showFloatingUndoPill(`Snoozed leech word '${task.target}'`,()=>{if(isVocabMastered(task.target))toggleVocabMastered(task.target);fCard.suspended=false;pushVocabAudit({type:'leech_reset_or_mute',word:fKey,action:'unmute_undo'});save();render();});render();},'btn ghost small-btn')
           )
         );
         feedbackBox.append(leechBox);
@@ -6826,6 +6964,13 @@ function renderVocabularyStage(){
       }else if(task.explanationEn){
         feedbackBox.append(p(task.explanationEn,'small-block'));
       }
+      try{
+        const tri=findConfusableTriplet(task.target||'',task);
+        if(tri){
+          const triCard=createTripletComparisonCard(tri);
+          if(triCard)feedbackBox.append(triCard);
+        }
+      }catch{}
       if(task.productionPrompt){
         const prodInput=textInput(prior.productionAnswer||'',task.productionPrompt);
         const saveProd=btn("Save Micro-Sentence & Next",()=>{
@@ -6836,7 +6981,6 @@ function renderVocabularyStage(){
         feedbackBox.append(field("Optional micro-sentence check (typing not required)",prodInput),lines(saveProd));
       }
     }
-    const lookalikes=findLookAlikeWords(task,data.dailyPack?.originalWordArchive||[]);
     const lookAlikeOpen=vocabLookAlikeOpenId===task.id;
     const triggerBlindTapHaptic=()=>{try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(12);}catch{}};
     const handleBlindTapRating=(rating)=>{
@@ -6845,7 +6989,19 @@ function renderVocabularyStage(){
       if(task.target){
         const tk=String(task.target).toLowerCase().trim();
         data.fsrsState=data.fsrsState||{};
-        data.fsrsState[tk]=scheduleFsrsReview(data.fsrsState[tk],rating,{desiredRetention:data.settings?.desiredRetention??FSRS_DEFAULTS.desiredRetention});
+        const baseFsrs=vocabPreFsrsSnapshot.has(task.id)?vocabPreFsrsSnapshot.get(task.id):data.fsrsState[tk];
+        const desiredRetention=data.settings?.desiredRetention??FSRS_SKILL_PRESETS.vocab.desiredRetention;
+        data.fsrsState[tk]=scheduleFsrsReview(baseFsrs,rating,{...FSRS_SKILL_PRESETS.vocab,desiredRetention,nowMs:Date.now(),cardKey:tk});
+        const stampBlind=(arr)=>{
+          const att=(arr||[]).find(r=>r.taskId===task.id&&(!r.packId||r.packId===j.packId));
+          if(att){
+            att.blindTapRating=rating;
+            att.selfRatedAgain=rating===1;
+          }
+        };
+        stampBlind(j.vocabularyAttempts);
+        stampBlind(data.vocabularyAttempts);
+        pushVocabAudit({type:'blind_tap_override',word:tk,taskId:task.id,rating,origCorrect:Boolean(prior?.correct)});
       }
       if(rating===1&&!task.isDelayedRetry&&!j.vocabularyDelayedQueue.some(x=>x?.task?.originalTaskId===task.id)){
         const retryWrapped=scheduleInSessionDelayedRetry([task],0,task,{delayGap:1}).find(x=>x&&x.isDelayedRetry);
@@ -6962,7 +7118,8 @@ function renderSpellingForge(){
     if(audioOnlyOn){box.querySelectorAll('.spelling-clue-box,.spelling-sentence-card').forEach(node=>{node.classList.add('p1-blind-hidden');});}
   }
   if(!prior){
-    const _hintLadder=createSpellingHintLadderBar(task.target,{onSpeak:w=>speakEnglish(w)});
+    let currentSpellingHintUsed=false;
+    const _hintLadder=createSpellingHintLadderBar(task.target,{onSpeak:w=>speakEnglish(w),onHintUsed:()=>{currentSpellingHintUsed=true;}});
     if(_hintLadder)box.append(_hintLadder);
     const input=textInput('',"Type English spelling independently");
     input.autocomplete='off';input.autocorrect='off';input.autocapitalize='none';input.spellcheck=false;
@@ -6986,8 +7143,18 @@ function renderSpellingForge(){
     const submit=(answer,inputMode='free_text')=>{
       const attempt=createSpellingFirstAttempt(task,answer,{packId:j.packId,sessionId:j.id,inputMode});
       if(!attempt){notify("Enter your spelling first.");return;}
-      j.spellingAttempts.push(attempt);
+      attempt.usedHint=Boolean(currentSpellingHintUsed);
       const passed=spellingPassed(attempt.firstCheck);
+      if(!passed){
+        attempt.errorCause=classifyErrorCause({expected:task.target||'',actual:String(answer||'').trim()});
+      }
+      if(task.target){
+        const tk=String(task.target).toLowerCase().trim();
+        data.fsrsState=data.fsrsState||{};
+        const spRating=passed?(currentSpellingHintUsed?2:3):1;
+        data.fsrsState[tk]=scheduleFsrsReview(data.fsrsState[tk],spRating,{...FSRS_SKILL_PRESETS.vocab,desiredRetention:data.settings?.desiredRetention??FSRS_SKILL_PRESETS.vocab.desiredRetention,nowMs:Date.now(),cardKey:tk});
+      }
+      j.spellingAttempts.push(attempt);
       // Save answer and progress index atomically, preserving the real first response.
       if(passed){ydSpellingStreak++;j.spellingIndex++;}else{ydSpellingStreak=0;}
       if(save()){
@@ -6997,9 +7164,10 @@ function renderSpellingForge(){
         playFeedbackTone(passed?'correct':'wrong',{enabled:sfxOn});notify(passed?(ydSpellingStreak>=2?`🔥 ${ydSpellingStreak}x streak! First spelling saved—next item.`:"First spelling saved—moving to next item."):"First attempt saved—review the correction and retry.");
       }
     };
+    input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();submit(input.value);}});
     box.append(btn(spellingTouchMode?"Switch to Keyboard":"Switch to Letter Tiles",
       ()=>{spellingTouchMode=!spellingTouchMode;render();},'btn ghost'));
-    if(spellingTouchMode)box.append(touchSpellingInput('',submit));
+    if(spellingTouchMode)box.append(touchSpellingInput('',submit,val=>{if(_slotBoard)_slotBoard.updateSlots(val,{streak:ydSpellingStreak});}));
     else box.append(field("Your first spelling",input),btn("Submit Spelling",()=>submit(input.value),'btn primary'));
     box.append(btn("Skip Item (Keep Untested)",()=>{
       j.spellingAttempts.push({id:`spelling:skip:${task.id}:${Date.now()}`,taskId:task.id,
@@ -7027,6 +7195,7 @@ function renderSpellingForge(){
         prior.completedAt=prior.retrySubmittedAt;
         advance(spellingPassed(prior.retryCheck)?"Retry spelling saved—moving to next item.":"Retry logged; scheduled for follow-up review.");
       };
+      input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();submitRetry(input.value);}});
       box.append(btn(spellingTouchMode?"Switch to Keyboard":"Switch to Letter Tiles",
         ()=>{spellingTouchMode=!spellingTouchMode;render();},'btn ghost'));
       if(spellingTouchMode)box.append(touchSpellingInput(prior.retryAnswer||'',submitRetry));
@@ -7208,7 +7377,7 @@ function renderReadingVocabulary(){
           const already = existingQ.some(q => q && (q.id === `rv:${term.toLowerCase()}` || String(q.term || '').trim().toLowerCase() === term.toLowerCase()));
           if (!already) {
             const res = toggleStreamAQueueItem(data, { id: `rv:${term.toLowerCase()}`, term, kind: 'word', note: String(w.originalSentence || '').slice(0, 60), source: 'reading_vocab' });
-            if (res?.added) added++;
+            if (res?.queued) added++;
           }
         }
         if (save()) { notify(added ? `Added ${added} saved reading word(s) to tonight's Stream A queue.` : "All selected words are already in tonight's Stream A queue."); render(); }
@@ -8518,6 +8687,12 @@ function applyReadingMarkHarvest(reading, mark, { tier, recalled }) {
     data.items = merged.items;
     savedItemId = incoming[0].id;
     savedStatus = 'SAVED';
+    const hTk = String(mark.wordText || '').toLowerCase().trim();
+    if (hTk) {
+      data.fsrsState = data.fsrsState || {};
+      const hRating = recalled === true ? 3 : 1;
+      data.fsrsState[hTk] = scheduleFsrsReview(data.fsrsState[hTk], hRating, { ...FSRS_SKILL_PRESETS.vocab, desiredRetention: data.settings?.desiredRetention ?? FSRS_SKILL_PRESETS.vocab.desiredRetention, nowMs: Date.now(), cardKey: hTk });
+    }
   }
   data.readingMarks = (data.readingMarks || []).map(row =>
     row.id === mark.id
@@ -8719,6 +8894,7 @@ function renderReadingWordHarvestBridge(reading, marks) {
         readingHarvestRevealed = true;
         readingHarvestChoicePicked = card.word;
         activeMark.harvestRecalled = true;
+        save();
         render();
       }, 'btn ghost small-btn')
     ));
@@ -8770,7 +8946,7 @@ function renderReadingWordHarvestBridge(reading, marks) {
       }
       stageCard.append(choiceCol);
       if (readingHarvestChoicePicked !== null) {
-        const ok = readingHarvestChoicePicked === usageQuiz.correctText;
+        const ok = readingHarvestChoicePicked === usageQuiz.correctText || activeMark.harvestRecalled === true;
         stageCard.append(p(
           ok
             ? `✓ Correct! Natural ${usageQuiz.mode === 'collocation' ? "Collocations" : "Meaning"}: ${usageQuiz.correctText}. Choose how to route this word for tomorrow:`
@@ -8909,7 +9085,7 @@ function renderCrossModuleLinkStrip(sourceText, stageLabel = "This Article", { f
 }
 function renderReading(){
   const curRead=data.dailyPack?.readings?.[0];
-  const knownSet=new Set([...(Array.isArray(data.masteredVocabWords)?data.masteredVocabWords:Object.keys(data.masteredVocabWords||{})),...Object.keys(data.fsrsState||{}),...(data.items||[]).filter(x=>x.kind==='word'&&x.status==='K').map(x=>x.target)]);
+  const knownSet=new Set([...(Array.isArray(data.masteredVocabWords)?data.masteredVocabWords:Object.keys(data.masteredVocabWords||{})),...Object.entries(data.fsrsState||{}).filter(([,c])=>Number(c?.s||0)>=7&&!c?.leech&&!c?.suspended).map(([w])=>w),...(data.items||[]).filter(x=>x.kind==='word'&&x.status==='K').map(x=>x.target)]);
   const cov=curRead?computeLexicalCoverage(curRead.text||curRead.passage||'',[...knownSet]):null;
   const rPrefs=normalizeReadingPrefs(data.settings);
   if(typeof document!=='undefined'&&document.body){
@@ -9368,10 +9544,12 @@ function renderSettings(){const _legacyIsolationRe=/本机学习记录、录音�
 function renderMasteryAnalytics(){const analytics=buildMasteryAnalytics({items:data.items,attempts:data.attempts,sessions:data.sessions,transferAttempts:data.transferAttempts,now:new Date()});const box=section('mastery-evidence-panel');box.append(h('h2','Mastery Evidence'),p("Metrics reflect real attempts, hints, retries, and delayed retests—reading, peeking, and self-ratings never auto-count as mastery.",'subtle'));const grid=div('grid-3');const labels=[['UNTESTED',"Not tested yet"],['exposed',"Exposed & logged"],['independentCorrect',"1st-try correct (no hints)"],['promptedCorrect',"Correct with hints"],['correctedAfterError',"Corrected after miss"],['delayedReviewSuccess',"Delayed retest passed"]];for(const [key,label] of labels)grid.append(statistic(label,analytics.evidence[key]||0));box.append(grid);const windows=section('panel soft');windows.append(h('h3','Study Activity'),p(`Last 7d: ${analytics.windows.days7.activeSeconds}s · ${analytics.windows.days7.tasks} tasks · ${analytics.windows.days7.rated} rated attempts`,'tiny'),p(`Last 30d: ${analytics.windows.days30.activeSeconds}s · ${analytics.windows.days30.tasks} tasks · ${analytics.windows.days30.rated} rated attempts`,'tiny'));if(analytics.errors.length)windows.append(h('h3',"Most Frequent Logged Issues"),p(analytics.errors.slice(0,5).map(row=>`${row.type} · ${row.count}×`).join(' ｜ '),'tiny'));if(analytics.unmeasured.length)windows.append(p(`Cards without interpretable ratings yet: ${analytics.unmeasured.length}.`,'hint'));
   const shadow=replayFsrsShadowHistory(data.attempts||[],new Date());
   const shadowBox=section('panel soft fsrs-shadow-panel');
+  const _fsrsDist=computeStabilityDistribution(data.fsrsState||{});
   shadowBox.append(
     el('div',"FSRS SHADOW SCHEDULER",'eyebrow'),
     h('h3',"Independent recall stability tracking (recognition excluded)"),
-    p(`Qualified recalls: ${shadow.qualifiedIndependentEvents} · Tracked: ${shadow.trackedCards} cards · Avg half-life: ${shadow.avgStabilityDays||0}d · High-risk/Due: ${shadow.highRiskCount||0} (excluded ${shadow.excludedNonIndependentOrUnrated} non-independent)`,'tiny')
+    p(`Qualified recalls: ${shadow.qualifiedIndependentEvents} · Tracked: ${shadow.trackedCards} cards · Avg half-life: ${shadow.avgStabilityDays||0}d · High-risk/Due: ${shadow.highRiskCount||0} (excluded ${shadow.excludedNonIndependentOrUnrated} non-independent)`,'tiny'),
+    p(`FSRS stability tiers: Sprout (<7d) ${_fsrsDist.sprout} · Solidifying (7–29d) ${_fsrsDist.solidifying} · Long-term (30–89d) ${_fsrsDist.longTerm} · Permanent (90d+) ${_fsrsDist.permanent}`,'tiny subtle')
   );
   box.append(windows,shadowBox);return box;}
 function renderProgress(){
@@ -9879,8 +10057,8 @@ function renderCompanionReviewSuite(active, prog, markStudied) {
       }
       const stepHvpt = (delta) => {
         const now = Date.now();
-        if (now - (stepHvpt._last || 0) < 180) return;
-        stepHvpt._last = now;
+        if (now - hvptLastStepAt < 180) return;
+        hvptLastStepAt = now;
         stopSpeech();
         const snap = captureStableViewport();
         companionHvptIdx = (curIdx + delta + trials.length) % trials.length;
@@ -10133,6 +10311,8 @@ function renderCompanionReviewSuite(active, prog, markStudied) {
               notify("🎧 A/B Compare: Model micro-sentence → 0.45s pause → Your take…");
               await speakCompanionAudio(cur.microSentence, 0.95, '');
               await new Promise(r => setTimeout(r, 450));
+              stopCompanionAudio();
+              stopSpeech();
               await playLocalRecording(latest.id);
             } catch (err) {
               notify(`A/B compare unavailable: ${String(err?.message || err).slice(0, 40)}`);
@@ -10396,7 +10576,7 @@ function renderCompanionLab() {
   } else if (activeBlock.type === 'blind_dictation') {
     const words = activeBlock.words || [];
     const correctN = words.filter(w => prog.dictationResults[w.id]?.correct === true).length;
-    const revealedN = words.filter(w => prog.dictationResults[w.id]?.revealed).length;
+    const revealedN = words.filter(w => { const r = prog.dictationResults[w.id]; return Boolean(r?.revealed || r?.checked || (r?.correct !== null && r?.correct !== undefined)); }).length;
     card.append(el('div', `Blind dictation: ${revealedN}/${words.length} checked · ${correctN}/${words.length} spelled right`, 'tiny subtle'));
     words.forEach((w, idx) => {
       const res = prog.dictationResults[w.id] || { revealed: false, typed: '', correct: null };
@@ -10422,7 +10602,8 @@ function renderCompanionLab() {
         btn(res.revealed ? "Hide Answer" : "👁 Reveal & Check", () => {
           const typed = String(companionDictationDrafts[w.id] ?? res.typed ?? '').trim().toLowerCase();
           const autoCorrect = typed ? typed === String(w.word).trim().toLowerCase() : res.correct;
-          prog.dictationResults[w.id] = { revealed: !res.revealed, typed, correct: autoCorrect };
+          const wasChecked = Boolean(res.checked || res.revealed || (res.correct !== null && res.correct !== undefined));
+          prog.dictationResults[w.id] = { ...res, revealed: !res.revealed, checked: Boolean(wasChecked || !res.revealed), typed, correct: autoCorrect };
           markStudied();
           render();
         }, 'btn ghost small-btn')
@@ -10616,9 +10797,16 @@ function getHvptRotationNotice(sessionCount,recentAccuracies=[]){
 function enhanceP0Batch1Overlays(){try{syncScreenWakeLock({page,radioOpen,recordingActive:Boolean(recordingController)});applyFontScale(data?.settings?.fontScale||'normal');if(page==='complexLab'){const ta=document.querySelector('#app textarea');if(ta)mountComplexSkeletonHelper(ta);}}catch{}
   try{
     if(page==='vocabulary'||page==='practice'){
-      const errBlock=app.querySelector('.feedback-wrong,.vocab-feedback-wrong,.answer-wrong');
+      const errBlock=app.querySelector('.vocab-feedback-card.is-wrong,.feedback-wrong,.vocab-feedback-wrong,.answer-wrong');
       if(errBlock&&!errBlock.querySelector('.yd-triplet-card')){
-        const curTask=data.dailyPack?.vocabularyPractice?.[data.dailyJourney?.vocabularyIndex]||data.activeSession?.queue?.[data.activeSession?.index]||null;
+        let curTask=null;
+        if(page==='vocabulary'){
+          const vTasks=journeyVocabularyTasks();
+          curTask=vTasks[data.dailyJourney?.vocabularyIndex]||null;
+        }else if(data.activeSession){
+          const qEntry=data.activeSession.queue?.[data.activeSession.index];
+          curTask=typeof qEntry==='string'?(data.items||[]).find(x=>x.id===qEntry):qEntry;
+        }
         const tri=findConfusableTriplet(curTask?.target||curTask?.answer||'',curTask);
         if(tri){const card=createTripletComparisonCard(tri);if(card)errBlock.append(card);}
       }
@@ -10678,11 +10866,12 @@ function renderComicTheaterStage() {
     taskId: prompt.id,
     attemptId: `comic:${j?.id || 'solo'}:${prompt.id}`,
     role: 'original',
-    onSaved: (recId) => {
-      if (j) {
+    onSaved: (saved) => {
+      const recId = typeof saved === 'string' ? saved : saved?.id;
+      if (j && recId) {
         j.comicTheaterRecordingIds = j.comicTheaterRecordingIds || {};
         const arr = Array.isArray(j.comicTheaterRecordingIds[prompt.id]) ? j.comicTheaterRecordingIds[prompt.id] : [];
-        if (recId && !arr.includes(recId)) arr.push(recId);
+        if (!arr.includes(recId)) arr.push(recId);
         j.comicTheaterRecordingIds[prompt.id] = arr;
         save();
       }
@@ -10752,9 +10941,14 @@ function renderComicTheaterStage() {
     }
   });
 
+  const _zoomFrame = holder.querySelector('.comic-theater-frame');
+  if (_zoomFrame && comicTheaterSession?.imageZoomed) _zoomFrame.classList.add('is-zoomed');
   holder.querySelector('[data-comic-zoom]')?.addEventListener('click', (e) => {
     const frame = e.currentTarget.closest('.comic-theater-frame');
-    if (frame) frame.classList.toggle('is-zoomed');
+    if (comicTheaterSession) comicTheaterSession.imageZoomed = !comicTheaterSession.imageZoomed;
+    const zoomed = Boolean(comicTheaterSession?.imageZoomed);
+    if (frame) frame.classList.toggle('is-zoomed', zoomed);
+    e.currentTarget.setAttribute('aria-expanded', zoomed ? 'true' : 'false');
   });
 
   holder.querySelectorAll('[data-comic-word-tap]').forEach((b) => {
@@ -10781,38 +10975,61 @@ function renderComicTheaterStage() {
     });
   });
 
-  holder.querySelector('[data-comic-connector-toggle]')?.addEventListener('toggle', (e) => {
+  const _connectorEl = holder.querySelector('[data-comic-connector-toggle]');
+  const _connectorDetails = _connectorEl?.tagName === 'DETAILS' ? _connectorEl : _connectorEl?.closest('details');
+  _connectorDetails?.addEventListener('toggle', (e) => {
     if (e.currentTarget.open && comicTheaterSession) comicTheaterSession.connectorSparkOpened = true;
   });
 
   holder.querySelector('[data-comic-play-model]')?.addEventListener('click', () => {
-    if (prompt.modelNarrationEn && typeof speakWithGeminiOrFallback === 'function') speakWithGeminiOrFallback(prompt.modelNarrationEn);
+    const modelAudioUrl = safeAudioUrl(prompt.modelAudioUrl || prompt.model_audio_url || '');
+    const modelText = String(prompt.modelNarrationEn || prompt.model_narration_en || '').trim();
+    if (modelAudioUrl) {
+      stopSpeech();
+      stopActiveAudio();
+      activeAudio = new Audio(modelAudioUrl);
+      activeAudio.play().catch(() => {
+        if (modelText && typeof speakWithGeminiOrFallback === 'function') speakWithGeminiOrFallback(modelText);
+      });
+    } else if (modelText && typeof speakWithGeminiOrFallback === 'function') {
+      speakWithGeminiOrFallback(modelText);
+    }
   });
 
   holder.querySelector('[data-comic-submit]')?.addEventListener('click', () => {
     clearComicPlanTimer();
     const elapsedMs = Math.max(1000, Date.now() - (comicTheaterSession?.startedAt || Date.now()));
     const recIds = (j?.comicTheaterRecordingIds?.[prompt.id]) || [];
-    const payload = buildComicAttemptPayload({
-      prompt,
-      session: comicTheaterSession,
-      packId,
-      journeyId: j?.id || '',
-      recordingIds: recIds,
-      elapsedSeconds: Math.round(elapsedMs / 1000),
-      durationMs: elapsedMs,
-    });
+    if (!isSaved) {
+      const payload = buildComicAttemptPayload({
+        prompt,
+        session: comicTheaterSession,
+        packId,
+        journeyId: j?.id || '',
+        recordingIds: recIds,
+        elapsedSeconds: Math.round(elapsedMs / 1000),
+        durationMs: elapsedMs,
+      });
+      if (j) {
+        j.comicTheaterAttempts = [...(j.comicTheaterAttempts || []).filter((a) => a.promptId !== prompt.id), payload];
+        j.comicTheaterMs = Number(j.comicTheaterMs || 0) + elapsedMs;
+        j.comicTheaterActiveByDay = addActiveInterval(j.comicTheaterActiveByDay, Date.now() - elapsedMs, Date.now());
+      }
+      if (comicTheaterSession) comicTheaterSession.modelUnlocked = true;
+      if (save()) {
+        notify("Saved! C1 model narration unlocked below — listen and compare, then tap Continue.");
+        render();
+      }
+      return;
+    }
     if (j) {
-      j.comicTheaterAttempts = [...(j.comicTheaterAttempts || []).filter((a) => a.promptId !== prompt.id), payload];
-      j.comicTheaterMs = Number(j.comicTheaterMs || 0) + elapsedMs;
-      j.comicTheaterActiveByDay = addActiveInterval(j.comicTheaterActiveByDay, Date.now() - elapsedMs, Date.now());
       if (idx + 1 < prompts.length) {
         j.comicTheaterIndex = idx + 1;
         comicTheaterSession = null;
         if (save()) render();
       } else {
         if (!(j.completed || []).some((c) => c.stage === 'comicTheater')) {
-          j.completed = [...(j.completed || []), { stage: 'comicTheater', status: 'completed', count: j.comicTheaterAttempts.length }];
+          j.completed = [...(j.completed || []), { stage: 'comicTheater', status: 'completed', count: (j.comicTheaterAttempts || []).length }];
         }
         if (journeyStage() === 'comicTheater') j.index++;
         comicTheaterSession = null;

@@ -171,7 +171,7 @@ export function buildComicAttemptPayload({
   const hintPeekedWords = Array.isArray(s.hintPeekedWords) ? [...new Set(s.hintPeekedWords.map(clean).filter(Boolean))] : [];
   const ttsPlayedWords = Array.isArray(s.ttsPlayedWords) ? [...new Set(s.ttsPlayedWords.map(clean).filter(Boolean))] : [];
   const cleanRecordings = Array.isArray(recordingIds)
-    ? [...new Set(recordingIds.map(clean).filter(Boolean))]
+    ? [...new Set(recordingIds.map((r) => clean(r && typeof r === 'object' ? (r.id ?? r.recordingId ?? '') : r)).filter(Boolean))]
     : [];
 
   const nowMs = Date.now();
@@ -354,8 +354,8 @@ export function renderComicTheaterMarkup({
     </div>
   </div>
 
-  <details class="comic-connector-spark"${sparkOpenAttr}>
-    <summary class="comic-theater-spark-summary" data-comic-connector-toggle>Connector Spark</summary>
+  <details class="comic-connector-spark" data-comic-connector-toggle${sparkOpenAttr}>
+    <summary class="comic-theater-spark-summary">Connector Spark</summary>
     <div class="comic-theater-connector-list">
       ${connectorPillsHtml}
     </div>
