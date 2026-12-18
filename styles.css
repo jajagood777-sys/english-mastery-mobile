@@ -7559,3 +7559,23 @@ html[data-theme="night"] .yd-surg-mark-solid { color: #f8fafc; }
 html[data-theme="night"] .yd-surg-orig-hl { background: rgba(255, 255, 255, 0.14); }
 html[data-theme="night"] .yd-surg-mark-hollow { color: #cbd5e1; }
 html[data-theme="night"] .yd-surg-notes { color: #cbd5e1; }
+
+/* v22.4.3 Stream A/B Fusion & Live 3-Red-Light Surgery */
+.stream-ab-card{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--surface-2,#f6f7f9);border:1px solid var(--border,#e2e8f0);display:flex;flex-direction:column;gap:8px}
+.stream-ab-hook-row{display:flex;flex-direction:column;gap:4px;font-size:.9rem;line-height:1.45}
+.stream-ab-badge{display:inline-block;width:fit-content;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(37,99,235,.12);color:#1d4ed8}
+.stream-ab-ctest-box{display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px dashed var(--border,#cbd5e1)}
+.stream-ab-ctest-prompt{font-size:.92rem;font-weight:600;line-height:1.45}
+.stream-ab-ctest-row{display:flex;gap:8px;align-items:center}
+.stream-ab-ctest-input{flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;font-size:.95rem}
+.stream-ab-ctest-status.is-ok{color:#15803d;font-weight:600}
+.stream-ab-ctest-status.is-miss{color:#b91c1c;font-weight:600}
+.stream-ab-writing-panel{margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.stream-ab-redlights{display:flex;flex-wrap:wrap;gap:6px}
+.stream-ab-light{font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px}
+.stream-ab-light.is-green{background:rgba(22,163,74,.12);color:#15803d}
+.stream-ab-light.is-amber{background:rgba(217,119,6,.16);color:#b45309}
+.stream-ab-surgery-list{display:flex;flex-direction:column;gap:6px}
+.stream-ab-surgery-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;background:var(--surface-2,#f8fafc);border:1px solid var(--border,#e2e8f0);font-size:.84rem}
+.stream-ab-orig{background:#e5e7eb;color:#374151;padding:2px 6px;border-radius:4px}
+.stream-ab-fix{font-weight:800;color:var(--text,#111827)}
