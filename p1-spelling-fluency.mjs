@@ -61,7 +61,7 @@ export const PART3_PRESSURE_PROMPTS = Object.freeze([
  */
 export function buildSpellingHintLadder(word) {
   const clean = String(word || '').trim();
-  if (!clean) return { boundary: '', syllables: '', length: 0 };
+  if (!clean) return { boundary: '', syllables: '', maskedSyllables: '', syllableCount: 0, length: 0 };
   const chars = [...clean];
   const boundary = chars.length <= 2
     ? `${chars[0]} _`
@@ -69,13 +69,22 @@ export function buildSpellingHintLadder(word) {
 
   // Simple heuristic vowel-group syllable splitter for retrieval cueing
   const sylParts = clean.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))*/gi);
-  const syllables = (sylParts && sylParts.length > 1)
-    ? sylParts.join(' · ')
-    : (clean.length > 5 ? `${clean.slice(0, Math.ceil(clean.length / 2))} · ${clean.slice(Math.ceil(clean.length / 2))}` : clean);
+  const parts = (sylParts && sylParts.length > 1)
+    ? sylParts
+    : (clean.length > 5 ? [clean.slice(0, Math.ceil(clean.length / 2)), clean.slice(Math.ceil(clean.length / 2))] : [clean]);
+  const syllables = parts.join(' · ');
+  const maskedSyllables = parts.map((part, sylIdx) => (
+    [...part].map((ch, chIdx) => {
+      if (sylIdx === 0 && chIdx === 0) return ch;
+      return /[a-zA-Z]/.test(ch) ? '_' : ch;
+    }).join(' ')
+  )).join(' · ');
 
   return {
     boundary: `${boundary} (${chars.length} letters)`,
     syllables,
+    maskedSyllables,
+    syllableCount: parts.length,
     length: chars.length
   };
 }
@@ -83,8 +92,12 @@ export function buildSpellingHintLadder(word) {
 /**
  * #025: Render 2-step progressive spelling hint bar.
  */
-export function createSpellingHintLadderBar(word, { onSpeak } = {}) {
+export function createSpellingHintLadderBar(word, options = {}) {
   if (typeof document === 'undefined' || !String(word || '').trim()) return null;
+  const opts = typeof options === 'function'
+    ? { onSpeak: options }
+    : (options && typeof options === 'object' ? options : {});
+  const { onSpeak, onHintUsed } = opts;
   const ladder = buildSpellingHintLadder(word);
   let step = 0;
 
@@ -107,6 +120,7 @@ export function createSpellingHintLadderBar(word, { onSpeak } = {}) {
     output.hidden = false;
     output.textContent = `Hint 1: ${ladder.boundary}`;
     btn2.disabled = false;
+    if (typeof onHintUsed === 'function') onHintUsed({ step: 1, kind: 'boundary', word });
   });
 
   const btn2 = document.createElement('button');
@@ -117,8 +131,9 @@ export function createSpellingHintLadderBar(word, { onSpeak } = {}) {
   btn2.addEventListener('click', () => {
     step = 2;
     output.hidden = false;
-    output.textContent = `Hint 2: ${ladder.boundary} | Syllables: ${ladder.syllables}`;
+    output.textContent = `Hint 2: ${ladder.boundary} | Syllables (${ladder.syllableCount}): ${ladder.maskedSyllables}`;
     if (typeof onSpeak === 'function') onSpeak(word);
+    if (typeof onHintUsed === 'function') onHintUsed({ step: 2, kind: 'syllables', word });
   });
 
   row.append(btn1, btn2);

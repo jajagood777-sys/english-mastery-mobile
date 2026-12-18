@@ -130,7 +130,7 @@ export function buildStageCheckpointReport({
   radioSessionLog = null,
   companionEvidence = null,
   streamAQueue = [],
-  appVersion = '20.8.42',
+  appVersion = '22.4.1',
   now = new Date(),
 } = {}) {
   if (!journey || !stage || typeof buildBattleReportFn !== 'function') return null;
@@ -187,6 +187,10 @@ export function buildStageCheckpointReport({
     masteredVocabWords: safeArray(d.masteredVocabWords),
     streamAQueue: safeArray(streamAQueue),
     mutedWordsUntil: d.mutedWordsUntil || {},
+    fsrsState: d.fsrsState || {},
+    vocabAuditLog: safeArray(d.vocabAuditLog),
+    dualChannelBridge: d.dualChannelBridge || null,
+    deferredSpeakingChecks: journey?.deferredSpeakingChecks || d.deferredSpeakingChecks || [],
     timezone: 'Asia/Shanghai',
     appVersion,
     now: now instanceof Date ? now : new Date(isoNow),

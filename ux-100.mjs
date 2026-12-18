@@ -5,6 +5,9 @@
  * #63 Cursor-Preserving Dictation, #76 Weekly 3-Pair Evidence.
  */
 
+import { matchesTargetWordOrInflection } from './vocab.mjs';
+export { matchesTargetWordOrInflection };
+
 export function insertDictationAtCursor(currentValue = '', spokenText = '', selStart = null, selEnd = null) {
   const base = String(currentValue || '');
   const spoken = String(spokenText || '').trim();
@@ -257,9 +260,8 @@ export function buildWeeklyThreePairHighlights(data = {}) {
 
 export function shouldHideVocabTargetHeader(task = {}) {
   if (!task || !task.target) return true;
-  const _targetNormEarly = String(task.target).trim().toLowerCase();
   const _optsEarly = Array.isArray(task.options) ? task.options : [];
-  const _optsLeakEarly = _optsEarly.some(o => String(o?.text || '').trim().toLowerCase() === _targetNormEarly);
+  const _optsLeakEarly = _optsEarly.some(o => matchesTargetWordOrInflection(o?.text, task.target));
   if (!_optsLeakEarly && (
     ['meaning_match', 'definition_match', 'synonym_match', 'context_meaning'].includes(String(task.type || '').trim())
     || Boolean(task.antiSpoilerTransformed)
@@ -271,13 +273,12 @@ export function shouldHideVocabTargetHeader(task = {}) {
     'contextual_cloze', 'reverse_definition', 'collocation_challenge', 'collocation_choice',
     'confusable_words', 'confusable_pair', 'synonym_discrimination', 'phrasal_verb_selection',
     'register_appropriateness', 'morphology_derivation', 'antonym_contrast', 'idiom_in_context',
-    'sentence_paraphrase_match', 'word_choice', 'meaning_to_word'
+    'audio_word_recognition', 'sentence_paraphrase_match', 'word_choice', 'meaning_to_word'
   ].includes(task.type)) {
     return true;
   }
-  const targetNorm = String(task.target).trim().toLowerCase();
   const opts = Array.isArray(task.options) ? task.options : [];
-  if (opts.some(o => String(o?.text || '').trim().toLowerCase() === targetNorm)) {
+  if (opts.some(o => matchesTargetWordOrInflection(o?.text, task.target))) {
     return true;
   }
   const prompt = String(task.prompt || '');

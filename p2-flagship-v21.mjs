@@ -162,7 +162,7 @@ export function createLiveSpellingSlotBoard(target = '', { syllables = null, ini
 // ---------------------------------------------------------------------------
 // 3. FSRS Retrievability Calculation & Memory-Strength Bar
 // ---------------------------------------------------------------------------
-export function computeFsrsRetrievability(elapsedDays = 0, stabilityDays = 1, decay = -0.5) {
+export function computeFsrsRetrievability(elapsedDays = 0, stabilityDays = 1, decay = -0.1542) {
   const s = Math.max(0.1, Number(stabilityDays) || 1);
   const t = Math.max(0, Number(elapsedDays) || 0);
   const factor = Math.pow(0.9, 1 / decay) - 1;
@@ -172,8 +172,8 @@ export function computeFsrsRetrievability(elapsedDays = 0, stabilityDays = 1, de
 
 export function createFsrsRetrievabilityBar(item = {}, fsrsCard = null) {
   if (typeof document === 'undefined') return null;
-  const stability = Number(fsrsCard?.stability || item?.stability || (item?.status === 'K' ? 14 : item?.status === 'V' ? 3 : 1));
-  const lastAt = fsrsCard?.lastReview || item?.lastReviewedAt || item?.updatedAt || null;
+  const stability = Number(fsrsCard?.s ?? fsrsCard?.stability ?? item?.s ?? item?.stability ?? (item?.status === 'K' ? 14 : item?.status === 'V' ? 3 : 1)) || 1;
+  const lastAt = fsrsCard?.lastReviewMs ?? fsrsCard?.lastReview ?? item?.lastReviewedAt ?? item?.updatedAt ?? null;
   const elapsedDays = lastAt ? Math.max(0, (Date.now() - new Date(lastAt).getTime()) / 86400000) : (item?.status === 'K' ? 2 : 0.5);
   const pct = Math.round(computeFsrsRetrievability(elapsedDays, stability) * 100);
   const zone = pct < 80 ? 'fragile' : pct < 90 ? 'due' : 'strong';
@@ -871,9 +871,9 @@ export function buildPastFutureHeatmapCells(data = {}, dateKeyFn = null, { pastD
   const fsrsEntries = Object.values(data.fsrsState || {});
   const allItems = [...(data.items || []), ...fsrsEntries];
   for (const it of allItems) {
-    const dueStr = it?.nextReview || it?.dueAt || it?.due;
-    if (!dueStr) continue;
-    const dt = new Date(dueStr);
+    const dueVal = it?.dueMs ?? it?.nextReview ?? it?.dueAt ?? it?.due;
+    if (!dueVal) continue;
+    const dt = new Date(dueVal);
     if (Number.isNaN(dt.getTime())) continue;
     const dk = keyOf(dt);
     if (dk > todayKey) futureMap.set(dk, (futureMap.get(dk) || 0) + 1);
@@ -901,7 +901,7 @@ export function computeFsrsStabilityTiers(data = {}) {
   let mastered = 0, consolidating = 0, shortTerm = 0;
   const stabilities = [];
   for (const card of fsrsVals) {
-    const s = Number(card?.stability || 0);
+    const s = Number(card?.s ?? card?.stability ?? 0);
     if (s <= 0) continue;
     stabilities.push(s);
     if (s >= 30) mastered++;
