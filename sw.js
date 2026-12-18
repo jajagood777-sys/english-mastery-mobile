@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v22.4.2';
+const CACHE='english-cultivation-static-v22.4.3';
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './discourse.mjs',
   './immersion.mjs',
@@ -10,7 +10,7 @@ const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './studio.mjs',
   './handover.mjs',
   './motivation.mjs',
-  './ai-tutor.mjs','./learning-engines.mjs','./skills-studio.mjs','./continuity-os.mjs','./index.html','./styles.css','./boot-guard.js','./app.js','./scroll-stability.mjs','./neural-tts.mjs','./speech-clips.mjs','./release-safety.mjs','./core.mjs','./english-first.mjs','./recordings.mjs','./state-mirror.mjs','./fsrs-engine.mjs','./sla-enhancers.mjs','./p0-learning-enhancers.mjs','./p0-dual-channel-bridge.mjs','./p0-radio-storage-handover.mjs','./p1-mobile-ergonomics.mjs','./p1-spelling-fluency.mjs','./p1-reading-radio-complex.mjs','./p1-listening-progress-ergo.mjs','./p1-writing-reading-polish.mjs','./p1-reading-transfer-ux.mjs','./p1-vocab-speech-finish.mjs','./p1-immersion-companion-polish.mjs','./p1-offline-focus-polish.mjs','./p1-sentence-transfer-finish.mjs','./p1-review-schedule-mute.mjs','./p1-radio-lockscreen-cleanui.mjs',
+  './ai-tutor.mjs','./learning-engines.mjs','./skills-studio.mjs','./continuity-os.mjs','./index.html','./styles.css','./boot-guard.js','./app.js','./scroll-stability.mjs','./neural-tts.mjs','./speech-clips.mjs','./audio-leveler.mjs','./p2-stream-ab-fusion.mjs','./release-safety.mjs','./core.mjs','./english-first.mjs','./recordings.mjs','./state-mirror.mjs','./fsrs-engine.mjs','./sla-enhancers.mjs','./p0-learning-enhancers.mjs','./p0-dual-channel-bridge.mjs','./p0-radio-storage-handover.mjs','./p1-mobile-ergonomics.mjs','./p1-spelling-fluency.mjs','./p1-reading-radio-complex.mjs','./p1-listening-progress-ergo.mjs','./p1-writing-reading-polish.mjs','./p1-reading-transfer-ux.mjs','./p1-vocab-speech-finish.mjs','./p1-immersion-companion-polish.mjs','./p1-offline-focus-polish.mjs','./p1-sentence-transfer-finish.mjs','./p1-review-schedule-mute.mjs','./p1-radio-lockscreen-cleanui.mjs',
   './p1-music-player-engine.mjs',
   './p1-atomic-kvn-and-sleeptimer.mjs',
   './p1-ielts-writing-preflight.mjs',

@@ -12,20 +12,20 @@ const root = process.cwd();
 const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v22.4.2 #028: computeVocabEta calculates remaining tasks and minute estimate', () => {
+test('v22.4.3 #028: computeVocabEta calculates remaining tasks and minute estimate', () => {
   const eta = computeVocabEta(10, 40, 12);
   assert.equal(eta.remaining, 30);
   assert.equal(eta.estMinutes, 6);
   assert.equal(computeVocabEta(40, 40).remaining, 0);
 });
 
-test('v22.4.2 #046: computeSpeechPaceTarget computes word count and Band-7 target seconds', () => {
+test('v22.4.3 #046: computeSpeechPaceTarget computes word count and Band-7 target seconds', () => {
   const res = computeSpeechPaceTarget('word '.repeat(72), 145);
   assert.equal(res.words, 72);
   assert.equal(res.targetSec, 30);
 });
 
-test('v22.4.2 #086: buildSessionHighlightLine formats real factual recap', () => {
+test('v22.4.3 #086: buildSessionHighlightLine formats real factual recap', () => {
   const line = buildSessionHighlightLine({
     active_seconds: 720,
     total_rated_attempts: 12,
@@ -36,8 +36,8 @@ test('v22.4.2 #086: buildSessionHighlightLine formats real factual recap', () =>
   assert.match(line, /4 queued for tonight's Stream A/);
 });
 
-test('v22.4.2 static wiring preserves sw precache and all Batch 7 hooks', () => {
-  assert.match(swSrc, /english-cultivation-static-v22\.4\.2/);
+test('v22.4.3 static wiring preserves sw precache and all Batch 7 hooks', () => {
+  assert.match(swSrc, /english-cultivation-static-v22\.4\.3/);
   assert.match(swSrc, /\.\/p1-vocab-speech-finish\.mjs/);
   assert.match(appSrc, /createVocabEtaPill/);
   assert.match(appSrc, /createSpeechPaceBadge/);

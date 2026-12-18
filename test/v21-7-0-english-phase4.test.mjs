@@ -7,12 +7,12 @@ const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.ur
 const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
-test('v22.4.2 version & service worker bumped cleanly', () => {
-  assert.equal(pkg.version, '22.4.2');
-  assert.match(sw, /english-cultivation-static-v22\.4\.2/);
+test('v22.4.3 version & service worker bumped cleanly', () => {
+  assert.equal(pkg.version, '22.4.3');
+  assert.match(sw, /english-cultivation-static-v22\.4\.3/);
 });
 
-test('v22.4.2 Phase 4 English immersion: Comic Theater stage, modes & markup are English', () => {
+test('v22.4.3 Phase 4 English immersion: Comic Theater stage, modes & markup are English', () => {
   assert.match(app, /comicTheater:'Comic Theater'/);
   assert.equal(COMIC_MODE_META.missing_panel.label, 'Missing-Panel Deduction');
   assert.equal(COMIC_MODE_META.aperture_gambit.label, 'Aperture Gambit');
@@ -32,7 +32,7 @@ test('v22.4.2 Phase 4 English immersion: Comic Theater stage, modes & markup are
   assert.match(html, /Connector Spark/);
 });
 
-test('v22.4.2 Phase 4 English immersion: Speech, Complex Lab, Pocket Radio & Study Controls are English', () => {
+test('v22.4.3 Phase 4 English immersion: Speech, Complex Lab, Pocket Radio & Study Controls are English', () => {
   for (const label of [
     '15s Outline',
     'Retell Timer',
