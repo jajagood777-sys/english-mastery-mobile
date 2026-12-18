@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildWakeupDialogueTurns } from '../p1-wakeup-dialogue-stage.mjs';
 
-test('v22.4.6: buildWakeupDialogueTurns supports flat [{speaker,text}] wakeup_dialogues', () => {
+test('v22.5.0: buildWakeupDialogueTurns supports flat [{speaker,text}] wakeup_dialogues', () => {
   const turns = buildWakeupDialogueTurns({
     target: 'strangle',
     wakeup_dialogues: [
@@ -17,7 +17,7 @@ test('v22.4.6: buildWakeupDialogueTurns supports flat [{speaker,text}] wakeup_di
   assert.match(turns[1].lines[1].text, /strangle creativity/);
 });
 
-test('v22.4.6: buildWakeupDialogueTurns extracts real example from explanation_en and filters placeholder second_example', () => {
+test('v22.5.0: buildWakeupDialogueTurns extracts real example from explanation_en and filters placeholder second_example', () => {
   const turns = buildWakeupDialogueTurns({
     target: 'stranded',
     archived_example: '',

@@ -7603,3 +7603,34 @@ html[data-theme="night"] .yd-surg-notes { color: #cbd5e1; }
 .stream-ab-ctest-input, .vocab-feedback-card {
   scroll-margin-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
 }
+
+/* === v22.4.7 Performance, Swipe Guard & Night-Comfort Polish === */
+.daily-module-row, .vocab-review-row, .word-list-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+.vocab-feedback-card, .yd-swipe-sheet, .comic-theater-frame {
+  touch-action: pan-y;
+}
+@media (prefers-color-scheme: dark) {
+  .comic-theater-img { filter: brightness(0.84) contrast(1.06); }
+}
+html[data-theme="night"] .comic-theater-img,
+:root[data-theme="dark"] .comic-theater-img {
+  filter: brightness(0.84) contrast(1.06);
+}
+
+/* === v22.5.0 Wave 2: Comic 2x2 Quadrant Zoom & Guided Retell Bar === */
+.comic-theater-frame { overflow: hidden; touch-action: pinch-zoom pan-y; }
+.comic-theater-frame .comic-theater-img { transition: transform 220ms ease; transform-origin: 50% 50%; }
+.comic-theater-frame[data-comic-zoom-step="1"] .comic-theater-img { transform-origin: 0% 0%; transform: scale(2); }
+.comic-theater-frame[data-comic-zoom-step="2"] .comic-theater-img { transform-origin: 100% 0%; transform: scale(2); }
+.comic-theater-frame[data-comic-zoom-step="3"] .comic-theater-img { transform-origin: 0% 100%; transform: scale(2); }
+.comic-theater-frame[data-comic-zoom-step="4"] .comic-theater-img { transform-origin: 100% 100%; transform: scale(2); }
+.comic-theater-guided-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 0.78rem; }
+.comic-retell-cue { padding: 3px 8px; border-radius: 999px; background: var(--surface-2, #f1f5f9); font-weight: 600; }
+.comic-panel-pills { display: inline-flex; gap: 4px; }
+.comic-panel-pill, .comic-ladder-btn, .comic-reecho-btn { padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border, #cbd5e1); background: var(--surface, #fff); color: inherit; font-size: 0.76rem; font-weight: 600; }
+.comic-panel-pill.is-done, .comic-reecho-btn.is-on { background: rgba(15, 118, 110, 0.14); border-color: #0f766e; color: #0f766e; }
+.comic-panel-pill.is-active { outline: 2px solid #2563eb; }
+.comic-ladder-banner { margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2, #f8fafc); border: 1px solid var(--border, #e2e8f0); font-size: 0.82rem; line-height: 1.45; }

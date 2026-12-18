@@ -1,4 +1,4 @@
-// audio-leveler.mjs — v22.4.6
+// audio-leveler.mjs — v22.5.0
 // Real-time per-clip relative-gated active-RMS loudness equalization + transparent safety limiter.
 // Eliminates word-vs-sentence volume jumps across iOS Safari, Android Chrome, and Desktop.
 
@@ -184,7 +184,7 @@ export function createAudioLeveler(options = {}) {
     const audioCtx = ensureContext();
     if (!audioCtx) return false;
     try {
-      if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+      if (audioCtx.state !== 'running' && typeof audioCtx.resume === 'function') {
         void audioCtx.resume().catch(() => {});
       }
       return true;
@@ -198,7 +198,7 @@ export function createAudioLeveler(options = {}) {
     const audioCtx = ensureContext();
     if (!audioCtx) return false;
     try {
-      if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+      if (audioCtx.state !== 'running' && typeof audioCtx.resume === 'function') {
         await audioCtx.resume();
       }
       // Critical iOS Safari guard: never hijack HTMLAudioElement into a suspended AudioContext

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-test('v22.4.6: vocab stage uses compact 1-line header, hides routine definition boilerplate, and places Stream A button in word header', () => {
+test('v22.5.0: vocab stage uses compact 1-line header, hides routine definition boilerplate, and places Stream A button in word header', () => {
   const appSrc = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(appSrc, /vocab-stage-header is-compact-mobile/);

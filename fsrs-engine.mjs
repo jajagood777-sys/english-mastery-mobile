@@ -108,7 +108,8 @@ export function scheduleFsrsReview(
     cardKey = '',
     weights = FSRS_DEFAULTS.w,
     isRelearningRetry = false,
-    allowSameDayDuplicate = false
+    allowSameDayDuplicate = false,
+    fsrsMap = null
   } = {}
 ) {
   const card = { ...createFsrsCard(nowMs), ...(cardInput || {}) };
@@ -219,7 +220,7 @@ export function scheduleFsrsReview(
     if (reps >= 4 && prevConsecutiveMisses === 0 && !lapsedToday && prevS >= 1.5) s = Math.max(s, 10.0);
     else if (reps >= 2 && prevConsecutiveMisses === 0 && !lapsedToday && prevS >= 1.0) s = Math.max(s, 7.0);
     const rawIvl = nextIntervalDays(s, rTarget, decay);
-    intervalDays = enableFuzz ? deterministicFuzz(`${cardKey || card.id || card.target || ''}:${dayKey}`, rawIvl) : rawIvl;
+    intervalDays = enableFuzz ? (fsrsMap && rawIvl >= 3 ? pickBalancedDueDate({ baseIntervalDays: rawIvl, nowMs, fsrsMap, cardKey: `${cardKey || card.id || card.target || ''}:${dayKey}` }).intervalDays : deterministicFuzz(`${cardKey || card.id || card.target || ''}:${dayKey}`, rawIvl)) : rawIvl;
   }
 
   if (rating >= 2 && !lapsedToday) {
@@ -444,4 +445,98 @@ export function applyRtPseudoMasteryGuard({
   if (rt > slowCapMs) return { rating: 2, pseudoMastery: true, reason: 'hesitant_downgrade_hard' };
   if (rt > 0 && rt <= fluentBaselineMs) return { rating: 4, pseudoMastery: false, reason: 'fluent_automatic' };
   return { rating: 3, pseudoMastery: false, reason: 'normal_good' };
+}
+
+// v22.5.0 (Wave 2 · Track 3): Min-Load Smart Fuzzing, Descending-R Backlog Triage & Scaffold-then-Cooldown Leech Rescue
+export function isCardParked(card, nowMs = Date.now()) {
+  if (!card || typeof card !== 'object') return false;
+  const until = Number(card.parkedUntil);
+  return Number.isFinite(until) && until > nowMs;
+}
+
+export function pickBalancedDueDate({
+  baseIntervalDays = 1,
+  nowMs = Date.now(),
+  fsrsMap = {},
+  cardKey = '',
+  minIntervalForFuzz = 3,
+} = {}) {
+  const base = Math.max(1, Math.round(Number(baseIntervalDays) || 1));
+  if (base < minIntervalForFuzz) {
+    const dueMs = nowMs + base * 86400000;
+    return { intervalDays: base, dueMs, dueDay: bjtDateKey(dueMs), load: 0, fuzzed: false };
+  }
+  const loadByDay = {};
+  for (const [k, c] of Object.entries(fsrsMap || {})) {
+    if (!c || c.suspended || isCardParked(c, nowMs) || (cardKey && k === cardKey)) continue;
+    const dMs = Number(c.dueMs);
+    if (!Number.isFinite(dMs) || dMs <= 0) continue;
+    const dk = bjtDateKey(dMs);
+    loadByDay[dk] = (loadByDay[dk] || 0) + 1;
+  }
+  const delta = base <= 7 ? 1 : (base <= 20 ? Math.max(1, Math.round(base * 0.08)) : Math.max(2, Math.round(base * 0.05)));
+  let bestIvl = base;
+  let bestLoad = Infinity;
+  let bestDist = Infinity;
+  for (let d = -delta; d <= delta; d++) {
+    const cand = Math.max(2, base + d);
+    const dk = bjtDateKey(nowMs + cand * 86400000);
+    const load = loadByDay[dk] || 0;
+    const dist = Math.abs(cand - base);
+    if (load < bestLoad || (load === bestLoad && dist < bestDist)) {
+      bestLoad = load;
+      bestDist = dist;
+      bestIvl = cand;
+    }
+  }
+  const dueMs = nowMs + bestIvl * 86400000;
+  return { intervalDays: bestIvl, dueMs, dueDay: bjtDateKey(dueMs), load: bestLoad, fuzzed: bestIvl !== base };
+}
+
+export function triageOverdueBacklog(fsrsMap = {}, { nowMs = Date.now(), threshold = 25, maxTake = 40 } = {}) {
+  const overdue = [];
+  for (const [key, card] of Object.entries(fsrsMap || {})) {
+    if (!card || card.suspended || isCardParked(card, nowMs)) continue;
+    const dueMs = Number(card.dueMs);
+    if (!Number.isFinite(dueMs) || dueMs > nowMs) continue;
+    const elapsedDays = card.lastReviewMs ? Math.max(0, (nowMs - card.lastReviewMs) / 86400000) : 1;
+    const currentR = card.s > 0 ? computeRetrievability(card.s, elapsedDays) : 0.5;
+    overdue.push({ key, currentR, s: Number(card.s) || 0, dueMs });
+  }
+  overdue.sort((a, b) => b.currentR - a.currentR);
+  const triggered = overdue.length > threshold;
+  return {
+    overdueCount: overdue.length,
+    threshold,
+    triggered,
+    pillLabel: triggered ? `Backlog Triage · High-R First (${overdue.length} due)` : '',
+    prioritizedKeys: overdue.slice(0, maxTake).map((x) => x.key),
+    items: overdue.slice(0, maxTake),
+  };
+}
+
+export function buildLeechRescuePlan(card, { exampleEn = '', cooldownDays = 14 } = {}) {
+  const lapses = Number(card?.lapses) || 0;
+  const isLeech = isLeechCard(card);
+  return {
+    isLeech,
+    lapses,
+    scaffoldContext: String(exampleEn || '').trim(),
+    canPark14d: isLeech,
+    cooldownDays: Math.max(1, Math.round(Number(cooldownDays) || 14)),
+  };
+}
+
+export function parkLeechCard(card, { nowMs = Date.now(), cooldownDays = 14 } = {}) {
+  const base = { ...createFsrsCard(nowMs), ...(card || {}) };
+  const days = Math.max(1, Math.round(Number(cooldownDays) || 14));
+  const parkedUntil = nowMs + days * 86400000;
+  return {
+    ...base,
+    parkedUntil,
+    parkedUntilDay: bjtDateKey(parkedUntil),
+    leechCooldownCount: (Number(base.leechCooldownCount) || 0) + 1,
+    // Strictly preserve FSRS history (s, d, reps, lapses, reviewLog, distinctCorrectDays)
+    suspended: Boolean(base.suspended),
+  };
 }
