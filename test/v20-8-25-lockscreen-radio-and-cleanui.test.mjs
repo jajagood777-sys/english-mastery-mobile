@@ -8,8 +8,8 @@ import {
 } from '../p1-radio-lockscreen-cleanui.mjs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v22.4.1 watchdog yields to actively playing long sleep audio and never kills mid-track', () => {
-  assert.equal(APP_VERSION, '22.4.1');
+test('v22.4.2 watchdog yields to actively playing long sleep audio and never kills mid-track', () => {
+  assert.equal(APP_VERSION, '22.4.2');
   assert.equal(shouldWatchdogYieldToActivePlayback({ paused: false, ended: false, readyState: 4, currentTime: 720, duration: 1800 }), true);
   assert.equal(shouldWatchdogYieldToActivePlayback({ paused: true, ended: false, readyState: 4, currentTime: 100, duration: 1800 }), false);
   assert.equal(shouldWatchdogYieldToActivePlayback({ paused: false, ended: true, readyState: 4, currentTime: 1800, duration: 1800 }), false);
@@ -18,7 +18,7 @@ test('v22.4.1 watchdog yields to actively playing long sleep audio and never kil
   assert.equal(computeSafeWatchdogMs(600000, 120), 600000);
 });
 
-test('v22.4.1 syncNativeLoopAndAudioSession toggles native hardware audio.loop cleanly', () => {
+test('v22.4.2 syncNativeLoopAndAudioSession toggles native hardware audio.loop cleanly', () => {
   const fakeAudio = { loop: false };
   syncNativeLoopAndAudioSession(fakeAudio, { singleLoop: true });
   assert.equal(fakeAudio.loop, true);
@@ -26,7 +26,7 @@ test('v22.4.1 syncNativeLoopAndAudioSession toggles native hardware audio.loop c
   assert.equal(fakeAudio.loop, false);
 });
 
-test('v22.4.1 app.js wires prewarmed next track, MP3 upload banner in speeches, and clean more drawer', () => {
+test('v22.4.2 app.js wires prewarmed next track, MP3 upload banner in speeches, and clean more drawer', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(appSrc.includes("from './p1-radio-lockscreen-cleanui.mjs'"));
   assert.ok(appSrc.includes('shouldWatchdogYieldToActivePlayback'));

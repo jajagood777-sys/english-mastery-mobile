@@ -89,13 +89,20 @@ export function resolveHarvestOfflineGloss(word, { archive = [], vocabPractice =
 /**
  * Build a single Word Harvest Bridge card for a reading mark.
  */
+export function normalizeHarvestTier(tier) {
+  const clean = String(tier || '').trim().toLowerCase();
+  if (clean === 'add' || clean === 'active' || clean === 'promote') return 'promote';
+  if (clean === 'passive' || clean === 'drop') return clean;
+  return 'pending';
+}
+
 export function buildHarvestCard(mark, { archive = [], vocabPractice = [], items = [] } = {}) {
   if (!mark) return null;
   const word = String(mark.wordText || mark.word || '').trim();
   const originalSentence = String(mark.originalSentence || '').replace(/\s+/g, ' ').trim();
   const clozedSentence = buildContextualCloze(originalSentence, word);
   const senseEn = resolveHarvestOfflineGloss(word, { archive, vocabPractice, items });
-  const triage = ['promote', 'passive', 'drop'].includes(mark.harvestTier) ? mark.harvestTier : 'pending';
+  const triage = normalizeHarvestTier(mark.harvestTier);
   return {
     markId: mark.id,
     word,
@@ -121,7 +128,7 @@ export function summarizeHarvestProgress(marks = []) {
   let recalledCount = 0;
 
   for (const m of list) {
-    const tier = m?.harvestTier;
+    const tier = normalizeHarvestTier(m?.harvestTier);
     if (tier === 'promote') promoted++;
     else if (tier === 'passive') passive++;
     else if (tier === 'drop') dropped++;
@@ -148,7 +155,7 @@ export function summarizeHarvestProgress(marks = []) {
  */
 export function filterMarksForTomorrowPack(marks = []) {
   return (Array.isArray(marks) ? marks : []).filter(m => {
-    const tier = m?.harvestTier;
+    const tier = normalizeHarvestTier(m?.harvestTier);
     if (tier === 'drop' || tier === 'passive') return false;
     return true;
   });
@@ -229,7 +236,7 @@ export function parseHarvestAiGlossResponse(raw) {
   const txt = String(raw || '').trim();
   if (!txt) return null;
   const pick = (prefix) => {
-    const m = txt.match(new RegExp(`^\s*${prefix}\s*[:：]\s*(.+)$`, 'im'));
+    const m = txt.match(new RegExp(`^\\s*${prefix}\\s*[:：]\\s*(.+)$`, 'im'));
     return m ? m[1].replace(/^["'`*]+|["'`*]+$/g, '').trim() : '';
   };
   const zh = pick('ZH');

@@ -11,6 +11,7 @@ export const STUDY_ACTIVE_PAGES = Object.freeze([
   'speech',
   'spelling',
   'complexLab',
+  'comicTheater',
   'transfer',
   'storyPractice',
   'companion',
@@ -118,7 +119,7 @@ function addBucketsToMap(target, buckets, fallbackDay = '', fallbackMs = 0) {
 /**
  * Summarizes today's and this week's (Monday–Sunday BJT) total study time across:
  * - Completed sessions (`state.sessions`)
- * - Active un-finished dailyJourney stages (vocabulary, reading, speech, transfer, spelling, complexLab)
+ * - Active un-finished dailyJourney stages (vocabulary, reading, speech, transfer, spelling, complexLab, comicTheater)
  * - Active session (`state.activeSession`)
  * - Active paper story practice (`state.paperStoryPractice`)
  * - Direct study page ticks (`state.studyTimeByDay` — spelling / complexLab / companion)
@@ -144,7 +145,7 @@ export function summarizeWeeklyStudyTime(state = {}, now = new Date()) {
   const j = state?.dailyJourney;
   if (j && typeof j === 'object' && !j.finishedAt) {
     const jDay = bjtDateKey(j.startedAt || now);
-    for (const prefix of ['vocabulary', 'reading', 'speech', 'transfer', 'spelling', 'complexLab']) {
+    for (const prefix of ['vocabulary', 'reading', 'speech', 'transfer', 'spelling', 'complexLab', 'comicTheater']) {
       addBucketsToMap(byDay, j[`${prefix}ActiveByDay`], jDay, Number(j[`${prefix}Ms`]) || 0);
     }
   }

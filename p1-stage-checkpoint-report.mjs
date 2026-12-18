@@ -20,9 +20,10 @@ function safeArray(v) {
   return Array.isArray(v) ? v : [];
 }
 
-function stageActivityCount(stage, data, journey) {
+export function stageActivityCount(stage, data, journey, activeSession = null) {
   const j = journey || {};
   const d = data || {};
+  const liveSession = activeSession || d.activeSession || null;
   const packId = j.packId || d.dailyPack?.packId || null;
   if (stage === 'vocabulary') {
     return safeArray(j.vocabularyAttempts).length;
@@ -34,7 +35,10 @@ function stageActivityCount(stage, data, journey) {
     const done = safeArray(j.readingDoneIds).length;
     const marks = safeArray(d.readingMarks).filter(m => !packId || !m.packId || m.packId === packId).length;
     const checks = safeArray(d.readingChecks).length;
-    return done > 0 ? done : (marks + checks);
+    const retellings = safeArray(d.readingRetellingAttempts).filter(r => !packId || !r?.packId || r.packId === packId).length;
+    const recalls = safeArray(j.readingRecallAttempts).length;
+    const activeReading = Number(j.readingMs || 0) > 0 ? 1 : 0;
+    return done > 0 ? done : (marks + checks + retellings + recalls + activeReading);
   }
   if (stage === 'speech') {
     return Math.max(safeArray(j.speechDoneIds).length, safeArray(j.speechAttempts).length);
@@ -50,6 +54,9 @@ function stageActivityCount(stage, data, journey) {
   }
   if (stage === 'words' || stage === 'sentences' || stage === 'listening') {
     const sessIds = new Set(safeArray(j.sessionIds));
+    if (liveSession && liveSession.id && liveSession.journeyId === j.id) {
+      sessIds.add(liveSession.id);
+    }
     const atts = safeArray(d.attempts).filter(a => sessIds.has(a.sessionId));
     if (stage === 'words') return atts.filter(a => a.kind === 'word').length;
     if (stage === 'listening') return atts.filter(a => a.promptType === 'listening').length;
@@ -58,7 +65,7 @@ function stageActivityCount(stage, data, journey) {
   return 0;
 }
 
-export function collectExportableStages(data, journey) {
+export function collectExportableStages(data, journey, activeSession = null) {
   if (!journey || !Array.isArray(journey.steps) || !journey.steps.length) return [];
   const completedMap = new Map();
   for (const row of safeArray(journey.completed)) {
@@ -73,7 +80,7 @@ export function collectExportableStages(data, journey) {
   const out = [];
   for (const stage of journey.steps) {
     const comp = completedMap.get(stage) || null;
-    const activity = stageActivityCount(stage, data, journey);
+    const activity = stageActivityCount(stage, data, journey, activeSession || data?.activeSession || null);
     const cp = checkpoints[stage] || null;
     const isCompleted = Boolean(comp && comp.status === 'completed');
     const isPartial = Boolean(comp && comp.status === 'partial');
@@ -130,17 +137,25 @@ export function buildStageCheckpointReport({
   radioSessionLog = null,
   companionEvidence = null,
   streamAQueue = [],
-  appVersion = '22.4.1',
+  activeSession = undefined,
+  appVersion = '22.4.2',
   now = new Date(),
 } = {}) {
   if (!journey || !stage || typeof buildBattleReportFn !== 'function') return null;
   const isoNow = now instanceof Date ? now.toISOString() : String(now || new Date().toISOString());
   const d = data || {};
+  const liveSession = activeSession !== undefined ? activeSession : (d.activeSession || null);
+  const includeActiveSession = Boolean(liveSession && liveSession.id && liveSession.journeyId === journey.id);
   const ids = [...new Set(safeArray(journey.sessionIds))];
+  if (includeActiveSession && !ids.includes(liveSession.id)) {
+    ids.push(liveSession.id);
+  }
   const sessions = safeArray(d.sessions).filter(s => ids.includes(s.id));
+  const activeSessionAlreadyInSessions = includeActiveSession && sessions.some(s => s.id === liveSession.id);
   const attempts = safeArray(d.attempts).filter(a => ids.includes(a.sessionId));
   const activeMs =
     sessions.reduce((sum, item) => sum + Number(item.activeMs || 0), 0) +
+    (includeActiveSession && !activeSessionAlreadyInSessions ? Number(liveSession.activeMs || 0) : 0) +
     Number(journey.vocabularyMs || 0) +
     Number(journey.readingMs || 0) +
     Number(journey.speechMs || 0) +
@@ -174,8 +189,11 @@ export function buildStageCheckpointReport({
     transferAttempts: safeArray(journeyTransferAttempts),
     readingRecallAttempts: safeArray(journey.readingRecallAttempts),
     readingCompletedIds: safeArray(journey.readingDoneIds),
+    readingPartialIds: safeArray(journey.readingPartialIds),
+    readingMs: Number(journey.readingMs || 0),
+    readingMsById: journey.readingMsById || null,
     spellingAttempts: safeArray(journey.spellingAttempts),
-    listeningDiagnostics: safeArray(d.listeningDiagnosticAttempts),
+    listeningDiagnostics: safeArray(d.listeningDiagnosticAttempts).filter(row => !session.packId || !row?.packId || row.packId === session.packId),
     vocabularyTasks: safeArray(journeyVocabularyTasks),
     vocabularyAttempts: safeArray(journey.vocabularyAttempts),
     originalWordArchive: safeArray(d.dailyPack?.originalWordArchive),
@@ -220,6 +238,23 @@ export function buildStageCheckpointReport({
   report.reading_completed = safeArray(journey.readingDoneIds).filter(id => !safeArray(journey.readingPartialIds).includes(id)).length;
   report.reading_partial = safeArray(journey.readingPartialIds);
   report.reading_seconds = Math.round(Number(journey.readingMs || 0) / 1000);
+  const activeTimeByDay = {};
+  const daySources = [
+    ...sessions,
+    ...(includeActiveSession && !activeSessionAlreadyInSessions ? [liveSession] : []),
+    ...['vocabulary', 'reading', 'speech', 'transfer', 'spelling', 'complexLab', 'comicTheater'].map(prefix => ({
+      activeByDay: journey[`${prefix}ActiveByDay`],
+    })),
+  ];
+  for (const row of daySources) {
+    if (!row?.activeByDay || typeof row.activeByDay !== 'object' || Array.isArray(row.activeByDay)) continue;
+    for (const [day, ms] of Object.entries(row.activeByDay)) {
+      const val = Math.max(0, Number(ms) || 0);
+      if (val > 0) activeTimeByDay[day] = (activeTimeByDay[day] || 0) + val;
+    }
+  }
+  report.active_time_by_day = activeTimeByDay;
+  report.unallocated_active_ms = Math.max(0, activeMs - Object.values(activeTimeByDay).reduce((a, b) => a + b, 0));
   report.target_minutes = journey.targetMinutes;
   report.checkpoint_note = `[Stage Checkpoint #${seq} | ${stageLabel}] Incremental battle report covering training and error evidence through "${stageLabel}" (journey_id=${journey.id}). Ingest incrementally by report_id / attempt_id to schedule early review; remaining stages can be uploaded incrementally or merged automatically via the final full report.`;
   return report;

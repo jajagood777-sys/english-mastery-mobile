@@ -14,13 +14,18 @@ export function computePracticeRemaining(session = {}) {
   return { done: idx, total, remaining, pct };
 }
 
-export function createPracticeProgressStrip(session = {}) {
+export function createPracticeProgressStrip(session = {}, optionsOrCount = undefined) {
   if (typeof document === 'undefined') return null;
   const { done, total, remaining, pct } = computePracticeRemaining(session);
   if (!total) return null;
+  const rawCorrectionCount = (optionsOrCount && typeof optionsOrCount === 'object')
+    ? optionsOrCount.correctionCount
+    : optionsOrCount;
+  const correctionCount = Math.max(0, Number(rawCorrectionCount ?? session?.correctionCount ?? (Array.isArray(session?.correctionIds) ? session.correctionIds.length : 0)) || 0);
   const bar = document.createElement('div');
   bar.className = 'tiny yd-practice-progress-strip';
-  bar.textContent = `📊 Session Progress: ${done}/${total} done (${pct}%) · ${remaining} left`;
+  const retrySuffix = correctionCount > 0 ? ` (+${correctionCount} retry)` : '';
+  bar.textContent = `📊 Session Progress: ${done}/${total} done (${pct}%) · ${remaining} left${retrySuffix}`;
   return bar;
 }
 
@@ -44,7 +49,7 @@ export function createComplexLabMasteryBadge(progress = null) {
 }
 
 export function buildHomeHealthFooterText({ appVersion = '', itemCount = 0, streamACount = 0 } = {}) {
-  const ver = String(appVersion || '').trim() || 'v20.8.36';
+  const ver = String(appVersion || '').trim() || 'v22.4.2';
   const items = Math.max(0, Number(itemCount) || 0);
   const sa = Math.max(0, Number(streamACount) || 0);
   return `YanDao v${ver.replace(/^v/i, '')} · Local backup active · ${items} items${sa ? ` · Stream A: ${sa}` : ''}`;
