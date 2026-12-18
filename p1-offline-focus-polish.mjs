@@ -28,7 +28,7 @@ export function summarizeReadingVocabByStatus(words = []) {
   return { total: list.length, nCount, vCount, untestedCount };
 }
 
-export function createReadingVocabQuickBar(words = [], { onSendToStreamA } = {}) {
+export function createReadingVocabQuickBar(words = [], { onSendToStreamA, queuedTerms = null, queuedSet = null } = {}) {
   if (typeof document === 'undefined') return null;
   const s = summarizeReadingVocabByStatus(words);
   if (!s.total) return null;
@@ -38,9 +38,26 @@ export function createReadingVocabQuickBar(words = [], { onSendToStreamA } = {})
   info.className = 'tiny';
   info.textContent = `Vocab Stats: ${s.total} total · Miss (N) ${s.nCount} · Vague (V) ${s.vCount} · Untested ${s.untestedCount}`;
   bar.append(info);
+  const queued = new Set();
+  const addQueued = (src) => {
+    if (!src) return;
+    if (src instanceof Set || Array.isArray(src)) {
+      for (const item of src) {
+        const key = String(item || '').trim().toLowerCase();
+        if (key) queued.add(key);
+      }
+    }
+  };
+  addQueued(queuedSet);
+  addQueued(queuedTerms);
   const candidates = (Array.isArray(words) ? words : []).filter(w => {
     const st = String(w?.status || 'UNTESTED').toUpperCase();
-    return st === 'N' || st === 'V' || st === 'UNTESTED';
+    if (!(st === 'N' || st === 'V' || st === 'UNTESTED')) return false;
+    if (queued.size > 0) {
+      const term = String(w?.word || w?.target || w?.expression || w?.term || '').trim().toLowerCase();
+      if (term && queued.has(term)) return false;
+    }
+    return true;
   });
   if (candidates.length > 0 && typeof onSendToStreamA === 'function') {
     const b = document.createElement('button');

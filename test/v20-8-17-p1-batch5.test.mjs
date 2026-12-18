@@ -11,14 +11,14 @@ const root = process.cwd();
 const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-test('v22.4.1 #063: scanAcademicRegisterHints flags casual contractions/slang and stays quiet on formal prose', () => {
+test('v22.4.2 #063: scanAcademicRegisterHints flags casual contractions/slang and stays quiet on formal prose', () => {
   const casual = scanAcademicRegisterHints("I think kids are gonna learn a lot of stuff because they can't focus.");
   assert.ok(casual.length >= 3);
   const formal = scanAcademicRegisterHints('Regular spaced practice improves long-term lexical retention among young learners.');
   assert.equal(formal.length, 0);
 });
 
-test('v22.4.1 #029: computeVocabFirstTryStreak counts trailing consecutive non-rehearsal hits', () => {
+test('v22.4.2 #029: computeVocabFirstTryStreak counts trailing consecutive non-rehearsal hits', () => {
   const attempts = [
     { correct: false },
     { correct: true },
@@ -30,8 +30,8 @@ test('v22.4.1 #029: computeVocabFirstTryStreak counts trailing consecutive non-r
   assert.equal(computeVocabFirstTryStreak([{ correct: true }, { correct: false }]), 0);
 });
 
-test('v22.4.1 static wiring preserves legacy renderSettings regex, sw precache, and all Batch 5 hooks', () => {
-  assert.match(swSrc, /english-cultivation-static-v22\.4\.1/);
+test('v22.4.2 static wiring preserves legacy renderSettings regex, sw precache, and all Batch 5 hooks', () => {
+  assert.match(swSrc, /english-cultivation-static-v22\.4\.2/);
   assert.match(swSrc, /\.\/p1-writing-reading-polish\.mjs/);
   assert.match(appSrc, /voiceSettingsPanel\(\),buildSettingsPanel\(\),dataSafetyPanel\(\)/);
   assert.match(appSrc, /attachWritingGoalAndRegisterBar/);

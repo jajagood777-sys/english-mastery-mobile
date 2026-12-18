@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.4.1';
+export const APP_VERSION = '22.4.2';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -600,7 +600,7 @@ export function homeSummary(state, now = new Date()) {
   const items = (Array.isArray(state?.items) ? state.items : []).filter(item => !item.archived && !item.paused);
   const sessions = [...(Array.isArray(state?.sessions) ? state.sessions : [])];
   if(state?.activeSession?.running)sessions.push(state.activeSession);
-  const journey=state?.dailyJourney;if(journey&&!journey.finishedAt)for(const prefix of ['vocabulary','reading','speech','transfer','spelling','complexLab'])sessions.push({startedAt:journey.startedAt,activeMs:journey[`${prefix}Ms`],activeByDay:journey[`${prefix}ActiveByDay`]});
+  const journey=state?.dailyJourney;if(journey&&!journey.finishedAt)for(const prefix of ['vocabulary','reading','speech','transfer','spelling','complexLab','comicTheater'])sessions.push({startedAt:journey.startedAt,activeMs:journey[`${prefix}Ms`],activeByDay:journey[`${prefix}ActiveByDay`]});
   if(state?.studyTimeByDay&&typeof state.studyTimeByDay==='object'){const extraMs=Object.values(state.studyTimeByDay).reduce((a,b)=>a+Math.max(0,Number(b)||0),0);if(extraMs>0)sessions.push({startedAt:now.toISOString(),activeMs:extraMs,activeByDay:state.studyTimeByDay});}
   const todayKey = dateKeyInTimeZone(now);
   const time=summarizeSessionTime(sessions,todayKey);const todayMinutes=Math.round(time.knownMs/60000);
@@ -643,6 +643,12 @@ export function readingCardId(input, selectedText='', positionalKind='word') {
 export function readingMarkId(mark={}) {
   return `mark:reading:${stableHash([mark.readingId||'', mark.normalizedWord||normalized(mark.wordText||''), mark.paragraphIndex||0, mark.position||0].join('|'))}`;
 }
+function normalizeHarvestTier(value) {
+  const raw = clean(value).toLowerCase();
+  if (raw === 'add' || raw === 'active' || raw === 'promote') return 'promote';
+  if (raw === 'passive' || raw === 'drop') return raw;
+  return null;
+}
 export function mergeReadingMarks(existing=[], incoming=[]) {
   const out=[]; const byId=new Map();
   for(const mark of [...(Array.isArray(existing)?existing:[]), ...(Array.isArray(incoming)?incoming:[])]) {
@@ -651,7 +657,8 @@ export function mergeReadingMarks(existing=[], incoming=[]) {
     if(!mark.readingId||!normalizedWord||!String(mark.originalSentence||'').trim()) continue;
     const id=readingMarkId({...mark,normalizedWord});
     const prior=byId.get(id);
-    const next={...mark,id,normalizedWord,savedStatus:mark.savedStatus==='SAVED'||prior?.savedStatus==='SAVED'?'SAVED':'UNSAVED',savedItemId:mark.savedItemId||prior?.savedItemId||null,harvestTier:mark.harvestTier||prior?.harvestTier||null,harvestRecalled:typeof mark.harvestRecalled==='boolean'?mark.harvestRecalled:(typeof prior?.harvestRecalled==='boolean'?prior.harvestRecalled:null),harvestedAt:mark.harvestedAt||prior?.harvestedAt||null,savedGloss:mark.savedGloss||prior?.savedGloss||null};
+    const harvestTier=normalizeHarvestTier(mark.harvestTier??mark.harvest_tier)||normalizeHarvestTier(prior?.harvestTier??prior?.harvest_tier)||null;
+    const next={...mark,id,normalizedWord,savedStatus:mark.savedStatus==='SAVED'||prior?.savedStatus==='SAVED'?'SAVED':'UNSAVED',savedItemId:mark.savedItemId||prior?.savedItemId||null,harvestTier,harvestRecalled:typeof mark.harvestRecalled==='boolean'?mark.harvestRecalled:(typeof prior?.harvestRecalled==='boolean'?prior.harvestRecalled:null),harvestedAt:mark.harvestedAt||prior?.harvestedAt||null,savedGloss:mark.savedGloss||prior?.savedGloss||null};
     if(prior){Object.assign(prior,next);}else{byId.set(id,next);out.push(next);}
   }
   return out;
@@ -707,7 +714,24 @@ export function mergeBackupState(current={}, restored={}) {
   const speeches = uniqueBy([...(current.speeches||[]),...(restored.speeches||[])], 'id');
   const speechAttempts=uniqueBy([...(current.speechAttempts||[]),...(restored.speechAttempts||[])], 'id');
   const readingMarks = mergeReadingMarks(current.readingMarks, restored.readingMarks);
-  const readingChecks = uniqueBy([...(Array.isArray(current.readingChecks)?current.readingChecks:[]),...(Array.isArray(restored.readingChecks)?restored.readingChecks:[])], 'id');
+  const countNonSkippedAnswers = check => Array.isArray(check?.answers) ? check.answers.filter(a => a && !a.skipped).length : 0;
+  const readingChecks = (() => {
+    const out = [];
+    const byKey = new Map();
+    for (const row of [...(Array.isArray(current.readingChecks) ? current.readingChecks : []), ...(Array.isArray(restored.readingChecks) ? restored.readingChecks : [])]) {
+      if (!row || typeof row !== 'object') continue;
+      const key = row.id || row.readingId || '';
+      if (!key) { out.push(row); continue; }
+      const idx = byKey.get(key);
+      if (idx === undefined) {
+        byKey.set(key, out.length);
+        out.push(row);
+      } else if (countNonSkippedAnswers(row) > countNonSkippedAnswers(out[idx])) {
+        out[idx] = row;
+      }
+    }
+    return out;
+  })();
   const weaknesses = mergeWeaknesses(current.weaknesses, restored.weaknesses);
   const transferAttempts = mergeTransferAttempts(current.transferAttempts, restored.transferAttempts);
   const listeningDiagnosticAttempts = uniqueBy([...(current.listeningDiagnosticAttempts||[]), ...(restored.listeningDiagnosticAttempts||[])], 'id');
@@ -775,7 +799,42 @@ export function mergeBackupState(current={}, restored={}) {
     dailyPack:current.dailyPack || restored.dailyPack || null,
     packHistory,
     readingScrollProgress:(()=>{const a=sanitizeReadingScrollProgress(restored.readingScrollProgress),b=sanitizeReadingScrollProgress(current.readingScrollProgress);const out={...a};for(const [k,v] of Object.entries(b))out[k]=Math.max(Number(out[k]||0),Number(v||0));return out;})(),
-    dailyJourney: current.dailyJourney || restored.dailyJourney || null,
+    dailyJourney: (() => {
+      const cj = current.dailyJourney;
+      const rj = restored.dailyJourney;
+      if (cj?.packId && cj.packId === rj?.packId) {
+        const readingDoneIds = [...new Set([...(Array.isArray(cj.readingDoneIds) ? cj.readingDoneIds : []), ...(Array.isArray(rj.readingDoneIds) ? rj.readingDoneIds : [])])];
+        const readingPartialIds = [...new Set([...(Array.isArray(cj.readingPartialIds) ? cj.readingPartialIds : []), ...(Array.isArray(rj.readingPartialIds) ? rj.readingPartialIds : [])])];
+        const recallSeen = new Set();
+        const readingRecallAttempts = [];
+        for (const row of [...(Array.isArray(cj.readingRecallAttempts) ? cj.readingRecallAttempts : []), ...(Array.isArray(rj.readingRecallAttempts) ? rj.readingRecallAttempts : [])]) {
+          if (!row || typeof row !== 'object') continue;
+          const rk = row.id || row.markId || row.mark_id || `${row.readingId || row.reading_id || ''}|${row.word || row.wordText || ''}|${row.at || ''}`;
+          if (recallSeen.has(rk)) continue;
+          recallSeen.add(rk);
+          readingRecallAttempts.push(row);
+        }
+        const readingMs = Math.max(Number(cj.readingMs) || 0, Number(rj.readingMs) || 0);
+        const aDay = sanitizeStudyTimeByDay(rj.readingActiveByDay);
+        const bDay = sanitizeStudyTimeByDay(cj.readingActiveByDay);
+        const readingActiveByDay = { ...aDay };
+        for (const [k, v] of Object.entries(bDay)) readingActiveByDay[k] = Math.max(Number(readingActiveByDay[k] || 0), Number(v || 0));
+        return {
+          ...rj,
+          ...cj,
+          readingDoneIds,
+          readingPartialIds,
+          readingRecallAttempts,
+          readingMs,
+          readingActiveByDay
+        };
+      }
+      const chosen = cj || rj || null;
+      if (!chosen) return null;
+      return chosen.readingActiveByDay !== undefined
+        ? { ...chosen, readingActiveByDay: sanitizeStudyTimeByDay(chosen.readingActiveByDay) }
+        : chosen;
+    })(),
     settings:{...(restored.settings||{}),...(current.settings||{})}
   };
 }
@@ -846,9 +905,9 @@ export function collectReadingMarkEvidence(marks = [], readings = [], items = []
       position:Number.isFinite(Number(mark.position))?Number(mark.position):null,
       savedStatus:mark.savedStatus==='SAVED'?'SAVED':'UNSAVED',
       savedItemId:mark.savedItemId?String(mark.savedItemId):null,
-      savedGloss:String(mark.savedGloss||'').trim(),
+      savedGloss:typeof mark.savedGloss==='string'?mark.savedGloss.trim():(mark.savedGloss&&typeof mark.savedGloss==='object'?{...mark.savedGloss}:null),
       status:card&&['K','V','N'].includes(card.status)?card.status:'UNTESTED',
-      harvestTier:['promote','passive','drop'].includes(mark.harvestTier)?mark.harvestTier:null,
+      harvestTier:normalizeHarvestTier(mark.harvestTier??mark.harvest_tier),
       harvestRecalled:typeof mark.harvestRecalled==='boolean'?mark.harvestRecalled:null,
       harvestedAt:mark.harvestedAt?String(mark.harvestedAt).trim():null,
       packId:String(mark.packId||card?.packId||''),
@@ -1064,8 +1123,10 @@ function isUkUsSpellingVariant(uNorm, rNorm) {
   if (uWords.length !== rWords.length) return false;
   let changed = false;
   for (let i = 0; i < uWords.length; i += 1) {
-    if (uWords[i] === rWords[i]) continue;
-    const match = UK_US_SPELLING_EQUIV.some(([a, b]) => (uWords[i] === a && rWords[i] === b) || (uWords[i] === b && rWords[i] === a));
+    const uTok = uWords[i].replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+    const rTok = rWords[i].replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+    if (uTok === rTok) continue;
+    const match = UK_US_SPELLING_EQUIV.some(([a, b]) => (uTok === a && rTok === b) || (uTok === b && rTok === a));
     if (!match) return false;
     changed = true;
   }
@@ -1185,10 +1246,44 @@ export function buildCentralLearningFeedback({report=null,generatedAt='' }={}) {
     },
     review_candidates:{p0,p1,p2},
     unmeasured,
-    reading_vocabulary_evidence:{
-      count:Array.isArray(report?.reading_analysis?.marks)?report.reading_analysis.marks.length:0,
-      items:Array.isArray(report?.reading_analysis?.marks)?report.reading_analysis.marks.map(mark=>({mark_id:mark.markId||mark.id||null,word:mark.wordText||mark.normalizedWord||'',reading_id:mark.readingId||null,source_title:mark.sourceTitle||'',original_sentence:mark.originalSentence||'',saved_status:mark.savedStatus||'UNSAVED',status:mark.status||'UNTESTED',harvest_tier:mark.harvestTier||mark.harvest_tier||null,harvest_recalled:typeof mark.harvestRecalled==='boolean'?mark.harvestRecalled:(typeof mark.harvest_recalled==='boolean'?mark.harvest_recalled:null),harvested_at:mark.harvestedAt||mark.harvested_at||null,pack_id:mark.packId||null})):[]
+    reading_vocabulary_evidence:(()=>{
+      const items=Array.isArray(report?.reading_analysis?.marks)?report.reading_analysis.marks.map(mark=>({
+        mark_id:mark.markId||mark.id||null,
+        word:mark.wordText||mark.normalizedWord||'',
+        reading_id:mark.readingId||null,
+        source_title:mark.sourceTitle||'',
+        original_sentence:mark.originalSentence||'',
+        saved_status:mark.savedStatus||'UNSAVED',
+        saved_gloss:typeof mark.savedGloss==='string'?mark.savedGloss:(mark.savedGloss&&typeof mark.savedGloss==='object'?{...mark.savedGloss}:(mark.saved_gloss??null)),
+        status:mark.status||'UNTESTED',
+        harvest_tier:normalizeHarvestTier(mark.harvestTier??mark.harvest_tier),
+        harvest_recalled:typeof mark.harvestRecalled==='boolean'?mark.harvestRecalled:(typeof mark.harvest_recalled==='boolean'?mark.harvest_recalled:null),
+        harvested_at:mark.harvestedAt||mark.harvested_at||null,
+        pack_id:mark.packId||null
+      })):[];
+      return {count:items.length,items};
+    })(),
+    tomorrow_pack_candidates:(Array.isArray(report?.reading_analysis?.marks)?report.reading_analysis.marks:[]).map(mark=>({
+      mark_id:mark.markId||mark.id||null,
+      word:mark.wordText||mark.normalizedWord||'',
+      reading_id:mark.readingId||null,
+      source_title:mark.sourceTitle||'',
+      original_sentence:mark.originalSentence||'',
+      saved_status:mark.savedStatus||'UNSAVED',
+      saved_gloss:typeof mark.savedGloss==='string'?mark.savedGloss:(mark.savedGloss&&typeof mark.savedGloss==='object'?{...mark.savedGloss}:(mark.saved_gloss??null)),
+      status:mark.status||'UNTESTED',
+      harvest_tier:normalizeHarvestTier(mark.harvestTier??mark.harvest_tier),
+      harvest_recalled:typeof mark.harvestRecalled==='boolean'?mark.harvestRecalled:(typeof mark.harvest_recalled==='boolean'?mark.harvest_recalled:null),
+      harvested_at:mark.harvestedAt||mark.harvested_at||null,
+      pack_id:mark.packId||null
+    })).filter(mark=>mark.harvest_tier==='promote'||(mark.harvest_tier!=='drop'&&mark.harvest_tier!=='passive')),
+    reading_summary:{
+      reading_seconds:Number(report?.reading_seconds||0),
+      reading_completed:Number(report?.reading_completed||0),
+      reading_partial:Array.isArray(report?.reading_partial)?report.reading_partial:[]
     },
+    reading_comprehension_checks:Array.isArray(report?.reading_analysis?.comprehension_checks)?report.reading_analysis.comprehension_checks:[],
+    reading_retelling_evidence:Array.isArray(report?.reading_analysis?.retelling_attempts)?report.reading_analysis.retelling_attempts:[],
     reading_recall_evidence:{count:Array.isArray(report?.reading_analysis?.immediate_recall)?report.reading_analysis.immediate_recall.length:0,items:Array.isArray(report?.reading_analysis?.immediate_recall)?report.reading_analysis.immediate_recall:[]},
     reading_passage_metrics:Array.isArray(report?.reading_analysis?.passage_metrics)?report.reading_analysis.passage_metrics:[],
     vocabulary_recognition_evidence:{
@@ -1429,7 +1524,7 @@ function sanitizeFsrsStateForReport(fsrsState, now = new Date()) {
   };
 }
 
-export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}, fsrsState=null, vocabAuditLog=[], commuteAttempts=[], wakeupMeta=null}) {
+export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], readingPartialIds=[], readingMs=0, readingMsById=null, spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}, fsrsState=null, vocabAuditLog=[], commuteAttempts=[], wakeupMeta=null}) {
   const itemMap = new Map((Array.isArray(items)?items:[]).map(item => [item.id, item]));
   const allowed = new Set((Array.isArray(allowedSessionIds)?allowedSessionIds:[session.id]).filter(Boolean));
   const seen = new Set(); const fingerprints = new Set();
@@ -1484,9 +1579,11 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
   });
   const ratedAttempts = sessionAttempts.filter(attempt => ['K','V','N'].includes(attempt.status) && attempt.correction_attempt !== true);
   const count = rating => ratedAttempts.filter(attempt => attempt.status === rating).length;
-  const words = detail.filter(attempt => attempt.module === 'words').length;
-  const sentences = detail.filter(attempt => attempt.module === 'sentences').length;
-  const listening = detail.filter(attempt => attempt.module === 'listening').length;
+  const primaryDetail = detail.filter(attempt => attempt.correction_attempt !== true);
+  const words = primaryDetail.filter(attempt => attempt.module === 'words').length;
+  const sentences = primaryDetail.filter(attempt => attempt.module === 'sentences').length;
+  const listening = primaryDetail.filter(attempt => attempt.module === 'listening').length;
+  const correctionAttempts = detail.filter(attempt => attempt.correction_attempt === true).length;
   const skipped = sessionAttempts.filter(attempt => attempt.skipped).length;
   const reviewItems = {due_tomorrow:[], review_soon:[], stronger_recall:[], needing_practice:[]};
   for (const attempt of detail) {
@@ -1537,11 +1634,22 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     isAutomatedScore: false,
     integrityNotice: 'Objective summary only (chunk hits, linkers, and sentence length); not an AI grammar score or official IELTS band.'
   };
-  const readingPassageMetrics = (Array.isArray(readings) ? readings : []).map(r => ({
-    readingId: r.id,
-    title: r.title || 'Untitled',
-    ...analyzeReadingPassageMetrics(r.text || '', 0, packTargets)
-  }));
+  const readingList = Array.isArray(readings) ? readings : [];
+  const totalReadingMs = Math.max(0, Number(readingMs) || 0);
+  const fallbackPerArticleMs = readingList.length > 0 && totalReadingMs > 0 ? Math.round(totalReadingMs / readingList.length) : 0;
+  const readingPassageMetrics = readingList.map(r => {
+    const rawById = readingMsById && typeof readingMsById === 'object' ? readingMsById[r.id] : undefined;
+    const perArticleMs = (rawById !== undefined && rawById !== null && Number.isFinite(Number(rawById)))
+      ? Math.max(0, Number(rawById))
+      : fallbackPerArticleMs;
+    return {
+      readingId: r.id,
+      title: r.title || 'Untitled',
+      ...analyzeReadingPassageMetrics(r.text || '', perArticleMs, packTargets)
+    };
+  });
+  const partialIdSet = new Set(Array.isArray(readingPartialIds) ? readingPartialIds : []);
+  const completedIdSet = new Set(Array.isArray(readingCompletedIds) ? readingCompletedIds : []);
   const fsrsTelemetry = sanitizeFsrsStateForReport(fsrsState, now);
   const reportId = `report:${session.id}`;
   return {
@@ -1563,6 +1671,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     mode: session.mode,
     pack_id: session.packId || null,
     mode_breakdown: {words, sentences, listening},
+    correction_attempts: correctionAttempts,
     learning_breakdown: {new_items:sessionAttempts.filter(a=>a.learning_stage_before==='new').length, learning_stage_items:sessionAttempts.filter(a=>a.learning_stage_before==='learning').length, review_items:sessionAttempts.filter(a=>['review','long_term'].includes(a.learning_stage_before)).length},
     prompt_stats: {prompted:sessionAttempts.filter(a=>a.prompt_used).length, viewed_chinese:sessionAttempts.filter(a=>a.viewed_chinese).length, viewed_answer:sessionAttempts.filter(a=>a.viewed_answer).length, retried_after_error:sessionAttempts.filter(a=>a.retried_after_error).length, first_attempt_independent:sessionAttempts.filter(a=>!a.prompt_used&&!a.viewed_answer).length},
     total_rated_attempts: ratedAttempts.length,
@@ -1574,7 +1683,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     next_practice: {priority:['due_tomorrow','needing_practice','review_soon','untested'], source:'local review records'},
     session_ids: [...allowed],
     reading_analysis: {
-      articles: (Array.isArray(readings)?readings:[]).map(reading=>({reading_id:reading.id,title:reading.title||'Untitled',source:reading.source||'Local material',completed:Array.isArray(readingCompletedIds)&&readingCompletedIds.includes(reading.id),...normalizeStoryMeta(reading),...normalizeExamMeta(reading),questions:(reading.questions||[]).map(question=>({id:question.id,prompt:question.prompt,type:question.type,answer:question.answer,examSource:question.examSource,examType:question.examType,testNumber:question.testNumber,skill:question.skill,questionId:question.questionId||question.id,questionNumbers:question.questionNumbers,questionType:question.questionType,answerConstraints:question.answerConstraints,sourcePage:question.sourcePage,isAuthenticIelts:question.isAuthenticIelts}))})),
+      articles: readingList.map(reading=>({reading_id:reading.id,title:reading.title||'Untitled',source:reading.source||'Local material',completed:completedIdSet.has(reading.id)&&!partialIdSet.has(reading.id),partial:partialIdSet.has(reading.id),...normalizeStoryMeta(reading),...normalizeExamMeta(reading),questions:(reading.questions||[]).map(question=>({id:question.id,prompt:question.prompt,type:question.type,answer:question.answer,examSource:question.examSource,examType:question.examType,testNumber:question.testNumber,skill:question.skill,questionId:question.questionId||question.id,questionNumbers:question.questionNumbers,questionType:question.questionType,answerConstraints:question.answerConstraints,sourcePage:question.sourcePage,isAuthenticIelts:question.isAuthenticIelts}))})),
       mark_count:readingMarkEvidence.length,
       marks: readingMarkEvidence,
       immediate_recall: immediateRecall,
@@ -1661,7 +1770,7 @@ export function battleReportMarkdown(report) {
       ''
     ]:[]),
     `## Practice details`, ``, `| Item | Type | Rating | First Answer | Check | Retried | Next Review |`, `|---|---|---|---|---|---|---|`,
-    ...(report.attempts || []).map(a => `| ${(a.target||a.item_id||'').replaceAll('|','\\|')} | ${a.module||a.content_type} | ${a.rating} | ${(a.user_answer||'').replaceAll('|','\\|').replaceAll('\n',' ')} | ${a.initial_check?.status||''} | ${a.retried_after_error?'Yes':'No'} | ${a.suggested_review_date||''} |`),
+    ...(report.attempts || []).map(a => `| ${a.correction_attempt?'[Correction] ':''}${(a.target||a.item_id||'').replaceAll('|','\\|')} | ${a.module||a.content_type}${a.prompt_type?` (${inline(a.prompt_type)})`:''} | ${a.rating} | ${(a.user_answer||'').replaceAll('|','\\|').replaceAll('\n',' ')} | ${[a.initial_check?.status||'',a.comprehension_self_report?`self:${inline(a.comprehension_self_report)}`:''].filter(Boolean).join(' · ')} | ${a.retried_after_error?'Yes':'No'} | ${a.suggested_review_date||''} |`),
     ``, `## Reading Words Marked`, ``, `Words marked during reading: ${report.reading_analysis?.mark_count||0}`, 
     ...(report.reading_analysis?.marks||[]).map(mark=>`- ${inline(mark.wordText||mark.normalizedWord||'Unrecorded')} · ${mark.savedStatus==='SAVED'?'Saved as card':'Marked only'} · K/V/N: ${inline(mark.status||'UNTESTED')}${mark.harvestTier?` · Harvest: ${mark.harvestTier==='promote'?'🔥 Test Tomorrow':mark.harvestTier==='passive'?'👁️ Passive Only':'🗑️ Skip'}${typeof mark.harvestRecalled==='boolean'?` (Cloze recall: ${mark.harvestRecalled?'Recalled':'Missed'})`:''}`:''} · ${inline(mark.sourceTitle||'Unrecorded')} · ${inline(mark.originalSentence||'')}`),
     ``, `## Reading Mark Immediate Recall`, ``, `Completed immediate recall: ${(report.reading_analysis?.immediate_recall||[]).length}`, 
@@ -1670,6 +1779,7 @@ export function battleReportMarkdown(report) {
     ...(readingChecks.length?[``, `## IELTS / reading comprehension checks`, ``, ...readingChecks]:[]),
     ...(report.transfer_attempts?.length?[``, `## Transfer challenge`, ``, ...transferLines]:[]),
     ...(report.spelling_evidence?[``, `## Spelling Forge`, ``, `- Total: ${report.spelling_evidence.summary?.total||0}`, `- First correct: ${report.spelling_evidence.summary?.firstCorrect||0}`, `- First incorrect: ${report.spelling_evidence.summary?.firstIncorrect||0}`, `- Retry correct: ${report.spelling_evidence.summary?.retryCorrect||0}`]:[]),
+    ...(Array.isArray(report.listening_diagnostics)&&report.listening_diagnostics.length?[``, `## Listening Diagnostics & Weak-Form Drills`, ``, ...report.listening_diagnostics.map(ld=>{const id=inline(ld.itemId||ld.item_id||ld.diagnosticId||ld.id||'Listening item');const status=inline(ld.status||'recorded');const diff=Array.isArray(ld.difficulty)&&ld.difficulty.length?` · Difficulty: ${ld.difficulty.map(inline).join(', ')}`:'';const replays=Number.isFinite(Number(ld.replayCount))?` · Replays: ${Number(ld.replayCount)}`:'';const firstAns=ld.firstAnswer?` · First pass: ${inline(ld.firstAnswer)}`:'';const retestAns=ld.retestAnswer?` · Retest: ${inline(ld.retestAnswer)}`:'';const wfCloze=ld.weakFormCloze?` · Weak-form cloze: ${inline(ld.weakFormCloze)}`:'';const masked=Array.isArray(ld.maskedFunctionWords)&&ld.maskedFunctionWords.length?` (masked: ${ld.maskedFunctionWords.map(inline).join(', ')})`:'';return `- ${id} · Status: ${status}${diff}${replays}${firstAns}${retestAns}${wfCloze}${masked}`;})]:[]),
     ...(report.vocabulary_practice_evidence?.summary?.total?[``, `## Smart Vocabulary & Interference Radar`, ``, `- Total recognition items: ${report.vocabulary_practice_evidence.summary.total}`, `- First recognition correct: ${report.vocabulary_practice_evidence.summary.correctFirst}`, `- First recognition incorrect: ${report.vocabulary_practice_evidence.summary.incorrectFirst}`, `- Intra-session micro-rehearsal recovered: ${report.vocabulary_practice_evidence.summary.rehearsedCorrect||0}`, ...(report.vocabulary_practice_evidence.interferenceRadar?.pairs?.length?[`- Confused lexical pairs (${report.vocabulary_practice_evidence.interferenceRadar.totalConfusedPairs}):`, ...report.vocabulary_practice_evidence.interferenceRadar.pairs.slice(0,10).map(p=>`  - ${inline(p.target)} vs ${inline(p.distractor)} (${inline(p.contrastAnchor||p.questionType)})`)]:[])]:[]),
     ...(report.discourse_summary?.analyzedResponses?[
       ``, `## Objective Expression X-Ray`, ``,
@@ -1959,9 +2069,9 @@ export function compactStateForStorage(state = {}, { aggressive = false } = {}) 
     .slice(-maxHistory)
     .map(slimPackHistoryEntry)
     .filter(p => p && p.packId);
-  const recentReports = (Array.isArray(state.reports) ? state.reports : [])
-    .filter(Boolean)
-    .slice(-maxReports);
+  const allReports = (Array.isArray(state.reports) ? state.reports : []).filter(Boolean);
+  const recentSet = new Set(allReports.slice(-maxReports));
+  const keptReports = allReports.filter(r => recentSet.has(r) || r.sync_status === 'NOT_SUBMITTED');
   const compactReport = r => ({
     schema_version: r.schema_version,
     report_id: r.report_id,
@@ -1970,14 +2080,16 @@ export function compactStateForStorage(state = {}, { aggressive = false } = {}) 
     app_version: r.app_version,
     active_seconds: r.active_seconds,
     mode: r.mode,
+    mode_breakdown: r.mode_breakdown,
+    report_scope: r.report_scope,
     pack_id: r.pack_id,
     total_rated_attempts: r.total_rated_attempts,
     ratings_summary: r.ratings_summary,
     sync_status: r.sync_status
   });
-  const slimReports = recentReports.length > 0
-    ? [...recentReports.slice(0, -1).map(compactReport), recentReports[recentReports.length - 1]]
-    : [];
+  const slimReports = keptReports.map((r, idx) =>
+    (idx === keptReports.length - 1 || r.sync_status === 'NOT_SUBMITTED') ? r : compactReport(r)
+  );
   let dailyPack = state.dailyPack;
   if (dailyPack && typeof dailyPack === 'object' && dailyPack.sourcePack) {
     dailyPack = { ...dailyPack, sourcePack: null };

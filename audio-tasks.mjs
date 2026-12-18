@@ -8,6 +8,8 @@ import {englishSpellingCue} from './english-first.mjs';
 export {splitSpeechSegments};
 export const DEFAULT_AUDIO_ENGINE='kokoro-js@1.2.1-q8';
 export const DEFAULT_AUDIO_VOICE='af_heart';
+export const DEFAULT_NATIVE_TTS_ENGINE='gemini-tts';
+export const DEFAULT_NATIVE_TTS_VOICE='Kore';
 export function normalizeSpeechText(value){return String(value??'').normalize('NFKC').replace(/\s+/g,' ').trim();}
 export function speechTextHash(text){return createHash('sha256').update(normalizeSpeechText(text)).digest('hex');}
 function task({packId,sourceId,category,text,voice,engineVersion,readingId=null,segmentIndex=null,segmentCount=null,refs=[]}){const normalizedText=normalizeSpeechText(text);return {packId,sourceId,category,text:normalizedText,normalizedText,textHash:speechTextHash(normalizedText),voice,engineVersion,readingId,segmentIndex,segmentCount,sourceRefs:refs,hasAudio:false,needsGeneration:true};}

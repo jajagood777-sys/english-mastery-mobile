@@ -12,7 +12,7 @@ const cleanImm = value => String(value ?? '').replace(/\r/g, '').trim();
  */
 export function registerMediaSession({
   title = 'YanDao · English Cultivation',
-  artist = 'Kokoro af_heart Offline Audio',
+  artist = 'YanDao Offline Voice',
   album = 'One-Flow Daily Journey',
   onPlay = null,
   onPause = null,

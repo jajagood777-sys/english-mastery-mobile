@@ -127,7 +127,24 @@ export function computeWeeklyHealthKpis(state = {}, now = new Date()) {
   const retell7d = (Array.isArray(state.readingRetellingAttempts) ? state.readingRetellingAttempts : []).filter(a => a && inWindow(a.at)).length;
   const speech7d = (Array.isArray(state.speechAttempts) ? state.speechAttempts : []).filter(a => a && inWindow(a.at)).length;
   const complex7d = (Array.isArray(state.complexLabProgress?.entries) ? state.complexLabProgress.entries : []).filter(e => e && inWindow(e.at)).length;
-  const outputCount7d = transfer7d + retell7d + speech7d + complex7d;
+  const sentenceListening7d = (Array.isArray(state.attempts) ? state.attempts : []).filter(a => {
+    if (!a || a.skipped || !inWindow(a.at)) return false;
+    const kind = String(a.kind || '').toLowerCase();
+    const mod = String(a.module || a.mode || a.promptType || '').toLowerCase();
+    return kind === 'sentence' || kind === 'sentences' || kind === 'listening' || mod === 'sentences' || mod === 'listening';
+  }).length;
+  const comicAll = [
+    ...(Array.isArray(state.comicTheaterAttempts) ? state.comicTheaterAttempts : []),
+    ...(Array.isArray(state.dailyJourney?.comicTheaterAttempts) ? state.dailyJourney.comicTheaterAttempts : [])
+  ].filter(a => a && !a.skipped && inWindow(a.at || a.submittedAt || a.submitted_at || a.completedAt));
+  const comicSeen = new Set();
+  const comic7d = comicAll.filter(a => {
+    const key = a.id || `${a.promptId || a.prompt_id || ''}|${a.at || a.submittedAt || a.submitted_at || ''}`;
+    if (comicSeen.has(key)) return false;
+    comicSeen.add(key);
+    return true;
+  }).length;
+  const outputCount7d = transfer7d + retell7d + speech7d + complex7d + sentenceListening7d + comic7d;
 
   const streamACount = Array.isArray(state.streamAQueue) ? state.streamAQueue.length : 0;
   const nowIso = (now instanceof Date ? now : new Date()).toISOString();
