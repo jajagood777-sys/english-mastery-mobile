@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v22.5.2 Fortune-500 Luxury Design System: centered headings, single-line tactile buttons, and dual light/dark tokens', () => {
+test('v22.5.3 Fortune-500 Luxury Design System: centered headings, single-line tactile buttons, and dual light/dark tokens', () => {
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-  assert.equal(pkg.version, '22.5.2');
-  assert.match(sw, /english-cultivation-static-v22\.5\.2/);
+  assert.equal(pkg.version, '22.5.3');
+  assert.match(sw, /english-cultivation-static-v22\.5\.3/);
   assert.match(css, /Flagship Fortune-500 Luxury Design System/);
   assert.match(css, /--lux-primary-bg:/);
   assert.match(css, /--lux-focus-ring:/);
