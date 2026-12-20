@@ -2062,13 +2062,15 @@ html.v19-keyboard-open .site-wrap { padding-bottom: 16px; }
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 4px 2px;
+  padding: 4px 2px calc(28px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   scroll-behavior: smooth;
 }
 .radio-sub-line {
   width: 100%;
   text-align: left;
   border: 1px solid transparent;
+  border-left: 2px solid transparent;
   border-radius: 10px;
   padding: 8px 10px;
   background: transparent;
@@ -2077,13 +2079,14 @@ html.v19-keyboard-open .site-wrap { padding-bottom: 16px; }
   display: flex;
   flex-direction: column;
   gap: 3px;
-  opacity: 0.72;
+  opacity: 0.38;
   transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, transform 0.14s ease;
 }
 .radio-sub-line.is-active {
   opacity: 1;
   background: var(--accent-soft, rgba(22, 101, 52, 0.13));
   border-color: var(--accent, #166534);
+  border-left: 2px solid var(--accent, #166534);
   font-weight: 600;
 }
 .radio-sub-line.is-looping {
@@ -7620,7 +7623,7 @@ html[data-theme="night"] .comic-theater-img,
   filter: brightness(0.84) contrast(1.06);
 }
 
-/* === v22.5.0 Wave 2: Comic 2x2 Quadrant Zoom & Guided Retell Bar === */
+/* === v22.5.1 Wave 2: Comic 2x2 Quadrant Zoom & Guided Retell Bar === */
 .comic-theater-frame { overflow: hidden; touch-action: pinch-zoom pan-y; }
 .comic-theater-frame .comic-theater-img { transition: transform 220ms ease; transform-origin: 50% 50%; }
 .comic-theater-frame[data-comic-zoom-step="1"] .comic-theater-img { transform-origin: 0% 0%; transform: scale(2); }
@@ -7634,3 +7637,30 @@ html[data-theme="night"] .comic-theater-img,
 .comic-panel-pill.is-done, .comic-reecho-btn.is-on { background: rgba(15, 118, 110, 0.14); border-color: #0f766e; color: #0f766e; }
 .comic-panel-pill.is-active { outline: 2px solid #2563eb; }
 .comic-ladder-banner { margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2, #f8fafc); border: 1px solid var(--border, #e2e8f0); font-size: 0.82rem; line-height: 1.45; }
+
+/* v22.5.1 In-place FSRS-6 Stability Ribbon (2px top hairline) & 11px Next-Interval Sub-label (Zero New Controls) */
+.has-fsrs-stability-ribbon {
+  position: relative;
+  overflow: hidden;
+}
+.has-fsrs-stability-ribbon::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: var(--fsrs-ribbon-pct, 100%);
+  background: var(--fsrs-ribbon-color, #d97706);
+  border-radius: 2px 2px 0 0;
+  pointer-events: none;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.self-btn .fsrs-interval-sub {
+  display: block;
+  font-size: 11px;
+  line-height: 1.15;
+  opacity: 0.68;
+  font-weight: 500;
+  margin-top: 2px;
+  letter-spacing: 0.01em;
+}

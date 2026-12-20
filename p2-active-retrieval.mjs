@@ -1,4 +1,4 @@
-// p2-active-retrieval.mjs — YanDao v22.5.0 (Wave 2 · Track 8)
+// p2-active-retrieval.mjs — YanDao v22.5.1 (Wave 2 · Track 8)
 // Pure-ESM Active Retrieval module:
 //   1. 3-rung progressive hint ladder (collocation-frame -> partial-word -> full reveal) with FSRS grade ceiling
 //   2. Stability-gated difficulty escalation (S < 3, 3 <= S < 14, S >= 14)

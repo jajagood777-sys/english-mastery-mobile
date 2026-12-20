@@ -138,7 +138,7 @@ export function buildStageCheckpointReport({
   companionEvidence = null,
   streamAQueue = [],
   activeSession = undefined,
-  appVersion = '22.5.0',
+  appVersion = '22.5.1',
   now = new Date(),
 } = {}) {
   if (!journey || !stage || typeof buildBattleReportFn !== 'function') return null;

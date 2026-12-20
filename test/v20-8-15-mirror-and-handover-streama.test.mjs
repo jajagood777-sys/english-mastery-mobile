@@ -5,7 +5,7 @@ import { buildBattleReport, battleReportMarkdown } from '../core.mjs';
 import { appendStreamAToBattleReport } from '../p0-dual-channel-bridge.mjs';
 import { handoverEntries } from '../handover.mjs';
 
-test('v22.5.0: computeStateProgressScore protects streamAQueue, dualChannelBridge, and deferredSpeakingChecks during IndexedDB recovery', () => {
+test('v22.5.1: computeStateProgressScore protects streamAQueue, dualChannelBridge, and deferredSpeakingChecks during IndexedDB recovery', () => {
   const base = { stateRevision: 5, items: [], attempts: [], sessions: [] };
   const withStreamA = {
     ...base,
@@ -18,7 +18,7 @@ test('v22.5.0: computeStateProgressScore protects streamAQueue, dualChannelBridg
   assert.equal(pickNewerStateSnapshot(base, withStreamA), 'idb');
 });
 
-test('v22.5.0: battleReportMarkdown and handover ZIP natively include Stream A queue without duplication', () => {
+test('v22.5.1: battleReportMarkdown and handover ZIP natively include Stream A queue without duplication', () => {
   const queue = [
     { id: 'sa:1', term: 'pervade', kind: 'word', note: '弥漫', source: 'vocabulary_stage' },
     { id: 'sa:2', term: 'mitigate', kind: 'spelling', note: '缓解', source: 'spelling_forge' }
