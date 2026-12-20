@@ -121,7 +121,7 @@ test('#014 computeCarryoverSummary detects prior-day unfinished modules and hono
   assert.equal(dismissed.hasCarryover, false);
 });
 
-test('v22.5.1 static wiring preserves release-safety line 2, sw precache, and CSS tokens', () => {
+test('v22.5.2 static wiring preserves release-safety line 2, sw precache, and CSS tokens', () => {
   const appJs = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const lines = appJs.split('\n');
   assert.match(lines[1], /release-safety\.mjs/);
@@ -132,6 +132,6 @@ test('v22.5.1 static wiring preserves release-safety line 2, sw precache, and CS
   assert.match(appJs, /createStreamAQueueButton/);
 
   const swJs = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(swJs, /v22\.5\.1/);
+  assert.match(swJs, /v22\.5\.2/);
   assert.match(swJs, /p0-dual-channel-bridge\.mjs/);
 });

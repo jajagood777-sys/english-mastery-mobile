@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.5.1';
+export const APP_VERSION = '22.5.2';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -2086,10 +2086,10 @@ export function slimPackHistoryEntry(pack = null) {
   };
 }
 
-export function compactStateForStorage(state = {}, { aggressive = false } = {}) {
+export function compactStateForStorage(state = {}, { aggressive = false, emergency = false } = {}) {
   if (!state || typeof state !== 'object') return state;
-  const maxHistory = aggressive ? 3 : 10;
-  const maxReports = aggressive ? 3 : 10;
+  const maxHistory = emergency ? 1 : (aggressive ? 3 : 10);
+  const maxReports = emergency ? 1 : (aggressive ? 3 : 10);
   const slimHistory = (Array.isArray(state.packHistory) ? state.packHistory : [])
     .filter(Boolean)
     .slice(-maxHistory)
@@ -2120,12 +2120,82 @@ export function compactStateForStorage(state = {}, { aggressive = false } = {}) 
   if (dailyPack && typeof dailyPack === 'object' && dailyPack.sourcePack) {
     dailyPack = { ...dailyPack, sourcePack: null };
   }
-  return {
+  const activePackIds = new Set(
+    [dailyPack?.packId, state.dailyJourney?.packId].filter(Boolean)
+  );
+  const keepRecentWithPack = (rows, limit, slimFn = null) => {
+    const list = Array.isArray(rows) ? rows.filter(Boolean) : [];
+    if (list.length <= limit) return list;
+    const pinned = [];
+    const older = [];
+    for (const row of list) {
+      if (row && activePackIds.size && activePackIds.has(row.packId)) pinned.push(row);
+      else older.push(row);
+    }
+    const keptOlder = (limit > 0 ? older.slice(-limit) : []).map(r => (slimFn ? slimFn(r) : r));
+    return [...keptOlder, ...pinned];
+  };
+  const slimOldVocabAttempt = (a) => {
+    if (!a || typeof a !== 'object') return a;
+    return {
+      id: a.id,
+      taskId: a.taskId,
+      sourceItemId: a.sourceItemId,
+      packId: a.packId,
+      target: a.target,
+      selectedOptionId: a.selectedOptionId,
+      correct: Boolean(a.correct),
+      skipped: Boolean(a.skipped),
+      at: a.at
+    };
+  };
+  const out = {
     ...state,
     dailyPack,
     packHistory: slimHistory,
     reports: slimReports
   };
+  if (Array.isArray(state.vocabAuditLog)) {
+    const maxAudit = emergency ? 20 : (aggressive ? 80 : 200);
+    if (state.vocabAuditLog.length > maxAudit) {
+      out.vocabAuditLog = state.vocabAuditLog.slice(-maxAudit);
+    }
+  }
+  if (aggressive || emergency) {
+    const vocabHistLimit = emergency ? 80 : 300;
+    const attemptLimit = emergency ? 120 : 400;
+    const auxLimit = emergency ? 50 : 200;
+    const sessionLimit = emergency ? 20 : 60;
+    if (Array.isArray(state.vocabularyAttempts)) {
+      out.vocabularyAttempts = keepRecentWithPack(state.vocabularyAttempts, vocabHistLimit, slimOldVocabAttempt);
+    }
+    if (Array.isArray(state.attempts) && state.attempts.length > attemptLimit) {
+      out.attempts = state.attempts.slice(-attemptLimit);
+    }
+    if (Array.isArray(state.sessions) && state.sessions.length > sessionLimit) {
+      out.sessions = state.sessions.slice(-sessionLimit);
+    }
+    for (const k of ['speechAttempts', 'speechTransferAttempts', 'transferAttempts', 'listeningDiagnosticAttempts', 'readingChecks', 'readingRetellingAttempts']) {
+      if (Array.isArray(state[k])) {
+        out[k] = keepRecentWithPack(state[k], auxLimit);
+      }
+    }
+    if (Array.isArray(state.readings) && state.readings.length > (emergency ? 3 : 8)) {
+      const activeReadingIds = new Set(Array.isArray(dailyPack?.readingIds) ? dailyPack.readingIds : []);
+      const activeReadings = state.readings.filter(r => r && (activeReadingIds.has(r.id) || (activePackIds.size && activePackIds.has(r.packId))));
+      const otherReadings = state.readings.filter(r => r && !activeReadings.includes(r));
+      const keepOther = emergency ? (activeReadings.length ? 0 : 3) : Math.max(0, 8 - activeReadings.length);
+      out.readings = [...(keepOther > 0 ? otherReadings.slice(-keepOther) : []), ...activeReadings];
+    }
+    if (Array.isArray(state.speeches) && state.speeches.length > (emergency ? 3 : 8)) {
+      const activeSpeechIds = new Set(Array.isArray(dailyPack?.speechIds) ? dailyPack.speechIds : []);
+      const activeSpeeches = state.speeches.filter(s => s && (activeSpeechIds.has(s.id) || (activePackIds.size && activePackIds.has(s.packId))));
+      const otherSpeeches = state.speeches.filter(s => s && !activeSpeeches.includes(s));
+      const keepOther = emergency ? (activeSpeeches.length ? 0 : 3) : Math.max(0, 8 - activeSpeeches.length);
+      out.speeches = [...(keepOther > 0 ? otherSpeeches.slice(-keepOther) : []), ...activeSpeeches];
+    }
+  }
+  return out;
 }
 
 export function recordDeferredSpeakingCheck(state, taskId, checkId, checked = true) {
