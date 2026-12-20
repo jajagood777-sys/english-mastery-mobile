@@ -365,3 +365,70 @@ export function createMusicAppTransportBar({
   );
   return bar;
 }
+
+// v22.5.3 Pocket Radio 90s Pure Silence Consolidation Tail + Gentle 528Hz Chime (Zero New Controls)
+export const CONSOLIDATION_SILENCE_DEFAULT_MS = 90000;
+export const CONSOLIDATION_BATCH_SIZE = 12;
+
+export function isConsolidationEligibleTrack(track) {
+  if (!track || typeof track !== 'object') return false;
+  if (track.isPodcast || track.kind === 'podcast') return false;
+  const tag = `${track.tier || ''} ${track.priorityTier || ''} ${track.kind || ''} ${track.category || ''} ${track.batchGroup || ''}`.toLowerCase();
+  if (/t0|leech|pron|phonics|vocab|word|mistake|stubborn|core/.test(tag)) return true;
+  return Boolean(track.text || (Array.isArray(track.segments) && track.segments.length));
+}
+
+export function shouldTriggerSilenceConsolidation(completedCount, { batchSize = CONSOLIDATION_BATCH_SIZE } = {}) {
+  const n = Math.floor(Number(completedCount) || 0);
+  const b = Math.max(10, Math.min(15, Math.floor(Number(batchSize) || CONSOLIDATION_BATCH_SIZE)));
+  return n > 0 && n % b === 0;
+}
+
+export function formatConsolidationRemaining(ms) {
+  const sec = Math.max(0, Math.ceil((Number(ms) || 0) / 1000));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+export function createGentleChime528HzWavDataUri({ durationMs = 650, sampleRate = 16000, freqHz = 528, gain = 0.14 } = {}) {
+  const numSamples = Math.max(1600, Math.floor((sampleRate * durationMs) / 1000));
+  const dataSize = numSamples * 2;
+  const buf = new Uint8Array(44 + dataSize);
+  const view = new DataView(buf.buffer);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, dataSize, true);
+  for (let i = 0; i < numSamples; i++) {
+    const t = i / sampleRate;
+    const progress = i / numSamples;
+    const attack = Math.min(1, progress / 0.08);
+    const decay = Math.pow(Math.max(0, 1 - progress), 1.8);
+    const env = attack * decay * gain;
+    const sample = Math.sin(2 * Math.PI * freqHz * t) * env;
+    view.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, Math.round(sample * 32767))), true);
+  }
+  let b64 = '';
+  if (typeof Buffer !== 'undefined') {
+    b64 = Buffer.from(buf).toString('base64');
+  } else {
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < buf.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, buf.subarray(i, i + chunk));
+    }
+    b64 = btoa(bin);
+  }
+  return `data:audio/wav;base64,${b64}`;
+}

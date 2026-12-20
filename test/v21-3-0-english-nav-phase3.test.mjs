@@ -11,18 +11,18 @@ const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const flagship = fs.readFileSync(new URL('../p2-flagship-v21.mjs', import.meta.url), 'utf8');
 
-test('v22.5.2 version & service worker bumped cleanly', () => {
-  assert.equal(pkg.version, '22.5.2');
-  assert.match(sw, /english-cultivation-static-v22\.5\.2/);
+test('v22.5.3 version & service worker bumped cleanly', () => {
+  assert.equal(pkg.version, '22.5.3');
+  assert.match(sw, /english-cultivation-static-v22\.5\.3/);
 });
 
-test('v22.5.2 index.html navigation, footer, and theme aria-label are English', () => {
+test('v22.5.3 index.html navigation, footer, and theme aria-label are English', () => {
   assert.match(html, /aria-label="Main Navigation"/);
   assert.match(html, /English-first · Stored locally/);
   assert.match(html, /aria-label="Toggle light\/dark theme"/);
 });
 
-test('v22.5.2 Home hero, actions, rings, pacing, warm-up, and mode cards are English', () => {
+test('v22.5.3 Home hero, actions, rings, pacing, warm-up, and mode cards are English', () => {
   for (const phrase of [
     "Turn today's friction into real fluency.",
     "statistic('Due Review'",
@@ -54,7 +54,7 @@ test('v22.5.2 Home hero, actions, rings, pacing, warm-up, and mode cards are Eng
   assert.equal(SESSION_PACING_MODES[1].label, '🔥 25-Min Deep Session');
 });
 
-test('v22.5.2 buildHomeResumeBanner & health footer output crisp English', () => {
+test('v22.5.3 buildHomeResumeBanner & health footer output crisp English', () => {
   const b = buildHomeResumeBanner({
     dailyPack: { packId: 'p1', readings: [{ id: 'r1' }] },
     dailyJourney: { packId: 'p1', steps: ['reading'], index: 0, readingDoneIds: [] },
@@ -64,6 +64,6 @@ test('v22.5.2 buildHomeResumeBanner & health footer output crisp English', () =>
   assert.equal(b.primaryLabel, 'Resume Reading #1');
   assert.match(b.envSummary, /Silent-ready: Reading/);
   assert.match(b.deferredSummary, /1 speaking retell queued/);
-  const footer = buildHomeHealthFooterText({ appVersion: '22.5.2', itemCount: 42, streamACount: 3 });
-  assert.match(footer, /YanDao v22\.5\.2 · Local backup active · 42 items · Stream A: 3/);
+  const footer = buildHomeHealthFooterText({ appVersion: '22.5.3', itemCount: 42, streamACount: 3 });
+  assert.match(footer, /YanDao v22\.5\.3 · Local backup active · 42 items · Stream A: 3/);
 });

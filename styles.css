@@ -7664,3 +7664,15 @@ html[data-theme="night"] .comic-theater-img,
   margin-top: 2px;
   letter-spacing: 0.01em;
 }
+
+/* v22.5.3 Pocket Radio 90s Pure Silence Consolidation Warm 4s Breathing Progress Glow (Zero New Controls) */
+@keyframes ydWarmBreath4s {
+  0%, 100% { opacity: 0.42; box-shadow: 0 0 6px rgba(217, 119, 6, 0.25); }
+  50% { opacity: 0.96; box-shadow: 0 0 14px rgba(245, 158, 11, 0.58); }
+}
+.is-silence-consolidation .bar-fill,
+.is-silence-consolidation .music-hero-progress-fill,
+.is-silence-consolidation input[type="range"] {
+  background: linear-gradient(90deg, #d97706, #f59e0b, #fbbf24) !important;
+  animation: ydWarmBreath4s 4s ease-in-out infinite;
+}

@@ -7,8 +7,8 @@ import { normalizeVocabularyPractice } from '../vocab.mjs';
 import { computeAtomicNextDueBjt } from '../p1-atomic-kvn-and-sleeptimer.mjs';
 import { clampShadowRepCount } from '../pipeline-mastery.mjs';
 
-test('v22.5.2: spelling_forge falls back to example_en and preserves atomic metadata', () => {
-  assert.equal(APP_VERSION, '22.5.2');
+test('v22.5.3: spelling_forge falls back to example_en and preserves atomic metadata', () => {
+  assert.equal(APP_VERSION, '22.5.3');
   const raw = {
     id: 'sp-amber-1',
     target: 'amber',
@@ -29,7 +29,7 @@ test('v22.5.2: spelling_forge falls back to example_en and preserves atomic meta
   assert.equal(cue.prompt, 'An _____ light flashed on the control panel.');
 });
 
-test('v22.5.2: atomic_code and receptive_only_productive_gap round-trip through pack, vocab, and battle report', () => {
+test('v22.5.3: atomic_code and receptive_only_productive_gap round-trip through pack, vocab, and battle report', () => {
   const packJson = JSON.stringify({
     pack_id: 'PACK-ATOMIC-2140',
     title: 'Atomic Pass-Through Test',
@@ -96,7 +96,7 @@ test('v22.5.2: atomic_code and receptive_only_productive_gap round-trip through 
       }
     ]
   });
-  assert.equal(report.app_version, '22.5.2');
+  assert.equal(report.app_version, '22.5.3');
   assert.equal(report.attempts[0].atomic_code, 'FW0123');
   assert.equal(report.attempts[0].receptive_only_productive_gap, true);
 
@@ -117,7 +117,7 @@ test('v22.5.2: atomic_code and receptive_only_productive_gap round-trip through 
   assert.equal(due.nextStreak, 0);
 });
 
-test('v22.5.2: x3 shadow repetition state machine & MediaSession seekto wiring', () => {
+test('v22.5.3: x3 shadow repetition state machine & MediaSession seekto wiring', () => {
   const s0 = clampShadowRepCount(0);
   const s3 = clampShadowRepCount(3);
   const sOver = clampShadowRepCount(9);
