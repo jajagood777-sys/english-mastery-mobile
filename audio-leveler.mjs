@@ -1,4 +1,4 @@
-// audio-leveler.mjs — v22.5.0
+// audio-leveler.mjs — v22.5.1
 // Real-time per-clip relative-gated active-RMS loudness equalization + transparent safety limiter.
 // Eliminates word-vs-sentence volume jumps across iOS Safari, Android Chrome, and Desktop.
 

@@ -7,7 +7,7 @@ import {
   resetDoubleTapGlobalState,
 } from '../p1-reading-doubletap-mark.mjs';
 
-test('v22.5.0 cross-render global dedupe blocks synthetic dblclick after touchend unmark + render()', () => {
+test('v22.5.1 cross-render global dedupe blocks synthetic dblclick after touchend unmark + render()', () => {
   resetDoubleTapGlobalState();
   const d1 = createDoubleTapWordDetector();
   d1.onTouchStart(120, 240);
@@ -27,7 +27,7 @@ test('v22.5.0 cross-render global dedupe blocks synthetic dblclick after touchen
   assert.equal(later.isDoubleTap, true);
 });
 
-test('v22.5.0 touchmove excursion and recent scroll suppress accidental double-tap word marks', () => {
+test('v22.5.1 touchmove excursion and recent scroll suppress accidental double-tap word marks', () => {
   resetDoubleTapGlobalState();
   const d = createDoubleTapWordDetector();
 
@@ -46,7 +46,7 @@ test('v22.5.0 touchmove excursion and recent scroll suppress accidental double-t
   assert.equal(afterScroll.reason, 'scroll');
 });
 
-test('v22.5.0 app.js wires ribbon multi-stage report drawer, completed pill guard, and touchmove listener', () => {
+test('v22.5.1 app.js wires ribbon multi-stage report drawer, completed pill guard, and touchmove listener', () => {
   const src = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(src, /stageReportDrawerOpen/);
   assert.match(src, /ribbon-stage-report-drawer/);
@@ -55,7 +55,7 @@ test('v22.5.0 app.js wires ribbon multi-stage report drawer, completed pill guar
   assert.match(src, /dtDetector\.onTouchMove/);
 });
 
-test('v22.5.0 finished stages with skipped tasks (status=partial) display checkmark and open drawer', () => {
+test('v22.5.1 finished stages with skipped tasks (status=partial) display checkmark and open drawer', () => {
   const src = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(src, /c\.status === "completed" \|\| c\.status === "partial"/);
   const mod = fs.readFileSync(new URL('../p1-stage-checkpoint-report.mjs', import.meta.url), 'utf8');

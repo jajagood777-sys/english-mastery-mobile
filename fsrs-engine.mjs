@@ -447,7 +447,7 @@ export function applyRtPseudoMasteryGuard({
   return { rating: 3, pseudoMastery: false, reason: 'normal_good' };
 }
 
-// v22.5.0 (Wave 2 · Track 3): Min-Load Smart Fuzzing, Descending-R Backlog Triage & Scaffold-then-Cooldown Leech Rescue
+// v22.5.1 (Wave 2 · Track 3): Min-Load Smart Fuzzing, Descending-R Backlog Triage & Scaffold-then-Cooldown Leech Rescue
 export function isCardParked(card, nowMs = Date.now()) {
   if (!card || typeof card !== 'object') return false;
   const until = Number(card.parkedUntil);
@@ -539,4 +539,42 @@ export function parkLeechCard(card, { nowMs = Date.now(), cooldownDays = 14 } = 
     // Strictly preserve FSRS history (s, d, reps, lapses, reviewLog, distinctCorrectDays)
     suspended: Boolean(base.suspended),
   };
+}
+
+// v22.5.1 In-place Review Card FSRS-6 Interval Sub-labels & 2px Stability Ribbon (Zero New Controls)
+export function formatFsrsIntervalHint(days) {
+  const d = Number(days);
+  if (!Number.isFinite(d) || d <= 0) return '<1d';
+  if (d < 1) return '<1d';
+  if (d < 60) return `${Math.round(d)}d`;
+  const mo = d / 30;
+  return `${mo.toFixed(1).replace(/\.0$/, '')}mo`;
+}
+
+export function computeStabilityRibbonToken(card) {
+  const s = Math.max(0, Number(card?.s ?? card?.stability ?? 0));
+  if (s >= 60) {
+    return { tier: 'graduated', stabilityDays: Number(s.toFixed(1)), pct: 100, color: '#059669' };
+  }
+  if (s >= 21) {
+    const pct = Math.min(96, Math.round(65 + ((s - 21) / 39) * 31));
+    return { tier: 'high', stabilityDays: Number(s.toFixed(1)), pct, color: '#0d9488' };
+  }
+  if (s >= 7) {
+    const pct = Math.min(64, Math.round(35 + ((s - 7) / 14) * 29));
+    return { tier: 'mid', stabilityDays: Number(s.toFixed(1)), pct, color: '#ca8a04' };
+  }
+  const pct = Math.max(12, Math.min(34, Math.round(12 + (s / 7) * 22)));
+  return { tier: 'low', stabilityDays: Number(s.toFixed(1)), pct, color: '#d97706' };
+}
+
+export function previewKvnFsrsIntervals(card, opts = {}) {
+  const snapshot = card ? { ...card } : null;
+  const out = {};
+  for (const [kvn, rating] of [['K', 3], ['V', 2], ['N', 1]]) {
+    const next = scheduleFsrsReview(snapshot ? { ...snapshot } : null, rating, opts);
+    const days = Number(next?.scheduled_days ?? next?.intervalDays ?? 0);
+    out[kvn] = { days, label: formatFsrsIntervalHint(days) };
+  }
+  return out;
 }

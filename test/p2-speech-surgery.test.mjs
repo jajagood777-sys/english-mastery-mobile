@@ -10,8 +10,8 @@ import {
 } from '../p2-speech-surgery.mjs';
 import { APP_VERSION, normalizeSpeechEntries } from '../core.mjs';
 
-test('v22.5.0: BUILTIN_SURGERY_SPEECHES includes C039 directly in the existing Speech pool with zero CJK and zero inline styles', () => {
-  assert.equal(APP_VERSION, '22.5.0');
+test('v22.5.1: BUILTIN_SURGERY_SPEECHES includes C039 directly in the existing Speech pool with zero CJK and zero inline styles', () => {
+  assert.equal(APP_VERSION, '22.5.1');
   assert.equal(BUILTIN_SPEECH_SURGERY_CARDS.length, 1);
   assert.equal(BUILTIN_SURGERY_SPEECHES.length, 1);
   const sp = BUILTIN_SURGERY_SPEECHES[0];
@@ -29,14 +29,14 @@ test('v22.5.0: BUILTIN_SURGERY_SPEECHES includes C039 directly in the existing S
   assert.equal(/\.style\./.test(src), false, 'p2-speech-surgery.mjs must not set inline styles (CSP style-src self)');
 });
 
-test('v22.5.0: resolveSpeechSurgery returns null for plain speeches and structured rows for surgery speeches', () => {
+test('v22.5.1: resolveSpeechSurgery returns null for plain speeches and structured rows for surgery speeches', () => {
   assert.equal(resolveSpeechSurgery({ id: 'speech:1', title: 'Plain', scriptEn: 'Hello world '.repeat(10) }), null);
   const res = resolveSpeechSurgery(BUILTIN_SURGERY_SPEECHES[0]);
   assert.ok(res && res.rows.length === 4);
   assert.equal(normalizeSurgeryData(null), null);
 });
 
-test('v22.5.0: normalizeSpeechEntries preserves optional surgery payload on imported packs', () => {
+test('v22.5.1: normalizeSpeechEntries preserves optional surgery payload on imported packs', () => {
   const { speeches, errors } = normalizeSpeechEntries([
     {
       speech_id: 'sp-c039',
@@ -50,7 +50,7 @@ test('v22.5.0: normalizeSpeechEntries preserves optional surgery payload on impo
   assert.equal(speeches[0].surgery.cardCode, 'C039');
 });
 
-test('v22.5.0: app.js adds ZERO extra Speech toolbar buttons or extra cards, wiring directly into existing Synced Subtitles', () => {
+test('v22.5.1: app.js adds ZERO extra Speech toolbar buttons or extra cards, wiring directly into existing Synced Subtitles', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const swSrc = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
@@ -58,7 +58,7 @@ test('v22.5.0: app.js adds ZERO extra Speech toolbar buttons or extra cards, wir
   assert.equal(appSrc.includes('createSpeechSurgeryPanel'), false, 'Must not add an extra standalone Surgery card');
   assert.ok(appSrc.includes('buildInlineSurgeryRowContent'));
   assert.ok(appSrc.includes('mergeBuiltinSurgerySpeeches'));
-  assert.ok(swSrc.includes('english-cultivation-static-v22.5.0'));
+  assert.ok(swSrc.includes('english-cultivation-static-v22.5.1'));
   assert.ok(swSrc.includes('./p2-speech-surgery.mjs'));
   assert.ok(cssSrc.includes('.yd-sub-surgery-grid'));
   assert.ok(cssSrc.includes('html[data-theme="night"] .yd-sub-surgery-fix'));
