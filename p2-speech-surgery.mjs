@@ -1,5 +1,5 @@
 /**
- * In-Place Speech Side-by-Side 1-to-1 Surgery Data & Row Renderer — v22.3.1
+ * In-Place Speech Side-by-Side 1-to-1 Surgery Data & Row Renderer — v22.6.0
  * Zero extra stages, zero extra cards, zero extra toolbar buttons:
  * plugs directly into the existing Speech pool and existing Synced Subtitles list.
  */
@@ -199,6 +199,17 @@ export function resolveSpeechSurgery(speech) {
   return custom || null;
 }
 
+export function isFictionRetellingSpeech(speech) {
+  if (!speech || typeof speech !== 'object') return false;
+  if (resolveSpeechSurgery(speech)) return false;
+  const haystack = [
+    speech.title,
+    speech.sourceType,
+    speech.authorOrSpeaker
+  ].map(cleanStr).join(' ').toLowerCase();
+  return /\bretelling\b/.test(haystack) || /\baperture\b/.test(haystack) || /\bguzhenren\b/.test(haystack);
+}
+
 export function mergeBuiltinSurgerySpeeches(pool = []) {
   const list = Array.isArray(pool) ? [...pool] : [];
   const seenIds = new Set(list.map((s) => String(s?.id || '')));
@@ -208,7 +219,17 @@ export function mergeBuiltinSurgerySpeeches(pool = []) {
       list.push(item);
     }
   }
-  return list;
+  // v22.6.0: Standard Speech mode puts Side-by-Side Stream A Surgery FIRST,
+  // other non-fiction speeches next, and generic fiction retellings last.
+  const surgeryFirst = [];
+  const standardNext = [];
+  const fictionLast = [];
+  for (const item of list) {
+    if (resolveSpeechSurgery(item)) surgeryFirst.push(item);
+    else if (isFictionRetellingSpeech(item)) fictionLast.push(item);
+    else standardNext.push(item);
+  }
+  return [...surgeryFirst, ...standardNext, ...fictionLast];
 }
 
 function appendSegments(parent, segments, mode) {

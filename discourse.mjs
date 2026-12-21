@@ -314,3 +314,177 @@ export function buildWeakFormPrepositionCloze(sentenceText = '') {
     hasCloze: maskedWords.length > 0
   };
 }
+export const MICRO_CLOZE_EXTRA_WEAK_FORMS = new Set([
+  'the', 'a', 'an', 'been', 'would', 'could', 'should', 'have', 'has', 'had',
+  'was', 'were', 'are', 'is', 'that', 'than', 'as', 'but', 'and', 'or', 'its', 'their', 'there'
+]);
+
+const WEAK_FORM_CONFUSABLES = {
+  of: ['off', 'have', 'for'],
+  have: ['of', 'has', 'had'],
+  to: ['too', 'for', 'at'],
+  for: ['from', 'of', 'to'],
+  from: ['for', 'of', 'with'],
+  in: ['on', 'at', 'into'],
+  on: ['in', 'at', 'onto'],
+  at: ['in', 'on', 'by'],
+  by: ['at', 'in', 'with'],
+  with: ['without', 'from', 'by'],
+  without: ['with', 'within', 'about'],
+  into: ['in', 'onto', 'to'],
+  onto: ['on', 'into', 'to'],
+  than: ['then', 'that', 'as'],
+  that: ['than', 'the', 'this'],
+  the: ['a', 'that', 'their'],
+  a: ['the', 'an', 'at'],
+  an: ['a', 'and', 'in'],
+  and: ['an', 'in', 'but'],
+  as: ['at', 'is', 'has'],
+  been: ['being', 'be', 'in'],
+  would: ['could', 'should', 'will'],
+  could: ['would', 'should', 'can'],
+  should: ['would', 'could', 'shall'],
+  was: ['were', 'is', 'has'],
+  were: ['was', 'are', 'where'],
+  are: ['were', 'our', 'or'],
+  is: ['as', 'was', 'its'],
+  its: ['is', 'their', 'it'],
+  their: ['there', 'the', 'they'],
+  there: ['their', 'where', 'that'],
+  through: ['throughout', 'from', 'across'],
+  during: ['through', 'within', 'after'],
+  between: ['behind', 'beyond', 'within'],
+  about: ['around', 'without', 'above'],
+  after: ['before', 'under', 'over'],
+  before: ['after', 'behind', 'for'],
+  under: ['over', 'after', 'into'],
+  across: ['through', 'along', 'against'],
+  against: ['across', 'about', 'around']
+};
+
+function deterministicHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Builds a pre-script 1-to-3 blank weak-form/linking micro-cloze with a tappable
+ * phonetically-confusable word bank (zero keyboard typing for Stage 5 Listening).
+ */
+export function buildListeningMicroCloze(sentenceText = '') {
+  const raw = cleanDiscourse(sentenceText);
+  if (!raw) return { original: '', tokens: [], slots: [], bank: [], hasCloze: false };
+  const rawTokens = raw.split(/\s+/);
+  const parsed = rawTokens.map((tok, idx) => {
+    const m = tok.match(/^([^A-Za-z]*)([A-Za-z]+(?:['’][A-Za-z]+)?)([^A-Za-z]*)$/);
+    return {
+      idx,
+      raw: tok,
+      prefix: m ? m[1] : '',
+      word: m ? m[2] : '',
+      lower: m ? m[2].toLowerCase() : '',
+      suffix: m ? m[3] : ''
+    };
+  });
+
+  // Tier 1: prepositions/weak forms; Tier 2: auxiliary/article weak forms; Tier 3: fallback short content word
+  const chosenIndices = [];
+  const tryPick = (predicate, maxCount) => {
+    for (const p of parsed) {
+      if (chosenIndices.length >= maxCount) break;
+      if (!p.lower || chosenIndices.includes(p.idx)) continue;
+      // Avoid picking two adjacent words unless sentence is tiny
+      if (rawTokens.length >= 6 && chosenIndices.some(ci => Math.abs(ci - p.idx) <= 1)) continue;
+      if (predicate(p)) chosenIndices.push(p.idx);
+    }
+  };
+  const maxBlanks = rawTokens.length >= 10 ? 3 : (rawTokens.length >= 6 ? 2 : 1);
+  tryPick(p => WEAK_FORM_FUNCTION_WORDS.has(p.lower), maxBlanks);
+  tryPick(p => MICRO_CLOZE_EXTRA_WEAK_FORMS.has(p.lower), maxBlanks);
+  if (!chosenIndices.length) {
+    tryPick(p => p.lower.length >= 2 && p.lower.length <= 6, 1);
+  }
+  chosenIndices.sort((a, b) => a - b);
+
+  if (!chosenIndices.length) {
+    return {
+      original: raw,
+      tokens: rawTokens.map(t => ({ type: 'text', text: t })),
+      slots: [],
+      bank: [],
+      hasCloze: false
+    };
+  }
+
+  const slotIndexByTok = new Map(chosenIndices.map((tokIdx, sIdx) => [tokIdx, sIdx]));
+  const slots = chosenIndices.map((tokIdx, sIdx) => ({
+    slotIndex: sIdx,
+    answer: parsed[tokIdx].lower,
+    displayAnswer: parsed[tokIdx].word
+  }));
+  const tokens = parsed.map(p => {
+    if (slotIndexByTok.has(p.idx)) {
+      return {
+        type: 'blank',
+        slotIndex: slotIndexByTok.get(p.idx),
+        answer: p.lower,
+        displayAnswer: p.word,
+        prefix: p.prefix,
+        suffix: p.suffix
+      };
+    }
+    return { type: 'text', text: p.raw };
+  });
+
+  // Build deterministic tappable word bank: all slot answers + 2-3 confusable distractors
+  const bankItems = slots.map(s => s.answer);
+  const answerSet = new Set(bankItems);
+  const distractorPool = [];
+  for (const s of slots) {
+    const confs = WEAK_FORM_CONFUSABLES[s.answer] || ['of', 'to', 'in', 'for', 'with', 'from'];
+    for (const c of confs) {
+      if (!answerSet.has(c) && !distractorPool.includes(c)) distractorPool.push(c);
+    }
+  }
+  const fallbackDistractors = ['of', 'to', 'for', 'in', 'at', 'with', 'from', 'by'];
+  for (const fb of fallbackDistractors) {
+    if (!answerSet.has(fb) && !distractorPool.includes(fb)) distractorPool.push(fb);
+  }
+  const targetDistractorCount = Math.min(3, Math.max(2, 5 - bankItems.length));
+  const fullBank = [...bankItems, ...distractorPool.slice(0, targetDistractorCount)];
+  // Deterministic shuffle by sentence hash
+  const sortedBank = fullBank
+    .map((word, idx) => ({ word, key: deterministicHash(`${raw}::${word}::${idx}`) }))
+    .sort((a, b) => a.key - b.key)
+    .map(x => x.word);
+
+  return { original: raw, tokens, slots, bank: sortedBank, hasCloze: true };
+}
+
+export function evaluateListeningMicroCloze(cloze, picks = []) {
+  if (!cloze?.hasCloze || !Array.isArray(cloze.slots) || !cloze.slots.length) {
+    return { total: 0, correct: 0, allCorrect: false, verdict: 'skipped', results: [], filledText: cloze?.original || '' };
+  }
+  let correct = 0;
+  const results = cloze.slots.map((slot, idx) => {
+    const picked = String(picks[idx] || '').trim().toLowerCase();
+    const ok = picked === slot.answer;
+    if (ok) correct += 1;
+    return { slotIndex: idx, answer: slot.answer, picked, ok };
+  });
+  const filledText = cloze.tokens.map(tok => {
+    if (tok.type === 'blank') {
+      const picked = String(picks[tok.slotIndex] || '').trim() || '[___]';
+      return `${tok.prefix}${picked}${tok.suffix}`;
+    }
+    return tok.text;
+  }).join(' ');
+  const total = cloze.slots.length;
+  const allCorrect = correct === total;
+  const verdict = allCorrect ? 'exact' : (correct > 0 ? 'close' : 'wrong');
+  return { total, correct, allCorrect, verdict, results, filledText };
+}

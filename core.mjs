@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.5.3';
+export const APP_VERSION = '22.6.4';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -762,7 +762,7 @@ export function mergeBackupState(current={}, restored={}) {
     vocabularyAttempts:uniqueBy([...(current.vocabularyAttempts||[]), ...(restored.vocabularyAttempts||[])], 'id'),
     manualReviewMarks:uniqueBy([...(current.manualReviewMarks||[]), ...(restored.manualReviewMarks||[])], 'word'),
     microLessonProgress:{...(restored.microLessonProgress||{}),...(current.microLessonProgress||{})},
-    complexLabProgress:(()=>{const a=restored.complexLabProgress||{},b=current.complexLabProgress||{};const doneIds=[...new Set([...(Array.isArray(a.doneIds)?a.doneIds:[]),...(Array.isArray(b.doneIds)?b.doneIds:[])])];const entries=uniqueBy([...(Array.isArray(a.entries)?a.entries:[]),...(Array.isArray(b.entries)?b.entries:[])],'id');const todayDate=b.todayDate||a.todayDate||'';const todayCount=b.todayDate===a.todayDate?Math.max(Number(a.todayCount||0),Number(b.todayCount||0)):Number(b.todayDate?b.todayCount:a.todayCount||0);return {doneIds,entries,todayDate,todayCount};})(),
+    complexLabProgress:(()=>{const a=restored.complexLabProgress||{},b=current.complexLabProgress||{};const doneIds=[...new Set([...(Array.isArray(a.doneIds)?a.doneIds:[]),...(Array.isArray(b.doneIds)?b.doneIds:[])])];const entries=uniqueBy([...(Array.isArray(a.entries)?a.entries:[]),...(Array.isArray(b.entries)?b.entries:[])],'id');const ratings={...(a.ratings&&typeof a.ratings==='object'?a.ratings:{}),...(b.ratings&&typeof b.ratings==='object'?b.ratings:{})};const todayDate=b.todayDate||a.todayDate||'';const todayCount=b.todayDate===a.todayDate?Math.max(Number(a.todayCount||0),Number(b.todayCount||0)):Number(b.todayDate?b.todayCount:a.todayCount||0);return {doneIds,entries,ratings,todayDate,todayCount};})(),
         customRadioPacks:uniqueBy([...(current.customRadioPacks||[]),...(restored.customRadioPacks||[])],'id'),
         myAudioTracks:uniqueBy([...(current.myAudioTracks||[]),...(restored.myAudioTracks||[])],'id'),
         radioMoments:uniqueBy([...(current.radioMoments||[]),...(restored.radioMoments||[])],'id'),
@@ -1712,7 +1712,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     wakeup_meta: wakeupMeta && typeof wakeupMeta === 'object' ? wakeupMeta : null,
     radio_exposure: summarizeRadioExposure(radioLog),
     manual_review_marks: Array.isArray(manualReviewMarks)?manualReviewMarks:[],
-    complex_imitation_evidence: (()=>{const cl=complexLabProgress&&typeof complexLabProgress==='object'?complexLabProgress:null;const doneIds=Array.isArray(cl?.doneIds)?[...new Set(cl.doneIds)]:[];const entries=Array.isArray(cl?.entries)?cl.entries.slice(-30):[];return {mastered_total:doneIds.length,today_count:Number(cl?.todayCount||0),today_date:String(cl?.todayDate||''),mastered_ids:doneIds.slice(-40),swap_entries:entries,counts_as_mastery_k:false};})(),
+    complex_imitation_evidence: (()=>{const cl=complexLabProgress&&typeof complexLabProgress==='object'?complexLabProgress:null;const doneIds=Array.isArray(cl?.doneIds)?[...new Set(cl.doneIds)]:[];const entries=Array.isArray(cl?.entries)?cl.entries.slice(-30):[];const ratings=cl?.ratings&&typeof cl.ratings==='object'?cl.ratings:{};const rVals=Object.values(ratings);const k_count=rVals.filter(r=>r?.rating==='K').length;const v_count=rVals.filter(r=>r?.rating==='V').length;const n_count=rVals.filter(r=>r?.rating==='N').length;return {mastered_total:doneIds.length,today_count:Number(cl?.todayCount||0),today_date:String(cl?.todayDate||''),mastered_ids:doneIds.slice(-40),swap_entries:entries,kvn_ratings:ratings,k_count,v_count,n_count,counts_as_mastery_k:false};})(),
     comic_theater_evidence: (()=>{
       const list = Array.isArray(comicTheaterAttempts) ? comicTheaterAttempts.filter(Boolean) : [];
       const recordedCount = list.filter(a => (Array.isArray(a.recordingIds) && a.recordingIds.length > 0) || (Array.isArray(a.recording_ids) && a.recording_ids.length > 0)).length;

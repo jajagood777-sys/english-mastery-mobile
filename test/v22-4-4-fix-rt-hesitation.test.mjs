@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyRtPseudoMasteryGuard, mapBehaviorToFsrsRating, scheduleFsrsReview } from '../fsrs-engine.mjs';
 
-test('v22.5.3: realistic 18s reading window & correct answer never wipes to Lapse (0.2d)', () => {
+test('v22.6.4: realistic 18s reading window & correct answer never wipes to Lapse (0.2d)', () => {
   // 10s reading sentence + 4 options -> Good (rating 3), NOT downgraded or lapsed
   assert.equal(mapBehaviorToFsrsRating({ correct: true, rtMs: 10000 }), 3);
   const g10 = applyRtPseudoMasteryGuard({ correct: true, rtMs: 10000 });
