@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v22.5.3 Phase 1 gradual English immersion: core nav & simple action buttons in English', () => {
+test('v22.6.4 Phase 1 gradual English immersion: core nav & simple action buttons in English', () => {
   const index = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-  assert.equal(pkg.version, '22.5.3');
-  assert.match(sw, /english-cultivation-static-v22\.5\.3/);
+  assert.equal(pkg.version, '22.6.4');
+  assert.match(sw, /english-cultivation-static-v22\.6\.4/);
 
   for (const navLabel of ['Home', 'Reading', 'Progress', 'Me', 'Help']) {
     assert.match(index, new RegExp(`>${navLabel}<`), `index.html should render English nav/footer label ${navLabel}`);

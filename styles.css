@@ -7676,3 +7676,263 @@ html[data-theme="night"] .comic-theater-img,
   background: linear-gradient(90deg, #d97706, #f59e0b, #fbbf24) !important;
   animation: ydWarmBreath4s 4s ease-in-out infinite;
 }
+
+/* v22.6.0 Pre-Script Weak-Form Micro-Cloze (Zero Full-Sentence Typing in Stage 5 Listening) */
+.listening-micro-cloze-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+}
+.yd-cloze-sentence {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--ink, #111827);
+  word-break: break-word;
+}
+.yd-cloze-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  padding: 2px 10px;
+  margin: 0 3px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--accent, #2563eb);
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--accent, #2563eb);
+  font-weight: 700;
+  font-size: 0.95rem;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+.yd-cloze-blank.is-filled {
+  border-style: solid;
+  background: var(--accent, #2563eb);
+  color: #ffffff;
+}
+.yd-cloze-blank.is-correct {
+  border-style: solid;
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+  cursor: default;
+}
+.yd-cloze-blank.is-wrong {
+  border-style: solid;
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+  cursor: default;
+}
+.yd-cloze-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+.yd-cloze-chip {
+  padding: 8px 14px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.14));
+  background: var(--bg-soft, #f8fafc);
+  color: var(--ink, #111827);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.yd-cloze-chip.is-used {
+  opacity: 0.38;
+  cursor: default;
+}
+html[data-theme="night"] .listening-micro-cloze-card {
+  background: #161b22;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html[data-theme="night"] .yd-cloze-chip {
+  background: #21262d;
+  color: #f0f6fc;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+html[data-theme="night"] .yd-cloze-blank.is-correct {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+}
+html[data-theme="night"] .yd-cloze-blank.is-wrong {
+  background: rgba(248, 113, 113, 0.22);
+  color: #fca5a5;
+}
+
+/* v22.6.1 Minimalist Pack-First Stage 7 Complex Sentences + 1-Tap K/V/N */
+.complex-minimal-topbar {
+  justify-content: space-between;
+  gap: 8px;
+}
+.complex-imitation-lab.is-minimal-kvn .complex-clean-header {
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.complex-nav-arrow {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.complex-stage-tabs.is-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(120, 120, 128, 0.1);
+  margin-bottom: 12px;
+}
+.complex-stage-tabs.is-segmented .complex-seg-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 4px;
+  font-size: 12.5px;
+  border-radius: 9px;
+  border: none;
+}
+.complex-primary-audio-bar {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 10px;
+  margin: 12px 0 10px;
+}
+.complex-primary-audio-bar .complex-play-main,
+.complex-primary-audio-bar .complex-play-slow {
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 12px;
+  justify-content: center;
+}
+.complex-kvn-section {
+  margin: 12px 0 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(120, 120, 128, 0.16);
+}
+.complex-kvn-label {
+  text-align: center;
+  margin-bottom: 8px;
+  opacity: 0.78;
+}
+.complex-kvn-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.complex-kvn-btn {
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.complex-kvn-btn:active {
+  transform: scale(0.97);
+}
+.complex-kvn-btn.is-k {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.32);
+}
+.complex-kvn-btn.is-k.is-active {
+  background: #16a34a;
+  color: #ffffff;
+}
+.complex-kvn-btn.is-v {
+  background: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.32);
+}
+.complex-kvn-btn.is-v.is-active {
+  background: #d97706;
+  color: #ffffff;
+}
+.complex-kvn-btn.is-n {
+  background: rgba(220, 38, 38, 0.11);
+  color: #b91c1c;
+  border-color: rgba(220, 38, 38, 0.3);
+}
+.complex-kvn-btn.is-n.is-active {
+  background: #dc2626;
+  color: #ffffff;
+}
+.complex-complete-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(22, 163, 74, 0.28);
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.complex-complete-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #15803d;
+}
+.complex-complete-actions,
+.complex-vn-banner,
+.complex-extra-audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.complex-vn-banner {
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(217, 119, 6, 0.1);
+  margin-bottom: 10px;
+}
+.complex-record-drawer {
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(120, 120, 128, 0.16);
+  padding: 6px 10px;
+}
+.complex-record-drawer-body {
+  padding-top: 8px;
+}
+html[data-theme="night"] .complex-stage-tabs.is-segmented {
+  background: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="night"] .complex-kvn-btn.is-k {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.38);
+}
+html[data-theme="night"] .complex-kvn-btn.is-v {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.38);
+}
+html[data-theme="night"] .complex-kvn-btn.is-n {
+  background: rgba(248, 113, 113, 0.18);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.38);
+}
+html[data-theme="night"] .complex-complete-card {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.32);
+}
+html[data-theme="night"] .complex-complete-title {
+  color: #86efac;
+}
+

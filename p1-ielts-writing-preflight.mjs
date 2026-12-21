@@ -1,4 +1,4 @@
-// p1-ielts-writing-preflight.mjs — v20.8.33
+// p1-ielts-writing-preflight.mjs — v22.6.2
 // Pure-additive offline Band 7.5 IELTS Writing Pre-Flight Checker tailored to Caleb's real slips.
 
 export const CONTRACTIONS_MAP = Object.freeze({
@@ -43,6 +43,14 @@ export const PERSONAL_SLIP_RULES = Object.freeze([
   { id: 'colloc_follow_lesson', re: /\blisten\s+to\s+class\b/gi, fix: 'follow the lesson / pay attention in class', category: 'collocation' },
   { id: 'colloc_impose_restrictions', re: /\bset\s+up\s+limitation(?:s)?\s+about\b/gi, fix: 'impose restrictions on', category: 'collocation' },
   { id: 'register_casual_honestly', re: /\bhonestly\b/gi, fix: 'genuinely (or omit casual filler)', category: 'register' },
+  // v22.6.2: Dec 2026 Stream B V6.3 Top 3 Writing/Collocation/Spelling Defense
+  { id: 'colloc_conduct_research', re: /\b(?:make|made|making)\s+(?:a\s+)?research\b/gi, fix: 'conduct / do research', category: 'collocation' },
+  { id: 'colloc_hit_plateau', re: /\b(?:meet|met|meeting)\s+a\s+plateau\b/gi, fix: 'hit a plateau', category: 'collocation' },
+  { id: 'colloc_reform_system', re: /\bmitigate\s+the\s+system\b/gi, fix: 'reform the system', category: 'collocation' },
+  { id: 'grammar_talk_positively', re: /\b(?:talk|speak|speaking|talking)\s+more\s+positive\b/gi, fix: 'talk/speak more positively', category: 'grammar' },
+  { id: 'grammar_even_during_redundancy', re: /\beven\s+when\s+it\s+is\s+during\b/gi, fix: 'even during (remove redundant "when it is")', category: 'grammar' },
+  { id: 'spell_ascertain', re: /\b(?:asertain|assretain|ascertian)\b/gi, fix: 'ascertain (sc, not ss)', category: 'spelling' },
+  { id: 'grammar_everyday_adverb', re: /\b(?:practice|study|work|read|listen|exercise|commute)\s+everyday\b/gi, fix: 'every day (two words as adverb)', category: 'grammar' },
 ]);
 
 export function countWords(text = '') {

@@ -12,8 +12,8 @@ import {
 } from '../radio.mjs';
 import { APP_VERSION } from '../core.mjs';
 
-test('22.5.3 Walkman channels replace legacy buttons with YouTube Motivational Speeches & Notebook Spoken', () => {
-  assert.equal(APP_VERSION, '22.5.3');
+test('22.6.4 Walkman channels replace legacy buttons with YouTube Motivational Speeches & Notebook Spoken', () => {
+  assert.equal(APP_VERSION, '22.6.4');
   assert.equal(RADIO_CHANNELS.length, 4);
   const ids = RADIO_CHANNELS.map(c => c.id);
   assert.deepEqual(ids, ['speaking_qa', 'youtube_speeches', 'sentences_listening', 'notebook_spoken']);
@@ -21,7 +21,7 @@ test('22.5.3 Walkman channels replace legacy buttons with YouTube Motivational S
   assert.ok(RADIO_SPEED_PRESETS.some(p => p.rate === 0.8));
 });
 
-test('22.5.3 YouTube motivational speeches and Notebook spoken playlists populate with grounded content', () => {
+test('22.6.4 YouTube motivational speeches and Notebook spoken playlists populate with grounded content', () => {
   assert.ok(BUILT_IN_YOUTUBE_SPEECHES.length >= 14);
   assert.ok(BUILT_IN_NOTEBOOK_SPOKEN.length >= 10);
 
@@ -38,7 +38,7 @@ test('22.5.3 YouTube motivational speeches and Notebook spoken playlists populat
   assert.equal(nbTracks.every(t => t.exposureOnly === true), true);
 });
 
-test('22.5.3 watchdog timeout scales safely and prevents iOS Safari track-3 deadlocks', () => {
+test('22.6.4 watchdog timeout scales safely and prevents iOS Safari track-3 deadlocks', () => {
   const shortMs = computeSegmentWatchdogMs('follow through', 0.9);
   const slowLongMs = computeSegmentWatchdogMs('If you make your bed every morning you will have accomplished the first task of the day and it will encourage you to do another task.', 0.8);
   assert.ok(shortMs >= 12000);
@@ -46,7 +46,7 @@ test('22.5.3 watchdog timeout scales safely and prevents iOS Safari track-3 dead
   assert.ok(slowLongMs <= 45000);
 });
 
-test('22.5.3 app.js uses persistent unlocked audio element, Gemini TTS priority, prefetch, and watchdog', () => {
+test('22.6.4 app.js uses persistent unlocked audio element, Gemini TTS priority, prefetch, and watchdog', () => {
   const appCode = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(appCode, /unlockRadioAudio/);
   assert.match(appCode, /navigator\.audioSession/);
@@ -57,7 +57,7 @@ test('22.5.3 app.js uses persistent unlocked audio element, Gemini TTS priority,
 });
 
 
-test('22.5.3 fetchWithTimeoutAndRetry automatically retries transient 503 and succeeds', async () => {
+test('22.6.4 fetchWithTimeoutAndRetry automatically retries transient 503 and succeeds', async () => {
   const { fetchWithTimeoutAndRetry } = await import('../ai-tutor.mjs');
   let calls = 0;
   const mockFetch = async () => {
@@ -70,7 +70,7 @@ test('22.5.3 fetchWithTimeoutAndRetry automatically retries transient 503 and su
   assert.equal(calls, 2);
 });
 
-test('22.5.3 next-gen engine uses debounced draft saves, persistent Reading Gemini audio, dynamic theme-color, and SWR service worker', () => {
+test('22.6.4 next-gen engine uses debounced draft saves, persistent Reading Gemini audio, dynamic theme-color, and SWR service worker', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -86,7 +86,7 @@ test('22.5.3 next-gen engine uses debounced draft saves, persistent Reading Gemi
 });
 
 
-test('22.5.3 audit guards: blob silent unlock, no audio.pause() unlock race, and no backdrop-filter on .site-header', () => {
+test('22.6.4 audit guards: blob silent unlock, no audio.pause() unlock race, and no backdrop-filter on .site-header', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(app, /getSilentWavBlobUrl\(\)/);
@@ -100,7 +100,7 @@ test('22.5.3 audit guards: blob silent unlock, no audio.pause() unlock race, and
   }
 });
 
-test('22.5.3 podcast bundler merges entire YouTube & Notebook channels into 1-RPD episodes', async () => {
+test('22.6.4 podcast bundler merges entire YouTube & Notebook channels into 1-RPD episodes', async () => {
   const { buildRadioPodcastEpisodes } = await import('../radio.mjs');
   const ytTracks = buildRadioPlaylist({ channel: 'youtube_speeches' });
   const ytEpisodes = buildRadioPodcastEpisodes(ytTracks, { channel: 'youtube_speeches', maxChars: 3600 });
@@ -114,7 +114,7 @@ test('22.5.3 podcast bundler merges entire YouTube & Notebook channels into 1-RP
   assert.equal(nbEpisodes.reduce((sum, ep) => sum + ep.trackCount, 0), nbTracks.length);
 });
 
-test('22.5.3 dual-model 429 relay, 4200-char TTS spec, cache key stability, and daily quota counter', async () => {
+test('22.6.4 dual-model 429 relay, 4200-char TTS spec, cache key stability, and daily quota counter', async () => {
   const {
     GEMINI_TTS_DEFAULT_MODEL,
     GEMINI_TTS_FALLBACK_MODEL,
@@ -173,7 +173,7 @@ test('22.5.3 dual-model 429 relay, 4200-char TTS spec, cache key stability, and 
   assert.match(appCode, /next.length>1400/);
 });
 
-test('22.5.3 flagship dual-engine SiliconFlow TTS, audio bookmarks, expanded libraries, and CSP guard', async () => {
+test('22.6.4 flagship dual-engine SiliconFlow TTS, audio bookmarks, expanded libraries, and CSP guard', async () => {
   const {
     SILICONFLOW_TTS_ENDPOINT,
     SILICONFLOW_TTS_VOICES,
@@ -228,9 +228,9 @@ test('22.5.3 flagship dual-engine SiliconFlow TTS, audio bookmarks, expanded lib
   assert.match(appCode, /saveAudioBookmark/);
 });
 
-test('22.5.3 stability fixes: dual-engine single-track, pause bookmark flush, pause-aware watchdog, and clean page/stop teardown', () => {
+test('22.6.4 stability fixes: dual-engine single-track, pause bookmark flush, pause-aware watchdog, and clean page/stop teardown', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
-  assert.equal(APP_VERSION, '22.5.3');
+  assert.equal(APP_VERSION, '22.6.4');
   // 1. Single-track prefetch & playback use dual-engine isCloudTtsReady + activeTtsVoiceForKey
   assert.doesNotMatch(appSrc, /function prefetchNextRadioTrack[\s\S]{0,400}isGeminiTtsReady/);
   assert.doesNotMatch(appSrc, /async function playRadioSegment[\s\S]{0,400}isGeminiTtsReady/);
@@ -242,7 +242,7 @@ test('22.5.3 stability fixes: dual-engine single-track, pause bookmark flush, pa
   assert.match(appSrc, /radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';/);
   assert.match(appSrc, /window\.removeEventListener\('scroll',window\.__ydReadScroll\)/);
   // 4. Reading audio clears bookmark on natural completion
-  assert.match(appSrc, /elA\.onended=\(\)\=>\{if\(i===0\)clearAudioBookmark\(readBmId\);/);
+  assert.match(appSrc, /elA\.onended=\(\)\=>\{if\((?:isReadingCaller&&)?i===0(?:&&readBmId)?\)clearAudioBookmark\(readBmId\);/);
   // 5. Pause flushes bookmarks immediately for both podcast & reading
   assert.match(appSrc, /function pausePocketRadio\(\) \{[\s\S]{0,300}saveAudioBookmark\(curEp\.id/);
   assert.match(appSrc, /function pauseSpeech\(\)\{[\s\S]{0,220}saveAudioBookmark\(activeReadingBookmarkId/);
@@ -253,10 +253,10 @@ test('22.5.3 stability fixes: dual-engine single-track, pause bookmark flush, pa
   assert.match(appSrc, /YanDao Pocket Radio/);
 });
 
-test('22.5.3 Apple HIG minimal craft: decluttered microcopy, editorial reading rhythm, and tactile CSS polish', () => {
+test('22.6.4 Apple HIG minimal craft: decluttered microcopy, editorial reading rhythm, and tactile CSS polish', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
-  assert.equal(APP_VERSION, '22.5.3');
+  assert.equal(APP_VERSION, '22.6.4');
   // Decluttered key copy across Home, Reading, Vocabulary, Settings, More
   assert.doesNotMatch(appSrc, /自由单项加练与明细（日常只需点上方/);
   assert.doesNotMatch(appSrc, /Roediger & Karpicke/);
@@ -269,7 +269,7 @@ test('22.5.3 Apple HIG minimal craft: decluttered microcopy, editorial reading r
   assert.match(cssSrc, /transform:\s*scale\(0\.982\)/);
 });
 
-test('22.5.3 Playwright real-app E2E selector guard: preserves all E2E headings and voice preview button', () => {
+test('22.6.4 Playwright real-app E2E selector guard: preserves all E2E headings and voice preview button', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(appSrc, /Preview Gemini Voice/);
   assert.match(appSrc, /h\('h1',"Study Settings"\)/);
@@ -279,7 +279,7 @@ test('22.5.3 Playwright real-app E2E selector guard: preserves all E2E headings 
   assert.match(appSrc, /Last manual JSON backup:/);
 });
 
-test('22.5.3 Pocket Radio includes ~100-minute YouTube motivational speech library and ±5s seek buttons', async () => {
+test('22.6.4 Pocket Radio includes ~100-minute YouTube motivational speech library and ±5s seek buttons', async () => {
   const { buildRadioPodcastEpisodes } = await import('../radio.mjs');
   const ytTracks = buildRadioPlaylist({ channel: 'youtube_speeches' });
   const totalWords = ytTracks.reduce((sum, t) => sum + ((t.text.match(/\b[A-Za-z][A-Za-z'-]*\b/g) || []).length), 0);
@@ -293,7 +293,7 @@ test('22.5.3 Pocket Radio includes ~100-minute YouTube motivational speech libra
   assert.match(appSrc, /aria-label",.*?"Forward 5s"/);
 });
 
-test('22.5.3 podcast playback clock records 0s on failed synthesis and ~30s for 30s play + 60s pause', () => {
+test('22.6.4 podcast playback clock records 0s on failed synthesis and ~30s for 30s play + 60s pause', () => {
   // Scenario A: waited 10s for synthesis that failed before playback ever started -> 0s & 0 clips
   const failedClock = createRadioPlaybackClock();
   failedClock.onPlaybackPausedOrStopped(10_000);

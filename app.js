@@ -1,4 +1,4 @@
-// v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v22.6.4 Unified Release: Pre-Script Weak-Form Micro-Cloze Listening (Zero Full Typing) + Side-by-Side Surgery Standard Speech Mode & Seekable Cloud Audio (Zero Reading Hijack) // prev v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 const todayKey = () => shanghaiDateStamp();
 const nowIso = () => new Date().toISOString();
@@ -87,7 +87,8 @@ import {isStudyActivePage,computeSafeTickDeltaMs,addBjtDailyStudyMs,summarizeWee
 let dialogueSeqToken=0;
 let generalStudyLastTick=0;
 import {shouldAutoPauseAtSegmentEnd,appendStatusAnnotatedSubtitle,computeSpellingCharDiff} from './p1-oss-immersion-upgrades.mjs';
-import {BUILTIN_SURGERY_SPEECHES,resolveSpeechSurgery,mergeBuiltinSurgerySpeeches,buildInlineSurgeryRowContent} from './p2-speech-surgery.mjs';
+import {BUILTIN_SURGERY_SPEECHES,resolveSpeechSurgery,mergeBuiltinSurgerySpeeches,buildInlineSurgeryRowContent,isFictionRetellingSpeech} from './p2-speech-surgery.mjs';
+import {buildListeningMicroCloze,evaluateListeningMicroCloze} from './discourse.mjs';
 import {tactileSynth,splitWordSyllables,createLiveSpellingSlotBoard,computeFsrsRetrievability,createFsrsRetrievabilityBar,collectDailyStudyActivityMap,computeHomeRingMetrics,createHomeRingsWidget,createProgressFlagshipAnalytics,buildFullLearnerDictionaryLinks,fetchEnrichedDictionaryExtras,buildWordStatusLookup,computePassageStatusStats,createReadingCoverageHud,analyzeOutputRichness,createUpgradeDiffCard,bindSwipeToDismissSheet,installFlagshipInteractions,createEchoShadowWidget} from './p2-flagship-v21.mjs';
 let ydSpellingStreak=0; let ydReadingStatusCue=false;
 import {createOfflineStatusStrip,createReadingVocabQuickBar,createReportsMilestoneStrip} from './p1-offline-focus-polish.mjs';
@@ -503,7 +504,8 @@ let complexAiBusy = false;
 let complexFrameFilter = 'all';
 let complexSwapDraft = '';
 let complexStage2Peek = false;
-let complexTodaySpeechMode = false;
+let complexTodaySpeechMode = true;
+let complexReviewVnOnly = false;
 let complexSwapFeedback = '';
 let complexSwapBusy = false;
 let readingHarvestActiveMarkId = null;
@@ -4338,7 +4340,7 @@ function activeTtsVoiceForKey(cfg){return cfg?.ttsEngine==='siliconflow'&&isSili
 async function evictGeminiAudioCache(cacheKey){if(!cacheKey)return;const oldUrl=geminiAudioCache.get(cacheKey);if(oldUrl)try{URL.revokeObjectURL(oldUrl);}catch{}geminiAudioCache.delete(cacheKey);try{await deletePersistentTtsAudio(cacheKey);}catch{}}
 async function fetchGeminiAudioEntry(chunkText,cfg,{bypassCache=false}={}){const voiceTag=activeTtsVoiceForKey(cfg);const cacheKey=makeTtsCacheKey(chunkText,voiceTag);if(bypassCache){await evictGeminiAudioCache(cacheKey);}else{if(geminiAudioCache.has(cacheKey))return {url:geminiAudioCache.get(cacheKey),fromCache:true,modelUsed:'memory',cacheKey};const persisted=await readPersistentTtsAudio(cacheKey);if(persisted?.blob&&Number(persisted.blob.size||0)>=64){const url=URL.createObjectURL(persisted.blob);geminiAudioCache.set(cacheKey,url);return {url,fromCache:true,modelUsed:persisted.modelUsed||'indexeddb',cacheKey};}}const result=await synthesizeCloudSpeech(chunkText,cfg);recordTtsApiCall(result.modelUsed);const blob=new Blob([result.bytes],{type:result.mimeType||'audio/wav'});writePersistentTtsAudio(cacheKey,{blob,bytes:result.bytes,mimeType:result.mimeType||'audio/wav',modelUsed:result.modelUsed||''}).catch(()=>{});const url=URL.createObjectURL(blob);if(geminiAudioCache.size>=60){const oldestKey=geminiAudioCache.keys().next().value;const oldestUrl=geminiAudioCache.get(oldestKey);if(oldestUrl)try{URL.revokeObjectURL(oldestUrl);}catch{}geminiAudioCache.delete(oldestKey);}geminiAudioCache.set(cacheKey,url);return {url,fromCache:false,modelUsed:result.modelUsed||'',cacheKey};}
 async function fetchGeminiAudioUrl(chunkText,cfg){const entry=await fetchGeminiAudioEntry(chunkText,cfg);return entry.url;}
-async function speakWithGeminiOrFallback(text,{segments=null,silentFallback=false,forceCloud=false}={}){const clean=String(text||'').replace(/\s+/g,' ').trim();if(!clean)return false;if(!forceCloud){const segList=Array.isArray(segments)&&segments.length?segments.map(s=>String(s||'').trim()).filter(Boolean):[clean];if(segList.length&&typeof hasLocalSpeechClip==='function'){const hasOffline=await hasLocalSpeechClip(segList[0],'af_heart').catch(()=>false);if(hasOffline){readingAudioStatus="🎧 Pack Offline Voice · 0 Cost";notify("🎧 Instant built-in offline voice (0 cost, clean audio)");return speakNaturalOrDevice(clean,segList,{silentMissing:true});}}}const cfg=loadAiConfig();if(!isCloudTtsReady(cfg)){if(!silentFallback)notify("No cloud voice API key configured; using local TTS.");return speakNaturalOrDevice(clean,segments);}stopSpeech();unlockReadingGeminiAudio();const token=++geminiPlaybackToken;const chunks=geminiSpeechChunks(clean);if(!chunks.length)return false;try{const firstKey=makeTtsCacheKey(chunks[0],activeTtsVoiceForKey(cfg));const firstCached=geminiAudioCache.has(firstKey)||await hasPersistentTtsAudio(firstKey);readingAudioStatus=firstCached?"💾 Local Cache · 0 Cost":"⏳ First synthesis takes ~5–12s, then cached permanently…";notify(firstCached?"🔊 Playing cached Gemini voice…":"⏳ Synthesizing full passage (~5–12s), then cached permanently on this device.");if(page==='reading')render();let nextPromise=fetchGeminiAudioEntry(chunks[0],cfg);const audio=ensureReadingGeminiAudio();for(let i=0;i<chunks.length;i++){if(token!==geminiPlaybackToken)return false;const entry=await nextPromise;if(token!==geminiPlaybackToken||!entry?.url)return false;const usage=getDailyTtsUsage();readingAudioStatus=entry.fromCache?"💾 Local Cache · 0 Cost":`✨ Cached permanently · ${usage.count} calls today`;if(i+1<chunks.length)nextPromise=fetchGeminiAudioEntry(chunks[i+1],cfg).catch(()=>null);await new Promise((resolve,reject)=>{const rate=Math.max(0.75,Math.min(1.25,Number(data.settings.speechRate)||1));const startOn=(elA,allowFresh)=>{elA.onplay=null;elA.onpause=null;elA.onended=null;elA.onerror=null;let lastReadBm=0;const readBmId='reading:'+(selectedReadingId||firstKey);if(i===0)activeReadingBookmarkId=readBmId;const readSavedPos=i===0?loadAudioBookmark(readBmId):0;elA.ontimeupdate=()=>{syncAudioScrubbers();syncReadingSentenceToAudio(elA);if(i===0&&Date.now()-lastReadBm>3000){lastReadBm=Date.now();saveAudioBookmark(readBmId,elA.currentTime,elA.duration);}};elA.onloadedmetadata=()=>{if(readSavedPos>3&&Number.isFinite(elA.duration)&&readSavedPos<elA.duration-5){try{elA.currentTime=readSavedPos;}catch{}notify(`🎧 Resumed from ${fmtAudioClock(readSavedPos)}`);}syncAudioScrubbers();};elA.src=entry.url;elA.playbackRate=rate;geminiAudioEl=elA;registerMediaSession({title:"Reading Passage Audio",artist:"YanDao Cloud Voice",album:data.dailyPack?.title||'Reading Chamber',onPlay:()=>resumeSpeech(),onPause:()=>pauseSpeech()});try{if(typeof navigator!=='undefined'&&navigator.mediaSession?.setActionHandler){navigator.mediaSession.setActionHandler('seekbackward',()=>seekAudioElement(elA,-15));navigator.mediaSession.setActionHandler('seekforward',()=>seekAudioElement(elA,15));navigator.mediaSession.setActionHandler('previoustrack',()=>{try{elA.currentTime=0;}catch{}});navigator.mediaSession.setActionHandler('nexttrack',()=>{try{if(Number.isFinite(elA.duration)&&elA.duration>0)elA.currentTime=Math.max(0,elA.duration-0.05);}catch{}});}}catch{}elA.onplay=()=>{syncReadingPlayButtons();syncAudioScrubbers();if(page==='reading'&&!document.querySelector('.audio-scrubber-bar[data-scrubber-kind="reading"]'))render();};elA.onpause=()=>{syncReadingPlayButtons();syncAudioScrubbers();};elA.onended=()=>{if(i===0)clearAudioBookmark(readBmId);if(geminiAudioEl===elA){geminiAudioEl=null;activeReadingBookmarkId='';}syncReadingPlayButtons();resolve();};elA.onerror=()=>{if(allowFresh){startOn(new Audio(),false);}else reject(Error("Audio decode or playback failed"));};elA.play().catch(err=>{if(allowFresh){startOn(new Audio(),false);}else reject(err);});};startOn(audio,true);});}return true;}catch(error){if(token!==geminiPlaybackToken)return false;readingAudioStatus='';stopGeminiAudio();if(!silentFallback)notify(`Gemini voice unavailable; switched to local TTS: ${String(error?.message||error).slice(0,55)}`);return speakNaturalOrDevice(clean,segments,{silentMissing:true});}}
+async function speakWithGeminiOrFallback(text,{segments=null,silentFallback=false,forceCloud=false,mediaTitle='',useBookmark=null}={}){const isReadingCaller=useBookmark!==null?Boolean(useBookmark):(page==='reading'&&!mediaTitle);const clean=String(text||'').replace(/\s+/g,' ').trim();if(!clean)return false;if(!forceCloud){const segList=Array.isArray(segments)&&segments.length?segments.map(s=>String(s||'').trim()).filter(Boolean):[clean];if(segList.length&&typeof hasLocalSpeechClip==='function'){const hasOffline=await hasLocalSpeechClip(segList[0],'af_heart').catch(()=>false);if(hasOffline){readingAudioStatus="🎧 Pack Offline Voice · 0 Cost";notify("🎧 Instant built-in offline voice (0 cost, clean audio)");return speakNaturalOrDevice(clean,segList,{silentMissing:true});}}}const cfg=loadAiConfig();if(!isCloudTtsReady(cfg)){if(!silentFallback)notify("No cloud voice API key configured; using local TTS.");return speakNaturalOrDevice(clean,segments);}stopSpeech();unlockReadingGeminiAudio();const token=++geminiPlaybackToken;const chunks=geminiSpeechChunks(clean);if(!chunks.length)return false;try{const firstKey=makeTtsCacheKey(chunks[0],activeTtsVoiceForKey(cfg));const firstCached=geminiAudioCache.has(firstKey)||await hasPersistentTtsAudio(firstKey);readingAudioStatus=firstCached?"💾 Local Cache · 0 Cost":"⏳ First synthesis takes ~5–12s, then cached permanently…";notify(firstCached?"🔊 Playing cached Gemini voice…":"⏳ Synthesizing full passage (~5–12s), then cached permanently on this device.");if(page==='reading')render();let nextPromise=fetchGeminiAudioEntry(chunks[0],cfg);const audio=ensureReadingGeminiAudio();for(let i=0;i<chunks.length;i++){if(token!==geminiPlaybackToken)return false;const entry=await nextPromise;if(token!==geminiPlaybackToken||!entry?.url)return false;const usage=getDailyTtsUsage();readingAudioStatus=entry.fromCache?"💾 Local Cache · 0 Cost":`✨ Cached permanently · ${usage.count} calls today`;if(i+1<chunks.length)nextPromise=fetchGeminiAudioEntry(chunks[i+1],cfg).catch(()=>null);await new Promise((resolve,reject)=>{const rate=Math.max(0.75,Math.min(1.25,Number(data.settings.speechRate)||1));const startOn=(elA,allowFresh)=>{elA.onplay=null;elA.onpause=null;elA.onended=null;elA.onerror=null;let lastReadBm=0;const readBmId=isReadingCaller?('reading:'+(selectedReadingId||firstKey)):'';if(isReadingCaller&&i===0)activeReadingBookmarkId=readBmId;const readSavedPos=(isReadingCaller&&i===0)?loadAudioBookmark(readBmId):0;elA.ontimeupdate=()=>{if(isReadingCaller){syncAudioScrubbers();syncReadingSentenceToAudio(elA);if(i===0&&Date.now()-lastReadBm>3000){lastReadBm=Date.now();saveAudioBookmark(readBmId,elA.currentTime,elA.duration);}}};elA.onloadedmetadata=()=>{if(isReadingCaller&&readSavedPos>3&&Number.isFinite(elA.duration)&&readSavedPos<elA.duration-5){try{elA.currentTime=readSavedPos;}catch{}notify(`🎧 Resumed from ${fmtAudioClock(readSavedPos)}`);}if(isReadingCaller)syncAudioScrubbers();};elA.src=entry.url;elA.playbackRate=rate;geminiAudioEl=elA;registerMediaSession({title:mediaTitle||(isReadingCaller?"Reading Passage Audio":"YanDao Speech Audio"),artist:"YanDao Cloud Voice",album:isReadingCaller?(data.dailyPack?.title||'Reading Chamber'):'Speech Chamber',onPlay:()=>resumeSpeech(),onPause:()=>pauseSpeech()});try{if(typeof navigator!=='undefined'&&navigator.mediaSession?.setActionHandler){navigator.mediaSession.setActionHandler('seekbackward',()=>seekAudioElement(elA,-15));navigator.mediaSession.setActionHandler('seekforward',()=>seekAudioElement(elA,15));navigator.mediaSession.setActionHandler('previoustrack',()=>{try{elA.currentTime=0;}catch{}});navigator.mediaSession.setActionHandler('nexttrack',()=>{try{if(Number.isFinite(elA.duration)&&elA.duration>0)elA.currentTime=Math.max(0,elA.duration-0.05);}catch{}});}}catch{}elA.onplay=()=>{syncReadingPlayButtons();syncAudioScrubbers();if(page==='reading'&&!document.querySelector('.audio-scrubber-bar[data-scrubber-kind="reading"]'))render();};elA.onpause=()=>{syncReadingPlayButtons();syncAudioScrubbers();};elA.onended=()=>{if(isReadingCaller&&i===0&&readBmId)clearAudioBookmark(readBmId);if(geminiAudioEl===elA){geminiAudioEl=null;if(isReadingCaller)activeReadingBookmarkId='';}if(isReadingCaller)syncReadingPlayButtons();resolve();};elA.onerror=()=>{if(allowFresh){startOn(new Audio(),false);}else reject(Error("Audio decode or playback failed"));};elA.play().catch(err=>{if(allowFresh){startOn(new Audio(),false);}else reject(err);});};startOn(audio,true);});}return true;}catch(error){if(token!==geminiPlaybackToken)return false;readingAudioStatus='';stopGeminiAudio();if(!silentFallback)notify(`Gemini voice unavailable; switched to local TTS: ${String(error?.message||error).slice(0,55)}`);return speakNaturalOrDevice(clean,segments,{silentMissing:true});}}
 function speakEnglish(text,voiceOverride=null,segments=null){return void speakNaturalOrDevice(text,segments);}
 let activeDialogueUtterance=null;
 function primeIosSpeechSynthesis(){
@@ -5960,7 +5962,125 @@ function renderExtendedListeningQuestion(container,item,s){
     p("Does not count toward K/V/N, FSRS due dates, or automatic pronunciation scores.",'tiny'));
   container.append(group);
 }
-function buildSentenceQuestion(container,item,s){if(s.sentenceStyle==='listening'&&isExtendedListening(item.text)){renderExtendedListeningQuestion(container,item,s);return;}if(s.sentenceStyle==='listening'){const read=s.step===null||s.step==='read';const reveal=s.step==='revealed';const studioOpts={onSourceViewed:()=>{s.viewedAnswer=true;s.promptUsed=true;save();}};if(read){container.append(audioControls(item.audioUrl),renderListeningStudio(item,studioOpts),followAlongRecordingControls(item,s,'original'),h('h2',"Listen to the English first, then write what you heard."),sentenceStyleOptions(s),lines(speechButton(item.text),btn("Start Dictation",()=>{s.step='recall';if(save())render();},'btn primary')));}else if(!reveal){container.append(audioControls(item.audioUrl),renderListeningStudio(item,studioOpts),followAlongRecordingControls(item,s,'original'),h('h2',"Write the sentence you heard"));const input=textarea(s.draft,"Type the English sentence you heard…");input.rows=4;input.classList.add('answer-input');focusForMobile(input);input.addEventListener('input',()=>s.draft=input.value);container.append(field("Dictation answer",input),lines(speechButton(item.text),btn("Show Original & Compare",()=>revealAnswer(s,input.value,item.text,false,item.acceptedAnswers||[]),'btn primary'),btn("Skip & Reveal",()=>revealAnswer(s,'',item.text,true,item.acceptedAnswers||[]),'btn')));}else{const card=section('answer-card');card.append(el('div',"Original English Sentence",'eyebrow'),p(item.text,'question'),p(s.draft?`Your dictation: ${s.draft}`:"Item skipped.",'small-block'),speechButton(item.text));if(answerFeedback(s.answerCheck))card.append(answerFeedback(s.answerCheck));try{const _ce=s.draft?scanChineseEnglishErrors(s.draft):[];if(_ce.length)card.append(p(`Grammar note: ${_ce[0].title} — ${_ce[0].suggestion}`,'tiny hint'));}catch{}container.append(card,renderListeningStudio(item,studioOpts),followAlongRecordingControls(item,s,'retry'));retryBox(container,item,s,item.text,item.acceptedAnswers||[]);rateControls(container,item,s);}return;}if(s.sentenceStyle==='chunks'){
+function buildSentenceQuestion(container,item,s){if(s.sentenceStyle==='listening'&&isExtendedListening(item.text)){renderExtendedListeningQuestion(container,item,s);return;}if(s.sentenceStyle==='listening'){
+  const reveal=s.step==='revealed';
+  const recall=s.step==='recall';
+  const studioOpts={onSourceViewed:()=>{s.viewedAnswer=true;s.promptUsed=true;save();}};
+  const cloze=typeof buildListeningMicroCloze==='function'?buildListeningMicroCloze(item.text):{hasCloze:false,tokens:[],slots:[],bank:[]};
+  if(s.clozeItemId!==item.id){s.clozeItemId=item.id;s.clozePicks=Array(cloze.slots.length).fill('');s.clozeResult=null;}
+  if(!Array.isArray(s.clozePicks)||s.clozePicks.length!==cloze.slots.length){s.clozePicks=Array(cloze.slots.length).fill('');}
+  if(!reveal&&!recall){
+    container.append(audioControls(item.audioUrl));
+    if(cloze.hasCloze){
+      const clozeCard=section('listening-micro-cloze-card');
+      clozeCard.append(el('div',"Step 1 · Blind Weak-Form Check (Zero Typing)",'eyebrow'),p("Listen first, then tap the missing weak forms before viewing the script.",'tiny subtle'));
+      const sentBox=div('yd-cloze-sentence');
+      cloze.tokens.forEach((tok)=>{
+        if(tok.type==='text'){
+          sentBox.append(document.createTextNode(tok.text+' '));
+        }else{
+          if(tok.prefix)sentBox.append(document.createTextNode(tok.prefix));
+          const val=String(s.clozePicks[tok.slotIndex]||'');
+          const slotBtn=el('button',val||`___ ${tok.slotIndex+1}`,`yd-cloze-blank${val?' is-filled':''}`);
+          slotBtn.type='button';
+          slotBtn.setAttribute('aria-label',val?`Clear blank ${tok.slotIndex+1} (${val})`:`Blank ${tok.slotIndex+1}`);
+          slotBtn.addEventListener('click',()=>{
+            if(s.clozePicks[tok.slotIndex]){s.clozePicks[tok.slotIndex]='';if(save())render();}
+          });
+          sentBox.append(slotBtn);
+          if(tok.suffix)sentBox.append(document.createTextNode(tok.suffix));
+          sentBox.append(document.createTextNode(' '));
+        }
+      });
+      const bankBox=div('yd-cloze-bank');
+      const usedCounts={};
+      s.clozePicks.forEach(w=>{if(w)usedCounts[w]=(usedCounts[w]||0)+1;});
+      const seenBankCounts={};
+      cloze.bank.forEach((word)=>{
+        seenBankCounts[word]=(seenBankCounts[word]||0)+1;
+        const isUsed=(usedCounts[word]||0)>=seenBankCounts[word];
+        const chip=el('button',word,`yd-cloze-chip${isUsed?' is-used':''}`);
+        chip.type='button';
+        chip.disabled=isUsed;
+        chip.addEventListener('click',()=>{
+          const nextIdx=s.clozePicks.findIndex(v=>!v);
+          if(nextIdx<0)return;
+          s.clozePicks[nextIdx]=word;
+          if(save())render();
+        });
+        bankBox.append(chip);
+      });
+      const clearRow=s.clozePicks.some(Boolean)?lines(btn("↺ Clear Blanks",()=>{s.clozePicks=Array(cloze.slots.length).fill('');if(save())render();},'btn ghost small-btn')):null;
+      clozeCard.append(sentBox,bankBox);
+      if(clearRow)clozeCard.append(clearRow);
+      container.append(clozeCard);
+    }
+    const checkMicroCloze=()=>{
+      const evalRes=evaluateListeningMicroCloze(cloze,s.clozePicks);
+      s.clozeResult=evalRes;
+      s.draft=evalRes.filledText;
+      s.step='revealed';
+      s.viewedAnswer=Boolean(s.viewedAnswer);
+      s.answerCheck=evalRes.allCorrect
+        ?{status:'exact',label:`Weak-form check: ${evalRes.correct}/${evalRes.total} exact`,ratio:1}
+        :{status:evalRes.correct>0?'close':'wrong',label:`Weak-form check: ${evalRes.correct}/${evalRes.total} caught`,ratio:evalRes.total?evalRes.correct/evalRes.total:0};
+      if(save())render();
+    };
+    container.append(
+      renderListeningStudio(item,studioOpts),
+      followAlongRecordingControls(item,s,'original'),
+      sentenceStyleOptions(s),
+      lines(
+        speechButton(item.text),
+        btn("Check Weak Forms",checkMicroCloze,'btn primary'),
+        btn("Start Dictation",()=>{s.step='recall';if(save())render();},'btn ghost'),
+        btn("Skip & Reveal",()=>{s.clozeResult=null;revealAnswer(s,'',item.text,true,item.acceptedAnswers||[]);},'btn ghost')
+      )
+    );
+  }else if(recall){
+    container.append(audioControls(item.audioUrl),renderListeningStudio(item,studioOpts),followAlongRecordingControls(item,s,'original'),h('h2',"Optional Dictation Check"));
+    const input=textarea(s.draft,"Optional dictation note…");
+    input.rows=4;
+    input.classList.add('answer-input');
+    focusForMobile(input);
+    input.addEventListener('input',()=>s.draft=input.value);
+    container.append(
+      field("Dictation answer",input),
+      lines(
+        speechButton(item.text),
+        btn("Show Original & Compare",()=>{s.clozeResult=null;revealAnswer(s,input.value,item.text,false,item.acceptedAnswers||[]);},'btn primary'),
+        btn("Back to Weak-Form Cloze",()=>{s.step='read';if(save())render();},'btn ghost'),
+        btn("Skip & Reveal",()=>{s.clozeResult=null;revealAnswer(s,'',item.text,true,item.acceptedAnswers||[]);},'btn ghost')
+      )
+    );
+  }else{
+    const card=section('answer-card');
+    card.append(el('div',"Step 2 · Original Sentence & Weak Forms",'eyebrow'));
+    if(cloze.hasCloze&&s.clozeResult?.results?.length){
+      const diffLine=div('yd-cloze-sentence is-revealed');
+      cloze.tokens.forEach((tok)=>{
+        if(tok.type==='text'){
+          diffLine.append(document.createTextNode(tok.text+' '));
+        }else{
+          if(tok.prefix)diffLine.append(document.createTextNode(tok.prefix));
+          const r=s.clozeResult.results[tok.slotIndex];
+          const badge=el('span',r?.ok?`✓ ${tok.displayAnswer}`:`${tok.displayAnswer}${r?.picked?` (you: ${r.picked})`:''}`,`yd-cloze-blank ${r?.ok?'is-correct':'is-wrong'}`);
+          diffLine.append(badge);
+          if(tok.suffix)diffLine.append(document.createTextNode(tok.suffix));
+          diffLine.append(document.createTextNode(' '));
+        }
+      });
+      card.append(diffLine);
+    }else{
+      card.append(p(item.text,'question'));
+    }
+    card.append(speechButton(item.text));
+    if(answerFeedback(s.answerCheck))card.append(answerFeedback(s.answerCheck));
+    container.append(card,renderListeningStudio(item,studioOpts),followAlongRecordingControls(item,s,'retry'));
+    rateControls(container,item,s);
+  }
+  return;
+}if(s.sentenceStyle==='chunks'){
   const chunkPack=buildSentenceChunks(item.text);
   if(chunkPack){
     if(!Array.isArray(s.chunkPickIds)||s.chunkItemId!==item.id){s.chunkPickIds=[];s.chunkItemId=item.id;}
@@ -7599,7 +7719,7 @@ function completeSpeech(speech,skipped=false){
  if(save()){notify(skipped?"Marked as skipped (not counted toward speaking progress).":"Self-reported speech practice saved (no automatic pronunciation score).");render();}
 }
 
-function speakComplexModel(text, rateOverride = 1.0) {
+function speakComplexModel(text, rateOverride = 1.0, { mediaTitle = '' } = {}) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   if (!clean) return Promise.resolve(false);
   stopSpeech();
@@ -7610,7 +7730,7 @@ function speakComplexModel(text, rateOverride = 1.0) {
   if (isCloudTtsReady(cfg) && !radioOfflineOnly) {
     const prevRate = data.settings.speechRate;
     data.settings.speechRate = rate;
-    return speakWithGeminiOrFallback(clean, { silentFallback: true })
+    return speakWithGeminiOrFallback(clean, { silentFallback: true, useBookmark: false, mediaTitle: mediaTitle || 'Speech Model Audio' })
       .finally(() => { data.settings.speechRate = prevRate; });
   }
   if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
@@ -7735,23 +7855,51 @@ function completeComplexLabJourneyStage(skipped = false) {
   j.index++;
   if (save()) beginJourneyStage();
 }
+function rateComplexDrill(drill, rating) {
+  const r = ['K', 'V', 'N'].includes(String(rating || '').toUpperCase()) ? String(rating).toUpperCase() : 'K';
+  const drillId = String(drill?.id || '').trim();
+  if (!drillId) return;
+  const today = todayKey();
+  const prev = data.complexLabProgress || { doneIds: [], entries: [], ratings: {}, todayDate: today, todayCount: 0 };
+  const ratings = prev.ratings && typeof prev.ratings === 'object' ? { ...prev.ratings } : {};
+  const prevRating = ratings[drillId]?.rating || '';
+  ratings[drillId] = {
+    rating: r,
+    at: new Date().toISOString(),
+    frameId: String(drill?.frameId || ''),
+    sentence: String(drill?.sentence || '').slice(0, 220),
+    packId: String(data.dailyPack?.packId || '')
+  };
+  let doneIds = Array.isArray(prev.doneIds) ? [...prev.doneIds] : [];
+  let todayCount = prev.todayDate === today ? Number(prev.todayCount || 0) : 0;
+  if (r === 'K') {
+    if (!doneIds.includes(drillId)) {
+      doneIds.push(drillId);
+      todayCount += 1;
+    } else if (prevRating !== 'K' && prev.todayDate === today) {
+      todayCount += 1;
+    }
+  } else {
+    doneIds = doneIds.filter(id => id !== drillId);
+  }
+  data.complexLabProgress = {
+    doneIds: doneIds.slice(-160),
+    entries: Array.isArray(prev.entries) ? prev.entries : [],
+    ratings,
+    todayDate: today,
+    todayCount
+  };
+  save();
+}
+
 function renderComplexImitationPage() {
   stopActiveAudio();
   const inJourneyStage = journeyStage() === 'complexLab';
-  const topBar = div('v20-commute-bar');
+  const topBar = div('v20-commute-bar complex-minimal-topbar');
   topBar.append(
     btn('← Back Home', () => setPage('home'), 'btn ghost small-btn'),
-    btn("🎙 Back to Speech", () => setPage('speech'), 'btn ghost small-btn'),
     el('span', `${getComplexLabTodayCount()} mastered today`, 'badge'),
-    createComplexLabMasteryBadge(data.complexLabProgress) || el('span', ''),
-    btn(complexInterleaveMode ? "🔀 Interleave: On" : "🔀 Interleave: Off", () => {
-      complexInterleaveMode = !complexInterleaveMode;
-      if (complexInterleaveMode) {
-        complexFrameFilter = 'all';
-        notify("🔀 Grammar interleaving on: mixes concession, conditional, and relative frames.");
-      }
-      render();
-    }, complexInterleaveMode ? 'btn secondary small-btn' : 'btn ghost small-btn')
+    createComplexLabMasteryBadge(data.complexLabProgress) || el('span', '')
   );
   if (data?.dailyJourney && !data.dailyJourney.finishedAt) {
     app.append(renderJourneyFlowRibbon('complexLab'));
@@ -7764,7 +7912,7 @@ function renderComplexImitationPage() {
     const foot = section('complex-journey-footer');
     foot.append(
       lines(
-        btn("✅ Finish Frame Lab → Next Stage", () => completeComplexLabJourneyStage(false), 'btn primary'),
+        btn("✅ Finish Complex Sentences → Next Stage", () => completeComplexLabJourneyStage(false), 'btn primary'),
         btn("Skip Stage →", () => completeComplexLabJourneyStage(true), 'btn ghost')
       )
     );
@@ -7774,10 +7922,21 @@ function renderComplexImitationPage() {
 
 function renderComplexImitationLab({ standalone = false } = {}) {
   const learnedPool = extractLearnedVocabPool(data, 24);
-  const todaySpeechDrills = extractSpeechComplexDrills(data.dailyPack?.speeches || data.speeches || []);
+  const packSpeeches = journeySpeeches().length
+    ? mergeBuiltinSurgerySpeeches(journeySpeeches())
+    : mergeBuiltinSurgerySpeeches(data.speeches || []);
+  const allTodaySpeechDrills = extractSpeechComplexDrills(packSpeeches);
+  const ratingsMap = (data.complexLabProgress?.ratings && typeof data.complexLabProgress.ratings === 'object')
+    ? data.complexLabProgress.ratings
+    : {};
+  const todaySpeechDrills = complexReviewVnOnly
+    ? allTodaySpeechDrills.filter(d => ['V', 'N'].includes(ratingsMap[d.id]?.rating))
+    : allTodaySpeechDrills;
+  const usingPackDrills = complexTodaySpeechMode && todaySpeechDrills.length > 0 && !complexCustomDrill;
   const frameFilteredDrills = listDrillsByFrame(complexFrameFilter, complexTopicId);
   let activeTopicId = complexTopicId;
   let activeDrillIdx = complexDrillIdx;
+
   const buildInterleavedComplexDrills = () => {
     const byFrame = new Map();
     for (const topic of COMPLEX_IMITATION_TOPICS) {
@@ -7802,7 +7961,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   };
 
   let speechPickedDrill = null;
-  if (complexTodaySpeechMode && todaySpeechDrills.length && !complexCustomDrill) {
+  if (usingPackDrills) {
     speechPickedDrill = todaySpeechDrills[complexDrillIdx % todaySpeechDrills.length];
   } else {
     const activeDrillPool = complexInterleaveMode ? buildInterleavedComplexDrills() : (complexFrameFilter !== 'all' ? frameFilteredDrills : []);
@@ -7822,193 +7981,107 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     customDrill: complexCustomDrill || speechPickedDrill
   });
   const { topic, drill, frame, drillIndex, totalInTopic, linkedWords, stage3Prompt } = linked;
-  const totalPoolCount = complexTodaySpeechMode && todaySpeechDrills.length
+  const totalPoolCount = usingPackDrills
     ? todaySpeechDrills.length
     : (complexFrameFilter !== 'all' ? Math.max(1, frameFilteredDrills.length) : totalInTopic);
-  const displayIdx = (complexTodaySpeechMode && todaySpeechDrills.length) || complexFrameFilter !== 'all'
+  const displayIdx = usingPackDrills || complexFrameFilter !== 'all'
     ? (complexDrillIdx % totalPoolCount)
     : drillIndex;
   const stageMeta = COMPLEX_STAGE_META.find(s => s.id === complexStage) || COMPLEX_STAGE_META[0];
   const weaknessId = `complex-imitation:${drill.id}`;
-  const isDone = Array.isArray(data.complexLabProgress?.doneIds) && data.complexLabProgress.doneIds.includes(drill.id);
+  const currentRating = ratingsMap[drill.id]?.rating || '';
+  const isDone = currentRating === 'K' || (Array.isArray(data.complexLabProgress?.doneIds) && data.complexLabProgress.doneIds.includes(drill.id));
 
-  const card = section('complex-imitation-lab is-clean-mobile');
+  const packRatedList = allTodaySpeechDrills.map(d => ratingsMap[d.id]?.rating || '').filter(Boolean);
+  const packK = packRatedList.filter(r => r === 'K').length;
+  const packV = packRatedList.filter(r => r === 'V').length;
+  const packN = packRatedList.filter(r => r === 'N').length;
+  const packAllRated = allTodaySpeechDrills.length > 0 && packRatedList.length >= allTodaySpeechDrills.length;
+
+  const advanceToNextLine = (delta = 1) => {
+    stopActiveAudio();
+    complexCustomDrill = null;
+    complexDrillIdx = (displayIdx + delta + totalPoolCount) % totalPoolCount;
+    complexStage = 'imitate';
+    complexStage2Peek = false;
+    complexSwapDraft = '';
+    complexSwapFeedback = '';
+    render();
+  };
+
+  const card = section('complex-imitation-lab is-clean-mobile is-minimal-kvn');
+
   const headTop = div('complex-clean-header');
-  const complexLinkStrip = renderCrossModuleLinkStrip(`${drill?.model||''} ${drill?.prompt||''} ${(linkedWords||[]).join(' ')}`, "This Line", { fallbackTop: true });
   const headLeft = div('complex-clean-title-wrap');
-  const subSourceLabel = drill.isFromTodaySpeech ? `🎙 Today's Speech Line` : topic.label;
+  const sourceTag = drill.isFromTodaySpeech
+    ? (complexReviewVnOnly ? 'Retry V/N' : "Today's Pack")
+    : topic.label;
+  const ratedBadgeText = currentRating ? ` · ${currentRating}` : '';
   headLeft.append(
     h('h2', frame.label, 'complex-clean-title'),
-    el('span', `${subSourceLabel} · ${isDone ? "✓ Mastered" : `Today: ${getComplexLabTodayCount()}`}`, 'complex-clean-sub')
+    el('span', `${sourceTag} · ${displayIdx + 1}/${totalPoolCount}${ratedBadgeText}`, 'complex-clean-sub')
   );
   const headRight = div('complex-clean-actions');
-  if (todaySpeechDrills.length) {
-    headRight.append(btn(
-      complexTodaySpeechMode ? '📚 Frame Library' : `🎙 Today's Speech Drills (${todaySpeechDrills.length})`,
-      () => {
-        complexTodaySpeechMode = !complexTodaySpeechMode;
-        complexCustomDrill = null;
-        complexDrillIdx = 0;
-        complexStage = 'imitate';
-        complexStage2Peek = false;
-        complexSwapDraft = '';
-        complexSwapFeedback = '';
-        render();
-      },
-      complexTodaySpeechMode ? 'btn primary small-btn' : 'btn ghost small-btn'
-    ));
-  }
+  headRight.append(
+    btn('‹', () => advanceToNextLine(-1), 'btn ghost small-btn complex-nav-arrow'),
+    btn('›', () => advanceToNextLine(1), 'btn ghost small-btn complex-nav-arrow')
+  );
   if (!standalone) headRight.append(btn("↗ Expand", () => setPage('complexLab'), 'btn ghost small-btn'));
   headTop.append(headLeft, headRight);
   card.append(headTop);
 
-  // Top controls: topic select + 8-frame direct filter + next sentence + AI custom generator
-  const ctrlRow = div('complex-lab-controls');
-  const topicSel = el('select', '', 'select');
-  topicSel.setAttribute('aria-label', "Choose Topic");
-  for (const tp of COMPLEX_IMITATION_TOPICS) {
-    const opt = el('option', tp.label);
-    opt.value = tp.id;
-    topicSel.append(opt);
-  }
-  topicSel.value = topic.id;
-  topicSel.addEventListener('change', () => {
-    complexTodaySpeechMode = false;
-    complexTopicId = topicSel.value;
-    complexFrameFilter = 'all';
-    complexDrillIdx = 0;
-    complexCustomDrill = null;
-    complexStage = 'imitate';
-    complexStage2Peek = false;
-    complexSwapDraft = '';
-    complexSwapFeedback = '';
-    render();
-  });
-
-  const frameSel = el('select', '', 'select');
-  frameSel.setAttribute('aria-label', "Filter by Spoken Frame");
-  const allOpt = el('option', "All 8 Frames");
-  allOpt.value = 'all';
-  frameSel.append(allOpt);
-  for (const fr of COMPLEX_FRAME_TYPES) {
-    const opt = el('option', fr.label);
-    opt.value = fr.id;
-    frameSel.append(opt);
-  }
-  frameSel.value = complexFrameFilter;
-  frameSel.addEventListener('change', () => {
-    complexTodaySpeechMode = false;
-    complexFrameFilter = frameSel.value;
-    complexDrillIdx = 0;
-    complexCustomDrill = null;
-    complexStage = 'imitate';
-    complexStage2Peek = false;
-    complexSwapDraft = '';
-    complexSwapFeedback = '';
-    render();
-  });
-
-  const nextBtn = btn(`Next Line (${displayIdx + 1}/${totalPoolCount})`, () => {
-    complexCustomDrill = null;
-    complexDrillIdx = (complexDrillIdx + 1) % totalPoolCount;
-    complexStage = 'imitate';
-    complexStage2Peek = false;
-    complexSwapDraft = '';
-    complexSwapFeedback = '';
-    render();
-  }, 'btn secondary small-btn');
-
-  const aiBtn = btn(complexAiBusy ? "✨ Generating…" : "✨ AI New Example", async () => {
-    if (complexAiBusy) return;
-    const cfg = loadAiConfig();
-    if (!isAiTutorReady(cfg)) {
-      notify("No AI Tutor API key set; using built-in Band 7.5+ spoken frames (offline).");
-      return;
-    }
-    complexAiBusy = true;
-    render();
-    try {
-      const targetFrame = complexFrameFilter !== 'all'
-        ? (COMPLEX_FRAME_TYPES.find(f => f.id === complexFrameFilter) || COMPLEX_FRAME_TYPES[0])
-        : COMPLEX_FRAME_TYPES[(complexDrillIdx + Math.floor(Math.random() * COMPLEX_FRAME_TYPES.length)) % COMPLEX_FRAME_TYPES.length];
-      const prompt = buildAiComplexSentencePrompt({ topicLabel: topic.label, frame: targetFrame, learnedWords: linkedWords });
-      const reply = await askAiFreeTutor({ question: prompt, context: `Topic: ${topic.label}; Target frame: ${targetFrame.pattern}` });
-      const parsed = parseAiComplexSentenceResponse(reply, { topicId: topic.id, frameId: targetFrame.id, linkedWords });
-      if (parsed) {
-        complexCustomDrill = parsed;
-        complexTodaySpeechMode = false;
+  if (usingPackDrills && packAllRated && !complexReviewVnOnly) {
+    const doneBanner = div('complex-complete-card');
+    doneBanner.append(
+      el('div', `✅ All ${allTodaySpeechDrills.length} Pack Lines Rated · K ${packK} · V ${packV} · N ${packN}`, 'complex-complete-title')
+    );
+    const doneActions = div('complex-complete-actions');
+    if (packV + packN > 0) {
+      doneActions.append(btn(`Review V/N (${packV + packN})`, () => {
+        complexReviewVnOnly = true;
+        complexDrillIdx = 0;
         complexStage = 'imitate';
-        complexStage2Peek = false;
-        complexSwapDraft = '';
-        complexSwapFeedback = '';
-        notify("✨ Generated a fresh spoken complex sentence with your vocabulary!");
-      } else {
-        notify("Unexpected AI response format; kept current example.");
-      }
-    } catch (err) {
-      notify(`AI generation failed: ${String(err?.message || err).slice(0, 50)}`);
-    } finally {
-      complexAiBusy = false;
-      render();
-    }
-  }, 'btn ghost small-btn', complexAiBusy);
-
-  headRight.append(nextBtn);
-  ctrlRow.append(topicSel, frameSel, aiBtn);
-
-  // Learned-word linkage chips (in Stage 3, tapping inserts word into draft; otherwise opens lexicon)
-  const wordRow = div('complex-word-chips');
-  wordRow.append(el('span', complexStage === 'swap' ? "Tap a word to insert:" : "Link word:", 'tiny'));
-  for (const lw of linkedWords) {
-    const chip = el('button', `${lw.word}${lw.inModel ? ' ✓' : ''}`, 'badge complex-word-chip');
-    chip.type = 'button';
-    chip.title = complexStage === 'swap' ? `Tap to insert ${lw.word} into your sentence` : (lw.cue ? `${lw.source} · ${lw.cue} (tap to look up)` : `${lw.source} (tap to look up)`);
-    chip.addEventListener('click', () => {
-      if (complexStage === 'swap') {
-        complexSwapDraft = complexSwapDraft ? `${complexSwapDraft.trim()} ${lw.word}` : lw.word;
         render();
-      } else {
-        openAiLexiconDrawer(lw.word);
-      }
-    });
-    wordRow.append(chip);
+      }, 'btn secondary small-btn'));
+    }
+    if (journeyStage() === 'complexLab') {
+      doneActions.append(btn('Next Stage →', () => completeComplexLabJourneyStage(false), 'btn primary small-btn'));
+    }
+    doneBanner.append(doneActions);
+    card.append(doneBanner);
+  } else if (complexReviewVnOnly) {
+    const vnBar = div('complex-vn-banner');
+    vnBar.append(
+      el('span', `Focusing on ${todaySpeechDrills.length} V/N lines`, 'tiny'),
+      btn('Show All Pack Lines', () => {
+        complexReviewVnOnly = false;
+        complexDrillIdx = 0;
+        render();
+      }, 'btn ghost small-btn')
+    );
+    card.append(vnBar);
   }
 
-  // Single collapsible drawer for topic/frame filters + merged vocab linkage (open automatically only in Stage 3 swap)
-  const toolsDrawer = document.createElement('details');
-  toolsDrawer.className = 'complex-tools-drawer';
-  if (complexStage === 'swap') toolsDrawer.open = true;
-  const toolsSum = document.createElement('summary');
-  toolsSum.className = 'complex-tools-summary';
-  toolsSum.textContent = `⚙️ Topic & Frame · Link Words (${linkedWords.length})`;
-  const toolsBody = div('complex-tools-body');
-  toolsBody.append(ctrlRow, wordRow);
-  if (complexLinkStrip) toolsBody.append(complexLinkStrip);
-  toolsDrawer.append(toolsSum, toolsBody);
-  card.append(toolsDrawer);
-
-  // 3-Stage Progressive Fading Tabs (clear 1→2→3 flow)
-  const tabRow = div('complex-stage-tabs');
+  const tabRow = div('complex-stage-tabs is-segmented');
   for (const st of COMPLEX_STAGE_META) {
     const active = complexStage === st.id;
     tabRow.append(btn(st.label, () => {
       complexStage = st.id;
       complexStage2Peek = false;
       render();
-    }, active ? 'btn primary small-btn' : 'btn ghost small-btn'));
+    }, active ? 'btn primary small-btn complex-seg-btn is-active' : 'btn ghost small-btn complex-seg-btn'));
   }
   card.append(tabRow);
 
-  // Main Sentence / Skeleton / Free-Swap Display Box
   const displayBox = div('complex-display-card');
-  const badgeTag = drill.isFromTodaySpeech ? " · Today's Speech" : (drill.isAiGenerated ? " · AI Custom" : '');
+  const badgeTag = drill.isFromTodaySpeech ? " · Today's Pack" : (drill.isAiGenerated ? " · AI Custom" : '');
   displayBox.append(el('div', `${frame.pattern}${badgeTag}`, 'complex-frame-badge'));
   if (complexStage === 'imitate') {
     displayBox.append(renderComplexHighlightedText(drill.chunks || drill.sentence, frame.triggers || [], 'imitate'));
   } else if (complexStage === 'skeleton') {
     displayBox.append(renderComplexHighlightedText(drill.skeleton || drill.sentence, frame.triggers || [], 'skeleton'));
     const peekWrap = div('complex-peek-row');
-    const peekBtn = btn(complexStage2Peek ? '🙈 Hide Model' : '👀 Forgot? Peek Model', () => {
+    const peekBtn = btn(complexStage2Peek ? 'Hide Model' : 'Peek Model', () => {
       complexStage2Peek = !complexStage2Peek;
       render();
     }, 'btn ghost small-btn');
@@ -8025,7 +8098,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     const swapBox = div('complex-swap-builder');
     const stage3StarterText = linked.stage3Starter || buildComplexStage3Starter(drill, frame, linkedWords);
     const starterBar = div('transfer-starter-bar complex-stage3-starter-bar');
-    const starterBtn = btn(`💡 Insert frame starter: ${stage3StarterText.trim()}…`, () => {
+    const starterBtn = btn(`💡 Insert starter: ${stage3StarterText.trim()}…`, () => {
       complexSwapDraft = stage3StarterText;
       render();
       setTimeout(() => {
@@ -8050,7 +8123,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
       });
       liveOfflineBar.textContent = swapInput.value.trim()
         ? `${ev.summary} · ${ev.nextTip}`
-        : "💡 Offline instant check ready: checks frame match, link words, and spoken length automatically.";
+        : "Offline instant check ready: verifies frame match and spoken length.";
     };
     syncOfflineEval();
     swapInput.addEventListener('input', () => {
@@ -8060,17 +8133,17 @@ function renderComplexImitationLab({ standalone = false } = {}) {
 
     const swapBtns = lines(
       renderDictationAssistButton(swapInput),
-      btn("✅ Local Check", () => {
+      btn("✅ Check", () => {
         const mine = swapInput.value.trim();
         complexSwapDraft = mine;
         if (!mine) return notify("Write or dictate a sentence using this frame first.");
         const ev = evaluateComplexSwapOffline({ userSentence: mine, frame, targetWords: linkedWords });
         complexSwapFeedback = `${ev.summary}\nTip: ${ev.nextTip}`;
         recordComplexSwapEntry({ drillId: drill.id, frameId: frame.id, topicId: topic.id, sentence: mine, aiFeedback: complexSwapFeedback });
-        notify(ev.checks.hasFrame ? "✅ Frame matched! Listen back or record to lock it in." : "💡 Frame isn't quite aligned yet—check the tip below and tweak it.");
+        notify(ev.checks.hasFrame ? "✅ Frame matched!" : "💡 Check the tip below and tweak it.");
         render();
       }, 'btn primary small-btn'),
-      btn(complexSwapBusy ? "✨ Reviewing…" : "✨ AI Quick Review", async () => {
+      btn(complexSwapBusy ? "✨ Reviewing…" : "✨ AI Review", async () => {
         const mine = swapInput.value.trim();
         complexSwapDraft = mine;
         if (!mine) return notify("Write a sentence using this frame before requesting AI review.");
@@ -8098,7 +8171,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
           render();
         }
       }, 'btn secondary small-btn', complexSwapBusy),
-      btn("🔊 Hear My Sentence", () => {
+      btn("🔊 Hear Mine", () => {
         const mine = swapInput.value.trim() || complexSwapDraft.trim();
         if (!mine) return notify("Type a sentence in the box first.");
         void speakComplexModel(mine, 1.0);
@@ -8115,15 +8188,162 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   displayBox.append(p(complexStage === 'imitate' ? frame.tip : stageMeta.hint, 'tiny complex-stage-tip'));
   card.append(displayBox);
 
-  // Real-Audio-Synced Echo Shadowing Bar + Audio & 1-Tap A/B Compare + Mastered Bar
   const complexEchoStatus = div('tiny complex-echo-status');
   complexEchoStatus.hidden = true;
   let complexEchoRunId = 0;
 
-  const abBar = div('complex-ab-bar');
-  abBar.append(
-    btn("▶ Model 1.0×", () => { void speakComplexModel(drill.sentence, 1.0); }, 'btn primary small-btn'),
-    btn("🐢 Slow 0.85×", () => { void speakComplexModel(drill.sentence, 0.85); }, 'btn secondary small-btn'),
+  const primaryAudioBar = div('complex-primary-audio-bar');
+  primaryAudioBar.append(
+    btn("▶ Play 1.0×", () => { void speakComplexModel(drill.sentence, 1.0); }, 'btn primary complex-play-main'),
+    btn("🐢 0.85×", () => { void speakComplexModel(drill.sentence, 0.85); }, 'btn secondary complex-play-slow')
+  );
+  card.append(complexEchoStatus, primaryAudioBar);
+
+  const kvnSection = div('complex-kvn-section');
+  kvnSection.append(el('div', 'Say it aloud, then rate to advance:', 'tiny complex-kvn-label'));
+  const kvnBar = div('complex-kvn-bar');
+  const handleKvn = (rating) => {
+    rateComplexDrill(drill, rating);
+    try { tactileSynth.tick(rating === 'K'); } catch {}
+    if (complexReviewVnOnly && rating === 'K') {
+      const remaining = allTodaySpeechDrills.filter(d => d.id !== drill.id && ['V', 'N'].includes(ratingsMap[d.id]?.rating));
+      if (!remaining.length) {
+        complexReviewVnOnly = false;
+        complexDrillIdx = 0;
+        notify('🎉 All V/N complex sentences cleared!');
+        render();
+        return;
+      }
+    }
+    advanceToNextLine(1);
+  };
+  kvnBar.append(
+    btn('K · Know', () => handleKvn('K'), `complex-kvn-btn is-k${currentRating === 'K' ? ' is-active' : ''}`),
+    btn('V · Vague', () => handleKvn('V'), `complex-kvn-btn is-v${currentRating === 'V' ? ' is-active' : ''}`),
+    btn('N · Retry', () => handleKvn('N'), `complex-kvn-btn is-n${currentRating === 'N' ? ' is-active' : ''}`)
+  );
+  kvnSection.append(kvnBar);
+  card.append(kvnSection);
+
+  const recDrawer = document.createElement('details');
+  recDrawer.className = 'complex-record-drawer';
+  const recSum = document.createElement('summary');
+  recSum.className = 'complex-tools-summary';
+  recSum.textContent = '🎙 Voice Record (Optional)';
+  const recBody = div('complex-record-drawer-body');
+  recBody.append(renderRecordingControls({
+    weaknessId,
+    taskId: drill.id,
+    attemptId: weaknessId,
+    role: 'original',
+    text: drill.sentence,
+    followAlong: false
+  }));
+  recDrawer.append(recSum, recBody);
+  card.append(recDrawer);
+
+  const ctrlRow = div('complex-lab-controls');
+  const topicSel = el('select', '', 'select');
+  topicSel.setAttribute('aria-label', "Choose Topic");
+  for (const tp of COMPLEX_IMITATION_TOPICS) {
+    const opt = el('option', tp.label);
+    opt.value = tp.id;
+    topicSel.append(opt);
+  }
+  topicSel.value = topic.id;
+  topicSel.addEventListener('change', () => {
+    complexTodaySpeechMode = false;
+    complexReviewVnOnly = false;
+    complexTopicId = topicSel.value;
+    complexFrameFilter = 'all';
+    complexDrillIdx = 0;
+    complexCustomDrill = null;
+    complexStage = 'imitate';
+    complexStage2Peek = false;
+    complexSwapDraft = '';
+    complexSwapFeedback = '';
+    render();
+  });
+
+  const frameSel = el('select', '', 'select');
+  frameSel.setAttribute('aria-label', "Filter by Spoken Frame");
+  const allOpt = el('option', "All 8 Frames");
+  allOpt.value = 'all';
+  frameSel.append(allOpt);
+  for (const fr of COMPLEX_FRAME_TYPES) {
+    const opt = el('option', fr.label);
+    opt.value = fr.id;
+    frameSel.append(opt);
+  }
+  frameSel.value = complexFrameFilter;
+  frameSel.addEventListener('change', () => {
+    complexTodaySpeechMode = false;
+    complexReviewVnOnly = false;
+    complexFrameFilter = frameSel.value;
+    complexDrillIdx = 0;
+    complexCustomDrill = null;
+    complexStage = 'imitate';
+    complexStage2Peek = false;
+    complexSwapDraft = '';
+    complexSwapFeedback = '';
+    render();
+  });
+
+  const aiBtn = btn(complexAiBusy ? "✨ Generating…" : "✨ AI New Example", async () => {
+    if (complexAiBusy) return;
+    const cfg = loadAiConfig();
+    if (!isAiTutorReady(cfg)) {
+      notify("No AI Tutor API key set; using built-in Band 7.5+ spoken frames (offline).");
+      return;
+    }
+    complexAiBusy = true;
+    render();
+    try {
+      const targetFrame = complexFrameFilter !== 'all'
+        ? (COMPLEX_FRAME_TYPES.find(f => f.id === complexFrameFilter) || COMPLEX_FRAME_TYPES[0])
+        : COMPLEX_FRAME_TYPES[(complexDrillIdx + Math.floor(Math.random() * COMPLEX_FRAME_TYPES.length)) % COMPLEX_FRAME_TYPES.length];
+      const prompt = buildAiComplexSentencePrompt({ topicLabel: topic.label, frame: targetFrame, learnedWords: linkedWords });
+      const reply = await askAiFreeTutor({ question: prompt, context: `Topic: ${topic.label}; Target frame: ${targetFrame.pattern}` });
+      const parsed = parseAiComplexSentenceResponse(reply, { topicId: topic.id, frameId: targetFrame.id, linkedWords });
+      if (parsed) {
+        complexCustomDrill = parsed;
+        complexTodaySpeechMode = false;
+        complexReviewVnOnly = false;
+        complexStage = 'imitate';
+        complexStage2Peek = false;
+        complexSwapDraft = '';
+        complexSwapFeedback = '';
+        notify("✨ Generated a fresh spoken complex sentence with your vocabulary!");
+      } else {
+        notify("Unexpected AI response format; kept current example.");
+      }
+    } catch (err) {
+      notify(`AI generation failed: ${String(err?.message || err).slice(0, 50)}`);
+    } finally {
+      complexAiBusy = false;
+      render();
+    }
+  }, 'btn ghost small-btn', complexAiBusy);
+
+  const extraAudioRow = div('complex-extra-audio-row');
+  if (allTodaySpeechDrills.length) {
+    extraAudioRow.append(btn(
+      complexTodaySpeechMode ? '📚 Switch to Frame Library' : `🎙 Today's Speech Drills (${allTodaySpeechDrills.length})`,
+      () => {
+        complexTodaySpeechMode = !complexTodaySpeechMode;
+        complexReviewVnOnly = false;
+        complexCustomDrill = null;
+        complexDrillIdx = 0;
+        complexStage = 'imitate';
+        complexStage2Peek = false;
+        complexSwapDraft = '';
+        complexSwapFeedback = '';
+        render();
+      },
+      'btn secondary small-btn'
+    ));
+  }
+  extraAudioRow.append(
     btn('🔁 Echo Imitate', async () => {
       const runId = ++complexEchoRunId;
       complexEchoStatus.hidden = false;
@@ -8133,23 +8353,22 @@ function renderComplexImitationLab({ standalone = false } = {}) {
       complexEchoStatus.textContent = "🧠 2/3 Silent 2s: replay the thought-group pauses mentally…";
       await new Promise(r => setTimeout(r, 2000));
       if (runId !== complexEchoRunId || !complexEchoStatus.isConnected) return;
-      complexEchoStatus.textContent = "🗣️ 3/3 Now say it aloud! (Tap '2. Frame Cloze' to practice from memory)";
+      complexEchoStatus.textContent = "🗣️ 3/3 Now say it aloud!";
       try { tactileSynth.tick(true); } catch {}
-    }, 'btn secondary small-btn'),
+    }, 'btn ghost small-btn'),
     btn("🔁 Slow → Normal", async () => {
       await speakComplexModel(drill.sentence, 0.85);
       await new Promise(r => setTimeout(r, 450));
       await speakComplexModel(drill.sentence, 1.0);
     }, 'btn ghost small-btn'),
-    btn("🔁 A/B Compare (Model → Me)", async () => {
+    btn("🔁 A/B Compare", async () => {
       try {
         const rows = await listRecordings({ weaknessId, taskId: drill.id });
         const latest = rows.at(-1);
         if (!latest) {
-          notify("Tap 'Start Recording' below first so you can A/B compare with the model!");
+          notify("Record a take in 'Voice Record' first to A/B compare.");
           return;
         }
-        notify("🎧 A/B Compare: Model → 0.45s pause → Your take…");
         await speakComplexModel(drill.sentence, 1.0);
         await new Promise(r => setTimeout(r, 450));
         await playLocalRecording(latest.id);
@@ -8157,22 +8376,47 @@ function renderComplexImitationLab({ standalone = false } = {}) {
         notify(`A/B compare unavailable: ${String(err?.message || err).slice(0, 40)}`);
       }
     }, 'btn ghost small-btn'),
-    btn(isDone ? '✓ Mastered' : '✓ Mark Mastered', () => {
-      markComplexDrillMastered(drill.id);
+    btn(complexInterleaveMode ? "🔀 Interleave: On" : "🔀 Interleave: Off", () => {
+      complexInterleaveMode = !complexInterleaveMode;
+      if (complexInterleaveMode) {
+        complexTodaySpeechMode = false;
+        complexFrameFilter = 'all';
+      }
       render();
-    }, isDone ? 'btn secondary small-btn' : 'btn ghost small-btn')
+    }, 'btn ghost small-btn')
   );
-  card.append(complexEchoStatus, abBar);
 
-  // Native Imitation Recorder
-  card.append(renderRecordingControls({
-    weaknessId,
-    taskId: drill.id,
-    attemptId: weaknessId,
-    role: 'original',
-    text: drill.sentence,
-    followAlong: false
-  }));
+  ctrlRow.append(topicSel, frameSel, aiBtn);
+
+  const wordRow = div('complex-word-chips');
+  wordRow.append(el('span', complexStage === 'swap' ? "Tap a word to insert:" : "Link word:", 'tiny'));
+  for (const lw of linkedWords) {
+    const chip = el('button', `${lw.word}${lw.inModel ? ' ✓' : ''}`, 'badge complex-word-chip');
+    chip.type = 'button';
+    chip.title = complexStage === 'swap' ? `Tap to insert ${lw.word} into your sentence` : (lw.cue ? `${lw.source} · ${lw.cue} (tap to look up)` : `${lw.source} (tap to look up)`);
+    chip.addEventListener('click', () => {
+      if (complexStage === 'swap') {
+        complexSwapDraft = complexSwapDraft ? `${complexSwapDraft.trim()} ${lw.word}` : lw.word;
+        render();
+      } else {
+        openAiLexiconDrawer(lw.word);
+      }
+    });
+    wordRow.append(chip);
+  }
+
+  const complexLinkStrip = renderCrossModuleLinkStrip(`${drill?.model||''} ${drill?.prompt||''} ${(linkedWords||[]).join(' ')}`, "This Line", { fallbackTop: true });
+  const toolsDrawer = document.createElement('details');
+  toolsDrawer.className = 'complex-tools-drawer';
+  if (complexStage === 'swap') toolsDrawer.open = true;
+  const toolsSum = document.createElement('summary');
+  toolsSum.className = 'complex-tools-summary';
+  toolsSum.textContent = `⚙️ More Tools · Frame Library & Link Words (${linkedWords.length})`;
+  const toolsBody = div('complex-tools-body');
+  toolsBody.append(extraAudioRow, ctrlRow, wordRow);
+  if (complexLinkStrip) toolsBody.append(complexLinkStrip);
+  toolsDrawer.append(toolsSum, toolsBody);
+  card.append(toolsDrawer);
 
   return card;
 }
@@ -8361,14 +8605,66 @@ function renderSpeechChamber(){
   const status=p("Checking local full-speech audio…",'tiny speech-status-line');
 
   const back=btn('-5s',()=>{const at=clampSpeechSeek(audio.currentTime,-5,audio.duration);if(at!==null)audio.currentTime=at;},'btn secondary radio-seek-btn',true);
-  const play=btn("▶ Play",()=>{if(!Number.isFinite(audio.duration)||audio.duration<=0){speakComplexModel(speech.scriptEn,Number(rate.value)||1.0);return;}if(audio.paused)audio.play().catch(()=>{status.textContent="Tap Play once more to start audio.";});else audio.pause();},'btn primary radio-play-btn',true);
+  const activeSurgery = typeof resolveSpeechSurgery === 'function' ? resolveSpeechSurgery(speech) : null;
+  let speechCloudLoading = false;
+  const ensureSeekableSpeechAudio = async ({ autoPlay = false, seekIdx = null } = {}) => {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) return true;
+    const cfg = loadAiConfig();
+    if (!isCloudTtsReady(cfg) || radioOfflineOnly) return false;
+    if (speechCloudLoading) return false;
+    speechCloudLoading = true;
+    play.disabled = true;
+    status.textContent = "⏳ Loading seekable voice (~5s once, then cached permanently)…";
+    try {
+      const entry = await fetchGeminiAudioEntry(speech.scriptEn, cfg);
+      if (activeAudio !== audio || !audio.isConnected || !entry?.url) return false;
+      const loaded = await new Promise((resolve) => {
+        const onMeta = () => { cleanup(); resolve(true); };
+        const onErr = () => { cleanup(); resolve(false); };
+        const timer = setTimeout(() => { cleanup(); resolve(Number.isFinite(audio.duration) && audio.duration > 0); }, 8000);
+        const cleanup = () => { clearTimeout(timer); audio.removeEventListener('loadedmetadata', onMeta); audio.removeEventListener('error', onErr); };
+        audio.addEventListener('loadedmetadata', onMeta);
+        audio.addEventListener('error', onErr);
+        audio.src = entry.url;
+        audio.playbackRate = Number(rate.value) || 1;
+        audio.load();
+      });
+      if (!loaded || activeAudio !== audio || !audio.isConnected) return false;
+      status.textContent = entry.fromCache
+        ? "💾 Cached voice ready · Scrubber, -5s/+5s & A–B loop unlocked."
+        : "✨ Voice cached permanently · Scrubber, -5s/+5s & A–B loop unlocked.";
+      if (seekIdx !== null && speechSegments[seekIdx] && Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = Math.max(0, Math.min(audio.duration - 0.05, speechSegments[seekIdx].startSec));
+      }
+      if (autoPlay) {
+        await audio.play().catch(() => { status.textContent = "Voice ready · Tap ▶ Play to start."; });
+      }
+      return true;
+    } catch {
+      return false;
+    } finally {
+      speechCloudLoading = false;
+      if (activeAudio === audio) play.disabled = false;
+    }
+  };
+
+  const play=btn("▶ Play",async()=>{
+    if(!Number.isFinite(audio.duration)||audio.duration<=0){
+      const ok=await ensureSeekableSpeechAudio({autoPlay:true});
+      if(!ok)speakComplexModel(speech.scriptEn,Number(rate.value)||1.0,{mediaTitle:speech.title});
+      return;
+    }
+    if(audio.paused)audio.play().catch(()=>{status.textContent="Tap Play once more to start audio.";});else audio.pause();
+  },'btn primary radio-play-btn',true);
   const forward=btn('+5s',()=>{const at=clampSpeechSeek(audio.currentTime,5,audio.duration);if(at!==null)audio.currentTime=at;},'btn secondary radio-seek-btn',true);
 
   const rate=el('select','','select speech-rate-select');for(const speed of [.75,.9,1,1.15,1.25]){const option=el('option',speed+'×');option.value=String(speed);rate.append(option);}rate.value='1';rate.setAttribute('aria-label',"Speech playback speed");rate.addEventListener('change',()=>{audio.playbackRate=Number(rate.value);});
   let a=null,b=null,loop=false;
   let segLoop=false,segLoopIdx=-1,masked=Boolean(speechPlanActive),userScrolled=false,lastActiveIdx=-1;
   if(readingBlurMode)masked=true;
-  let speechSegments=buildAutoSyncedSegments({title:speech.title,text:speech.scriptEn},0);
+  let speechSegments=(activeSurgery&&Array.isArray(activeSurgery.rows)&&activeSurgery.rows.length)
+    ?(()=>{let cursor=0;const weights=activeSurgery.rows.map(r=>Math.max(12,String(r.speakText||'').length));const sum=weights.reduce((x,y)=>x+y,0)||1;return activeSurgery.rows.map((r,idx)=>{const dur=Number(((weights[idx]/sum)*40).toFixed(2));const startSec=Number(cursor.toFixed(2));cursor+=dur;return {index:idx,text:r.speakText,startSec,endSec:Number(cursor.toFixed(2))};});})()
+    :buildAutoSyncedSegments({title:speech.title,text:speech.scriptEn},0);
   let activeEchoStopSec = null;
   let activeEchoResolver = null;
   let activeEchoSentenceIdx = 0;
@@ -8441,7 +8737,6 @@ function renderSpeechChamber(){
   let programmaticScroll=false;
   subList.addEventListener('scroll',()=>{if(!programmaticScroll){userScrolled=true;recenterBtn.hidden=false;}},{passive:true});
 
-  const activeSurgery = typeof resolveSpeechSurgery === 'function' ? resolveSpeechSurgery(speech) : null;
   const rowEls=[];
   const renderSubtitleRows=()=>{
     subList.replaceChildren();rowEls.length=0;
@@ -8465,8 +8760,10 @@ function renderSpeechChamber(){
           activeEchoSentenceIdx = idx;
           clearEchoPlaybackWaiter({ ok: false });
           if(!Number.isFinite(audio.duration)||audio.duration<=0){
-            speakComplexModel(sRow.speakText||seg.text,Number(rate.value)||1.0);
             refreshSubtitleHighlights(idx);
+            void ensureSeekableSpeechAudio({autoPlay:true,seekIdx:idx}).then((ok)=>{
+              if(!ok)speakComplexModel(sRow.speakText||seg.text,Number(rate.value)||1.0,{mediaTitle:speech.title});
+            });
             return;
           }
           audio.currentTime=Math.max(0,Math.min(audio.duration-0.05,seg.startSec));
@@ -8620,7 +8917,7 @@ function renderSpeechChamber(){
    }
    refreshSubtitleHighlights();
   });
-  audio.addEventListener('play',()=>{if(j){j.speechRunning=true;j.speechLastTick=Date.now();}sync();});
+  audio.addEventListener('play',()=>{if(j){j.speechRunning=true;j.speechLastTick=Date.now();}registerMediaSession({title:speech.title||'Speech Practice',artist:'YanDao Speech Chamber',album:'Speech Chamber',onPlay:()=>{audio.play().catch(()=>{});},onPause:()=>{audio.pause();}});sync();});
   audio.addEventListener('pause',()=>{pauseJourneySpeech();sync();});
   audio.addEventListener('ended',()=>{
    if(activeEchoStopSec!==null){
@@ -8674,7 +8971,24 @@ function renderSpeechChamber(){
    const hash=await speechTextHash(speech.scriptEn);
    if(speech.scriptSha256&&speech.scriptSha256!==hash)throw Error("Speech script SHA-256 does not match the normalized original");
    const blob=await getSpeechClip(speech.scriptEn,speech.audioVoice||'af_heart');
-   if(!blob){play.disabled=false;status.textContent=activeSurgery?"Tap Play or any 1-to-1 line below to shadow (voice TTS ready).":"Full MP3 for this speech isn't on this device; tap Play for voice TTS.";return;}
+   if(!blob){
+    const cfg=loadAiConfig();
+    if(isCloudTtsReady(cfg)&&!radioOfflineOnly){
+     const cacheKey=makeTtsCacheKey(speech.scriptEn,activeTtsVoiceForKey(cfg));
+     const hasCached=geminiAudioCache.has(cacheKey)||await hasPersistentTtsAudio(cacheKey);
+     if(hasCached){
+      const entry=await fetchGeminiAudioEntry(speech.scriptEn,cfg);
+      if(activeAudio!==audio||!audio.isConnected)return;
+      if(entry?.url){audio.src=entry.url;audio.load();play.disabled=false;status.textContent="💾 Cached seekable audio ready · Tap any line to jump & shadow.";return;}
+     }
+     play.disabled=false;
+     status.textContent="Cloud voice ready · Tap ▶ Play once to unlock full scrubber, -5s/+5s & A–B loop.";
+     return;
+    }
+    play.disabled=false;
+    status.textContent=activeSurgery?"Tap Play or any 1-to-1 line below to shadow (device voice ready).":"Full MP3 for this speech isn't on this device; tap Play for voice TTS.";
+    return;
+   }
    if(activeAudio!==audio||!audio.isConnected)return;
    speechObjectUrl=URL.createObjectURL(blob);audio.src=speechObjectUrl;audio.load();play.disabled=false;
    status.textContent="Full audio ready · Tap any subtitle line to jump and shadow.";

@@ -24,3 +24,30 @@ test('runIeltsBand75Preflight passes clean Band 7.5 W008 model essay', () => {
   assert.equal(res.inWordRange, true);
   assert.ok(countWords(clean) >= 140 && countWords(clean) <= 170);
 });
+
+import { scanAcademicRegisterHints } from '../p1-writing-reading-polish.mjs';
+
+test('v22.6.2: runIeltsBand75Preflight catches Dec 2026 Stream B V6.3 collocation, grammar, and spelling slips', () => {
+  const sample =
+    'When learners make research and practice everyday, they still met a plateau even when it is during quiet hours. Officials must not mitigate the system; we should asertain why teams talk more positive.';
+  const res = runIeltsBand75Preflight(sample);
+  assert.equal(res.passed, false);
+  const ids = new Set(res.issues.map((i) => i.ruleId));
+  assert.ok(ids.has('colloc_conduct_research'));
+  assert.ok(ids.has('colloc_hit_plateau'));
+  assert.ok(ids.has('colloc_reform_system'));
+  assert.ok(ids.has('grammar_talk_positively'));
+  assert.ok(ids.has('grammar_even_during_redundancy'));
+  assert.ok(ids.has('spell_ascertain'));
+  assert.ok(ids.has('grammar_everyday_adverb'));
+});
+
+test('v22.6.2: scanAcademicRegisterHints surfaces semicolon splice and personal collocation tips without duplicate contraction lines', () => {
+  const sample = "Students can't make research, however, they met a plateau.";
+  const tips = scanAcademicRegisterHints(sample);
+  assert.ok(tips.some((t) => /semicolon/i.test(t)));
+  assert.ok(tips.some((t) => /conduct \/ do research/i.test(t)));
+  assert.ok(tips.some((t) => /hit a plateau/i.test(t)));
+  const contractionTips = tips.filter((t) => /Expand contractions/i.test(t));
+  assert.equal(contractionTips.length, 1);
+});

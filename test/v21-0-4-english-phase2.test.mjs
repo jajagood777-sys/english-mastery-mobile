@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v22.5.3 Phase 2 gradual English immersion: stage labels, section headings & study-flow controls in English', () => {
+test('v22.6.4 Phase 2 gradual English immersion: stage labels, section headings & study-flow controls in English', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-  assert.equal(pkg.version, '22.5.3');
-  assert.match(sw, /english-cultivation-static-v22\.5\.3/);
+  assert.equal(pkg.version, '22.6.4');
+  assert.match(sw, /english-cultivation-static-v22\.6\.4/);
 
   assert.match(app, /vocabulary:'Smart Vocab',words:'Words',spelling:'Spelling Forge',sentences:'Sentences',reading:'Reading',listening:'Listening',speech:'Speech',complexLab:'Complex Sentences',comicTheater:'Comic Theater',transfer:'Transfer Output'/);
 

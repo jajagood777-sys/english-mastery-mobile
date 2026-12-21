@@ -672,9 +672,14 @@ export function extractSpeechComplexDrills(speeches = []) {
   };
 
   for (const sp of list) {
+    const surgeryRows = Array.isArray(sp?.surgery?.rows) ? sp.surgery.rows : [];
+    const surgerySentences = surgeryRows
+      .map(r => String(r?.upgraded || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
     const raw = String(sp?.scriptEn || sp?.text || sp?.script || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
-    if (!raw) continue;
-    const sentences = raw.split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+    const rawSentences = raw ? raw.split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean) : [];
+    const sentences = [...surgerySentences, ...rawSentences];
+    if (!sentences.length) continue;
     for (let i = 0; i < sentences.length; i++) {
       const sent = sentences[i];
       const wCount = sent.split(/\s+/).length;

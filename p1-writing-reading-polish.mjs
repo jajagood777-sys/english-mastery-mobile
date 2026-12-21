@@ -15,12 +15,31 @@ const CASUAL_ACADEMIC_PATTERNS = [
   { re: /\b(?:can't|don't|doesn't|isn't|aren't|won't|wouldn't|shouldn't|it's|that's)\b/i, tip: 'Expand contractions (cannot / do not / it is) in IELTS Academic writing' }
 ];
 
+import { runIeltsBand75Preflight } from './p1-ielts-writing-preflight.mjs';
+
 export function scanAcademicRegisterHints(rawText = '') {
   const text = String(rawText || '').trim();
   if (!text) return [];
   const hits = [];
+  const seen = new Set();
+  const pushUnique = (tip) => {
+    if (tip && !seen.has(tip)) {
+      seen.add(tip);
+      hits.push(tip);
+    }
+  };
   for (const rule of CASUAL_ACADEMIC_PATTERNS) {
-    if (rule.re.test(text)) hits.push(rule.tip);
+    if (rule.re.test(text)) pushUnique(rule.tip);
+  }
+  const preflight = runIeltsBand75Preflight(text);
+  for (const issue of preflight.issues) {
+    if (issue.type === 'contraction') {
+      pushUnique('Expand contractions (cannot / do not / it is) in IELTS Academic writing');
+    } else if (issue.type === 'comma_splice') {
+      pushUnique(`Use a semicolon before "${issue.found.replace(/,/g, '').trim()}" (${issue.suggestion})`);
+    } else {
+      pushUnique(`Replace "${issue.found}" with "${issue.suggestion}"`);
+    }
   }
   return hits;
 }
@@ -58,7 +77,7 @@ export function attachWritingGoalAndRegisterBar(textareaEl, hostEl, { minWords =
       regBox.hidden = true;
     } else {
       regBox.hidden = false;
-      tips.slice(0, 2).forEach(tip => {
+      tips.slice(0, 3).forEach(tip => {
         const chip = document.createElement('div');
         chip.className = 'tiny yd-register-tip';
         chip.textContent = `🎓 Register tip: ${tip}`;
