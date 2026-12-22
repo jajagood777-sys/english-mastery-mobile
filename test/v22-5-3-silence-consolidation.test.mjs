@@ -10,7 +10,7 @@ import {
   createGentleChime528HzWavDataUri,
 } from '../p1-music-player-engine.mjs';
 
-test('v22.6.4 consolidation triggers every 12 tracks (10-15 band) and never on 0', () => {
+test('v22.6.6 consolidation triggers every 12 tracks (10-15 band) and never on 0', () => {
   assert.equal(CONSOLIDATION_SILENCE_DEFAULT_MS, 90000);
   assert.ok(CONSOLIDATION_BATCH_SIZE >= 10 && CONSOLIDATION_BATCH_SIZE <= 15);
   assert.equal(shouldTriggerSilenceConsolidation(0), false);
@@ -20,20 +20,20 @@ test('v22.6.4 consolidation triggers every 12 tracks (10-15 band) and never on 0
   assert.equal(shouldTriggerSilenceConsolidation(10, { batchSize: 10 }), true);
 });
 
-test('v22.6.4 isConsolidationEligibleTrack includes T0 leech/phonics tracks and excludes podcasts', () => {
+test('v22.6.6 isConsolidationEligibleTrack includes T0 leech/phonics tracks and excludes podcasts', () => {
   assert.equal(isConsolidationEligibleTrack({ priorityTier: 'T0_LEECH_RESCUE', text: 'whisker' }), true);
   assert.equal(isConsolidationEligibleTrack({ category: 'phonics', text: 'gauge' }), true);
   assert.equal(isConsolidationEligibleTrack({ isPodcast: true, text: 'episode' }), false);
   assert.equal(isConsolidationEligibleTrack(null), false);
 });
 
-test('v22.6.4 formatConsolidationRemaining formats countdown cleanly', () => {
+test('v22.6.6 formatConsolidationRemaining formats countdown cleanly', () => {
   assert.equal(formatConsolidationRemaining(90000), '1:30');
   assert.equal(formatConsolidationRemaining(45000), '0:45');
   assert.equal(formatConsolidationRemaining(0), '0:00');
 });
 
-test('v22.6.4 createGentleChime528HzWavDataUri generates valid offline RIFF/WAVE PCM audio', () => {
+test('v22.6.6 createGentleChime528HzWavDataUri generates valid offline RIFF/WAVE PCM audio', () => {
   const uri = createGentleChime528HzWavDataUri();
   assert.ok(uri.startsWith('data:audio/wav;base64,'));
   const raw = Buffer.from(uri.slice('data:audio/wav;base64,'.length), 'base64');
@@ -42,7 +42,7 @@ test('v22.6.4 createGentleChime528HzWavDataUri generates valid offline RIFF/WAVE
   assert.ok(raw.length > 4000);
 });
 
-test('v22.6.4 styles.css & app.js wire 4s warm breathing glow and one-tap cancel with zero new controls', () => {
+test('v22.6.6 styles.css & app.js wire 4s warm breathing glow and one-tap cancel with zero new controls', () => {
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(css.includes('@keyframes ydWarmBreath4s'));
@@ -53,13 +53,13 @@ test('v22.6.4 styles.css & app.js wire 4s warm breathing glow and one-tap cancel
   assert.ok(app.includes('clearRadioSilenceConsolidation()'));
 });
 
-test('v22.6.4 version parity across package.json, sw.js, app.js, core.mjs', () => {
+test('v22.6.6 version parity across package.json, sw.js, app.js, core.mjs', () => {
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const core = fs.readFileSync(new URL('../core.mjs', import.meta.url), 'utf8');
-  assert.equal(pkg.version, '22.6.4');
-  assert.ok(sw.includes('22.6.4'));
-  assert.ok(app.includes('22.6.4'));
-  assert.ok(core.includes('22.6.4'));
+  assert.equal(pkg.version, '22.6.6');
+  assert.ok(sw.includes('22.6.6'));
+  assert.ok(app.includes('22.6.6'));
+  assert.ok(core.includes('22.6.6'));
 });

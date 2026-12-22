@@ -1,4 +1,4 @@
-// p1-ielts-writing-preflight.mjs — v22.6.2
+// p1-ielts-writing-preflight.mjs — v22.6.6
 // Pure-additive offline Band 7.5 IELTS Writing Pre-Flight Checker tailored to Caleb's real slips.
 
 export const CONTRACTIONS_MAP = Object.freeze({
@@ -51,6 +51,15 @@ export const PERSONAL_SLIP_RULES = Object.freeze([
   { id: 'grammar_even_during_redundancy', re: /\beven\s+when\s+it\s+is\s+during\b/gi, fix: 'even during (remove redundant "when it is")', category: 'grammar' },
   { id: 'spell_ascertain', re: /\b(?:asertain|assretain|ascertian)\b/gi, fix: 'ascertain (sc, not ss)', category: 'spelling' },
   { id: 'grammar_everyday_adverb', re: /\b(?:practice|study|work|read|listen|exercise|commute)\s+everyday\b/gi, fix: 'every day (two words as adverb)', category: 'grammar' },
+  // v22.6.6: 2026-12-21 Stream B V6.3 Real Writing/Spelling/Grammar Traps
+  { id: 'grammar_spread_irregular', re: /\bspreaded\b/gi, fix: 'spread (irregular verb: spread-spread-spread)', category: 'grammar' },
+  { id: 'spell_conveniently', re: /\bcoviniently\b/gi, fix: 'conveniently', category: 'spelling' },
+  { id: 'spell_rumors', re: /\bromurs?\b/gi, fix: 'rumor / rumors', category: 'spelling' },
+  { id: 'spell_competition', re: /\bcompetation\b/gi, fix: 'competition', category: 'spelling' },
+  { id: 'spell_passenger', re: /\bpassagers?\b/gi, fix: 'passenger / passengers', category: 'spelling' },
+  { id: 'colloc_lasting_recall', re: /\blasted\s+(?:recall|memory)\b/gi, fix: 'lasting recall / lasting memory', category: 'collocation' },
+  { id: 'grammar_wanted_to_join', re: /\bwanted\s+joined\b/gi, fix: 'wanted to join', category: 'grammar' },
+  { id: 'register_good_useful_things', re: /\bgood\s+useful\s+things\b/gi, fix: 'valuable / practical learning resources', category: 'register' },
 ]);
 
 export function countWords(text = '') {
