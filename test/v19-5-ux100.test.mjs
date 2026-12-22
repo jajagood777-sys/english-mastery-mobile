@@ -21,8 +21,8 @@ import {
 import { APP_VERSION, mergeTransferAttempts, validateBackup, mergeBackupState } from '../core.mjs';
 import { checkVocabularyTaskLeak, scheduleInSessionDelayedRetry } from '../vocab.mjs';
 
-test('v22.6.4 Batch 1: Unclear mark, cross-episode replay queue, scrubber undo, natural sort & interruption resume', () => {
-  assert.equal(APP_VERSION, '22.6.4');
+test('v22.6.6 Batch 1: Unclear mark, cross-episode replay queue, scrubber undo, natural sort & interruption resume', () => {
+  assert.equal(APP_VERSION, '22.6.6');
 
   const sorted = naturalSortTracks([
     { title: '第10集_Travel' },
@@ -77,7 +77,7 @@ test('v22.6.4 Batch 1: Unclear mark, cross-episode replay queue, scrubber undo, 
   assert.match(readiness.summaryText, /2\/3 episodes ready; Episode 2 needs re-import/);
 });
 
-test('v22.6.4 Batch 2: Cursor dictation, minimal word diff, home env/deferred card & real continuation cue', () => {
+test('v22.6.6 Batch 2: Cursor dictation, minimal word diff, home env/deferred card & real continuation cue', () => {
   const ins = insertDictationAtCursor('First sentence. Third sentence.', 'Second sentence.', 16, 16);
   assert.equal(ins.value, 'First sentence. Second sentence. Third sentence.');
 
@@ -131,7 +131,7 @@ test('v22.6.4 Batch 2: Cursor dictation, minimal word diff, home env/deferred ca
   assert.equal(pairs.length, 3);
 });
 
-test('v22.6.4 Six Legacy Regression Routes & Accident Guards remain intact', () => {
+test('v22.6.6 Six Legacy Regression Routes & Accident Guards remain intact', () => {
   // Route 1: Idempotent backup merge (restored twice -> no duplicates)
   const att = [{ id: 'ta1', taskId: 't1', firstAnswer: 'orig', retryAnswer: '' }];
   const merged1 = mergeTransferAttempts([], att);
@@ -163,7 +163,7 @@ test('v22.6.4 Six Legacy Regression Routes & Accident Guards remain intact', () 
   assert.match(app, /insertDictationAtCursor/);
 });
 
-test('v22.6.4 Bugfix Guards: validateBackup/mergeBackupState persist unclearMarks & deferredSpeaking, manual pause never triggers BT banner, replay exits cleanly', () => {
+test('v22.6.6 Bugfix Guards: validateBackup/mergeBackupState persist unclearMarks & deferredSpeaking, manual pause never triggers BT banner, replay exits cleanly', () => {
   const s1 = validateBackup({
     version: 4.3,
     items: [{ id: "i1", kind: "word", target: "test", meaning: "测试" }],
@@ -185,7 +185,7 @@ test('v22.6.4 Bugfix Guards: validateBackup/mergeBackupState persist unclearMark
   assert.match(app, /d\.status='completed';d\.completedAt=submittedAt;/);
 });
 
-test('v22.6.4 Vocab Anti-Leak & Compact Zero-Scroll Feedback: hides target when options contain target word or blank', () => {
+test('v22.6.6 Vocab Anti-Leak & Compact Zero-Scroll Feedback: hides target when options contain target word or blank', () => {
   assert.equal(shouldHideVocabTargetHeader({
     type: 'collocation_choice',
     target: 'subdue',
@@ -211,7 +211,7 @@ test('v22.6.4 Vocab Anti-Leak & Compact Zero-Scroll Feedback: hides target when 
   assert.match(app, /vocab-feedback-top-bar/);
 });
 
-test('v22.6.4 Commute Quiz System: anti-leak pack gate, 3-item delayed retry interleaving & fast-flow toggle', () => {
+test('v22.6.6 Commute Quiz System: anti-leak pack gate, 3-item delayed retry interleaving & fast-flow toggle', () => {
   const leakCheck = checkVocabularyTaskLeak({
     type: 'collocation_challenge',
     target: 'subdue',

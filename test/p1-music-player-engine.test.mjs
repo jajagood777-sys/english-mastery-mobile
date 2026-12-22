@@ -7,7 +7,7 @@ import {
   syncMusicAppMediaSession
 } from '../p1-music-player-engine.mjs';
 
-test('v22.6.4: createSilentHoldWavDataUri generates valid 2s PCM RIFF/WAVE base64 URI', () => {
+test('v22.6.6: createSilentHoldWavDataUri generates valid 2s PCM RIFF/WAVE base64 URI', () => {
   const uri = createSilentHoldWavDataUri();
   assert.ok(uri.startsWith('data:audio/wav;base64,'));
   const raw = Buffer.from(uri.slice('data:audio/wav;base64,'.length), 'base64');
@@ -17,7 +17,7 @@ test('v22.6.4: createSilentHoldWavDataUri generates valid 2s PCM RIFF/WAVE base6
   assert.ok(raw.length > 32000, '2s 8kHz 16-bit mono WAV should be >32KB');
 });
 
-test('v22.6.4: Single-Track Silent Hold keeps same <audio> alive on pause, track switch, and instant resume', () => {
+test('v22.6.6: Single-Track Silent Hold keeps same <audio> alive on pause, track switch, and instant resume', () => {
   const ctrl = createSilentHoldController({ hardPauseTimeoutMs: 60000 });
   let playCalls = 0;
   let pauseCalls = 0;
@@ -64,7 +64,7 @@ test('v22.6.4: Single-Track Silent Hold keeps same <audio> alive on pause, track
   assert.equal(ctrl.isHolding(), false);
 });
 
-test('v22.6.4: lockscreen SVG artwork & MediaSession sync are crash-safe', () => {
+test('v22.6.6: lockscreen SVG artwork & MediaSession sync are crash-safe', () => {
   const art = buildLockscreenArtworkDataUri('故事连播');
   assert.ok(art.startsWith('data:image/svg+xml;charset=utf-8,'));
   assert.ok(decodeURIComponent(art).includes('故事连播'));

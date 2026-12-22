@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.6.4';
+export const APP_VERSION = '22.6.6';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1388,6 +1388,71 @@ export function migrateLegacyState(legacy) {
   const sessions = (Array.isArray(legacy.sessions) ? legacy.sessions : []).map((s, index) => ({id:s.id || `session:legacy:${index}`, startedAt:s.startedAt || null, endedAt:s.endedAt || s.startedAt || null, activeMs:Math.max(0, Number(s.seconds||0)*1000), mode:'legacy', count:Number(s.items||0), words:0, sentences:0, K:0, V:0, N:0}));
   return validateBackup({version:VERSION, items, attempts, sessions, readings:[], reports:[], activeSession:null, settings:{duration:Number(legacy.settings?.goalMinutes)||20, speechRate:.9, theme:'system', chineseHints:true, retryAfterError:true, newLimit:10, reviewLimit:20}});
 }
+
+export const PRE_IMPORT_ROLLBACK_KEY = 'central-english-mastery.pre_import_rollback.v1';
+
+function computeBackupFingerprint(state = {}) {
+  const items = Array.isArray(state?.items) ? state.items : [];
+  const attempts = Array.isArray(state?.attempts) ? state.attempts : [];
+  const readings = Array.isArray(state?.readings) ? state.readings : [];
+  const reports = Array.isArray(state?.reports) ? state.reports : [];
+  const ids = items.map(x => String(x?.id || '')).sort().join(',');
+  const sig = `${items.length}|${attempts.length}|${readings.length}|${reports.length}|${ids}`;
+  let h = 2166136261;
+  for (let i = 0; i < sig.length; i++) {
+    h ^= sig.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+export function buildBackupIntegrityEnvelope(state = {}, exportedAt = new Date().toISOString()) {
+  const items = Array.isArray(state?.items) ? state.items : [];
+  const attempts = Array.isArray(state?.attempts) ? state.attempts : [];
+  const readings = Array.isArray(state?.readings) ? state.readings : [];
+  const reports = Array.isArray(state?.reports) ? state.reports : [];
+  return {
+    schemaVersion: VERSION,
+    appVersion: APP_VERSION,
+    exportedAt: String(exportedAt || new Date().toISOString()),
+    itemCount: items.length,
+    attemptCount: attempts.length,
+    readingCount: readings.length,
+    reportCount: reports.length,
+    fingerprint: computeBackupFingerprint(state),
+  };
+}
+
+export function verifyBackupIntegrityEnvelope(parsed) {
+  if (!parsed || typeof parsed !== 'object') {
+    return { ok: false, status: 'invalid', reason: 'Backup payload is not a valid JSON object.' };
+  }
+  const rawVer = parsed.version;
+  if (rawVer !== undefined && rawVer !== null && rawVer !== '') {
+    const numVer = Number(rawVer);
+    if (Number.isFinite(numVer) && numVer > VERSION) {
+      return {
+        ok: false,
+        status: 'future_schema',
+        reason: `Backup uses newer schema v${numVer} (app supports up to v${VERSION}). Please update the app before importing.`,
+      };
+    }
+  }
+  const env = parsed.backupIntegrity;
+  if (env && typeof env === 'object' && typeof env.fingerprint === 'string' && env.fingerprint.trim()) {
+    const expected = computeBackupFingerprint(parsed);
+    if (env.fingerprint.trim().toLowerCase() !== expected) {
+      return {
+        ok: false,
+        status: 'mismatch',
+        reason: 'Backup integrity checksum mismatch. The JSON file may be truncated or corrupted.',
+      };
+    }
+    return { ok: true, status: 'verified', fingerprint: expected };
+  }
+  return { ok: true, status: 'legacy' };
+}
+
 export function migrateBackupPayload(value) {
   if (value && Array.isArray(value.items) && Array.isArray(value.attempts) && Array.isArray(value.sessions)) return validateBackup(value);
   return migrateLegacyState(value);
