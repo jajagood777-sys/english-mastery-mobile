@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.6.6';
+export const APP_VERSION = '22.6.7';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1451,6 +1451,36 @@ export function verifyBackupIntegrityEnvelope(parsed) {
     return { ok: true, status: 'verified', fingerprint: expected };
   }
   return { ok: true, status: 'legacy' };
+}
+
+export function previewBackupImportDiff(currentState = {}, incomingState = {}) {
+  const curItems = Array.isArray(currentState?.items) ? currentState.items : [];
+  const incItems = Array.isArray(incomingState?.items) ? incomingState.items : [];
+  const mergedItems = mergeItems(curItems, incItems);
+
+  const curAttemptIds = new Set((Array.isArray(currentState?.attempts) ? currentState.attempts : []).map(a => String(a?.id || '')));
+  const incAttempts = Array.isArray(incomingState?.attempts) ? incomingState.attempts : [];
+  const newAttempts = incAttempts.filter(a => !a?.id || !curAttemptIds.has(String(a.id))).length;
+
+  const curReadingIds = new Set((Array.isArray(currentState?.readings) ? currentState.readings : []).map(r => String(r?.id || '')));
+  const incReadings = Array.isArray(incomingState?.readings) ? incomingState.readings : [];
+  const newReadings = incReadings.filter(r => !r?.id || !curReadingIds.has(String(r.id))).length;
+
+  const curReportIds = new Set((Array.isArray(currentState?.reports) ? currentState.reports : []).map(r => String(r?.id || '')));
+  const incReports = Array.isArray(incomingState?.reports) ? incomingState.reports : [];
+  const newReports = incReports.filter(r => !r?.id || !curReportIds.has(String(r.id))).length;
+
+  const incomingSchema = Number(incomingState?.version || VERSION);
+  const summaryText = `+${mergedItems.added} new cards (${mergedItems.skipped} duplicates), +${newAttempts} attempts, +${newReadings} readings, +${newReports} reports (schema v${incomingSchema})`;
+  return {
+    newCards: mergedItems.added,
+    duplicateCards: mergedItems.skipped,
+    newAttempts,
+    newReadings,
+    newReports,
+    incomingSchema,
+    summaryText,
+  };
 }
 
 export function migrateBackupPayload(value) {

@@ -19,8 +19,8 @@ const appJs = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const swJs = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 
-test('v22.6.6: normalizeReadingPrefs handles defaults and validates theme/font/size/toggles', () => {
-  assert.equal(APP_VERSION, '22.6.6');
+test('v22.6.7: normalizeReadingPrefs handles defaults and validates theme/font/size/toggles', () => {
+  assert.equal(APP_VERSION, '22.6.7');
   assert.equal(READING_THEMES.length, 3);
   assert.equal(READING_FONT_FAMILIES.length, 2);
   assert.equal(READING_FONT_SIZES.length, 4);
@@ -54,7 +54,7 @@ test('v22.6.6: normalizeReadingPrefs handles defaults and validates theme/font/s
   assert.equal(bad.fontSize, 'md');
 });
 
-test('v22.6.6: computeReadingProgressStats, recordReadingScrollProgress & getResumeReadingPrompt work cleanly', () => {
+test('v22.6.7: computeReadingProgressStats, recordReadingScrollProgress & getResumeReadingPrompt work cleanly', () => {
   const st = computeReadingProgressStats({ scrollPct: 50, wordCount: 480, wpm: 160 });
   assert.equal(st.pct, 50);
   assert.equal(st.wordsRead, 240);
@@ -75,7 +75,7 @@ test('v22.6.6: computeReadingProgressStats, recordReadingScrollProgress & getRes
   assert.equal(getResumeReadingPrompt({ 'read-1': 96 }, 'read-1'), null);
 });
 
-test('v22.6.6: resolveInlineWordGloss & compactInlineGloss return English-only gloss and IPA from offline stores', () => {
+test('v22.6.7: resolveInlineWordGloss & compactInlineGloss return English-only gloss and IPA from offline stores', () => {
   const res = resolveInlineWordGloss('resilient', {
     marks: [{ id: 'm1', normalizedWord: 'resilient', savedGloss: { en: 'able to recover quickly from difficulties; tough', ipa: '/rɪˈzɪl.jənt/' } }],
     vocabularyPractice: [],
@@ -90,12 +90,12 @@ test('v22.6.6: resolveInlineWordGloss & compactInlineGloss return English-only g
   assert.equal(compactInlineGloss('纯中文不应作为英文微注'), '');
 });
 
-test('v22.6.6: buildEditorialByline and static wiring in app.js, sw.js, and styles.css', () => {
+test('v22.6.7: buildEditorialByline and static wiring in app.js, sw.js, and styles.css', () => {
   const line = buildEditorialByline({ wordCount: 420, estimatedMinutes: 3, observedWpm: 155, matchedCount: 5 });
   assert.equal(line, '420 words · ~3 min · Pace 155 WPM · 5 target words');
 
   assert.ok(swJs.includes("'./reading-studio.mjs'"));
-  assert.ok(swJs.includes('english-cultivation-static-v22.6.6'));
+  assert.ok(swJs.includes('english-cultivation-static-v22.6.7'));
   assert.ok(appJs.includes('yd-reading-word-popover'));
   assert.ok(appJs.includes('yd-reading-progress-pill'));
   assert.ok(appJs.includes('Aa Typography & Reading Mode'));

@@ -8,7 +8,7 @@ import {
   FSRS_SKILL_PRESETS,
 } from '../fsrs-engine.mjs';
 
-test('v22.6.6 formatFsrsIntervalHint formats sub-day, days, and months cleanly', () => {
+test('v22.6.7 formatFsrsIntervalHint formats sub-day, days, and months cleanly', () => {
   assert.equal(formatFsrsIntervalHint(0), '<1d');
   assert.equal(formatFsrsIntervalHint(0.5), '<1d');
   assert.equal(formatFsrsIntervalHint(1), '1d');
@@ -18,7 +18,7 @@ test('v22.6.6 formatFsrsIntervalHint formats sub-day, days, and months cleanly',
   assert.equal(formatFsrsIntervalHint(75), '2.5mo');
 });
 
-test('v22.6.6 computeStabilityRibbonToken maps amber -> gold -> teal -> graduated jade', () => {
+test('v22.6.7 computeStabilityRibbonToken maps amber -> gold -> teal -> graduated jade', () => {
   const low = computeStabilityRibbonToken({ s: 2 });
   assert.equal(low.tier, 'low');
   assert.equal(low.color, '#d97706');
@@ -38,7 +38,7 @@ test('v22.6.6 computeStabilityRibbonToken maps amber -> gold -> teal -> graduate
   assert.equal(grad.pct, 100);
 });
 
-test('v22.6.6 previewKvnFsrsIntervals returns non-mutating ordered K >= V >= N previews', () => {
+test('v22.6.7 previewKvnFsrsIntervals returns non-mutating ordered K >= V >= N previews', () => {
   const card = { s: 8, d: 5, reps: 3, lapses: 0, state: 'review', lastReviewMs: Date.now() - 8 * 86400000 };
   const snapshotBefore = JSON.stringify(card);
   const res = previewKvnFsrsIntervals(card, { ...FSRS_SKILL_PRESETS.vocab, nowMs: Date.now(), cardKey: 'clarity' });
@@ -49,7 +49,7 @@ test('v22.6.6 previewKvnFsrsIntervals returns non-mutating ordered K >= V >= N p
   assert.match(res.K.label, /^(\<1d|\d+d|\d+(\.\d+)?mo)$/);
 });
 
-test('v22.6.6 styles.css enforces Synced Subtitles spotlight (0.38 dim, 2px left hairline, iOS bottom safe pad) and 2px FSRS ribbon', () => {
+test('v22.6.7 styles.css enforces Synced Subtitles spotlight (0.38 dim, 2px left hairline, iOS bottom safe pad) and 2px FSRS ribbon', () => {
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(css, /\.radio-sub-line\s*\{[^}]*opacity:\s*0\.38;/s);
   assert.match(css, /\.radio-sub-line\.is-active\s*\{[^}]*border-left:\s*2px solid var\(--accent/s);
@@ -58,7 +58,7 @@ test('v22.6.6 styles.css enforces Synced Subtitles spotlight (0.38 dim, 2px left
   assert.match(css, /\.self-btn \.fsrs-interval-sub\s*\{[^}]*font-size:\s*11px;/s);
 });
 
-test('v22.6.6 app.js wires in-place FSRS interval sub-labels, stability ribbon, and container-scoped subtitle centering with zero new controls', () => {
+test('v22.6.7 app.js wires in-place FSRS interval sub-labels, stability ribbon, and container-scoped subtitle centering with zero new controls', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(app.includes('previewKvnFsrsIntervals'));
   assert.ok(app.includes('computeStabilityRibbonToken'));
@@ -67,13 +67,13 @@ test('v22.6.6 app.js wires in-place FSRS interval sub-labels, stability ribbon, 
   assert.ok(app.includes('listEl.scrollTo({ top: targetTop, behavior: "smooth" })'));
 });
 
-test('v22.6.6 version lock parity across package.json, sw.js, app.js, core.mjs', () => {
+test('v22.6.7 version lock parity across package.json, sw.js, app.js, core.mjs', () => {
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const core = fs.readFileSync(new URL('../core.mjs', import.meta.url), 'utf8');
-  assert.equal(pkg.version, '22.6.6');
-  assert.ok(sw.includes('22.6.6'));
-  assert.ok(app.includes('22.6.6'));
-  assert.ok(core.includes('22.6.6'));
+  assert.equal(pkg.version, '22.6.7');
+  assert.ok(sw.includes('22.6.7'));
+  assert.ok(app.includes('22.6.7'));
+  assert.ok(core.includes('22.6.7'));
 });
