@@ -1,4 +1,4 @@
-// p1-ielts-writing-preflight.mjs — v22.6.6
+// p1-ielts-writing-preflight.mjs — v22.6.7
 // Pure-additive offline Band 7.5 IELTS Writing Pre-Flight Checker tailored to Caleb's real slips.
 
 export const CONTRACTIONS_MAP = Object.freeze({
@@ -51,7 +51,7 @@ export const PERSONAL_SLIP_RULES = Object.freeze([
   { id: 'grammar_even_during_redundancy', re: /\beven\s+when\s+it\s+is\s+during\b/gi, fix: 'even during (remove redundant "when it is")', category: 'grammar' },
   { id: 'spell_ascertain', re: /\b(?:asertain|assretain|ascertian)\b/gi, fix: 'ascertain (sc, not ss)', category: 'spelling' },
   { id: 'grammar_everyday_adverb', re: /\b(?:practice|study|work|read|listen|exercise|commute)\s+everyday\b/gi, fix: 'every day (two words as adverb)', category: 'grammar' },
-  // v22.6.6: 2026-12-21 Stream B V6.3 Real Writing/Spelling/Grammar Traps
+  // v22.6.7: 2026-12-21 Stream B V6.3 Real Writing/Spelling/Grammar Traps
   { id: 'grammar_spread_irregular', re: /\bspreaded\b/gi, fix: 'spread (irregular verb: spread-spread-spread)', category: 'grammar' },
   { id: 'spell_conveniently', re: /\bcoviniently\b/gi, fix: 'conveniently', category: 'spelling' },
   { id: 'spell_rumors', re: /\bromurs?\b/gi, fix: 'rumor / rumors', category: 'spelling' },
@@ -60,6 +60,15 @@ export const PERSONAL_SLIP_RULES = Object.freeze([
   { id: 'colloc_lasting_recall', re: /\blasted\s+(?:recall|memory)\b/gi, fix: 'lasting recall / lasting memory', category: 'collocation' },
   { id: 'grammar_wanted_to_join', re: /\bwanted\s+joined\b/gi, fix: 'wanted to join', category: 'grammar' },
   { id: 'register_good_useful_things', re: /\bgood\s+useful\s+things\b/gi, fix: 'valuable / practical learning resources', category: 'register' },
+  // v22.6.7: 2026-12-22 Stream B P1-P4 & 2026-12-23 R193 Audio Real Slips
+  { id: 'spell_belief', re: /\bbelif\b/gi, fix: 'belief', category: 'spelling' },
+  { id: 'colloc_unwind_from', re: /\brewind\s+from\b/gi, fix: 'unwind from', category: 'collocation' },
+  { id: 'colloc_from_my_perspective', re: /\bin\s+my\s+perspective\b/gi, fix: 'from my perspective', category: 'collocation' },
+  { id: 'grammar_most_people', re: /\bmost\s+of\s+people\b/gi, fix: 'most people (drop "of")', category: 'grammar' },
+  { id: 'grammar_toward_no_to', re: /\btowards?\s+to\b/gi, fix: 'toward / towards (never + "to")', category: 'grammar' },
+  { id: 'colloc_develop_habit', re: /\b(?:grew|grow|growing)\s+up\s+a\s+habit\b/gi, fix: 'develop / form a habit', category: 'collocation' },
+  { id: 'grammar_condense_verb', re: /\bafter\s+the\s+condense\b/gi, fix: 'once moisture/clouds condensed (verb, not noun)', category: 'grammar' },
+  { id: 'grammar_impede_double_neg', re: /\bimpeded\b[^.!?]{0,40}\bnot\s+to\b/gi, fix: 'impeded ... from + -ing (avoid double negation)', category: 'grammar' },
 ]);
 
 export function countWords(text = '') {

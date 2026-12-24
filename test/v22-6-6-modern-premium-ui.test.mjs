@@ -6,15 +6,15 @@ import { APP_VERSION } from '../core.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
-test('v22.6.6 Aurora Obsidian & Porcelain Modern Premium UI tokens, floating dock & zero night-selector leaks', () => {
+test('v22.6.7 Aurora Obsidian & Porcelain Modern Premium UI tokens, floating dock & zero night-selector leaks', () => {
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-  assert.equal(APP_VERSION, '22.6.6');
-  assert.equal(pkg.version, '22.6.6');
-  assert.ok(sw.includes('english-cultivation-static-v22.6.6'));
+  assert.equal(APP_VERSION, '22.6.7');
+  assert.equal(pkg.version, '22.6.7');
+  assert.ok(sw.includes('english-cultivation-static-v22.6.7'));
 
   // Design system tokens & modern visual hooks
   assert.match(css, /v22\.6\.6 Aurora Obsidian & Porcelain/);

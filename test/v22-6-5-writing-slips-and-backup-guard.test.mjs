@@ -10,7 +10,7 @@ import {
 } from '../core.mjs';
 import { runIeltsBand75Preflight } from '../p1-ielts-writing-preflight.mjs';
 
-test('v22.6.6: Writing Pre-Flight catches 2026-12-21 Stream B real spelling, grammar, collocation & register traps', () => {
+test('v22.6.7: Writing Pre-Flight catches 2026-12-21 Stream B real spelling, grammar, collocation & register traps', () => {
   const sample = 'News spreaded coviniently when romurs grew in the competation. One passager wanted joined a class for lasted recall and good useful things.';
   const res = runIeltsBand75Preflight(sample);
   const ids = new Set(res.issues.map(i => i.ruleId));
@@ -31,7 +31,7 @@ test('v22.6.6: Writing Pre-Flight catches 2026-12-21 Stream B real spelling, gra
   assert.equal(clean.passed, true);
 });
 
-test('v22.6.6: Backup integrity envelope verifies valid backups, accepts legacy backups, and blocks tampered or future-schema backups', () => {
+test('v22.6.7: Backup integrity envelope verifies valid backups, accepts legacy backups, and blocks tampered or future-schema backups', () => {
   const state = {
     version: VERSION,
     items: [{ id: 'w1', target: 'ascertain' }, { id: 'w2', target: 'resilient' }],
@@ -40,7 +40,7 @@ test('v22.6.6: Backup integrity envelope verifies valid backups, accepts legacy 
     reports: [],
   };
   const env = buildBackupIntegrityEnvelope(state, '2026-12-22T04:30:00.000Z');
-  assert.equal(env.appVersion, '22.6.6');
+  assert.equal(env.appVersion, '22.6.7');
   assert.equal(env.itemCount, 2);
   assert.equal(env.attemptCount, 1);
 
@@ -65,13 +65,13 @@ test('v22.6.6: Backup integrity envelope verifies valid backups, accepts legacy 
   assert.equal(futureRes.status, 'future_schema');
 });
 
-test('v22.6.6: app.js wires backup integrity & pre-import atomic rollback with zero new buttons and full version parity', () => {
+test('v22.6.7: app.js wires backup integrity & pre-import atomic rollback with zero new buttons and full version parity', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(APP_VERSION, '22.6.6');
-  assert.equal(pkg.version, '22.6.6');
-  assert.ok(sw.includes('english-cultivation-static-v22.6.6'));
+  assert.equal(APP_VERSION, '22.6.7');
+  assert.equal(pkg.version, '22.6.7');
+  assert.ok(sw.includes('english-cultivation-static-v22.6.7'));
   assert.ok(app.includes('buildBackupIntegrityEnvelope(data,time)'));
   assert.ok(app.includes('verifyBackupIntegrityEnvelope(parsed)'));
   assert.ok(app.includes('PRE_IMPORT_ROLLBACK_KEY'));
