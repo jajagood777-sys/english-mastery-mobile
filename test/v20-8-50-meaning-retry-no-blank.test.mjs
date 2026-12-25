@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { scheduleInSessionDelayedRetry } from '../vocab.mjs';
 import { shouldHideVocabTargetHeader } from '../ux-100.mjs';
 
-test('v22.6.7: Word->Meaning delayed retry preserves target word and never hides header', () => {
+test('v22.6.8: Word->Meaning delayed retry preserves target word and never hides header', () => {
   const meaningTask = {
     id: '20261211-VP023',
     target: 'briskly',

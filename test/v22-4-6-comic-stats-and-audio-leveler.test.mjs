@@ -20,7 +20,7 @@ import {
   createAudioLeveler,
 } from '../audio-leveler.mjs';
 
-test('v22.6.7 Issue 1: buildComicAttemptPayload emits aligned hintPeeked & durationSeconds alongside legacy fields', () => {
+test('v22.6.8 Issue 1: buildComicAttemptPayload emits aligned hintPeeked & durationSeconds alongside legacy fields', () => {
   const prompt = {
     id: 'comic-2246-1',
     mode: 'missing_panel',
@@ -73,7 +73,7 @@ test('v22.6.7 Issue 1: buildComicAttemptPayload emits aligned hintPeeked & durat
   assert.match(md, /hint_peeked: true/);
 });
 
-test('v22.6.7 Issue 1: buildBattleReport & markdown recover legacy comic attempts with only hintPeekedWords/elapsedSeconds/durationMs', () => {
+test('v22.6.8 Issue 1: buildBattleReport & markdown recover legacy comic attempts with only hintPeekedWords/elapsedSeconds/durationMs', () => {
   const legacyAttemptA = {
     id: 'comic:legacy-a:1',
     promptId: 'legacy-a',
@@ -111,7 +111,7 @@ test('v22.6.7 Issue 1: buildBattleReport & markdown recover legacy comic attempt
   assert.match(md, /\[legacy-b\].*duration: 33s.*hint_peeked: false/);
 });
 
-test('v22.6.7 Issue 1: validateBackup preserves comicTheaterActiveByDay/RecordingIds and state-mirror scores comicTheaterAttempts', () => {
+test('v22.6.8 Issue 1: validateBackup preserves comicTheaterActiveByDay/RecordingIds and state-mirror scores comicTheaterAttempts', () => {
   const backup = {
     version: 1,
     items: [],
@@ -139,7 +139,7 @@ test('v22.6.7 Issue 1: validateBackup preserves comicTheaterActiveByDay/Recordin
   assert.ok(scoreWith > scoreWithout, 'state-mirror progress score must increase when comicTheaterAttempts are saved');
 });
 
-test('v22.6.7 Issue 2: relative-gated active RMS aligns short word and paused sentence & protects peak headroom', () => {
+test('v22.6.8 Issue 2: relative-gated active RMS aligns short word and paused sentence & protects peak headroom', () => {
   // Short word clip: 2400 samples (~100ms) at amplitude 0.22 surrounded by silence
   const wordClip = new Float32Array(6000);
   for (let i = 1500; i < 3900; i++) wordClip[i] = 0.22;
@@ -165,7 +165,7 @@ test('v22.6.7 Issue 2: relative-gated active RMS aligns short word and paused se
   assert.ok(peak * safeGain <= 0.925, `Expected peak-safe gain <= 0.92/0.65, got gain=${safeGain} (peak*gain=${peak * safeGain})`);
 });
 
-test('v22.6.7 Issue 2: createAudioLeveler uses instant setValueAtTime, -6dB limiter, and never hijacks suspended iOS AudioContext', async () => {
+test('v22.6.8 Issue 2: createAudioLeveler uses instant setValueAtTime, -6dB limiter, and never hijacks suspended iOS AudioContext', async () => {
   const prevWin = globalThis.window;
   const events = [];
   let ctxState = 'running';
@@ -234,7 +234,7 @@ test('v22.6.7 Issue 2: createAudioLeveler uses instant setValueAtTime, -6dB limi
     assert.equal(events.some((e) => e[0] === 'target_should_not_be_used'), false);
     const compEvt = events.find((e) => e[0] === 'compressor');
     assert.equal(compEvt[1].threshold.value, -6);
-    assert.equal(APP_VERSION, '22.6.7');
+    assert.equal(APP_VERSION, '22.6.8');
   } finally {
     if (prevWin === undefined) delete globalThis.window;
     else globalThis.window = prevWin;
