@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v22.6.7 bumps APP_VERSION and sw.js CACHE + SKIP_WAITING listener', () => {
-  assert.equal(APP_VERSION, '22.6.7');
+test('v22.6.8 bumps APP_VERSION and sw.js CACHE + SKIP_WAITING listener', () => {
+  assert.equal(APP_VERSION, '22.6.8');
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /english-cultivation-static-v22\.6\.7/);
+  assert.match(sw, /english-cultivation-static-v22\.6\.8/);
   assert.match(sw, /SKIP_WAITING/);
   assert.match(sw, /self\.skipWaiting\(\)/);
   assert.match(sw, /\.\/release-safety\.mjs/);
 });
 
-test('v22.6.7 integrates complexLab into One-Flow Journey right after speech', () => {
+test('v22.6.8 integrates complexLab into One-Flow Journey right after speech', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /speech:'Speech',complexLab:'Complex Sentences',comicTheater:'Comic Theater',transfer:'Transfer Output'/);
   assert.match(app, /if\(journeySpeeches\(\)\.length\)\{stages\.push\('speech'\);stages\.push\('complexLab'\);\}/);
@@ -20,14 +20,14 @@ test('v22.6.7 integrates complexLab into One-Flow Journey right after speech', (
   assert.match(app, /renderJourneyFlowRibbon\('complexLab'\)/);
 });
 
-test('v22.6.7 wires One-Tap PWA Update Banner for waiting SW without deadlock', () => {
+test('v22.6.8 wires One-Tap PWA Update Banner for waiting SW without deadlock', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(!pwaUpdateReady && !swWaitingWorker\) return el\('span', ''\);/);
   assert.match(app, /function applyPendingPwaUpdate\(\)/);
   assert.match(app, /postMessage\(\{ type: 'SKIP_WAITING' \}\)/);
 });
 
-test('v22.6.7 speech-clips.mjs accepts California & dual-speaker Kokoro voices while rejecting invalid strings', () => {
+test('v22.6.8 speech-clips.mjs accepts California & dual-speaker Kokoro voices while rejecting invalid strings', () => {
   const sc = readFileSync(new URL('../speech-clips.mjs', import.meta.url), 'utf8');
   const m = sc.match(/\/\^\[A-Za-z0-9\._\+-\]\{2,64\}\$\//);
   assert.ok(m, 'Expected safe voice regex in speech-clips.mjs');

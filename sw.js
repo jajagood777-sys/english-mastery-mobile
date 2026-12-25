@@ -1,4 +1,6 @@
-const CACHE='english-cultivation-static-v22.6.7';
+const CACHE='english-cultivation-static-v22.6.8';
+const AUDIO_CACHE='english-cultivation-audio-v1';
+const AUDIO_CACHE_MAX_ENTRIES=160;
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './discourse.mjs',
   './immersion.mjs',
@@ -15,36 +17,66 @@ const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './p1-atomic-kvn-and-sleeptimer.mjs',
   './p1-ielts-writing-preflight.mjs',
   './p1-study-timer-engine.mjs','./p1-all-stories-player.mjs','./p1-button-design-system.mjs','./p1-wakeup-dialogue-stage.mjs','./p1-phonics-7day-sync.mjs','./p1-reading-doubletap-mark.mjs','./p1-stage-checkpoint-report.mjs','./p1-oss-immersion-upgrades.mjs','./p2-flagship-v21.mjs','./p2-comic-theater.mjs','./p2-speech-surgery.mjs','./complex-imitation.mjs','./reading-harvest.mjs','./reading-studio.mjs','./pipeline-mastery.mjs','./visuals.mjs','./manifest.webmanifest','./assets/icon.svg','./assets/visuals/calligraphy-01.webp','./assets/visuals/calligraphy-02.webp','./assets/visuals/archive-03.webp','./assets/visuals/calligraphy-04.webp','./assets/visuals/quote-05.webp','./assets/visuals/archive-06.webp','./assets/visuals/portrait-07.webp','./assets/visuals/portrait-08.webp','./assets/visuals/hero-09.webp'];
+
+async function pruneAudioCacheLru(cache){
+  const keys=await cache.keys();
+  if(keys.length<=AUDIO_CACHE_MAX_ENTRIES)return;
+  const excess=keys.length-AUDIO_CACHE_MAX_ENTRIES;
+  await Promise.all(keys.slice(0,excess).map(k=>cache.delete(k)));
+}
+
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'}))))));
 self.addEventListener('message',event=>{if(event.data&&event.data.type==='SKIP_WAITING')self.skipWaiting();});
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('english-cultivation-static-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+// Preserve persistent AUDIO_CACHE across shell upgrades; delete only stale static shell caches.
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('english-cultivation-static-')&&k!==CACHE&&k!==AUDIO_CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(event.request.method!=='GET'||url.origin!==self.location.origin)return;
   // Never double-cache large ONNX/WASM assets in the app shell cache.
   if(url.pathname.includes('/kokoro-preview/runtime/')||url.pathname.includes('/kokoro-preview/live.'))return;
-  // v20.4.5 iOS Safari HTTP 206 Byte-Range handler for offline cached audio
-  if (/\.(?:mp3|m4a|wav|aac)$/i.test(url.pathname) && event.request.headers.has('range')) {
-    event.respondWith((async () => {
-      const rangeHeader = event.request.headers.get('range') || '';
-      const cached = await caches.match(event.request.url);
-      if (!cached) return fetch(event.request);
-      const buf = await cached.arrayBuffer();
-      const total = buf.byteLength;
-      const m = /bytes=(\d*)-(\d*)/.exec(rangeHeader);
-      const start = m && m[1] ? Number(m[1]) : 0;
-      const end = m && m[2] ? Math.min(total - 1, Number(m[2])) : total - 1;
-      const chunk = buf.slice(start, end + 1);
-      return new Response(chunk, {
+  const isAudioAsset=/\.(?:mp3|m4a|wav|aac)$/i.test(url.pathname);
+  // v22.6.8 Wave 3 Track 1: Persistent AUDIO_CACHE + iOS Safari HTTP 206 Byte-Range handler
+  if(isAudioAsset&&event.request.headers.has('range')){
+    event.respondWith((async()=>{
+      const rangeHeader=event.request.headers.get('range')||'';
+      const audioCache=await caches.open(AUDIO_CACHE);
+      const cached=(await audioCache.match(event.request.url))||(await caches.match(event.request.url));
+      if(!cached)return fetch(event.request);
+      const buf=await cached.arrayBuffer();
+      const total=buf.byteLength;
+      const m=/bytes=(\d*)-(\d*)/.exec(rangeHeader);
+      const start=m&&m[1]?Math.max(0,Number(m[1])):0;
+      const end=m&&m[2]?Math.min(total-1,Number(m[2])):total-1;
+      if(!Number.isFinite(start)||!Number.isFinite(end)||start>=total||start>end){
+        return new Response(null,{status: 416,statusText:'Range Not Satisfiable',headers:{'Content-Range':`bytes */${total}`}});
+      }
+      const chunk=buf.slice(start,end+1);
+      return new Response(chunk,{
         status: 206,
-        statusText: 'Partial Content',
-        headers: {
-          'Content-Type': cached.headers.get('Content-Type') || 'audio/mpeg',
-          'Content-Range': `bytes ${start}-${end}/${total}`,
-          'Accept-Ranges': 'bytes',
-          'Content-Length': String(chunk.byteLength)
+        statusText:'Partial Content',
+        headers:{
+          'Content-Type':cached.headers.get('Content-Type')||'audio/mpeg',
+          'Content-Range':`bytes ${start}-${end}/${total}`,
+          'Accept-Ranges':'bytes',
+          'Content-Length':String(chunk.byteLength)
         }
       });
+    })());
+    return;
+  }
+  // Cache-First into persistent AUDIO_CACHE (bounded LRU) for offline audio files so version bumps never wipe audio.
+  if(isAudioAsset){
+    event.respondWith((async()=>{
+      const audioCache=await caches.open(AUDIO_CACHE);
+      const cached=await audioCache.match(event.request);
+      if(cached)return cached;
+      const response=await fetch(event.request);
+      if(response&&response.ok&&response.status===200){
+        await audioCache.put(event.request,response.clone());
+        await pruneAudioCacheLru(audioCache);
+      }
+      return response;
     })());
     return;
   }
@@ -79,7 +111,5 @@ self.addEventListener('fetch',event=>{
     })
   );
 });
-
-self.addEventListener('message', event => { if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 
 // upgraded from english-cultivation-static-v19.5.1

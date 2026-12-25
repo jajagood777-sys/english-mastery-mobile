@@ -31,7 +31,7 @@ import {
 } from '../p2-active-retrieval.mjs';
 import { APP_VERSION, validateBackup } from '../core.mjs';
 
-test('v22.6.7 Track 3: FSRS-6 21-param defaults, min-load smart fuzzing (ivl>=3d) & descending-R backlog triage', () => {
+test('v22.6.8 Track 3: FSRS-6 21-param defaults, min-load smart fuzzing (ivl>=3d) & descending-R backlog triage', () => {
   assert.equal(FSRS_DEFAULTS.w.length, 21);
   assert.equal(FSRS_DEFAULTS.w[19], 0.0658);
   assert.equal(FSRS_DEFAULTS.w[20], 0.1542);
@@ -64,7 +64,7 @@ test('v22.6.7 Track 3: FSRS-6 21-param defaults, min-load smart fuzzing (ivl>=3d
   assert.equal(triage.prioritizedKeys[0], 'high_r', 'higher retrievability must be prioritized first');
 });
 
-test('v22.6.7 Track 3: scaffold-then-cooldown leech rescue parks 14d while preserving FSRS history & backup round-trip', () => {
+test('v22.6.8 Track 3: scaffold-then-cooldown leech rescue parks 14d while preserving FSRS history & backup round-trip', () => {
   const nowMs = Date.parse('2026-12-19T04:00:00Z');
   const leechCard = {
     s: 1.8,
@@ -101,7 +101,7 @@ test('v22.6.7 Track 3: scaffold-then-cooldown leech rescue parks 14d while prese
   assert.equal(restored.fsrsState.mitigate.lapses, 4);
 });
 
-test('v22.6.7 Track 4: Comic Theater 2x2 quadrant zoom stepping, 3-tier hint ladder, panel pills & re-echo', () => {
+test('v22.6.8 Track 4: Comic Theater 2x2 quadrant zoom stepping, 3-tier hint ladder, panel pills & re-echo', () => {
   const prompt = {
     id: 'ct-wave2',
     mode: 'missing_panel',
@@ -155,7 +155,7 @@ test('v22.6.7 Track 4: Comic Theater 2x2 quadrant zoom stepping, 3-tier hint lad
   assert.match(html, /5s Think Cue/);
 });
 
-test('v22.6.7 Track 8: 3-rung hint ladder FSRS ceiling, stability escalation & 2-step post-error micro-remediation', () => {
+test('v22.6.8 Track 8: 3-rung hint ladder FSRS ceiling, stability escalation & 2-step post-error micro-remediation', () => {
   const ladder = buildProgressiveHintLadder('mitigate', {
     exampleEn: 'Early planning can mitigate severe delays.',
     senseEn: 'make less severe',
@@ -195,7 +195,7 @@ test('v22.6.7 Track 8: 3-rung hint ladder FSRS ceiling, stability escalation & 2
   const q3 = insertRemediationAtLag(q2, 0, rem.step2LagRequiz, 3);
   assert.equal(q3.length, 6);
 
-  // SW precaches p2-active-retrieval.mjs and version is 22.6.7
-  assert.equal(APP_VERSION, '22.6.7');
+  // SW precaches p2-active-retrieval.mjs and version is 22.6.8
+  assert.equal(APP_VERSION, '22.6.8');
   assert.ok(readFileSync(new URL('../sw.js', import.meta.url), 'utf8').includes('./p2-active-retrieval.mjs'));
 });
