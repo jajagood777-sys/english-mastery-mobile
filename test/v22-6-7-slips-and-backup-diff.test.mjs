@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { APP_VERSION, VERSION, previewBackupImportDiff } from '../core.mjs';
 import { runIeltsBand75Preflight } from '../p1-ielts-writing-preflight.mjs';
 
-test('v22.6.9: Writing Pre-Flight catches 2026-12-22/23 Stream B & R193 audio real slips', () => {
+test('v22.9.0: Writing Pre-Flight catches 2026-12-22/23 Stream B & R193 audio real slips', () => {
   const sample = 'In my perspective, most of people walk towards to parks to rewind from stress. A stubborn belif grew up a habit after the condense, which impeded the yield not to harvest.';
   const res = runIeltsBand75Preflight(sample);
   const ids = new Set(res.issues.map(i => i.ruleId));
@@ -25,7 +25,7 @@ test('v22.6.9: Writing Pre-Flight catches 2026-12-22/23 Stream B & R193 audio re
   assert.equal(clean.passed, true);
 });
 
-test('v22.6.9: previewBackupImportDiff accurately computes dry-run delta before merge', () => {
+test('v22.9.0: previewBackupImportDiff accurately computes dry-run delta before merge', () => {
   const current = {
     version: VERSION,
     items: [{ id: 'w1', kind: 'word', text: 'ascertain', group: 'Core' }],
@@ -52,12 +52,12 @@ test('v22.6.9: previewBackupImportDiff accurately computes dry-run delta before 
   assert.match(diff.summaryText, /\+1 new cards \(1 duplicates\), \+2 attempts, \+1 readings, \+0 reports/);
 });
 
-test('v22.6.9: version parity and dry-run preview wiring in app.js', () => {
+test('v22.9.0: version parity and dry-run preview wiring in app.js', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(APP_VERSION, '22.6.9');
-  assert.equal(pkg.version, '22.6.9');
-  assert.ok(sw.includes('english-cultivation-static-v22.6.9'));
+  assert.equal(APP_VERSION, '22.9.0');
+  assert.equal(pkg.version, '22.9.0');
+  assert.ok(sw.includes('english-cultivation-static-v22.9.0'));
   assert.ok(app.includes('previewBackupImportDiff(data,restored)'));
 });

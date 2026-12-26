@@ -11,15 +11,15 @@ const ROOT = path.resolve(__dirname, '..');
 const CJK_IDEOGRAPH_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
 const CJK_REGEX_LITERAL_RE = /\/(?:\\.|[^/\\\r\n])*[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff](?:\\.|[^/\\\r\n])*\/[gimsuyd]*/g;
 
-test('v22.6.9 version alignment across APP_VERSION, package.json, and sw.js cache', () => {
-  assert.equal(APP_VERSION, '22.6.9');
+test('v22.9.0 version alignment across APP_VERSION, package.json, and sw.js cache', () => {
+  assert.equal(APP_VERSION, '22.9.0');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '22.6.9');
+  assert.equal(pkg.version, '22.9.0');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.match(sw, /english-cultivation-static-v22\.6\.9/);
+  assert.match(sw, /english-cultivation-static-v22\.9\.0/);
 });
 
-test('v22.6.9 index.html declares <html lang="en"> and index.html + manifest.webmanifest contain zero CJK characters', () => {
+test('v22.9.0 index.html declares <html lang="en"> and index.html + manifest.webmanifest contain zero CJK characters', () => {
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const manifest = fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8');
 
@@ -28,7 +28,7 @@ test('v22.6.9 index.html declares <html lang="en"> and index.html + manifest.web
   assert.equal(CJK_IDEOGRAPH_RE.test(manifest), false, 'manifest.webmanifest must contain zero CJK characters');
 });
 
-test('v22.6.9 core runtime modules contain zero user-visible CJK strings (allowing only intentional CJK regex literals)', () => {
+test('v22.9.0 core runtime modules contain zero user-visible CJK strings (allowing only intentional CJK regex literals)', () => {
   const runtimeFiles = [
     'app.js',
     'p2-comic-theater.mjs',

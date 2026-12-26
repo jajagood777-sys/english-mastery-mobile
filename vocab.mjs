@@ -7,6 +7,24 @@
  * CRITICAL RULE: Multiple-choice recognition is NEVER recorded as K or independent recall.
  */
 
+export const KNOWLEDGE_TRACKS = Object.freeze([
+  'vocab',
+  'grammar',
+  'collocation',
+  'phonics',
+  'speaking',
+  'writing'
+]);
+
+export const KNOWLEDGE_TRACK_META = Object.freeze({
+  vocab: { id: 'vocab', label: '📚 Vocab', shortLabel: 'Vocab', pillClass: 'is-track-vocab' },
+  grammar: { id: 'grammar', label: '📐 Grammar', shortLabel: 'Grammar', pillClass: 'is-track-grammar' },
+  collocation: { id: 'collocation', label: '🔗 Collocation', shortLabel: 'Collocation', pillClass: 'is-track-collocation' },
+  phonics: { id: 'phonics', label: '🎙️ Phonics', shortLabel: 'Phonics', pillClass: 'is-track-phonics' },
+  speaking: { id: 'speaking', label: '🗣️ Speaking', shortLabel: 'Speaking', pillClass: 'is-track-speaking' },
+  writing: { id: 'writing', label: '✍️ Writing', shortLabel: 'Writing', pillClass: 'is-track-writing' }
+});
+
 export const VOCAB_QUESTION_TYPES = Object.freeze([
   'contextual_inference',
   'contextual_cloze',
@@ -21,7 +39,13 @@ export const VOCAB_QUESTION_TYPES = Object.freeze([
   'antonym_contrast',
   'idiom_in_context',
   'audio_word_recognition',
-  'sentence_paraphrase_match'
+  'sentence_paraphrase_match',
+  'grammar_spot_fix',
+  'clause_word_order',
+  'article_quantifier_lock',
+  'phonics_sound_check',
+  'speaking_surgery_choice',
+  'writing_red_light_fix'
 ]);
 
 export const VOCAB_TYPE_LABELS = Object.freeze({
@@ -38,8 +62,39 @@ export const VOCAB_TYPE_LABELS = Object.freeze({
   antonym_contrast: 'Antonym Contrast',
   idiom_in_context: 'Idiom in Context',
   audio_word_recognition: 'Audio Recognition',
-  sentence_paraphrase_match: 'Paraphrase Match'
+  sentence_paraphrase_match: 'Paraphrase Match',
+  grammar_spot_fix: 'Grammar Spot-Fix',
+  clause_word_order: 'Clause Word Order',
+  article_quantifier_lock: 'Article & Quantifier',
+  phonics_sound_check: 'Phonics Sound Check',
+  speaking_surgery_choice: 'Speaking Surgery',
+  writing_red_light_fix: 'Writing Red-Light'
 });
+
+export function inferKnowledgeTrack(rawTrack = '', rawType = '', atomicCode = '') {
+  const tr = String(rawTrack || '').trim().toLowerCase();
+  if (tr) {
+    if (KNOWLEDGE_TRACKS.includes(tr)) return tr;
+    if (/grammar|syntax|clause|tense|agreement/.test(tr)) return 'grammar';
+    if (/colloc|phrase|preposition|article/.test(tr)) return 'collocation';
+    if (/phonic|pronun|stress|sound|ipa|audio_phon/.test(tr)) return 'phonics';
+    if (/speak|vlog|oral|aud_web/.test(tr)) return 'speaking';
+    if (/writ|essay|red_light|punct/.test(tr)) return 'writing';
+    if (/vocab|word|lex|receptive|active/.test(tr)) return 'vocab';
+  }
+  const tp = String(rawType || '').trim().toLowerCase();
+  if (['grammar_spot_fix', 'clause_word_order', 'article_quantifier_lock'].includes(tp)) return 'grammar';
+  if (tp === 'phonics_sound_check') return 'phonics';
+  if (tp === 'speaking_surgery_choice') return 'speaking';
+  if (tp === 'writing_red_light_fix') return 'writing';
+  const ac = String(atomicCode || '').trim().toUpperCase();
+  if (/^G\d/.test(ac)) return 'grammar';
+  if (/^C\d/.test(ac)) return 'collocation';
+  if (/^P\d/.test(ac)) return 'phonics';
+  if (/^(?:S\d|VLOG_|AUD_WEB_)/.test(ac)) return 'speaking';
+  if (/^W\d/.test(ac)) return 'writing';
+  return 'vocab';
+}
 
 const cleanVocab = value => String(value ?? '').replace(/\r/g, '').trim();
 const normVocab = value => cleanVocab(value).toLocaleLowerCase().replace(/\s+/g, ' ');
@@ -112,6 +167,20 @@ export function validateVocabularyTask(raw, index = 0) {
   if (errors.length) return { valid: false, errors, task: null };
 
   const sourceObj = raw.source && typeof raw.source === 'object' ? raw.source : {};
+  const atomicCodeVal = cleanVocab(raw.atomic_code || raw.atomicCode || '') || null;
+  const knowledgeTrack = inferKnowledgeTrack(
+    raw.knowledge_track || raw.knowledgeTrack || raw.track || '',
+    type,
+    atomicCodeVal || ''
+  );
+  const rawSurg = raw.side_by_side_surgery || raw.sideBySideSurgery || raw.surgery || null;
+  const sideBySideSurgery = (rawSurg && typeof rawSurg === 'object' && (cleanVocab(rawSurg.original) || cleanVocab(rawSurg.upgraded)))
+    ? {
+        original: cleanVocab(rawSurg.original || ''),
+        upgraded: cleanVocab(rawSurg.upgraded || ''),
+        fixCue: cleanVocab(rawSurg.fixCue || rawSurg.fix_cue || raw.fix_cue || raw.fixCue || '')
+      }
+    : null;
   return {
     valid: true,
     errors: [],
@@ -120,6 +189,10 @@ export function validateVocabularyTask(raw, index = 0) {
       sourceItemId,
       type,
       typeLabel: VOCAB_TYPE_LABELS[type] || VOCAB_TYPE_LABELS.definition_recognition,
+      knowledgeTrack,
+      knowledgeTrackMeta: KNOWLEDGE_TRACK_META[knowledgeTrack] || KNOWLEDGE_TRACK_META.vocab,
+      sideBySideSurgery,
+      fixCue: cleanVocab(raw.fix_cue || raw.fixCue || sideBySideSurgery?.fixCue || ''),
       target: cleanVocab(raw.target || raw.word || ''),
       targetSense: cleanVocab(raw.target_sense || raw.targetSense || ''),
     memoryHook: cleanVocab(raw.memory_hook || raw.memoryHook || raw.mnemonic || raw.stream_a_hook || raw.streamAHook || ''),
@@ -376,21 +449,55 @@ export function summarizeVocabularyPractice(tasks = [], attempts = []) {
   let skipped = 0;
   let productionSubmitted = 0;
   let rehearsedCorrect = 0;
+  const byTrack = {};
+  const nonVocabMissedCodes = [];
 
   for (const task of validTasks) {
+    const tr = task.knowledgeTrack || inferKnowledgeTrack(task.track || '', task.type || '', task.atomic_code || '');
+    if (!byTrack[tr]) byTrack[tr] = { total: 0, answered: 0, correctFirst: 0, incorrectFirst: 0, skipped: 0, accuracy: 0 };
+    byTrack[tr].total++;
     const attempt = byTask.get(task.id);
     if (!attempt) continue;
     if (attempt.skipped) {
       skipped++;
+      byTrack[tr].skipped++;
+      if (tr !== 'vocab') {
+        nonVocabMissedCodes.push({
+          id: task.id,
+          atomic_code: task.atomic_code || null,
+          knowledgeTrack: tr,
+          type: task.type || '',
+          target: task.target || '',
+          selectedText: '',
+          skipped: true
+        });
+      }
       continue;
     }
     if (attempt.selectedOptionId) {
       answered++;
+      byTrack[tr].answered++;
       const firstCorrect = attempt.firstCheck != null
         ? Boolean(attempt.firstCheck.correct)
         : Boolean(attempt.correct);
-      if (firstCorrect) correctFirst++;
-      else incorrectFirst++;
+      if (firstCorrect) {
+        correctFirst++;
+        byTrack[tr].correctFirst++;
+      } else {
+        incorrectFirst++;
+        byTrack[tr].incorrectFirst++;
+        if (tr !== 'vocab') {
+          nonVocabMissedCodes.push({
+            id: task.id,
+            atomic_code: task.atomic_code || null,
+            knowledgeTrack: tr,
+            type: task.type || '',
+            target: task.target || '',
+            selectedText: cleanVocab(attempt.selectedText || ''),
+            skipped: false
+          });
+        }
+      }
     }
     if (cleanVocab(attempt.productionAnswer)) productionSubmitted++;
     if (attempt.rehearsalPassed) rehearsedCorrect++;
@@ -405,6 +512,9 @@ export function summarizeVocabularyPractice(tasks = [], attempts = []) {
     if (passed) delayedRetryPassed++;
   }
   const accuracy = answered > 0 ? Math.round((correctFirst / answered) * 100) : 0;
+  for (const st of Object.values(byTrack)) {
+    st.accuracy = st.answered > 0 ? Math.round((st.correctFirst / st.answered) * 100) : 0;
+  }
 
   return {
     total: validTasks.length,
@@ -418,6 +528,8 @@ export function summarizeVocabularyPractice(tasks = [], attempts = []) {
     rehearsedCorrect,
     delayedRetryTotal,
     delayedRetryPassed,
+    byTrack,
+    nonVocabMissedCodes,
     recognitionOnlyNotice: 'Tap-choice items and micro-rehearsal measure contextual recognition and short-term recovery only — they never auto-promote to independent mastery (K).'
   };
 }
@@ -440,7 +552,13 @@ export const HIDE_TARGET_HEADER_TYPES = Object.freeze([
   'audio_word_recognition',
   'sentence_paraphrase_match',
   'word_choice',
-  'meaning_to_word'
+  'meaning_to_word',
+  'grammar_spot_fix',
+  'clause_word_order',
+  'article_quantifier_lock',
+  'phonics_sound_check',
+  'speaking_surgery_choice',
+  'writing_red_light_fix'
 ]);
 
 function escapeVocabRegex(s) {
@@ -507,6 +625,10 @@ export function maskTargetWordInText(text, target, replacement = '______') {
 export function checkVocabularyTaskLeak(task = {}) {
   const leaks = [];
   if (!task || typeof task !== 'object') return { hasLeak: false, leaks };
+  const track = task.knowledgeTrack || inferKnowledgeTrack(task.track || '', task.type || '', task.atomic_code || '');
+  if (track !== 'vocab') {
+    return { hasLeak: false, shouldHideHeader: true, leaks };
+  }
   const target = String(task.target || '').trim();
   if (!target) return { hasLeak: false, leaks };
   const options = Array.isArray(task.options) ? task.options : [];
