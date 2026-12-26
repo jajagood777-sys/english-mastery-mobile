@@ -14,7 +14,7 @@ const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8'
 const swSrc = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
 test('v22.6.0: buildListeningMicroCloze masks 1-3 weak-form words and builds deterministic confusable word bank', () => {
-  assert.equal(APP_VERSION, '22.6.8');
+  assert.equal(APP_VERSION, '22.6.9');
   const sent = 'Excessive phone use deprives students of sustained concentration during lessons in school.';
   const c1 = buildListeningMicroCloze(sent);
   const c2 = buildListeningMicroCloze(sent);
@@ -77,5 +77,5 @@ test('v22.6.0: Speech playback never hijacks Reading Passage bookmarks or Dynami
   assert.ok(appSrc.includes('useBookmark: false, mediaTitle:'));
   assert.ok(appSrc.includes('const ensureSeekableSpeechAudio = async'));
   assert.ok(appSrc.includes("album:'Speech Chamber'") || appSrc.includes("album: 'Speech Chamber'"));
-  assert.ok(swSrc.includes('english-cultivation-static-v22.6.8'));
+  assert.ok(swSrc.includes('english-cultivation-static-v22.6.9'));
 });

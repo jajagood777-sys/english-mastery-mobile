@@ -7,7 +7,7 @@ import {
   extractSpeechComplexDrills
 } from '../complex-imitation.mjs';
 
-test('v22.6.8 evaluateComplexSwapOffline checks frame trigger, linked words, and spoken length offline', () => {
+test('v22.6.9 evaluateComplexSwapOffline checks frame trigger, linked words, and spoken length offline', () => {
   const concession = COMPLEX_FRAME_TYPES.find(f => f.id === 'concession');
   const good = evaluateComplexSwapOffline({
     userSentence: 'Even though my morning schedule gets tight, setting clear priorities keeps me calm all day.',
@@ -29,7 +29,7 @@ test('v22.6.8 evaluateComplexSwapOffline checks frame trigger, linked words, and
   assert.equal(missingFrame.checks.goodLength, false);
 });
 
-test('v22.6.8 extractSpeechComplexDrills extracts multi-clause spoken complex sentences from today speeches', () => {
+test('v22.6.9 extractSpeechComplexDrills extracts multi-clause spoken complex sentences from today speeches', () => {
   const drills = extractSpeechComplexDrills([
     {
       id: 'sp-1',
@@ -46,7 +46,7 @@ test('v22.6.8 extractSpeechComplexDrills extracts multi-clause spoken complex se
   }
 });
 
-test('v22.6.8 Speech Chamber fixes live blur, real-audio sentence echo, and adds retelling A/B + Complex Lab upgrades', () => {
+test('v22.6.9 Speech Chamber fixes live blur, real-audio sentence echo, and adds retelling A/B + Complex Lab upgrades', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const p2Src = fs.readFileSync(new URL('../p2-flagship-v21.mjs', import.meta.url), 'utf8');
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { APP_VERSION, compactStateForStorage } from '../core.mjs';
 
-test('v22.6.8: compactStateForStorage deep 3-tier compaction shrinks bloated vocabularyAttempts, readings, speeches, and audit logs while preserving active pack, FSRS state, items & unsubmitted reports', () => {
-  assert.equal(APP_VERSION, '22.6.8');
+test('v22.6.9: compactStateForStorage deep 3-tier compaction shrinks bloated vocabularyAttempts, readings, speeches, and audit logs while preserving active pack, FSRS state, items & unsubmitted reports', () => {
+  assert.equal(APP_VERSION, '22.6.9');
 
   const activePackId = 'pack-2026-12-18';
   const oldVocabAttempts = Array.from({ length: 1200 }, (_, i) => ({
@@ -96,7 +96,7 @@ test('v22.6.8: compactStateForStorage deep 3-tier compaction shrinks bloated voc
   assert.equal(emg.vocabAuditLog.length, 20, 'emergency compaction trims vocabAuditLog to 20');
 });
 
-test('v22.6.8: app.js save() runs emergency compaction & clears disposable caches, and recordChoice() saves before auto-pronounce & unlocks on save failure', () => {
+test('v22.6.9: app.js save() runs emergency compaction & clears disposable caches, and recordChoice() saves before auto-pronounce & unlocks on save failure', () => {
   const appJs = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(appJs, /localStorage\.removeItem\('yandao_dict_enrich_v21'\)/);
   assert.match(appJs, /compactStateForStorage\(\{\.\.\.data,version:VERSION\},\{aggressive:true,emergency:true\}\)/);

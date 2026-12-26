@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v22.6.8';
+const CACHE='english-cultivation-static-v22.6.9';
 const AUDIO_CACHE='english-cultivation-audio-v1';
 const AUDIO_CACHE_MAX_ENTRIES=160;
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
@@ -36,7 +36,7 @@ self.addEventListener('fetch',event=>{
   // Never double-cache large ONNX/WASM assets in the app shell cache.
   if(url.pathname.includes('/kokoro-preview/runtime/')||url.pathname.includes('/kokoro-preview/live.'))return;
   const isAudioAsset=/\.(?:mp3|m4a|wav|aac)$/i.test(url.pathname);
-  // v22.6.8 Wave 3 Track 1: Persistent AUDIO_CACHE + iOS Safari HTTP 206 Byte-Range handler
+  // v22.6.9 Wave 3 Track 1: Persistent AUDIO_CACHE + iOS Safari HTTP 206 Byte-Range handler
   if(isAudioAsset&&event.request.headers.has('range')){
     event.respondWith((async()=>{
       const rangeHeader=event.request.headers.get('range')||'';
