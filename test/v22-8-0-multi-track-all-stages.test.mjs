@@ -13,15 +13,15 @@ import {
   buildCentralLearningFeedback
 } from '../core.mjs';
 
-test('v22.9.0 version parity across package.json, sw.js, and core.mjs', () => {
-  assert.equal(APP_VERSION, '22.9.0');
+test('v22.10.0 version parity across package.json, sw.js, and core.mjs', () => {
+  assert.equal(APP_VERSION, '22.10.0');
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-  assert.equal(pkg.version, '22.9.0');
+  assert.equal(pkg.version, '22.10.0');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(sw, /22\.9\.0/);
+  assert.match(sw, /22\.10\.0/);
 });
 
-test('v22.9.0 Stage 2 Spelling preserves knowledgeTrack, atomic_code, sideBySideSurgery and summarizes byTrack', () => {
+test('v22.10.0 Stage 2 Spelling preserves knowledgeTrack, atomic_code, sideBySideSurgery and summarizes byTrack', () => {
   const task = normalizeSpellingTask({
     id: 'sp-g1',
     target: 'depend on',
@@ -50,7 +50,7 @@ test('v22.9.0 Stage 2 Spelling preserves knowledgeTrack, atomic_code, sideBySide
   assert.equal(sum.nonVocabMissedCodes[0].atomic_code, 'C042');
 });
 
-test('v22.9.0 Stage 5/6 normalizers preserve knowledgeTrack and atomicCode without breaking legacy packs', () => {
+test('v22.10.0 Stage 5/6 normalizers preserve knowledgeTrack and atomicCode without breaking legacy packs', () => {
   const ld = normalizeListeningDiagnostics([{
     id: 'ld-1',
     prompt: 'Hear weak form of to',
@@ -72,7 +72,7 @@ test('v22.9.0 Stage 5/6 normalizers preserve knowledgeTrack and atomicCode witho
   assert.equal(sp.speeches[0].atomicCode, 'VLOG_07');
 });
 
-test('v22.9.0 buildStreamAMultiStageLadder advances passed items and routes misses back across stages', () => {
+test('v22.10.0 buildStreamAMultiStageLadder advances passed items and routes misses back across stages', () => {
   const ladder = buildStreamAMultiStageLadder({
     vocabularyAttempts: [
       { knowledgeTrack: 'grammar', atomic_code: 'G014', correct: true, target: 'subject-verb' },
@@ -94,7 +94,7 @@ test('v22.9.0 buildStreamAMultiStageLadder advances passed items and routes miss
   const w = ladder.items.find(x => x.atomic_code === 'W022');
   assert.equal(w.recommended_next_stage, 'stage_1_drill');
   const c = ladder.items.find(x => x.atomic_code === 'C042');
-  assert.equal(c.recommended_next_stage, 'stage_5_listening');
+  assert.equal(c.recommended_next_stage, 'stage_3_chunk_context');
   const p = ladder.items.find(x => x.atomic_code === 'P009');
   assert.equal(p.recommended_next_stage, 'stage_5_listening');
 

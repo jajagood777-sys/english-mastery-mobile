@@ -1,4 +1,4 @@
-// v22.9.0 Multi-Track Stage 1 Smart Drill (Vocab + Stream A Grammar/Collocation/Phonics/Speaking/Writing Surgery) // prev v22.6.9 Wave 3 Track 5 Thumb-Zone Ergonomics & 3s Undo + Track 7 Warm Night-Ink APCA Readability // prev v22.6.8 Wave 3 Track 1 Persistent Audio Cache Separation & Track 10 Release Privacy Scan // prev v22.6.7 Dec 22-23 Writing/Audio Slips Radar + Backup Pre-Import Dry-Run Diff Preview // prev v22.6.6 Aurora Obsidian & Porcelain Modern Premium UI Overhaul // prev v22.6.5 Writing Pre-Flight Slips Sync + Backup Integrity & Pre-Import Atomic Rollback // prev v22.6.4 Unified Release: Pre-Script Weak-Form Micro-Cloze Listening (Zero Full Typing) + Side-by-Side Surgery Standard Speech Mode & Seekable Cloud Audio (Zero Reading Hijack) // prev v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v22.10.0 Multi-Track Stage 1 Smart Drill (Vocab + Stream A Grammar/Collocation/Phonics/Speaking/Writing Surgery) // prev v22.6.9 Wave 3 Track 5 Thumb-Zone Ergonomics & 3s Undo + Track 7 Warm Night-Ink APCA Readability // prev v22.6.8 Wave 3 Track 1 Persistent Audio Cache Separation & Track 10 Release Privacy Scan // prev v22.6.7 Dec 22-23 Writing/Audio Slips Radar + Backup Pre-Import Dry-Run Diff Preview // prev v22.6.6 Aurora Obsidian & Porcelain Modern Premium UI Overhaul // prev v22.6.5 Writing Pre-Flight Slips Sync + Backup Integrity & Pre-Import Atomic Rollback // prev v22.6.4 Unified Release: Pre-Script Weak-Form Micro-Cloze Listening (Zero Full Typing) + Side-by-Side Surgery Standard Speech Mode & Seekable Cloud Audio (Zero Reading Hijack) // prev v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 const todayKey = () => shanghaiDateStamp();
 const nowIso = () => new Date().toISOString();
@@ -157,6 +157,7 @@ import {extractWordAtOffset,findReadingMarkMatch,createDoubleTapWordDetector,res
 if(typeof window!=='undefined'){window.addEventListener('scroll',()=>notifyReadingScrolled(Date.now()),{passive:true});}
 import { STAGE_CHECKPOINT_LABELS, collectExportableStages, buildStageCheckpointReport, recordStageCheckpointExport, appendCheckpointHeaderToMarkdown, createStageCheckpointStrip } from './p1-stage-checkpoint-report.mjs';
 import {SESSION_PACING_MODES,LISTENING_DECODE_STEPS,selectTodayMissionWords,detectActivatedMissionWords,buildOpeningWarmupQueue,buildClosingExitTicket,clampShadowRepCount} from './pipeline-mastery.mjs';
+import {deterministicShuffleChunks,gradeChunkBuilderAttempt,gradeMicroContextAttempt} from './p2-chunk-context-arena.mjs';
 
 const STORE='central-english-mastery.v2';
 const LEGACY_STORE='english-mastery-v1';
@@ -5364,7 +5365,8 @@ function journeyStages(){
   const ids=new Set(data.dailyPack?.itemIds||[]);
   const relevant=activeItems().filter(item=>ids.has(item.id));
   const readingIds=new Set(data.dailyPack?.readingIds||[]);
-  const hasReading=(data.readings||[]).some(reading=>readingIds.has(reading.id));
+  const hasChunkContext=(data.dailyPack?.chunkContextTasks||[]).length>0;
+  const hasReading=hasChunkContext||(data.readings||[]).some(reading=>readingIds.has(reading.id));
   const hasVocab=journeyVocabularyTasks().length>0;
   const stages=[...(hasVocab?['vocabulary']:[]),'words','reading',...(data.dailyPack?.spellingTasks?.length?['spelling']:[]),'sentences','listening'].filter(stage=>stage==='vocabulary'?hasVocab:stage==='reading'?hasReading:stage==='spelling'?true:relevant.some(item=>moduleForItem(item)===stage));
   if(journeySpeeches().length){stages.push('speech');stages.push('complexLab');}
@@ -5416,7 +5418,7 @@ function startDailyJourney(){
   const steps=journeyStages();
   if(!steps.length){if(pack.storyPractice){notify("Paper story practice imported; choose a Story / Section to begin.");return setPage('home');}notify("This pack has no usable modules. Check the imported file.");return setPage('library');}
   const id=`journey:${pack.packId}:${Date.now()}`;
-  data.dailyJourney={id,packId:pack.packId,startedAt:new Date().toISOString(),steps,index:0,completed:[],sessionIds:[],vocabularyMs:0,vocabularyRunning:false,vocabularyLastTick:null,vocabularyIndex:0,vocabularyAttempts:[],readingMs:0,speechMs:0,speechRunning:false,speechLastTick:null,speechDoneIds:[],speechAttempts:[],readingRunning:false,readingLastTick:null,readingDoneIds:[],readingPartialIds:[],readingRecallQueue:[],readingRecallIndex:0,readingRecallAttempts:[],readingRecallStep:null,readingRecallDraft:'',spellingIndex:0,spellingAttempts:[],comicTheaterIndex:0,comicTheaterAttempts:[],comicTheaterRecordingIds:{},comicTheaterMs:0,comicTheaterActiveByDay:{},transferIndex:0,transferAttempts:[],transferRecordingIds:{},transferSkippedTaskIds:[],transferMs:0,transferRunning:false,transferLastTick:null,targetMinutes:Number(pack.recommendedMinutes||data.settings.duration)||40,finishedAt:null};
+  data.dailyJourney={id,packId:pack.packId,startedAt:new Date().toISOString(),steps,index:0,completed:[],sessionIds:[],vocabularyMs:0,vocabularyRunning:false,vocabularyLastTick:null,vocabularyIndex:0,vocabularyAttempts:[],readingMs:0,speechMs:0,speechRunning:false,speechLastTick:null,speechDoneIds:[],speechAttempts:[],readingRunning:false,readingLastTick:null,readingDoneIds:[],readingPartialIds:[],readingRecallQueue:[],readingRecallIndex:0,readingRecallAttempts:[],readingRecallStep:null,readingRecallDraft:'',chunkContextIndex:0,chunkContextAttempts:[],spellingIndex:0,spellingAttempts:[],comicTheaterIndex:0,comicTheaterAttempts:[],comicTheaterRecordingIds:{},comicTheaterMs:0,comicTheaterActiveByDay:{},transferIndex:0,transferAttempts:[],transferRecordingIds:{},transferSkippedTaskIds:[],transferMs:0,transferRunning:false,transferLastTick:null,targetMinutes:Number(pack.recommendedMinutes||data.settings.duration)||40,finishedAt:null};
   if(!save())return;
   beginJourneyStage();
 }
@@ -5575,7 +5577,7 @@ function finishDailyJourney(){
   const readingIds=new Set(journeyReadings().map(reading=>reading.id));
   const journeyTransferAttempts=journeyTransferAttemptsForReport(j);
   const packListeningDiagnostics=(data.listeningDiagnosticAttempts||[]).filter(d=>!j.packId||!d.packId||d.packId===j.packId);
-  const report=buildBattleReport({session,attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],readingMs:Number(j.readingMs||0),readingMsById:j.readingMsById||{},readingPartialIds:j.readingPartialIds||[],spellingAttempts:j.spellingAttempts||[],listeningDiagnostics:packListeningDiagnostics,vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],timezone:'Asia/Shanghai',appVersion:APP_VERSION});
+  const report=buildBattleReport({session,attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],readingMs:Number(j.readingMs||0),readingMsById:j.readingMsById||{},readingPartialIds:j.readingPartialIds||[],spellingAttempts:j.spellingAttempts||[],chunkContextAttempts:j.chunkContextAttempts||[],listeningDiagnostics:packListeningDiagnostics,vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],timezone:'Asia/Shanghai',appVersion:APP_VERSION});
   report.module_coverage=j.completed.map(x=>({...x,label:JOURNEY_LABELS[x.stage]||x.stage}));
   report.reading_completed=j.readingDoneIds.filter(id=>!(j.readingPartialIds||[]).includes(id)).length;
   report.reading_partial=j.readingPartialIds||[];
@@ -5612,7 +5614,7 @@ function rebuildJourneyReport(){
   const activeMs=sessions.reduce((sum,item)=>sum+Number(item.activeMs||0),0)+totalStageMs;
   const session={id:j.id,startedAt:j.startedAt,endedAt:j.finishedAt,activeMs,mode:'journey',scope:'today',packId:j.packId};
   const packListeningDiagnostics=(data.listeningDiagnosticAttempts||[]).filter(d=>!j.packId||!d.packId||d.packId===j.packId);
-  const report=buildBattleReport({session,attempts:data.attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],readingMs:Number(j.readingMs||0),readingMsById:j.readingMsById||{},readingPartialIds:j.readingPartialIds||[],spellingAttempts:j.spellingAttempts||[],listeningDiagnostics:packListeningDiagnostics,vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],timezone:'Asia/Shanghai',appVersion:APP_VERSION});
+  const report=buildBattleReport({session,attempts:data.attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],readingMs:Number(j.readingMs||0),readingMsById:j.readingMsById||{},readingPartialIds:j.readingPartialIds||[],spellingAttempts:j.spellingAttempts||[],chunkContextAttempts:j.chunkContextAttempts||[],listeningDiagnostics:packListeningDiagnostics,vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],timezone:'Asia/Shanghai',appVersion:APP_VERSION});
   report.report_id=`report:${j.id}:recovered`;report.recovered_from_report_id=`report:${j.id}`;report.recovery={source:'local raw attempts and stage sessions',verified:true};
   report.report_scope='full_journey';report.is_partial_journey=false;report.journey_id=j.id;report.prior_stage_checkpoints=Object.keys(j.stageCheckpoints||{});
   report.module_coverage=(j.completed||[]).map(x=>({...x,label:JOURNEY_LABELS[x.stage]||x.stage}));report.reading_completed=(j.readingDoneIds||[]).filter(id=>!(j.readingPartialIds||[]).includes(id)).length;report.reading_partial=j.readingPartialIds||[];report.reading_seconds=Math.round(Number(j.readingMs||0)/1000);report.active_time_by_day={};for(const row of [...sessions,{activeByDay:j.vocabularyActiveByDay},{activeByDay:j.readingActiveByDay},{activeByDay:j.speechActiveByDay},{activeByDay:j.spellingActiveByDay},{activeByDay:j.complexLabActiveByDay},{activeByDay:j.comicTheaterActiveByDay},{activeByDay:j.transferActiveByDay}])for(const [day,ms] of Object.entries(row.activeByDay||{}))report.active_time_by_day[day]=(report.active_time_by_day[day]||0)+Number(ms||0);report.unallocated_active_ms=Math.max(0,Number(session.activeMs||0)-Object.values(report.active_time_by_day).reduce((a,b)=>a+b,0));report.speech_practice={source:'speech_chamber',audio_active_seconds:Math.round(Number(j.speechMs||0)/1000),attempts:(j.speechAttempts||[]).map(x=>({...x,assessment:'USER_SELF_REPORT_NOT_PRONUNCIATION_SCORE'})),transfer_attempts:(data.speechTransferAttempts||[]).filter(row=>row.packId===j.packId)};report.target_minutes=j.targetMinutes;report.modules_completed=(j.completed||[]).filter(x=>x.status==='completed').length;report.modules_planned=j.steps?.length||0;report.data_quality={...report.data_quality,recovered_without_overwriting_original:true,reading_completion_self_reported:true,goal_not_a_completion_rule:true};
@@ -6356,7 +6358,7 @@ wrap.append(lines(btn(draft.pack?"Confirm Import & Start Today's Plan":"Confirm 
     readingIds.push(existing.id);
   }
   if(draft.reading&&!data.readings.some(r=>r.text===draft.reading.text))data.readings.push(draft.reading);
-  let _streamAReset={cleared:false,clearedCount:0};if(isPack){const _prevPackId=data.dailyPack?.packId||'';_streamAReset=resetStreamAQueueForNewPack(data,packMeta.packId,_prevPackId);data.dailyPack={...packMeta,itemIds:merged.itemIds,readingIds,speechIds:[...new Set(speechIds)],transferTasks:packMeta.transferTasks||[],spellingTasks:packMeta.spellingTasks||[],vocabularyPractice:packMeta.vocabularyPractice||draft.vocabularyPractice||[],originalWordArchive:packMeta.originalWordArchive||draft.originalWordArchive||[],originalSpellingArchive:packMeta.originalSpellingArchive||draft.originalSpellingArchive||[],storyPractice:packMeta.storyPractice||null,microLessons:packMeta.microLessons||[],dialogueScenarios:packMeta.dialogueScenarios||[],listeningDiagnostics:packMeta.listeningDiagnostics||[],sourcePack:draft.sourcePack||null,sourcePackUnavailableReason:draft.sourcePackUnavailableReason||null};data.packHistory=[...(data.packHistory||[]).filter(x=>x&&x.packId!==packMeta.packId).map(slimPackHistoryEntry),slimPackHistoryEntry(data.dailyPack)].filter(Boolean).slice(-10);ensureVocabularyInActiveJourney();}
+  let _streamAReset={cleared:false,clearedCount:0};if(isPack){const _prevPackId=data.dailyPack?.packId||'';_streamAReset=resetStreamAQueueForNewPack(data,packMeta.packId,_prevPackId);data.dailyPack={...packMeta,itemIds:merged.itemIds,readingIds,speechIds:[...new Set(speechIds)],transferTasks:packMeta.transferTasks||[],spellingTasks:packMeta.spellingTasks||[],chunkContextTasks:packMeta.chunkContextTasks||draft.chunkContextTasks||[],vocabularyPractice:packMeta.vocabularyPractice||draft.vocabularyPractice||[],originalWordArchive:packMeta.originalWordArchive||draft.originalWordArchive||[],originalSpellingArchive:packMeta.originalSpellingArchive||draft.originalSpellingArchive||[],storyPractice:packMeta.storyPractice||null,microLessons:packMeta.microLessons||[],dialogueScenarios:packMeta.dialogueScenarios||[],listeningDiagnostics:packMeta.listeningDiagnostics||[],sourcePack:draft.sourcePack||null,sourcePackUnavailableReason:draft.sourcePackUnavailableReason||null};data.packHistory=[...(data.packHistory||[]).filter(x=>x&&x.packId!==packMeta.packId).map(slimPackHistoryEntry),slimPackHistoryEntry(data.dailyPack)].filter(Boolean).slice(-10);ensureVocabularyInActiveJourney();}
   if(!save())return;
   notify(`Imported: ${words} words, ${sentences} sentences, ${readings} readings, ${listening} listening, ${(draft.speeches||[]).length} speeches, ${weaknesses} weaknesses.${_streamAReset.clearedCount?`Auto-cleared ${_streamAReset.clearedCount} leftover Stream A item(s) from the previous pack.`:''}`);
   draft=null;importRaw='';if(isPack)startDailyJourney();else render();
@@ -9587,7 +9589,262 @@ function renderCrossModuleLinkStrip(sourceText, stageLabel = "This Article", { f
     return null;
   }
 }
+let ccSelectedChunks = [];
+let ccActiveBlankId = '';
+let ccBlankSelections = {};
+let ccSubmittedResult = null;
+let ccShowPaperReference = false;
+
+function resetChunkContextDraft(task) {
+  ccSelectedChunks = [];
+  ccBlankSelections = {};
+  ccSubmittedResult = null;
+  ccActiveBlankId = (task?.mode === 'micro_context' && task.blanks?.[0]?.id) ? task.blanks[0].id : '';
+}
+
+function renderChunkContextArena() {
+  const tasks = Array.isArray(data.dailyPack?.chunkContextTasks) ? data.dailyPack.chunkContextTasks : [];
+  const j = journeyStage() === 'reading' ? data.dailyJourney : null;
+  if (j) app.append(renderJourneyFlowRibbon('reading'));
+
+  const idx = j ? Math.max(0, Number(j.chunkContextIndex) || 0) : 0;
+  const headerRow = div('cc-header-row');
+  headerRow.append(
+    h('h1', 'Chunk & Context Arena'),
+    (data.readings?.length ? btn('📄 Paper Reading', () => { ccShowPaperReference = true; render(); }, 'btn ghost small-btn') : el('span', ''))
+  );
+  app.append(headerRow);
+
+  if (!tasks.length || idx >= tasks.length) {
+    const doneBox = section('cc-arena-card');
+    doneBox.append(
+      h('h2', 'Stage 3 Complete!'),
+      p(`Finished all ${tasks.length} Chunk & Context items.`, 'subtle'),
+      btn('Continue to Next Stage', () => {
+        if (j) {
+          j.completed = (j.completed || []).filter(r => r.stage !== 'reading');
+          j.completed.push({ stage: 'reading', status: 'completed', count: tasks.length, mode: 'chunk_context_ab' });
+          j.index++;
+          if (save()) beginJourneyStage();
+        } else {
+          setPage('home');
+        }
+      }, 'btn primary')
+    );
+    app.append(doneBox);
+    return;
+  }
+
+  const task = tasks[idx];
+  if (task.mode === 'micro_context' && !ccActiveBlankId && task.blanks?.[0]?.id) {
+    ccActiveBlankId = task.blanks[0].id;
+  }
+
+  const card = section('cc-arena-card');
+  const modeLabel = task.mode === 'chunk_builder' ? 'Mode A · Chunk Builder' : 'Mode B · Micro-Context Sniper';
+  const topMeta = div('cc-meta-row');
+  topMeta.append(
+    el('span', modeLabel, `cc-mode-badge is-${task.mode}`),
+    el('span', `Item ${idx + 1} / ${tasks.length}${task.atomicCode ? ` · ${task.atomicCode}` : ''}`, 'tiny')
+  );
+  card.append(topMeta);
+  if (task.sourceTag) card.append(p(task.sourceTag, 'tiny subtle'));
+
+  if (task.mode === 'chunk_builder') {
+    card.append(h('h3', task.promptEn || 'Tap the chunks in order to build the natural sentence:'));
+    const shuffled = deterministicShuffleChunks(task.chunks, `${task.id}:${idx}`);
+    const placedIds = new Set(ccSelectedChunks.map(c => c.id));
+
+    const tray = div('cc-tray');
+    if (!ccSelectedChunks.length) {
+      tray.append(el('span', 'Tap chunks below in order…', 'cc-tray-placeholder'));
+    } else {
+      ccSelectedChunks.forEach((chip, pos) => {
+        const chipBtn = btn(chip.text, () => {
+          if (ccSubmittedResult) return;
+          ccSelectedChunks = ccSelectedChunks.filter((_, i) => i !== pos);
+          render();
+        }, 'cc-chip is-placed');
+        tray.append(chipBtn);
+      });
+    }
+    card.append(tray);
+
+    const bank = div('cc-chip-bank');
+    shuffled.forEach(chip => {
+      const used = placedIds.has(chip.id);
+      const b = btn(chip.text, () => {
+        if (ccSubmittedResult || used) return;
+        ccSelectedChunks = [...ccSelectedChunks, chip];
+        render();
+      }, `cc-chip${used ? ' is-used' : ''}`, used || Boolean(ccSubmittedResult));
+      bank.append(b);
+    });
+    card.append(bank);
+
+    if (!ccSubmittedResult) {
+      const actions = div('cc-action-row');
+      actions.append(
+        btn('Clear', () => { ccSelectedChunks = []; render(); }, 'btn ghost small-btn', !ccSelectedChunks.length),
+        btn('Check Answer', () => {
+          const res = gradeChunkBuilderAttempt(task, ccSelectedChunks);
+          ccSubmittedResult = res;
+          const rec = {
+            taskId: task.id,
+            mode: 'chunk_builder',
+            knowledgeTrack: task.knowledgeTrack,
+            atomicCode: task.atomicCode,
+            sourceTag: task.sourceTag,
+            targetSentence: task.targetSentence,
+            assembled: res.assembled,
+            isCorrect: res.isCorrect,
+            status: res.status,
+            missedCodes: res.missedCodes,
+            at: new Date().toISOString()
+          };
+          if (j) {
+            j.chunkContextAttempts = [...(j.chunkContextAttempts || []), rec];
+            if (!res.isCorrect && task.atomicCode) {
+              try { addToStreamAQueue(data, { code: task.atomicCode, target: task.targetSentence, source: 'stage_3_chunk_context', track: task.knowledgeTrack }); } catch {}
+            }
+            save();
+          }
+          if (task.audioText) { try { speakNaturalOrDevice(task.audioText); } catch {} }
+          render();
+        }, 'btn primary', ccSelectedChunks.length < task.chunks.length)
+      );
+      card.append(actions);
+    }
+  } else {
+    // Mode B: Micro-Context Sniper
+    const passageBox = div('cc-passage');
+    const raw = String(task.passageEn || '');
+    const tokens = raw.split(/(___\d+___|___+)/g);
+    let blankCursor = 0;
+    for (const tok of tokens) {
+      if (/^___\d*___$|^___+$/.test(tok)) {
+        const bObj = task.blanks[blankCursor] || task.blanks[0];
+        const bNum = blankCursor + 1;
+        blankCursor++;
+        if (bObj) {
+          const picked = ccBlankSelections[bObj.id] || '';
+          const bRes = ccSubmittedResult?.blankResults?.find(r => r.blankId === bObj.id);
+          const stateCls = bRes ? (bRes.isCorrect ? ' is-correct' : ' is-wrong') : (ccActiveBlankId === bObj.id ? ' is-active' : '');
+          const pill = btn(picked ? `${bNum}. ${picked}` : `[ ${bNum} ]`, () => {
+            if (ccSubmittedResult) return;
+            ccActiveBlankId = bObj.id;
+            render();
+          }, `cc-blank-pill${stateCls}`);
+          passageBox.append(pill);
+        }
+      } else if (tok) {
+        passageBox.append(document.createTextNode(tok));
+      }
+    }
+    card.append(passageBox);
+
+    if (!ccSubmittedResult) {
+      const curBlank = task.blanks.find(b => b.id === ccActiveBlankId) || task.blanks[0];
+      if (curBlank) {
+        card.append(p(`Select for Blank #${curBlank.index + 1}:`, 'tiny subtle'));
+        const optGrid = div('cc-options-grid');
+        curBlank.options.forEach(opt => {
+          const isPicked = ccBlankSelections[curBlank.id] === opt;
+          optGrid.append(btn(opt, () => {
+            ccBlankSelections = { ...ccBlankSelections, [curBlank.id]: opt };
+            const nextUnfilled = task.blanks.find(b => !ccBlankSelections[b.id]);
+            if (nextUnfilled) ccActiveBlankId = nextUnfilled.id;
+            render();
+          }, `cc-chip${isPicked ? ' is-placed' : ''}`));
+        });
+        card.append(optGrid);
+      }
+      const allFilled = task.blanks.every(b => Boolean(ccBlankSelections[b.id]));
+      card.append(div('cc-action-row', btn('Check All Blanks', () => {
+        const res = gradeMicroContextAttempt(task, ccBlankSelections);
+        ccSubmittedResult = res;
+        const rec = {
+          taskId: task.id,
+          mode: 'micro_context',
+          knowledgeTrack: task.knowledgeTrack,
+          atomicCode: task.atomicCode,
+          sourceTag: task.sourceTag,
+          targetSentence: task.fullTextEn,
+          isCorrect: res.isCorrect,
+          status: res.status,
+          correctBlanks: res.correctBlanks,
+          totalBlanks: res.totalBlanks,
+          missedCodes: res.missedCodes,
+          at: new Date().toISOString()
+        };
+        if (j) {
+          j.chunkContextAttempts = [...(j.chunkContextAttempts || []), rec];
+          if (!res.isCorrect) {
+            for (const mc of res.missedCodes || []) {
+              try { addToStreamAQueue(data, { code: mc, target: task.fullTextEn, source: 'stage_3_chunk_context', track: task.knowledgeTrack }); } catch {}
+            }
+          }
+          save();
+        }
+        if (task.audioText) { try { speakNaturalOrDevice(task.audioText); } catch {} }
+        render();
+      }, 'btn primary', !allFilled)));
+    }
+  }
+
+  if (ccSubmittedResult) {
+    const fb = div(`cc-feedback-card ${ccSubmittedResult.isCorrect ? 'is-pass' : 'is-surgery-feedback'}`);
+    fb.append(
+      h('h3', ccSubmittedResult.isCorrect ? '✓ Spot-on!' : '⚡ Surgery Upgrade'),
+      p(task.mode === 'chunk_builder' ? task.targetSentence : task.fullTextEn, 'cc-target-sentence')
+    );
+    if (task.sideBySideSurgery?.original) {
+      const sbs = div('cc-surgery-grid');
+      sbs.append(
+        div('cc-surgery-col is-orig', el('span', 'Original', 'tiny'), p(task.sideBySideSurgery.original)),
+        div('cc-surgery-col is-upg', el('span', 'Upgraded', 'tiny'), p(task.sideBySideSurgery.upgraded || task.targetSentence))
+      );
+      fb.append(sbs);
+    }
+    if (task.fixCue) fb.append(p(`Fix cue: ${task.fixCue}`, 'tiny cc-fix-cue'));
+    if (task.mode === 'micro_context' && Array.isArray(ccSubmittedResult.blankResults)) {
+      for (const br of ccSubmittedResult.blankResults) {
+        if (!br.isCorrect && br.fixCue) fb.append(p(`Blank (${br.answer}): ${br.fixCue}`, 'tiny cc-fix-cue'));
+      }
+    }
+    const navRow = div('cc-action-row');
+    navRow.append(
+      btn('🔊 Listen Again', () => { if (task.audioText) speakNaturalOrDevice(task.audioText); }, 'btn secondary small-btn'),
+      btn(idx + 1 < tasks.length ? 'Next Item →' : 'Finish Stage 3 →', () => {
+        if (j) {
+          j.chunkContextIndex = idx + 1;
+          if (j.chunkContextIndex >= tasks.length) {
+            j.completed = (j.completed || []).filter(r => r.stage !== 'reading');
+            j.completed.push({ stage: 'reading', status: 'completed', count: tasks.length, mode: 'chunk_context_ab' });
+            j.index++;
+            resetChunkContextDraft(null);
+            if (save()) beginJourneyStage();
+            return;
+          }
+          resetChunkContextDraft(tasks[j.chunkContextIndex]);
+          if (save()) render();
+        } else {
+          resetChunkContextDraft(null);
+          render();
+        }
+      }, 'btn primary')
+    );
+    fb.append(navRow);
+    card.append(fb);
+  }
+
+  app.append(card);
+}
+
 function renderReading(){
+  if ((data.dailyPack?.chunkContextTasks || []).length > 0 && !ccShowPaperReference) {
+    return renderChunkContextArena();
+  }
   if(typeof data.settings?.readingPureBookMode==='boolean')readingPureBookMode=data.settings.readingPureBookMode;
   if(typeof data.settings?.readingSentenceFocusMode==='boolean')readingSentenceFocusMode=data.settings.readingSentenceFocusMode;
   if(typeof data.settings?.readingProsodyMode==='boolean')readingProsodyMode=data.settings.readingProsodyMode;
@@ -9622,6 +9879,7 @@ function renderReading(){
   app.append(
     h('h1',cov?`Read English · Coverage ${cov.coveragePct}%`:"Read English Material"),
     lines(
+      ((data.dailyPack?.chunkContextTasks || []).length > 0 ? btn('← Back to Chunk & Context Arena', () => { ccShowPaperReference = false; render(); }, 'btn primary small-btn') : el('span', '')),
       createAllStoriesPlayButton({
         storyCount: (data.readings || []).length,
         onPlayAllStories: () => {
