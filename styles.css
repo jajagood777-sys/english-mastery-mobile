@@ -8610,6 +8610,143 @@ html[data-theme="night"] .theme-toggle {
   transform: translateY(-1px);
 }
 
+
+/* ===== v22.6.9 Wave 3 Track 5 & Track 7: Warm Night-Ink APCA Readability & Thumb-Zone Ergonomics ===== */
+:root {
+  --yd-kb-inset: 0px;
+  --yd-measure-en: 44ch;
+  --yd-measure-cjk: 36ch;
+  --yd-tactile-ms: 95ms;
+  --yd-thumb-min-tap: 44px;
+  --yd-edge-guard: 28px;
+}
+
+html[data-theme="night"] {
+  --v2269-night-ink-bg: #131210;
+  --v2269-night-ink-surface: #1b1916;
+  --v2269-night-ink-elevated: #24211d;
+  --v2269-night-ink-text: #ebe5da;
+  --v2269-night-ink-muted: #b0a798;
+  --v2269-night-ink-border: rgba(235, 229, 218, 0.11);
+}
+
+html[data-theme="night"] body {
+  background-color: var(--v2269-night-ink-bg);
+  color: var(--v2269-night-ink-text);
+}
+
+html[data-theme="night"] .panel,
+html[data-theme="night"] .reading-article,
+html[data-theme="night"] .vocab-card {
+  background-color: var(--v2269-night-ink-surface);
+  color: var(--v2269-night-ink-text);
+  border-color: var(--v2269-night-ink-border);
+}
+
+/* Track 7: Optimal Reading Measure (44ch EN / 36ch CJK) & Borderless Prompt -> Cue -> Hint Hierarchy */
+.yd-measure-en,
+.vocab-prompt-meaning,
+.vocab-prompt-sentence,
+.spelling-cue-text,
+.complex-prompt-line {
+  max-width: var(--yd-measure-en);
+}
+
+.yd-measure-cjk,
+.hint-text {
+  max-width: var(--yd-measure-cjk);
+}
+
+.yd-layer-prompt {
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  line-height: 1.48;
+  letter-spacing: -0.01em;
+}
+
+.yd-layer-cue {
+  border: 0;
+  background: transparent;
+  margin-top: 6px;
+  opacity: 0.88;
+  line-height: 1.56;
+}
+
+.yd-layer-hint {
+  border: 0;
+  background: transparent;
+  margin-top: 4px;
+  font-size: 0.88em;
+  opacity: 0.72;
+  line-height: 1.5;
+}
+
+html[data-theme="night"] .yd-layer-hint {
+  color: var(--v2269-night-ink-muted);
+  opacity: 1;
+}
+
+/* Track 5: Thumb-Zone Tap Targets (>=44px), 28px Edge Mistap Guard, <120ms Tactile Feedback & 3s Undo Pill */
+.btn.primary,
+.btn.secondary,
+.vocab-option-btn,
+.kvn-btn {
+  min-height: var(--yd-thumb-min-tap);
+  transition: transform var(--yd-tactile-ms) ease, background-color var(--yd-tactile-ms) ease, border-color var(--yd-tactile-ms) ease;
+}
+
+.btn.primary:active,
+.btn.secondary:active,
+.vocab-option-btn:active,
+.kvn-btn:active {
+  transform: scale(0.975);
+}
+
+.yd-undo-pill {
+  position: fixed;
+  left: var(--yd-edge-guard);
+  right: var(--yd-edge-guard);
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--yd-kb-inset, 0px));
+  z-index: 1200;
+  margin: 0 auto;
+  max-width: 420px;
+  min-height: var(--yd-thumb-min-tap);
+  padding: 6px 12px 6px 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #1c1917;
+  color: #f5f0e6;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="night"] .yd-undo-pill {
+  background: var(--v2269-night-ink-elevated);
+  color: var(--v2269-night-ink-text);
+  border: 1px solid var(--v2269-night-ink-border);
+}
+
+.yd-undo-pill-btn {
+  min-height: var(--yd-thumb-min-tap);
+  min-width: 68px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--yd-tactile-ms) ease, background-color var(--yd-tactile-ms) ease;
+}
+
+.yd-undo-pill-btn:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.24);
+}
+
 @media (prefers-reduced-motion: reduce) {
   #app > section,
   #app > .panel {

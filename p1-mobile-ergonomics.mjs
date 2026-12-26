@@ -296,3 +296,116 @@ export function createContrastFlashcardWidget(state, { onSpeak } = {}) {
   renderCard(false);
   return box;
 }
+
+// ===== v22.6.9 Wave 3 Track 5: 3-Second Ephemeral Undo Capsule =====
+export const UNDO_PILL_DURATION_MS = 3000;
+
+/**
+ * Deterministic, single-fire 3-second undo controller for accidental thumb taps.
+ */
+export function createThreeSecondUndoController({
+  durationMs = UNDO_PILL_DURATION_MS,
+  onUndo = null,
+  onExpire = null,
+  schedule = setTimeout,
+  cancel = clearTimeout,
+} = {}) {
+  const safeDuration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : UNDO_PILL_DURATION_MS;
+  let state = 'active';
+  let timerId = null;
+
+  const cleanup = () => {
+    if (timerId !== null) {
+      try { cancel(timerId); } catch {}
+      timerId = null;
+    }
+  };
+
+  timerId = schedule(() => {
+    if (state !== 'active') return;
+    state = 'expired';
+    timerId = null;
+    if (typeof onExpire === 'function') onExpire();
+  }, safeDuration);
+
+  return {
+    get state() { return state; },
+    get durationMs() { return safeDuration; },
+    undo() {
+      if (state !== 'active') return false;
+      state = 'undone';
+      cleanup();
+      if (typeof onUndo === 'function') onUndo();
+      return true;
+    },
+    dismiss() {
+      if (state !== 'active') return false;
+      state = 'dismissed';
+      cleanup();
+      return true;
+    },
+  };
+}
+
+let activeUndoPillCleanup = null;
+
+/**
+ * Render an ephemeral pure-English 3-second undo pill anchored in the thumb zone.
+ */
+export function showThreeSecondUndoPill({
+  label = 'Action saved',
+  actionLabel = 'Undo',
+  onUndo = null,
+  durationMs = UNDO_PILL_DURATION_MS,
+  container = null,
+} = {}) {
+  if (typeof document === 'undefined') {
+    return createThreeSecondUndoController({ durationMs, onUndo });
+  }
+  if (typeof activeUndoPillCleanup === 'function') {
+    try { activeUndoPillCleanup(); } catch {}
+    activeUndoPillCleanup = null;
+  }
+  const host = container || document.body;
+  const pill = document.createElement('div');
+  pill.className = 'yd-undo-pill';
+  pill.setAttribute('role', 'status');
+  pill.setAttribute('aria-live', 'polite');
+
+  const msg = document.createElement('span');
+  msg.className = 'yd-undo-pill-label';
+  msg.textContent = String(label || 'Action saved');
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'yd-undo-pill-btn';
+  btn.textContent = String(actionLabel || 'Undo');
+
+  const removePill = () => {
+    if (pill.isConnected) pill.remove();
+    if (activeUndoPillCleanup === teardown) activeUndoPillCleanup = null;
+  };
+
+  const controller = createThreeSecondUndoController({
+    durationMs,
+    onUndo: () => {
+      removePill();
+      if (typeof onUndo === 'function') onUndo();
+    },
+    onExpire: removePill,
+  });
+
+  const teardown = () => {
+    controller.dismiss();
+    removePill();
+  };
+  activeUndoPillCleanup = teardown;
+
+  btn.addEventListener('click', () => {
+    controller.undo();
+  });
+
+  pill.append(msg, btn);
+  host.append(pill);
+  return controller;
+}
