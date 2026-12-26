@@ -7,7 +7,8 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.9.0';
+import { normalizeChunkContextTask, summarizeChunkContextAttempts } from './p2-chunk-context-arena.mjs';
+export const APP_VERSION = '22.10.0';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1032,7 +1033,8 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
   const hasVocabPayload=Array.isArray(value.vocabulary_practice||value.vocabularyPractice)&&(value.vocabulary_practice||value.vocabularyPractice).length>0;
   const hasMicroPayload=Array.isArray(value.micro_lessons||value.microLessons)&&(value.micro_lessons||value.microLessons).length>0;
   const hasComicPayload=Array.isArray(value.comic_theater||value.comicTheater)&&(value.comic_theater||value.comicTheater).length>0;
-  if(!Array.isArray(value.items)&&!hasStoryPayload&&!hasSpeechPayload&&!hasVocabPayload&&!hasMicroPayload&&!hasComicPayload) throw Error('Learning pack JSON is missing items or valid practice modules.');
+  const hasChunkContextPayload=Array.isArray(value.chunk_context_tasks||value.chunkContextTasks)&&(value.chunk_context_tasks||value.chunkContextTasks).length>0;
+  if(!Array.isArray(value.items)&&!hasStoryPayload&&!hasSpeechPayload&&!hasVocabPayload&&!hasMicroPayload&&!hasComicPayload&&!hasChunkContextPayload) throw Error('Learning pack JSON is missing items or valid practice modules.');
   const rawItems=Array.isArray(value.items)?value.items:[];
   if(rawItems.length>1000)throw Error('A single learning pack may contain at most 1000 cards.');
   if(value.readings!==undefined&&!Array.isArray(value.readings))throw Error('readings must be an array of articles.');
@@ -1124,8 +1126,10 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
     if(seenReading.has(key)){errors.push(`Duplicate reading: ${reading.title}`);continue;}
     seenReading.add(key);uniqueReadings.push(reading);
   }
-  if(!unique.length&&!uniqueReadings.length&&!storyPractice&&!transferTasks.length&&!spellingTasks.length&&!speeches.length&&!vocabularyPractice.length&&!microLessons.length&&!comicTheater.length)throw Error(`Learning pack contains no importable items. ${errors[0]||''}`);
-  return {items:unique,readings:uniqueReadings,speeches,transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,errors,sourceType:'pack',sourceRows:rawItems.length+vocabularyPractice.length,pack:{packId,title,createdAt:clean(value.created_at)||null,source:clean(value.source)||source,language:clean(value.language)||'en',recommendedMinutes,readingIds:uniqueReadings.map(x=>x.id),speechIds:speeches.map(x=>x.id),listeningIds:unique.filter(x=>x.module==='listening').map(x=>x.id),transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,schemaVersion:clean(value.schema_version)||'1'}};
+  const rawChunkContext = Array.isArray(value.chunk_context_tasks) ? value.chunk_context_tasks : (Array.isArray(value.chunkContextTasks) ? value.chunkContextTasks : []);
+  const chunkContextTasks = rawChunkContext.map((raw, idx) => normalizeChunkContextTask(raw, idx, { packId })).filter(Boolean);
+  if(!unique.length&&!uniqueReadings.length&&!chunkContextTasks.length&&!storyPractice&&!transferTasks.length&&!spellingTasks.length&&!speeches.length&&!vocabularyPractice.length&&!microLessons.length&&!comicTheater.length)throw Error(`Learning pack contains no importable items. ${errors[0]||''}`);
+  return {items:unique,readings:uniqueReadings,chunkContextTasks,speeches,transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,errors,sourceType:'pack',sourceRows:rawItems.length+vocabularyPractice.length+chunkContextTasks.length,pack:{packId,title,createdAt:clean(value.created_at)||null,source:clean(value.source)||source,language:clean(value.language)||'en',recommendedMinutes,readingIds:uniqueReadings.map(x=>x.id),chunkContextTasks,speechIds:speeches.map(x=>x.id),listeningIds:unique.filter(x=>x.module==='listening').map(x=>x.id),transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,schemaVersion:clean(value.schema_version)||'1'}};
 }
 
 export function normalizeAnswer(value) {
@@ -1242,8 +1246,8 @@ export function centralLearningHandoff({report=null,readingWords=[],generatedAt=
 }
 
 
-const STREAM_A_STAGE_ORDER = Object.freeze(['stage_1_drill','stage_2_forge','stage_5_listening','stage_6_speech','stage_7_complex']);
-export function buildStreamAMultiStageLadder({vocabularyAttempts=[],spellingAttempts=[],listeningDiagnostics=[],complexLabProgress=null}={}) {
+const STREAM_A_STAGE_ORDER = Object.freeze(['stage_1_drill','stage_2_forge','stage_3_chunk_context','stage_5_listening','stage_6_speech','stage_7_complex']);
+export function buildStreamAMultiStageLadder({vocabularyAttempts=[],spellingAttempts=[],chunkContextAttempts=[],listeningDiagnostics=[],complexLabProgress=null}={}) {
   const byCode = new Map();
   const touch = (code, track, stage, passed, target='') => {
     const c = clean(code||'');
@@ -1270,6 +1274,14 @@ export function buildStreamAMultiStageLadder({vocabularyAttempts=[],spellingAtte
     if (tk !== 'vocab' || a?.atomic_code) {
       touch(a?.atomic_code||a?.atomicCode, tk, 'stage_2_forge', spellingPassed(a?.firstCheck||a?.first_check), a?.target||'');
     }
+  }
+  for (const a of (Array.isArray(chunkContextAttempts)?chunkContextAttempts:[])) {
+    const tk = clean(a?.knowledgeTrack||a?.knowledge_track||'grammar').toLowerCase();
+    const ok = Boolean(a?.isCorrect ?? a?.correct);
+    const codes = [];
+    if (a?.atomicCode || a?.atomic_code) codes.push(a.atomicCode || a.atomic_code);
+    if (Array.isArray(a?.missedCodes)) for (const mc of a.missedCodes) if (mc && !codes.includes(mc)) codes.push(mc);
+    for (const c of codes) touch(c, tk, 'stage_3_chunk_context', ok, a?.targetSentence || a?.sourceTag || a?.taskId || '');
   }
   for (const d of (Array.isArray(listeningDiagnostics)?listeningDiagnostics:[])) {
     if (d?.atomicCode || d?.atomic_code) {
@@ -1704,7 +1716,7 @@ function sanitizeFsrsStateForReport(fsrsState, now = new Date()) {
   };
 }
 
-export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], readingPartialIds=[], readingMs=0, readingMsById=null, spellingAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}, fsrsState=null, vocabAuditLog=[], commuteAttempts=[], wakeupMeta=null}) {
+export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], readingPartialIds=[], readingMs=0, readingMsById=null, spellingAttempts=[], chunkContextAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}, fsrsState=null, vocabAuditLog=[], commuteAttempts=[], wakeupMeta=null}) {
   const itemMap = new Map((Array.isArray(items)?items:[]).map(item => [item.id, item]));
   const allowed = new Set((Array.isArray(allowedSessionIds)?allowedSessionIds:[session.id]).filter(Boolean));
   const seen = new Set(); const fingerprints = new Set();
@@ -1875,8 +1887,9 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     discourse_summary: discourseSummary,
     transfer_evidence: buildTransferAnalytics({weaknesses,transferAttempts,now}),
     spelling_evidence: {attempts:Array.isArray(spellingAttempts)?spellingAttempts:[],summary:buildSpellingSummary(spellingAttempts)},
+    chunk_context_evidence: {attempts:Array.isArray(chunkContextAttempts)?chunkContextAttempts:[],summary:summarizeChunkContextAttempts(chunkContextAttempts)},
     vocabulary_practice_evidence: {attempts:Array.isArray(vocabularyAttempts)?vocabularyAttempts:[],summary:summarizeVocabularyPractice(vocabularyTasks,vocabularyAttempts),interferenceRadar:buildInterferenceRadar(vocabularyTasks,vocabularyAttempts,originalWordArchive)},
-    stream_a_multi_stage_summary: buildStreamAMultiStageLadder({vocabularyAttempts,spellingAttempts,listeningDiagnostics,complexLabProgress}),
+    stream_a_multi_stage_summary: buildStreamAMultiStageLadder({vocabularyAttempts,spellingAttempts,chunkContextAttempts,listeningDiagnostics,complexLabProgress}),
     fsrs_shadow: replayFsrsShadowHistory(detail, now),
     fsrs_state: fsrsTelemetry.fsrs_state,
     fsrs_state_summary: fsrsTelemetry.fsrs_state_summary,
@@ -2007,6 +2020,18 @@ export function battleReportMarkdown(report) {
     `## Central Immortal Aperture handoff`, ``,
     `Please process this YanDao ${report.app_version||APP_VERSION} Battle Report in the Central Immortal Aperture (Gemini): 1) Deduplicate by report_id and session_id first; 2) Incrementally sync authentic active time, K/V/N ratings, and independent output evidence to the Google Sheets master ledger, archive the formal report to Google Drive, and update the info wall; 3) Use the Interference Radar, Objective Expression X-Ray (missed chunks), and FSRS 6.3.2 at-risk due words to build the next single-ZIP pack per YANDAO-PACK-GEN-11.0. Verify all writes by read-back; tap-choice items and micro-rehearsals never count as K, and never fabricate study records.`
   ];
+  const ccEv = report.chunk_context_evidence;
+  if (ccEv && Array.isArray(ccEv.attempts) && ccEv.attempts.length > 0) {
+    const ccSum = ccEv.summary || summarizeChunkContextAttempts(ccEv.attempts);
+    lines.push(
+      '',
+      '## Chunk & Context Arena (Stage 3 A+B)',
+      `- Total items: ${ccSum.total} · Accuracy: ${ccSum.accuracy_pct}% (Chunk Builder: ${ccSum.chunk_builder_correct}/${ccSum.chunk_builder_total} · Micro-Context: ${ccSum.micro_context_correct}/${ccSum.micro_context_total})`
+    );
+    if (Array.isArray(ccSum.missed_atomic_codes) && ccSum.missed_atomic_codes.length) {
+      lines.push(`- Missed Stream A codes routed for retry: ${ccSum.missed_atomic_codes.join(', ')}`);
+    }
+  }
   const clEv = report.complex_imitation_evidence;
   if (clEv && (clEv.mastered_total > 0 || (Array.isArray(clEv.swap_entries) && clEv.swap_entries.length > 0))) {
     lines.push('', '## Complex Imitation Lab', `- Practiced today: ${clEv.today_count || 0} · Total mastered: ${clEv.mastered_total || 0} (does not count as K)`);
