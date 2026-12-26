@@ -1,4 +1,4 @@
-// v22.6.9 Wave 3 Track 5 Thumb-Zone Ergonomics & 3s Undo + Track 7 Warm Night-Ink APCA Readability // prev v22.6.8 Wave 3 Track 1 Persistent Audio Cache Separation & Track 10 Release Privacy Scan // prev v22.6.7 Dec 22-23 Writing/Audio Slips Radar + Backup Pre-Import Dry-Run Diff Preview // prev v22.6.6 Aurora Obsidian & Porcelain Modern Premium UI Overhaul // prev v22.6.5 Writing Pre-Flight Slips Sync + Backup Integrity & Pre-Import Atomic Rollback // prev v22.6.4 Unified Release: Pre-Script Weak-Form Micro-Cloze Listening (Zero Full Typing) + Side-by-Side Surgery Standard Speech Mode & Seekable Cloud Audio (Zero Reading Hijack) // prev v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v22.9.0 Multi-Track Stage 1 Smart Drill (Vocab + Stream A Grammar/Collocation/Phonics/Speaking/Writing Surgery) // prev v22.6.9 Wave 3 Track 5 Thumb-Zone Ergonomics & 3s Undo + Track 7 Warm Night-Ink APCA Readability // prev v22.6.8 Wave 3 Track 1 Persistent Audio Cache Separation & Track 10 Release Privacy Scan // prev v22.6.7 Dec 22-23 Writing/Audio Slips Radar + Backup Pre-Import Dry-Run Diff Preview // prev v22.6.6 Aurora Obsidian & Porcelain Modern Premium UI Overhaul // prev v22.6.5 Writing Pre-Flight Slips Sync + Backup Integrity & Pre-Import Atomic Rollback // prev v22.6.4 Unified Release: Pre-Script Weak-Form Micro-Cloze Listening (Zero Full Typing) + Side-by-Side Surgery Standard Speech Mode & Seekable Cloud Audio (Zero Reading Hijack) // prev v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 const todayKey = () => shanghaiDateStamp();
 const nowIso = () => new Date().toISOString();
@@ -139,7 +139,7 @@ import { listCompanionModules, resolveActiveCompanionModule, normalizeCompanionM
 import {RADIO_SOURCE_LABELS,resolveRadioSourceLabel,episodeBookmarkKey,resolveVersionedBookmark,findSentenceStartForTime,searchEpisodeSegments,createRadioMoment,mergeRadioQueue,createEpisodeCoverageTracker,shouldTriggerCloudPreload,planRawAudioImport,reorderMyAudioTrack,renameMyAudioTrack,formatDurationZh,formatBytesHuman,formatRadioImportSummary,parseSubtitleText,findActiveSegmentIndex,shouldAutoPauseAfterQuestion,pairAudioAndSubtitleFiles,evaluateRadioPlaybackPolicy,resolveEpisodeByIdentity,naturalSortTracks,createUnclearMark,buildUnclearReplayQueue,computeScrubberUndoTarget,computeInterruptionResumeAction,computeCommuteReadiness} from './radio-offline.mjs';
 import {splitStudioSegments,isExtendedListening} from './studio.mjs';
 import {zipStore,handoverEntries,readZipStore,sha256Hex,describeHandoverRecordings,isSupportedSourcePackSchema} from './handover.mjs';
-import {evaluateVocabularyChoice,summarizeVocabularyPractice,buildIntraSessionRehearsalQueue,VOCAB_TYPE_LABELS,scheduleInSessionDelayedRetry,parseVocabPromptParts,resolveOptionMicroGloss,findLookAlikeWords,highlightLookAlikeDiff, hydrateDailyPackVocab} from './vocab.mjs';
+import {evaluateVocabularyChoice,summarizeVocabularyPractice,buildIntraSessionRehearsalQueue,VOCAB_TYPE_LABELS,KNOWLEDGE_TRACK_META,scheduleInSessionDelayedRetry,parseVocabPromptParts,resolveOptionMicroGloss,findLookAlikeWords,highlightLookAlikeDiff, hydrateDailyPackVocab} from './vocab.mjs';
 import {FSRS_DEFAULTS,clampDesiredRetention,scheduleFsrsReview,mapBehaviorToFsrsRating,isLeechCard,evaluateThreeDayCriterion,selectDifficultyTierByStability,computeStabilityDistribution,applyRtPseudoMasteryGuard,burySameDayConfusables,interleaveReviewQueue,applySmartFuzzLoadBalance,FSRS_SKILL_PRESETS,pickBalancedDueDate,triageOverdueBacklog,buildLeechRescuePlan,parkLeechCard,isCardParked,formatFsrsIntervalHint,computeStabilityRibbonToken,previewKvnFsrsIntervals} from './fsrs-engine.mjs';
 import {buildProgressiveHintLadder,applyHintLadderFsrsCeiling,selectRetrievalDifficultyByStability,createPostErrorRemediation,insertRemediationAtLag,shouldLogRemediationToFsrs} from './p2-active-retrieval.mjs';
 import {isHypercorrectionError,computeLexicalCoverage,annotateConnectedSpeechAndWeakForms,buildKeywordPartialCaption,checkOneTargetSentence,MINI_432_SECONDS,STEADY_REFINE_SECONDS,DISCOVERY_DIAGNOSIS_TAGS,FOCUSED_SELF_CHECK_DIMENSIONS,CIRCUMLOCUTION_CUES,buildThreeAnchorSpeakingCue} from './sla-enhancers.mjs';
@@ -6713,13 +6713,16 @@ function renderVocabularyStage(){
   const vocabPaperBadge=createPaperExposureBadge(findPaperExposureForItem(data,task));
   if(vocabPaperBadge)box.append(vocabPaperBadge);
   const hideTargetNow=!prior&&shouldHideVocabTargetHeader(task);
-  if(!prior&&!hideTargetNow&&task.target){
+  const _isNonVocabTrack=Boolean(task.knowledgeTrack&&task.knowledgeTrack!=='vocab');
+  if(!prior&&!hideTargetNow&&task.target&&(!_isNonVocabTrack||task.audioUrl||task.target.split(/\s+/).length<=4)){
     triggerVocabAutoPronounce(`vocab:${task.id}`,task.target,task.audioUrl);
   }
   const progressPct=Math.round(((j.vocabularyIndex)/Math.max(1,tasks.length))*100);
   const topBar=div('vocab-stage-header is-compact-mobile');
   const topRow=div('row vocab-compact-head-row');
-  topRow.append(h('h1',activeDelayedItem&&j.vocabularyIndex>=tasks.length?`Delayed Retry · ${tasks.length} / ${tasks.length}`:`Tap Vocab ${Math.min(j.vocabularyIndex+1,tasks.length)} / ${tasks.length}`));
+  const _hasMultiTrack=tasks.some(t=>t&&t.knowledgeTrack&&t.knowledgeTrack!=='vocab');
+  const _stage1Title=_hasMultiTrack?'Smart Drill':'Tap Vocab';
+  topRow.append(h('h1',activeDelayedItem&&j.vocabularyIndex>=tasks.length?`Delayed Retry · ${tasks.length} / ${tasks.length}`:`${_stage1Title} ${Math.min(j.vocabularyIndex+1,tasks.length)} / ${tasks.length}`));
   try { const _stPill = createVocabStreakPill(j.vocabularyAttempts || []); if (_stPill) topRow.append(_stPill); } catch {}
   try { const _etaPill = createVocabEtaPill(j.vocabularyIndex || 0, tasks.length); if (_etaPill) topRow.append(_etaPill); } catch {}
   topBar.append(topRow);
@@ -6746,11 +6749,13 @@ function renderVocabularyStage(){
   const isCoreTriageTask = (t) => Boolean(t && (t.isReviewMistake || t.batchGroup === 'core' || /错题|新错|唤醒|急迫/i.test(String(t.batchGroup || '')) || /^T[01]/i.test(String(t.priorityTier || ''))));
   const isLeechTriageTask = (t) => Boolean(t && (/^T0/i.test(String(t.priorityTier || '')) || (t.lapses || 0) >= 2 || t.isReviewMistake || /错题|回炉|急迫/i.test(String(t.batchGroup || ''))));
   const isWakeupTriageTask = (t) => Boolean(t && /唤醒|wakeup/i.test(String(t.batchGroup || '')));
+  const isStreamATriageTask = (t) => Boolean(t && t.knowledgeTrack && t.knowledgeTrack !== 'vocab');
   const matchesVocabTriage = (t, mode) => {
     if (!t || mode === 'all') return true;
     if (mode === 'core') return isCoreTriageTask(t);
     if (mode === 'leech') return isLeechTriageTask(t);
     if (mode === 'wakeup') return isWakeupTriageTask(t);
+    if (mode === 'stream_a') return isStreamATriageTask(t);
     return true;
   };
   const findNextTriageIndex = (startFrom) => {
@@ -6770,6 +6775,7 @@ function renderVocabularyStage(){
   const coreTasksCount = tasks.filter(isCoreTriageTask).length;
   const leechTasksCount = tasks.filter(isLeechTriageTask).length;
   const wakeupTasksCount = tasks.filter(isWakeupTriageTask).length;
+  const streamATasksCount = tasks.filter(isStreamATriageTask).length;
   const triageBar = div('vocab-triage-bar');
   triageBar.append(
     el('span', "✓ 1 correct answer clears card · Dual-speed", 'badge'),
@@ -6798,6 +6804,12 @@ function renderVocabularyStage(){
         if (idxWake !== -1) j.vocabularyIndex = idxWake;
         render();
       }, vocabTriageFilter === 'wakeup' ? 'btn primary small-btn' : 'btn ghost small-btn') : el('span', ''),
+      streamATasksCount ? btn(`🧩 Stream A (${streamATasksCount})`, () => {
+        vocabTriageFilter = 'stream_a';
+        const idxSa = findNextTriageIndex(0);
+        if (idxSa !== -1) j.vocabularyIndex = idxSa;
+        render();
+      }, vocabTriageFilter === 'stream_a' ? 'btn primary small-btn' : 'btn ghost small-btn') : el('span', ''),
       btn(ret85 ? "⚙️ 85% Retention (Faster Backlog)" : "⚙️ 90% Retention (Standard)", () => {
         data.settings = data.settings || {};
         data.settings.desiredRetention = ret85 ? 0.90 : 0.85;
@@ -6843,7 +6855,7 @@ function renderVocabularyStage(){
   toolsDrawer.addEventListener('toggle', () => { vocabToolsDrawerOpen = toolsDrawer.open; });
   const toolsSummary = document.createElement('summary');
   toolsSummary.className = 'study-tools-summary';
-  const filterName = vocabTriageFilter === 'core' ? "Core Rescue" : vocabTriageFilter === 'leech' ? "Leech Rescue" : vocabTriageFilter === 'wakeup' ? "18-Word Wakeup" : "All Pending";
+  const filterName = vocabTriageFilter === 'core' ? "Core Rescue" : vocabTriageFilter === 'leech' ? "Leech Rescue" : vocabTriageFilter === 'wakeup' ? "18-Word Wakeup" : vocabTriageFilter === 'stream_a' ? "Stream A Knowledge" : "All Pending";
   const remCount = Math.max(0, tasks.length - j.vocabularyIndex);
   toolsSummary.textContent = `⚙️ Filter & Quick Settings · ${filterName} · ${remCount} left${allMistakes.length ? ` · ${allMistakes.length} misses` : ''}`;
   const toolsBody = div('study-tools-body');
@@ -6866,6 +6878,11 @@ function renderVocabularyStage(){
   const _isLeechAmber=Boolean((Number(task.lapses||0)>=2)||(Number(_leechFsrsCard?.lapses||0)>=2)||(_leechFsrsCard&&isLeechCard(_leechFsrsCard)));
   const promptCard=section(`vocab-prompt-card${_isLeechAmber?' is-leech-amber':''}`);
   const vocabKindRow=div('vocab-kind-pill-row');
+  if(_isNonVocabTrack){
+    const _tm=KNOWLEDGE_TRACK_META[task.knowledgeTrack]||KNOWLEDGE_TRACK_META.vocab;
+    vocabKindRow.append(el('span',_tm.label,`vocab-kind-pill ${_tm.pillClass}`));
+    if(task.atomic_code)vocabKindRow.append(el('span',task.atomic_code,'vocab-kind-pill is-atomic-code'));
+  }
   if(_isLeechAmber)vocabKindRow.append(el('span',"⚠️ Leech",'vocab-kind-pill is-leech-amber-pill'));
   const _isWakeup=Boolean(isDormantWakeupTask(task)||isDialogueDiscoveryTask(task)||task.fromWakeupDiscovery||task.antiSpoilerTransformed||task.antiSpoilerDelayed);
   if(_isWakeup)vocabKindRow.append(el('span',"⚡ Wakeup",'vocab-kind-pill is-wakeup'));
@@ -6875,7 +6892,7 @@ function renderVocabularyStage(){
   const _typeShort=String(task.typeLabel||VOCAB_TYPE_LABELS[task.type]||'').split('·')[0].trim();
   if(_typeShort)vocabKindRow.append(el('span',_typeShort,'vocab-kind-pill is-type'));
   if(vocabKindRow.childNodes.length)promptCard.append(vocabKindRow);
-  const streamABtn=createStreamAQueueButton(data,{id:task.id,term:task.target||task.word||'',kind:'word',note:task.meaningZh||'',source:'vocabulary_stage'},{onChange:r=>{save();notify(r.queued?(hideTargetNow?`Added this item to tonight's Stream A queue (${r.count} total).`:`Added '${task.target||''}' to tonight's Stream A (${r.count} total).`):`Removed from tonight's Stream A (${r.count} left).`);}});
+  const streamABtn=createStreamAQueueButton(data,{id:task.id,term:task.target||task.word||'',kind:_isNonVocabTrack?task.knowledgeTrack:'word',note:task.atomic_code||task.fixCue||task.meaningZh||'',source:'vocabulary_stage'},{onChange:r=>{save();notify(r.queued?(hideTargetNow?`Added this item to tonight's Stream A queue (${r.count} total).`:`Added '${task.target||''}' to tonight's Stream A (${r.count} total).`):`Removed from tonight's Stream A (${r.count} left).`);}});
   if(task.target&&!hideTargetNow){
     const wordHead=div('vocab-word-header is-compact-word-head');
     const wordActions=div('row vocab-word-actions');
@@ -6944,6 +6961,7 @@ function renderVocabularyStage(){
       packId:j.packId,
       journeyId:j.id,
       type:task.type,
+      knowledgeTrack:task.knowledgeTrack||'vocab',
       target:task.target||'',
       selectedOptionId:skipped?'':optionId,
       selectedText:check.selectedText,
@@ -7154,6 +7172,23 @@ function renderVocabularyStage(){
     const cleanSense=String(cdtl?.correct?.senseEn||task.targetSense||'').trim();
     const cleanExample=String(cdtl?.correct?.exampleEn||task.archivedExample||'').trim();
     try{const _sab=createVocabStreamABWidget(task,{isWrong:Boolean(!prior.correct||prior.skipped),cleanExample,onPauseAutoAdvance:()=>clearVocabFastAdvance()});if(_sab)feedbackBox.append(_sab);}catch{}
+    if(task.sideBySideSurgery&&(task.sideBySideSurgery.original||task.sideBySideSurgery.upgraded)){
+      const sBox=div('vocab-surgery-strip');
+      if(task.sideBySideSurgery.original){
+        const r1=div('vocab-surgery-row is-orig');
+        r1.append(el('span','①','vocab-surgery-dot is-orig'),el('span',task.sideBySideSurgery.original,'vocab-surgery-text'));
+        sBox.append(r1);
+      }
+      if(task.sideBySideSurgery.upgraded){
+        const r2=div('vocab-surgery-row is-up');
+        r2.append(el('span','❶','vocab-surgery-dot is-up'),el('span',task.sideBySideSurgery.upgraded,'vocab-surgery-text'));
+        sBox.append(r2);
+      }
+      if(task.sideBySideSurgery.fixCue){
+        sBox.append(el('div',`Fix: ${task.sideBySideSurgery.fixCue}`,'vocab-surgery-cue'));
+      }
+      feedbackBox.append(sBox);
+    }
     if(prior.correct){
       // Compact, zero-repetition card when user got it right
       if(cleanSense)feedbackBox.append(p(`Meaning: ${cleanSense}`,'subtle'));
@@ -7302,7 +7337,15 @@ function renderSpellingForge(){
   const prior=findExistingSpellingAttempt(j.spellingAttempts,task.id);
   app.append(renderJourneyFlowRibbon('spelling'));
   const box=section('transfer-challenge');
+  const _spTrack=String(task.knowledgeTrack||task.knowledge_track||'vocab').toLowerCase();
+  const _spIsStreamA=_spTrack!=='vocab';
   box.append(h('h1',`Spelling · Item ${j.spellingIndex+1} / ${tasks.length}`));
+  if(_spIsStreamA){
+    const _spPillRow=div('vocab-kind-row');
+    _spPillRow.append(el('span',`PRECISION FORGE · ${_spTrack.toUpperCase()}`,`vocab-kind-pill is-track-${_spTrack}`));
+    if(task.atomic_code)_spPillRow.append(el('span',task.atomic_code,'vocab-kind-pill is-atomic-code'));
+    box.append(_spPillRow);
+  }
   const clue=englishSpellingCue(task);
   if(clue.meaningClue && clue.sentenceCloze){
     const clueBox=div('spelling-clue-box');
@@ -7434,6 +7477,16 @@ function renderSpellingForge(){
         ()=>{prior.reviewDeferred=true;advance("First miss preserved (not marked skipped).");},'btn ghost'));
     }else{
       if(prior.retrySubmittedAt)box.append(p(`Retry answer: ${prior.retryAnswer||"Not entered"} · ${prior.retryCheck?.status||"Unassessed"}`,'hint'));
+      if(_spIsStreamA&&(task.sideBySideSurgery?.upgraded||task.fixCue)){
+        const _spSurgBox=div('spelling-clue-box is-surgery-feedback');
+        if(task.sideBySideSurgery?.original&&task.sideBySideSurgery?.upgraded){
+          _spSurgBox.append(el('p',`${task.sideBySideSurgery.original}  →  ${task.sideBySideSurgery.upgraded}`,'spelling-sentence-text'));
+        }
+        if(task.fixCue||task.sideBySideSurgery?.fixCue){
+          _spSurgBox.append(el('p',`Fix cue: ${task.fixCue||task.sideBySideSurgery?.fixCue}`,'hint'));
+        }
+        box.append(_spSurgBox);
+      }
       box.append(btn("Next Item (1st Attempt Saved)",
         ()=>advance("Previous first attempt preserved."),'btn primary'));
     }

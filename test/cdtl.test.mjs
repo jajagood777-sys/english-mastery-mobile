@@ -23,8 +23,8 @@ import {
 } from '../core.mjs';
 
 test('15.1.4 vocab engine validates 14 types and grades recognition honestly without counting as K', () => {
-  assert.equal(APP_VERSION, '22.6.9');
-  assert.equal(VOCAB_QUESTION_TYPES.length, 14);
+  assert.equal(APP_VERSION, '22.9.0');
+  assert.equal(VOCAB_QUESTION_TYPES.length, 20);
 
   const sampleTask = {
     id: 'V22-SMART-20261115-W001',

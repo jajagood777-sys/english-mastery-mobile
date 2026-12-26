@@ -6,8 +6,8 @@ import { APP_VERSION } from '../core.mjs';
 const appJs = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 
-test('v22.6.9: APP_VERSION is 22.6.9 and global practice UI strips verbose instruction clutter', () => {
-  assert.equal(APP_VERSION, '22.6.9');
+test('v22.9.0: APP_VERSION is 22.9.0 and global practice UI strips verbose instruction clutter', () => {
+  assert.equal(APP_VERSION, '22.9.0');
 
   // 1. Recorder controls: no privacy/instruction wall or raw MIME string
   assert.equal(appJs.includes('录音只在你点击开始后请求麦克风权限；不提供发音分数。文字答案始终可用。'), false);

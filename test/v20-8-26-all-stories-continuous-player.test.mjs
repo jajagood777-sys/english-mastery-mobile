@@ -7,8 +7,8 @@ import {
 } from '../p1-all-stories-player.mjs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v22.6.9 buildAllStoriesPlaylist collects and dedupes all accumulated stories with paragraph segments', () => {
-  assert.equal(APP_VERSION, '22.6.9');
+test('v22.9.0 buildAllStoriesPlaylist collects and dedupes all accumulated stories with paragraph segments', () => {
+  assert.equal(APP_VERSION, '22.9.0');
   const readings = [
     { id: 'r1', title: 'Gu Zhen Ren 1651', text: 'First **bold** paragraph here.\n\nSecond paragraph continues the tale.' },
     { id: 'r1', title: 'Gu Zhen Ren 1651 Duplicate', text: 'Should be deduped.' },
@@ -24,7 +24,7 @@ test('v22.6.9 buildAllStoriesPlaylist collects and dedupes all accumulated stori
   assert.equal(splitStoryParagraphs('Para A.\n\nPara B.').length, 2);
 });
 
-test('v22.6.9 app.js wires all_stories channel, continuous paragraph playback, and Reading page 1-tap launch button', () => {
+test('v22.9.0 app.js wires all_stories channel, continuous paragraph playback, and Reading page 1-tap launch button', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(appSrc.includes("from './p1-all-stories-player.mjs'"));
   assert.ok(appSrc.includes('radioChannel === "all_stories"'));

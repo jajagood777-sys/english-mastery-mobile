@@ -7,7 +7,7 @@ export {analyzeDiscourseAndChunks, analyzeReadingPassageMetrics, buildIntraSessi
 export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
-export const APP_VERSION = '22.6.9';
+export const APP_VERSION = '22.9.0';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -203,7 +203,7 @@ export function normalizeDialogueScenarios(value=[],packId=''){
 }
 export function normalizeListeningDiagnostics(value=[],packId=''){
   const rows=Array.isArray(value)?value:[];
-  return rows.map((raw,index)=>({id:clean(raw?.id)||`listening-diagnostic-${index+1}`,itemId:clean(raw?.item_id||raw?.itemId),audioSegmentId:clean(raw?.audio_segment_id||raw?.audioSegmentId),prompt:clean(raw?.prompt||raw?.question),retestPrompt:clean(raw?.retest_prompt||raw?.retestPrompt),difficultyOptions:listValue(raw?.difficulty_options||raw?.difficultyOptions||['unknown_vocabulary','sound_recognition','connected_speech','processing_speed','other_unknown']).slice(0,8),revealTextAfterSubmit:raw?.reveal_text_after_submit!==false&&raw?.revealTextAfterSubmit!==false,packId})).filter(row=>row.prompt||row.itemId||row.audioSegmentId);
+  return rows.map((raw,index)=>({id:clean(raw?.id)||`listening-diagnostic-${index+1}`,itemId:clean(raw?.item_id||raw?.itemId),audioSegmentId:clean(raw?.audio_segment_id||raw?.audioSegmentId),prompt:clean(raw?.prompt||raw?.question),retestPrompt:clean(raw?.retest_prompt||raw?.retestPrompt),difficultyOptions:listValue(raw?.difficulty_options||raw?.difficultyOptions||['unknown_vocabulary','sound_recognition','connected_speech','processing_speed','other_unknown']).slice(0,8),revealTextAfterSubmit:raw?.reveal_text_after_submit!==false&&raw?.revealTextAfterSubmit!==false,knowledgeTrack:clean(raw?.knowledge_track||raw?.knowledgeTrack||'listening').toLowerCase(),atomicCode:clean(raw?.atomic_code||raw?.atomicCode)||null,fixCue:clean(raw?.fix_cue||raw?.fixCue)||null,packId})).filter(row=>row.prompt||row.itemId||row.audioSegmentId);
 }
 const COMIC_THEATER_MODE_LABELS = Object.freeze({
   missing_panel: 'Complete the Missing Panel',
@@ -380,6 +380,8 @@ export function createSpellingFirstAttempt(task,answer,{packId='',sessionId='',i
   if(!value||!target)return null;
   const firstCheck=compareSpellingAnswer(value,target);
   return {id:`spelling:${task.id}:${submittedAt}`,taskId:task.id,packId,sessionId,target,
+    knowledgeTrack:clean(task?.knowledgeTrack||task?.knowledge_track||'vocab').toLowerCase()||'vocab',
+    fixCue:clean(task?.fixCue||task?.fix_cue||'')||null,
     atomic_code:clean(task?.atomic_code||task?.atomicCode)||null,
     receptive_only_productive_gap:Boolean(task?.receptive_only_productive_gap??task?.receptiveOnlyProductiveGap),
     promptMode:task.promptMode||'',firstAnswer:value,firstCheck,firstSubmittedAt:submittedAt,
@@ -391,12 +393,27 @@ export function normalizeSpellingTask(raw={}, index=0, packId='') {
   const target=clean(raw.target||raw.answer); if(!target) return null;
   const mode=clean(raw.prompt_mode||raw.promptMode).toLowerCase()||'meaning_to_spelling';
   if(!['meaning_to_spelling','audio_to_spelling','sentence_cloze'].includes(mode)) return null;
-  return {id:clean(raw.id)||`spelling-${index+1}`,type:'spelling',target,promptMode:mode,cueZh:clean(raw.cue_zh||raw.cueZh||raw.hint_zh),cueEn:clean(raw.cue_en||raw.cueEn||raw.definition_en||raw.definitionEn),example:clean(raw.example||raw.example_en||raw.exampleEn),atomic_code:clean(raw.atomic_code||raw.atomicCode)||null,receptive_only_productive_gap:Boolean(raw.receptive_only_productive_gap??raw.receptiveOnlyProductiveGap),additionalContexts:listValue(raw.additional_contexts||raw.additionalContexts),ttsText:clean(raw.tts_text||raw.ttsText)||target,sourceItemId:clean(raw.source_item_id||raw.sourceItemId)||null,packId};
+  return {id:clean(raw.id)||`spelling-${index+1}`,type:'spelling',target,promptMode:mode,cueZh:clean(raw.cue_zh||raw.cueZh||raw.hint_zh),cueEn:clean(raw.cue_en||raw.cueEn||raw.definition_en||raw.definitionEn),example:clean(raw.example||raw.example_en||raw.exampleEn),atomic_code:clean(raw.atomic_code||raw.atomicCode)||null,receptive_only_productive_gap:Boolean(raw.receptive_only_productive_gap??raw.receptiveOnlyProductiveGap),additionalContexts:listValue(raw.additional_contexts||raw.additionalContexts),ttsText:clean(raw.tts_text||raw.ttsText)||target,knowledgeTrack:clean(raw.knowledge_track||raw.knowledgeTrack||'vocab').toLowerCase(),fixCue:clean(raw.fix_cue||raw.fixCue)||null,sideBySideSurgery:((raw.side_by_side_surgery||raw.sideBySideSurgery)&&typeof (raw.side_by_side_surgery||raw.sideBySideSurgery)==='object')?{original:clean((raw.side_by_side_surgery||raw.sideBySideSurgery).original||''),upgraded:clean((raw.side_by_side_surgery||raw.sideBySideSurgery).upgraded||''),fixCue:clean((raw.side_by_side_surgery||raw.sideBySideSurgery).fix_cue||(raw.side_by_side_surgery||raw.sideBySideSurgery).fixCue||'')}:null,sourceItemId:clean(raw.source_item_id||raw.sourceItemId)||null,packId};
 }
 export function buildSpellingSummary(attempts=[]) {
   const rows=Array.isArray(attempts)?attempts:[], first=rows.filter(r=>spellingPassed(r.firstCheck||r.first_check)), retry=rows.filter(r=>spellingPassed(r.retryCheck||r.retry_check)), errors={};
   rows.forEach(r=>{const type=r.firstCheck?.errorType||r.first_check?.error_type;if(type)errors[type]=(errors[type]||0)+1;});
-  return {total:rows.length,firstCorrect:first.length,firstIncorrect:rows.filter(r=>r.firstAnswer!==undefined&&!first.includes(r)).length,retryCorrect:retry.length,errorTypes:Object.entries(errors).sort((a,b)=>b[1]-a[1]).map(([type,count])=>({type,count})),pendingDelayedReview:rows.filter(r=>r.firstCheck?.status==='incorrect'&&!r.retryCheck).map(r=>r.target).filter(Boolean)};
+  const byTrack={};const nonVocabMissedCodes=[];
+  rows.forEach(r=>{
+    const tk=clean(r.knowledgeTrack||r.knowledge_track||'vocab').toLowerCase()||'vocab';
+    if(!byTrack[tk])byTrack[tk]={total:0,firstCorrect:0,firstIncorrect:0};
+    byTrack[tk].total++;
+    const ok=spellingPassed(r.firstCheck||r.first_check);
+    if(ok)byTrack[tk].firstCorrect++;
+    else if(r.firstAnswer!==undefined){
+      byTrack[tk].firstIncorrect++;
+      if(tk!=='vocab'){
+        const ac=clean(r.atomic_code||r.atomicCode||'');
+        nonVocabMissedCodes.push({atomic_code:ac||null,knowledge_track:tk,target:clean(r.target||''),route_to_stream_a:true});
+      }
+    }
+  });
+  return {total:rows.length,firstCorrect:first.length,firstIncorrect:rows.filter(r=>r.firstAnswer!==undefined&&!first.includes(r)).length,retryCorrect:retry.length,errorTypes:Object.entries(errors).sort((a,b)=>b[1]-a[1]).map(([type,count])=>({type,count})),pendingDelayedReview:rows.filter(r=>r.firstCheck?.status==='incorrect'&&!r.retryCheck).map(r=>r.target).filter(Boolean),byTrack,nonVocabMissedCodes};
 }
 export function mergeTransferAttempts(existing=[],incoming=[]) {
   const out=[]; const byId=new Map();
@@ -995,6 +1012,8 @@ export function normalizeSpeechEntries(raw=[],packId='') {
       sourceType:clean(row.source_type||row.sourceType)||'user_supplied',
       sourceReference:safeSourceUrl(sourceReference)||null,
       authorOrSpeaker:clean(row.author_or_speaker||row.authorOrSpeaker)||null,
+      knowledgeTrack:clean(row.knowledge_track||row.knowledgeTrack||'speaking').toLowerCase(),
+      atomicCode:clean(row.atomic_code||row.atomicCode)||null,
       surgery:(row.surgery&&typeof row.surgery==='object')?row.surgery:((row.side_by_side_surgery&&typeof row.side_by_side_surgery==='object')?row.side_by_side_surgery:((row.sideBySideSurgery&&typeof row.sideBySideSurgery==='object')?row.sideBySideSurgery:null))
     });
   }
@@ -1222,6 +1241,60 @@ export function centralLearningHandoff({report=null,readingWords=[],generatedAt=
   return lines.join('\n').trim()+'\n';
 }
 
+
+const STREAM_A_STAGE_ORDER = Object.freeze(['stage_1_drill','stage_2_forge','stage_5_listening','stage_6_speech','stage_7_complex']);
+export function buildStreamAMultiStageLadder({vocabularyAttempts=[],spellingAttempts=[],listeningDiagnostics=[],complexLabProgress=null}={}) {
+  const byCode = new Map();
+  const touch = (code, track, stage, passed, target='') => {
+    const c = clean(code||'');
+    if (!c) return;
+    const prev = byCode.get(c) || {atomic_code:c, knowledge_track:clean(track||'general').toLowerCase(), target:clean(target||''), stages_touched:[], highest_stage:stage, passed_stages:[], failed_stages:[], status:'passed'};
+    if (!prev.stages_touched.includes(stage)) prev.stages_touched.push(stage);
+    const curRank = STREAM_A_STAGE_ORDER.indexOf(stage);
+    const prevRank = STREAM_A_STAGE_ORDER.indexOf(prev.highest_stage);
+    if (curRank > prevRank) prev.highest_stage = stage;
+    if (passed) { if (!prev.passed_stages.includes(stage)) prev.passed_stages.push(stage); }
+    else { if (!prev.failed_stages.includes(stage)) prev.failed_stages.push(stage); }
+    prev.status = prev.failed_stages.length > 0 ? 'needs_retry' : 'passed';
+    if (!prev.target && target) prev.target = clean(target);
+    byCode.set(c, prev);
+  };
+  for (const a of (Array.isArray(vocabularyAttempts)?vocabularyAttempts:[])) {
+    const tk = clean(a?.knowledgeTrack||a?.knowledge_track||'vocab').toLowerCase();
+    if (tk !== 'vocab' || a?.atomic_code) {
+      touch(a?.atomic_code||a?.atomicCode, tk, 'stage_1_drill', Boolean(a?.correct), a?.target||'');
+    }
+  }
+  for (const a of (Array.isArray(spellingAttempts)?spellingAttempts:[])) {
+    const tk = clean(a?.knowledgeTrack||a?.knowledge_track||'vocab').toLowerCase();
+    if (tk !== 'vocab' || a?.atomic_code) {
+      touch(a?.atomic_code||a?.atomicCode, tk, 'stage_2_forge', spellingPassed(a?.firstCheck||a?.first_check), a?.target||'');
+    }
+  }
+  for (const d of (Array.isArray(listeningDiagnostics)?listeningDiagnostics:[])) {
+    if (d?.atomicCode || d?.atomic_code) {
+      const ok = !d?.missed && !(Array.isArray(d?.missedBlanks) && d.missedBlanks.length > 0);
+      touch(d?.atomicCode||d?.atomic_code, d?.knowledgeTrack||d?.knowledge_track||'listening', 'stage_5_listening', ok, d?.prompt||'');
+    }
+  }
+  const kvn = (complexLabProgress && typeof complexLabProgress==='object' && complexLabProgress.kvnRatings) ? complexLabProgress.kvnRatings : {};
+  for (const [k, v] of Object.entries(kvn)) {
+    const code = clean(typeof v==='object' ? (v?.atomic_code||v?.atomicCode||'') : '');
+    const rating = typeof v==='string' ? v : clean(v?.rating||'');
+    if (code) touch(code, 'speaking', 'stage_7_complex', rating==='K', k);
+  }
+  const items = Array.from(byCode.values()).map(it => {
+    const idx = STREAM_A_STAGE_ORDER.indexOf(it.highest_stage);
+    const nextStage = it.status === 'needs_retry' ? it.failed_stages[0] : (STREAM_A_STAGE_ORDER[idx + 1] || 'graduated');
+    return {...it, recommended_next_stage: nextStage};
+  });
+  return {
+    total_tracked: items.length,
+    passed_count: items.filter(x => x.status === 'passed').length,
+    retry_count: items.filter(x => x.status === 'needs_retry').length,
+    items
+  };
+}
 export function buildCentralLearningFeedback({report=null,generatedAt='' }={}) {
   const generated=generatedAt||new Date().toISOString();
   const attempts=Array.isArray(report?.attempts)?report.attempts:[];
@@ -1294,9 +1367,13 @@ export function buildCentralLearningFeedback({report=null,generatedAt='' }={}) {
     reading_retelling_evidence:Array.isArray(report?.reading_analysis?.retelling_attempts)?report.reading_analysis.retelling_attempts:[],
     reading_recall_evidence:{count:Array.isArray(report?.reading_analysis?.immediate_recall)?report.reading_analysis.immediate_recall.length:0,items:Array.isArray(report?.reading_analysis?.immediate_recall)?report.reading_analysis.immediate_recall:[]},
     reading_passage_metrics:Array.isArray(report?.reading_analysis?.passage_metrics)?report.reading_analysis.passage_metrics:[],
+    stream_a_multi_stage_summary:report?.stream_a_multi_stage_summary||null,
+    spelling_knowledge_misses:Array.isArray(report?.spelling_evidence?.summary?.nonVocabMissedCodes)?report.spelling_evidence.summary.nonVocabMissedCodes:[],
     vocabulary_recognition_evidence:{
       counts_as_mastery_K:false,
       summary:report?.vocabulary_practice_evidence?.summary||null,
+      by_track:report?.vocabulary_practice_evidence?.summary?.byTrack||null,
+      stream_a_knowledge_misses:Array.isArray(report?.vocabulary_practice_evidence?.summary?.nonVocabMissedCodes)?report.vocabulary_practice_evidence.summary.nonVocabMissedCodes:[],
       interference_radar:report?.vocabulary_practice_evidence?.interferenceRadar||{totalConfusedPairs:0,pairs:[]}
     },
     discourse_summary:report?.discourse_summary||null,
@@ -1799,6 +1876,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     transfer_evidence: buildTransferAnalytics({weaknesses,transferAttempts,now}),
     spelling_evidence: {attempts:Array.isArray(spellingAttempts)?spellingAttempts:[],summary:buildSpellingSummary(spellingAttempts)},
     vocabulary_practice_evidence: {attempts:Array.isArray(vocabularyAttempts)?vocabularyAttempts:[],summary:summarizeVocabularyPractice(vocabularyTasks,vocabularyAttempts),interferenceRadar:buildInterferenceRadar(vocabularyTasks,vocabularyAttempts,originalWordArchive)},
+    stream_a_multi_stage_summary: buildStreamAMultiStageLadder({vocabularyAttempts,spellingAttempts,listeningDiagnostics,complexLabProgress}),
     fsrs_shadow: replayFsrsShadowHistory(detail, now),
     fsrs_state: fsrsTelemetry.fsrs_state,
     fsrs_state_summary: fsrsTelemetry.fsrs_state_summary,
@@ -1981,6 +2059,15 @@ export function battleReportMarkdown(report) {
       const hintPeeked = (att.hintPeeked !== undefined && att.hintPeeked !== null) ? Boolean(att.hintPeeked) : ((att.hint_peeked !== undefined && att.hint_peeked !== null) ? Boolean(att.hint_peeked) : ((Array.isArray(att.hintPeekedWords) && att.hintPeekedWords.length > 0) || (Array.isArray(att.hint_peeked_words) && att.hint_peeked_words.length > 0) || Number(att.hintPeekedCount ?? att.hint_peeked_count ?? 0) > 0));
       const recIds = Array.isArray(att.recordingIds) ? att.recordingIds : (Array.isArray(att.recording_ids) ? att.recording_ids : []);
       lines.push(`- [${promptId}] mode: ${mode} · duration: ${dur}s · tapped: ${tappedStr} · missed: ${missedStr} · hint_peeked: ${hintPeeked} · recordingIds: ${recIds.length ? recIds.map(inline).join(', ') : 'none'}`);
+    }
+  }
+  const ladder = report?.stream_a_multi_stage_summary;
+  if (ladder && Array.isArray(ladder.items) && ladder.items.length > 0) {
+    lines.push('', '## Cross-Stage Stream A Ladder');
+    for (const item of ladder.items) {
+      const stages = Array.isArray(item.stages_touched) ? item.stages_touched.join(' -> ') : '';
+      const nextStep = item.recommended_next_stage ? ` · next: ${item.recommended_next_stage}` : '';
+      lines.push(`- [${inline(item.atomic_code)}] (${inline(item.knowledge_track || 'general')}) ${stages} · status: ${item.status || 'unknown'}${nextStep}`);
     }
   }
   return lines.join('\n');

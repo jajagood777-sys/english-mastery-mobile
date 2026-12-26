@@ -7,9 +7,9 @@ import { scanReleaseDirectory, scanTextForPrivacyLeaks } from '../scripts/releas
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('v22.6.9 Wave 3 Track 1: sw.js separates persistent AUDIO_CACHE from static shell cache with bounded LRU & 206 guard', () => {
+test('v22.9.0 Wave 3 Track 1: sw.js separates persistent AUDIO_CACHE from static shell cache with bounded LRU & 206 guard', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.match(sw, /const CACHE='english-cultivation-static-v22\.6\.9';/);
+  assert.match(sw, /const CACHE='english-cultivation-static-v22\.9\.0';/);
   assert.match(sw, /const AUDIO_CACHE='english-cultivation-audio-v1';/);
   assert.match(sw, /AUDIO_CACHE_MAX_ENTRIES=160/);
   assert.match(sw, /k!==AUDIO_CACHE/, 'activate must never delete persistent AUDIO_CACHE');
@@ -18,7 +18,7 @@ test('v22.6.9 Wave 3 Track 1: sw.js separates persistent AUDIO_CACHE from static
   assert.equal(skipMatches.length, 1, 'sw.js should have exactly one SKIP_WAITING listener (no duplicate)');
 });
 
-test('v22.6.9 Wave 3 Track 10: G_RELEASE_PRIVACY_SCAN passes cleanly on live repo and catches sabotage leaks', () => {
+test('v22.9.0 Wave 3 Track 10: G_RELEASE_PRIVACY_SCAN passes cleanly on live repo and catches sabotage leaks', () => {
   const live = scanReleaseDirectory(ROOT);
   assert.equal(live.passed, true, `Unexpected release privacy findings: ${JSON.stringify(live.findings)}`);
   assert.ok(live.filesScanned >= 40, 'must scan shipped application files');

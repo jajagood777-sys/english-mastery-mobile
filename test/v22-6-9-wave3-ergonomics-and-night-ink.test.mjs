@@ -8,7 +8,7 @@ import { createThreeSecondUndoController, UNDO_PILL_DURATION_MS } from '../p1-mo
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('v22.6.9 Wave 3 Track 5: 3-second undo controller fires once on undo and expires cleanly when untouched', () => {
+test('v22.9.0 Wave 3 Track 5: 3-second undo controller fires once on undo and expires cleanly when untouched', () => {
   assert.equal(UNDO_PILL_DURATION_MS, 3000);
   let undoneCount = 0;
   let expiredCount = 0;
@@ -43,15 +43,15 @@ test('v22.6.9 Wave 3 Track 5: 3-second undo controller fires once on undo and ex
   assert.equal(ctrl2.undo(), false);
 });
 
-test('v22.6.9 Wave 3 Track 5 & Track 7: warm night-ink APCA tokens, 44ch/36ch measure, 44px tap floor, 28px edge guard & kb inset', () => {
+test('v22.9.0 Wave 3 Track 5 & Track 7: warm night-ink APCA tokens, 44ch/36ch measure, 44px tap floor, 28px edge guard & kb inset', () => {
   const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
   const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
-  assert.equal(APP_VERSION, '22.6.9');
-  assert.equal(pkg.version, '22.6.9');
-  assert.ok(sw.includes('english-cultivation-static-v22.6.9'));
+  assert.equal(APP_VERSION, '22.9.0');
+  assert.equal(pkg.version, '22.9.0');
+  assert.ok(sw.includes('english-cultivation-static-v22.9.0'));
   assert.ok(app.includes('--yd-kb-inset'));
   assert.match(css, /--v2269-night-ink-bg:\s*#131210;/);
   assert.match(css, /--yd-measure-en:\s*44ch;/);
