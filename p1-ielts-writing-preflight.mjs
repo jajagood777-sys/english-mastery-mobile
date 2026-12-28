@@ -69,6 +69,16 @@ export const PERSONAL_SLIP_RULES = Object.freeze([
   { id: 'colloc_develop_habit', re: /\b(?:grew|grow|growing)\s+up\s+a\s+habit\b/gi, fix: 'develop / form a habit', category: 'collocation' },
   { id: 'grammar_condense_verb', re: /\bafter\s+the\s+condense\b/gi, fix: 'once moisture/clouds condensed (verb, not noun)', category: 'grammar' },
   { id: 'grammar_impede_double_neg', re: /\bimpeded\b[^.!?]{0,40}\bnot\s+to\b/gi, fix: 'impeded ... from + -ing (avoid double negation)', category: 'grammar' },
+  // v22.10.2: 2026-12-28 Weekly Defense (R192-R194, SP_WEB_02 & Vlog real slips)
+  { id: 'spell_capacity', re: /\bcopacity\b/gi, fix: 'capacity', category: 'spelling' },
+  { id: 'colloc_crazy_how_fast', re: /\bcrazy\s+about\s+how\s+fast\b/gi, fix: 'crazy how fast (drop "about")', category: 'collocation' },
+  { id: 'colloc_on_christmas_day', re: /\bon\s+the\s+christmas\s+day\b/gi, fix: 'on Christmas Day (drop "the")', category: 'collocation' },
+  { id: 'grammar_every_time_when', re: /\bevery\s+time\s+when\b/gi, fix: 'every time (drop redundant "when")', category: 'grammar' },
+  { id: 'colloc_catch_the_flu', re: /\b(?:catch|caught|catching)\s+a\s+flu\b/gi, fix: 'catch the flu (vs. catch a cold)', category: 'collocation' },
+  { id: 'grammar_so_many_fat', re: /\bso\s+many\s+fat\b/gi, fix: 'so much fat (uncountable noun)', category: 'grammar' },
+  { id: 'grammar_plural_sva_things', re: /\bthings\s+has\b/gi, fix: 'things have (plural subject-verb agreement)', category: 'grammar' },
+  { id: 'grammar_plural_sva_pronouns', re: /\bpronouns\s+is\b/gi, fix: 'pronouns are (plural subject-verb agreement)', category: 'grammar' },
+  { id: 'grammar_missing_that_everything', re: /\beverything\s+happened\s+(?:to|in|at|on|during)\b/gi, fix: 'everything that happened ... (keep relative pronoun "that")', category: 'grammar' },
 ]);
 
 export function countWords(text = '') {

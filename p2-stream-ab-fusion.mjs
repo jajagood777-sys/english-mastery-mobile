@@ -7,6 +7,41 @@ import { CONTRACTIONS_MAP, PERSONAL_SLIP_RULES } from './p1-ielts-writing-prefli
 const COMMON_PREFIXES = ['counter', 'under', 'over', 'inter', 'trans', 'super', 'multi', 'micro', 'anti', 'auto', 'semi', 'fore', 'post', 'pre', 'pro', 'sub', 'dis', 'mis', 'non', 'out', 're', 'un', 'in', 'im', 'ir', 'il', 'ex', 'de', 'co'];
 const COMMON_SUFFIXES = ['ation', 'ition', 'ment', 'ness', 'able', 'ible', 'ious', 'eous', 'tion', 'sion', 'tive', 'sive', 'ance', 'ence', 'ship', 'less', 'ward', 'wise', 'ize', 'ise', 'ify', 'ful', 'ous', 'ive', 'ary', 'ory', 'al', 'ic', 'ly', 'er', 'or'];
 
+// v22.10.2: Curated Synform & Interference Contrast Hooks (Caleb R192-R194 & IELTS high-risk pairs)
+export const SYNFORM_CONTRAST_HOOKS = Object.freeze({
+  parallel: 'Contrast: parallel (side-by-side equal) vs benchmark (reference standard to measure against). Say: PA-ruh-lel.',
+  benchmark: 'Contrast: benchmark (reference standard for comparison) vs parallel (side-by-side equivalent).',
+  impend: 'Contrast: impend (loom/be about to happen) vs impede (block/slow down) vs eliminate (remove completely).',
+  impede: 'Contrast: impede (obstruct/slow down: impede ... from -ing) vs impend (loom ahead) vs eliminate (wipe out).',
+  eliminate: 'Contrast: eliminate (remove completely) vs impede (merely slow down or hinder).',
+  meadow: 'Contrast: meadow (open grassy field) vs tributary (smaller river feeding into a larger river).',
+  meadows: 'Contrast: meadows (open grassy fields) vs tributaries (smaller streams feeding a main river).',
+  tributary: 'Contrast: tributary (branch stream feeding a main river) vs meadow (open grassy field).',
+  revert: 'Contrast: revert (return to an earlier state) vs invert (flip upside down) vs reverse (turn backward/undo).',
+  invert: 'Contrast: invert (turn upside down/inside out) vs revert (go back to an old state) vs reverse (go backward).',
+  reverse: 'Contrast: reverse (flip direction or undo a decision) vs revert (slip back to a prior state).',
+  reform: 'Contrast: reform (improve a system) vs conform (obey rules or fit in with a group).',
+  conform: 'Contrast: conform (follow rules/norms: conform to) vs reform (reshape to improve).',
+  concede: 'Contrast: concede (reluctantly admit a point or defeat) vs exceed (go beyond a limit).',
+  resent: 'Contrast: resent (feel bitter anger at) vs recent (happening not long ago).',
+  adapt: 'Contrast: adapt (adjust to new conditions: adapt to) vs adopt (take up/accept a plan or child).',
+  adopt: 'Contrast: adopt (choose/take up a method) vs adapt (modify to fit new conditions).',
+  affect: 'Contrast: affect (verb: influence/change) vs effect (noun: result; verb: bring about).',
+  effect: 'Contrast: effect (noun: outcome/impact) vs affect (verb: influence).',
+  principal: 'Contrast: principal (main/chief or school head — pal) vs principle (core rule/moral truth).',
+  principle: 'Contrast: principle (fundamental rule or belief) vs principal (main/most important).',
+  complement: 'Contrast: complement (complete/enhance a pair) vs compliment (praise/flatter).',
+  compliment: 'Contrast: compliment (express praise) vs complement (complete or balance well).',
+  prospective: 'Contrast: prospective (likely/future, e.g. prospective student) vs perspective (point of view).',
+  perspective: 'Contrast: perspective (from my perspective = viewpoint) vs prospective (potential/future).',
+  acquaint: 'Contrast: acquaint (make familiar: acquaint oneself with) vs apprentice (trainee learning a trade).',
+  acquaintance: 'Contrast: acquaintance (someone you know slightly) vs apprentice (trainee under a master).',
+  agitation: 'Contrast: agitation (restless anxiety or public stir, stronger than mild annoyance) vs irritation.',
+  flute: 'Contrast: flute (woodwind instrument, long /uː/) vs flu (influenza: catch the flu).',
+  stilt: 'Contrast: stilt (tall support pole raising a house/walker) vs tilt (lean/slant at an angle).',
+  cable: 'Contrast: cable (thick wire/rope or TV line) vs capable (having the skill to do something).',
+});
+
 /**
  * Derive a crisp 1-line Stream A memory hook for any vocabulary task.
  * Prefers pack-provided memoryHook/mnemonic; otherwise derives real morpheme/spelling/contrast cues.
@@ -18,6 +53,15 @@ export function buildStreamAMemoryHook(task = {}) {
   const rawWord = String(task.target || '').trim();
   const word = rawWord.toLowerCase();
   if (!word) return null;
+
+  // 0. High-risk synform & interference contrast hook (zero extra UI)
+  const synformCue = SYNFORM_CONTRAST_HOOKS[word];
+  if (synformCue) {
+    return {
+      tactic: 'Synform Contrast',
+      text: synformCue,
+    };
+  }
 
   // 1. Morphological prefix/root/suffix weld
   if (/^[a-z]{6,}$/.test(word)) {
