@@ -8816,3 +8816,121 @@ html[data-theme="night"] .yd-undo-pill {
   .cc-chip.is-placed { color: #bfdbfe; }
   .cc-blank-pill { color: #93c5fd; }
 }
+
+
+/* v22.11.1 Universal Stream A Side-by-Side Contrastive Surgery Card (Zero Strikethroughs) */
+.yd-contrast-surgery {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, 0.25);
+  background: rgba(240, 253, 250, 0.72);
+  text-align: left;
+}
+.yd-contrast-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.yd-contrast-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #0f766e;
+}
+.yd-contrast-code {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+}
+.yd-contrast-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 520px) {
+  .yd-contrast-grid { grid-template-columns: 1fr; }
+}
+.yd-contrast-col {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+}
+.yd-contrast-col.is-wrong {
+  background: rgba(244, 63, 94, 0.06);
+  border-color: rgba(244, 63, 94, 0.22);
+}
+.yd-contrast-col.is-right {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+.yd-contrast-col-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+  opacity: 0.78;
+}
+.yd-contrast-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  overflow-wrap: break-word;
+}
+.yd-contrast-tok {
+  display: inline;
+  padding: 1px 4px;
+  border-radius: 5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.yd-contrast-tok.is-del {
+  background: rgba(244, 63, 94, 0.18);
+  color: #9f1239;
+}
+.yd-contrast-tok.is-add {
+  background: rgba(16, 185, 129, 0.22);
+  color: #065f46;
+}
+.yd-contrast-cue {
+  margin-top: 7px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #334155;
+}
+html[data-theme="night"] .yd-contrast-surgery {
+  background: rgba(19, 32, 43, 0.85);
+  border-color: rgba(45, 212, 191, 0.28);
+}
+html[data-theme="night"] .yd-contrast-badge,
+html[data-theme="night"] .yd-contrast-code {
+  color: #5eead4;
+}
+html[data-theme="night"] .yd-contrast-tok.is-del {
+  background: rgba(244, 63, 94, 0.28);
+  color: #fda4af;
+}
+html[data-theme="night"] .yd-contrast-tok.is-add {
+  background: rgba(16, 185, 129, 0.28);
+  color: #6ee7b7;
+}
+html[data-theme="night"] .yd-contrast-cue {
+  color: #cbd5e1;
+}
+
+.yd-contrast-text.is-char {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.96rem;
+  letter-spacing: 0.04em;
+}
+.yd-contrast-text.is-char .yd-contrast-tok {
+  padding: 0 2px;
+  border-radius: 3px;
+}

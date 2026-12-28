@@ -1,4 +1,4 @@
-// v22.10.1 Wave 3 Track 9 Bounded LRU Shard Cache & Single-Slot Audio Prefetch + Track 10 Release Artifact Smoke Gate // prev v22.10.0 Multi-Track Stage 1 Smart Drill (Vocab + Stream A Grammar/Collocation/Phonics/Speaking/Writing Surgery) // prev v22.6.9 Wave 3 Track 5 Thumb-Zone Ergonomics & 3s Undo + Track 7 Warm Night-Ink APCA Readability // prev v22.6.8 Wave 3 Track 1 Persistent Audio Cache Separation & Track 10 Release Privacy Scan // prev v22.6.7 Dec 22-23 Writing/Audio Slips Radar + Backup Pre-Import Dry-Run Diff Preview // prev v22.6.6 Aurora Obsidian & Porcelain Modern Premium UI Overhaul // prev v22.6.5 Writing Pre-Flight Slips Sync + Backup Integrity & Pre-Import Atomic Rollback // prev v22.6.4 Unified Release: Pre-Script Weak-Form Micro-Cloze Listening (Zero Full Typing) + Side-by-Side Surgery Standard Speech Mode & Seekable Cloud Audio (Zero Reading Hijack) // prev v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v22.11.1 Universal Stream A Contrastive Surgery Engine (All-Stage Word/Char Diffs, Live Transfer Slip Detection & Zero-Strikethrough Highlighting) // prev v22.10.2 Stream A Synform Contrast Hooks & Dec 28 Weekly Writing Defense Slips Sync // prev v22.10.1 Wave 3 Track 9 Bounded LRU Shard Cache & Single-Slot Audio Prefetch + Track 10 Release Artifact Smoke Gate // prev v22.10.0 Multi-Track Stage 1 Smart Drill (Vocab + Stream A Grammar/Collocation/Phonics/Speaking/Writing Surgery) // prev v22.6.9 Wave 3 Track 5 Thumb-Zone Ergonomics & 3s Undo + Track 7 Warm Night-Ink APCA Readability // prev v22.6.8 Wave 3 Track 1 Persistent Audio Cache Separation & Track 10 Release Privacy Scan // prev v22.6.7 Dec 22-23 Writing/Audio Slips Radar + Backup Pre-Import Dry-Run Diff Preview // prev v22.6.6 Aurora Obsidian & Porcelain Modern Premium UI Overhaul // prev v22.6.5 Writing Pre-Flight Slips Sync + Backup Integrity & Pre-Import Atomic Rollback // prev v22.6.4 Unified Release: Pre-Script Weak-Form Micro-Cloze Listening (Zero Full Typing) + Side-by-Side Surgery Standard Speech Mode & Seekable Cloud Audio (Zero Reading Hijack) // prev v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 const todayKey = () => shanghaiDateStamp();
 const nowIso = () => new Date().toISOString();
@@ -89,7 +89,7 @@ let dialogueSeqToken=0;
 let generalStudyLastTick=0;
 import {shouldAutoPauseAtSegmentEnd,appendStatusAnnotatedSubtitle,computeSpellingCharDiff} from './p1-oss-immersion-upgrades.mjs';
 import {BUILTIN_SURGERY_SPEECHES,resolveSpeechSurgery,mergeBuiltinSurgerySpeeches,buildInlineSurgeryRowContent,isFictionRetellingSpeech} from './p2-speech-surgery.mjs';
-import {buildListeningMicroCloze,evaluateListeningMicroCloze} from './discourse.mjs';
+import {buildListeningMicroCloze,evaluateListeningMicroCloze,analyzeDiscourseAndChunks,analyzeReadingPassageMetrics,buildWeakFormPrepositionCloze} from './discourse.mjs';
 import {tactileSynth,splitWordSyllables,createLiveSpellingSlotBoard,computeFsrsRetrievability,createFsrsRetrievabilityBar,collectDailyStudyActivityMap,computeHomeRingMetrics,createHomeRingsWidget,createProgressFlagshipAnalytics,buildFullLearnerDictionaryLinks,fetchEnrichedDictionaryExtras,buildWordStatusLookup,computePassageStatusStats,createReadingCoverageHud,analyzeOutputRichness,createUpgradeDiffCard,bindSwipeToDismissSheet,installFlagshipInteractions,createEchoShadowWidget} from './p2-flagship-v21.mjs';
 let ydSpellingStreak=0; let ydReadingStatusCue=false;
 import {createOfflineStatusStrip,createReadingVocabQuickBar,createReportsMilestoneStrip} from './p1-offline-focus-polish.mjs';
@@ -126,7 +126,7 @@ import {
 } from './continuity-os.mjs';
 import {captureStableViewport,restoreStableViewport} from './scroll-stability.mjs';
 import { createVocabStreamABWidget, attachStreamABWritingSurgery } from './p2-stream-ab-fusion.mjs';
-import {VERSION,APP_VERSION,revealedReadingRecall,composeReadingRetellingSubmission,recordsFromCSV,sentencesFromText,recordsFromLearningPack,mergeItems,wordPrompt,sentenceCloze,sentenceClozeParts,autoSentenceClozeParts,buildSentenceChunks,dateKeyInTimeZone,addActiveInterval,summarizeSessionTime,readingQuestionProgress,transferTaskProgressState,compareAnswer,compareWordAnswer,scheduleReview,nextDue,isDue,buildQueue,migrateBackupPayload, PRE_IMPORT_ROLLBACK_KEY, buildBackupIntegrityEnvelope, verifyBackupIntegrityEnvelope, previewBackupImportDiff,buildBattleReport,battleReportMarkdown,makeCSV,normalized,homeSummary,persistState,mergeBackupState,readingSelectionContext,readingCardId,readingMarkId,mergeReadingMarks,collectSavedReadingWords,readingVocabularyHandoff,centralLearningHandoff,buildCentralLearningFeedback,mergeDailyPackItems,isFullBackup,safeSourceUrl,safeAudioUrl,isValidAudioLoop,clampSpeechSeek,normalizeSourceMeta,makeWeakness,mergeWeaknesses,mergeTransferAttempts,normalizeTransferAttempt,buildTransferAnalytics,transferEvidenceStatus,buildMasteryAnalytics,resolveTaskInputMode,compareReadingChoice,compareSpellingAnswer,buildSpellingSummary,findExistingSpellingAttempt,createSpellingFirstAttempt,spellingPassed,slimPackHistoryEntry,compactStateForStorage, recordDeferredSpeakingCheck, importDualChannelBridgePayload } from './core.mjs';
+import {VERSION,APP_VERSION,revealedReadingRecall,composeReadingRetellingSubmission,recordsFromCSV,sentencesFromText,recordsFromLearningPack,mergeItems,wordPrompt,sentenceCloze,sentenceClozeParts,autoSentenceClozeParts,buildSentenceChunks,dateKeyInTimeZone,addActiveInterval,summarizeSessionTime,readingQuestionProgress,transferTaskProgressState,compareAnswer,compareWordAnswer,scheduleReview,nextDue,isDue,buildQueue,migrateBackupPayload, PRE_IMPORT_ROLLBACK_KEY, buildBackupIntegrityEnvelope, verifyBackupIntegrityEnvelope, previewBackupImportDiff,buildBattleReport,battleReportMarkdown,makeCSV,normalized,homeSummary,persistState,mergeBackupState,readingSelectionContext,readingCardId,readingMarkId,mergeReadingMarks,collectSavedReadingWords,readingVocabularyHandoff,centralLearningHandoff,buildCentralLearningFeedback,mergeDailyPackItems,isFullBackup,safeSourceUrl,safeAudioUrl,isValidAudioLoop,clampSpeechSeek,normalizeSourceMeta,makeWeakness,mergeWeaknesses,mergeTransferAttempts,normalizeTransferAttempt,buildTransferAnalytics,transferEvidenceStatus,buildMasteryAnalytics,resolveTaskInputMode,compareReadingChoice,compareSpellingAnswer,buildSpellingSummary,findExistingSpellingAttempt,createSpellingFirstAttempt,spellingPassed,slimPackHistoryEntry,compactStateForStorage, recordDeferredSpeakingCheck, importDualChannelBridgePayload, replayFsrsShadowHistory } from './core.mjs';
 import {recordingCapability,recordingMetadata,putRecording,listRecordings,getRecording,deleteRecording} from './recordings.mjs';
 import {mirrorStateToIdb,readStateMirrorFromIdb,pickNewerStateSnapshot} from './state-mirror.mjs';
 import {englishDefinitionFor,englishSpellingCue,maskSpellingTarget,englishWordHint} from './english-first.mjs';
@@ -145,19 +145,18 @@ import {FSRS_DEFAULTS,clampDesiredRetention,scheduleFsrsReview,mapBehaviorToFsrs
 import {buildProgressiveHintLadder,applyHintLadderFsrsCeiling,selectRetrievalDifficultyByStability,createPostErrorRemediation,insertRemediationAtLag,shouldLogRemediationToFsrs} from './p2-active-retrieval.mjs';
 import {isHypercorrectionError,computeLexicalCoverage,annotateConnectedSpeechAndWeakForms,buildKeywordPartialCaption,checkOneTargetSentence,MINI_432_SECONDS,STEADY_REFINE_SECONDS,DISCOVERY_DIAGNOSIS_TAGS,FOCUSED_SELF_CHECK_DIMENSIONS,CIRCUMLOCUTION_CUES,buildThreeAnchorSpeakingCue} from './sla-enhancers.mjs';
 import {buildCdtlCard,buildInterferenceRadar} from './cdtl.mjs';
-import {analyzeDiscourseAndChunks,analyzeReadingPassageMetrics,buildWeakFormPrepositionCloze} from './discourse.mjs';
 import {registerMediaSession,createAbLoopState,setAbLoopPoint,shouldLoopBack,dictationCapability,createDictationController} from './immersion.mjs';
 import {buildCultivationHeatmap,buildFsrsForecast,lookupOfflineLexicon,buildCommuteSprintQueue,evaluateBackupFreshness} from './mastery-os.mjs';
 import {RADIO_CHANNELS,RADIO_SPEED_PRESETS,RADIO_PLAYBACK_MODES,normalizeRadioPlaybackMode,nextRadioPlaybackMode,pickNextRadioIndex,computeShadowPauseMs,computeSegmentWatchdogMs,buildRadioPlaylist,buildRadioPodcastEpisodes,summarizeRadioExposure,buildPackSpeakingQaEpisodes,buildAutoSyncedSegments,rescaleSyncedSegments, computeRetrievalPauseMs } from './radio.mjs';
 import {CULTIVATION_REALMS,computeCultivationRealm,getAdversityQuote,computeGritBadges} from './motivation.mjs';
 import {AI_PROVIDERS,GEMINI_TTS_VOICES,GEMINI_TTS_DEFAULT_MODEL,GEMINI_TTS_FALLBACK_MODEL,SILICONFLOW_TTS_VOICES,SILICONFLOW_TTS_DEFAULT_VOICE,loadAiConfig,saveAiConfig,clearAiConfig,isAiTutorReady,isGeminiTtsReady,isSiliconFlowTtsReady,isCloudTtsReady,synthesizeGeminiSpeech,synthesizeCloudSpeech,makeTtsCacheKey,readPersistentTtsAudio,writePersistentTtsAudio,deletePersistentTtsAudio,hasPersistentTtsAudio,countPersistentTtsAudio,clearPersistentTtsAudio,saveAudioBookmark,loadAudioBookmark,clearAudioBookmark,recordTtsApiCall,getDailyTtsUsage,askAiCritiqueOutput,askAiExplainSentence,askAiContrastWords,askAiDictionary,askAiFreeTutor,askAiCheckGrammar,askAiSpeakingDemoCoach,testAiTutorConnection} from './ai-tutor.mjs';
-import {replayFsrsShadowHistory} from './core.mjs';
 import {COMPLEX_FRAME_TYPES,COMPLEX_STAGE_META,COMPLEX_IMITATION_TOPICS,extractLearnedVocabPool,buildLinkedComplexDrill,buildComplexStage3Starter,buildAiComplexSentencePrompt,parseAiComplexSentenceResponse,listDrillsByFrame,buildComplexSwapCritiquePrompt,evaluateComplexSwapOffline,extractSpeechComplexDrills} from './complex-imitation.mjs';
 import {HARVEST_TRIAGE_TIERS,buildHarvestCard,summarizeHarvestProgress,filterMarksForTomorrowPack,splitSentenceWithHighlight,buildHarvestQuizOptions,buildHarvestUsageQuiz,buildHarvestAiGlossPrompt,parseHarvestAiGlossResponse,buildContextualCloze} from './reading-harvest.mjs';
 import {extractWordAtOffset,findReadingMarkMatch,createDoubleTapWordDetector,resolveWordFromPointInParagraph,notifyReadingScrolled,computeCleanOffsetInParagraph} from './p1-reading-doubletap-mark.mjs';
 if(typeof window!=='undefined'){window.addEventListener('scroll',()=>notifyReadingScrolled(Date.now()),{passive:true});}
 import { STAGE_CHECKPOINT_LABELS, collectExportableStages, buildStageCheckpointReport, recordStageCheckpointExport, appendCheckpointHeaderToMarkdown, createStageCheckpointStrip } from './p1-stage-checkpoint-report.mjs';
 import {SESSION_PACING_MODES,LISTENING_DECODE_STEPS,selectTodayMissionWords,detectActivatedMissionWords,buildOpeningWarmupQueue,buildClosingExitTicket,clampShadowRepCount} from './pipeline-mastery.mjs';
+import { resolveContrastSurgeryForItem } from './p2-stream-a-contrast.mjs';
 import {deterministicShuffleChunks,gradeChunkBuilderAttempt,gradeMicroContextAttempt} from './p2-chunk-context-arena.mjs';
 
 const STORE='central-english-mastery.v2';
@@ -6079,6 +6078,11 @@ function buildSentenceQuestion(container,item,s){if(s.sentenceStyle==='listening
     }
     card.append(speechButton(item.text));
     if(answerFeedback(s.answerCheck))card.append(answerFeedback(s.answerCheck));
+    try{
+      const _s5Contrast=resolveContrastSurgeryForItem(item,{stage:'stage5',userAnswer:s.clozeResult?.filledText||s.draft||'',isWrong:Boolean(s.clozeResult?!s.clozeResult.allCorrect:(s.answerCheck&&s.answerCheck.status!=='exact')),state:data});
+      const _s5Card=renderContrastSurgeryCard(_s5Contrast);
+      if(_s5Card)card.append(_s5Card);
+    }catch{}
     container.append(card,renderListeningStudio(item,studioOpts),followAlongRecordingControls(item,s,'retry'));
     rateControls(container,item,s);
   }
@@ -7175,23 +7179,11 @@ function renderVocabularyStage(){
     const cleanSense=String(cdtl?.correct?.senseEn||task.targetSense||'').trim();
     const cleanExample=String(cdtl?.correct?.exampleEn||task.archivedExample||'').trim();
     try{const _sab=createVocabStreamABWidget(task,{isWrong:Boolean(!prior.correct||prior.skipped),cleanExample,onPauseAutoAdvance:()=>clearVocabFastAdvance()});if(_sab)feedbackBox.append(_sab);}catch{}
-    if(task.sideBySideSurgery&&(task.sideBySideSurgery.original||task.sideBySideSurgery.upgraded)){
-      const sBox=div('vocab-surgery-strip');
-      if(task.sideBySideSurgery.original){
-        const r1=div('vocab-surgery-row is-orig');
-        r1.append(el('span','①','vocab-surgery-dot is-orig'),el('span',task.sideBySideSurgery.original,'vocab-surgery-text'));
-        sBox.append(r1);
-      }
-      if(task.sideBySideSurgery.upgraded){
-        const r2=div('vocab-surgery-row is-up');
-        r2.append(el('span','❶','vocab-surgery-dot is-up'),el('span',task.sideBySideSurgery.upgraded,'vocab-surgery-text'));
-        sBox.append(r2);
-      }
-      if(task.sideBySideSurgery.fixCue){
-        sBox.append(el('div',`Fix: ${task.sideBySideSurgery.fixCue}`,'vocab-surgery-cue'));
-      }
-      feedbackBox.append(sBox);
-    }
+    try{
+      const _s1Contrast=resolveContrastSurgeryForItem(task,{stage:'stage1',isWrong:Boolean(!prior.correct||prior.skipped),state:data});
+      const _s1Card=renderContrastSurgeryCard(_s1Contrast);
+      if(_s1Card)feedbackBox.append(_s1Card);
+    }catch{}
     if(prior.correct){
       // Compact, zero-repetition card when user got it right
       if(cleanSense)feedbackBox.append(p(`Meaning: ${cleanSense}`,'subtle'));
@@ -7457,6 +7449,12 @@ function renderSpellingForge(){
       p(`Your 1st spelling: ${prior.firstAnswer}`,'small-block'),
       p(`Reference answer: ${task.target}`,'small-block'));
     if(!spellingPassed(prior.firstCheck)){const _diffPanel=createSpellingDiffPanel(prior.firstAnswer,task.target);if(_diffPanel)box.append(_diffPanel);}
+    let _s2CardShown=false;
+    try{
+      const _s2Contrast=resolveContrastSurgeryForItem(task,{stage:'stage2',userAnswer:prior.firstAnswer||'',isWrong:Boolean(prior.firstCheck&&prior.firstCheck.status!=='exact'),state:data});
+      const _s2Card=renderContrastSurgeryCard(_s2Contrast);
+      if(_s2Card){box.append(_s2Card);_s2CardShown=true;}
+    }catch{}
     const _famCard=createWordFamilyCard(task.target);if(_famCard)box.append(_famCard);
     if(!spellingPassed(prior.firstCheck)&&!prior.retrySubmittedAt){
       const input=textInput(prior.retryAnswer||'',"Spell it again without looking");
@@ -7480,14 +7478,9 @@ function renderSpellingForge(){
         ()=>{prior.reviewDeferred=true;advance("First miss preserved (not marked skipped).");},'btn ghost'));
     }else{
       if(prior.retrySubmittedAt)box.append(p(`Retry answer: ${prior.retryAnswer||"Not entered"} · ${prior.retryCheck?.status||"Unassessed"}`,'hint'));
-      if(_spIsStreamA&&(task.sideBySideSurgery?.upgraded||task.fixCue)){
+      if(!_s2CardShown&&_spIsStreamA&&(task.fixCue||task.sideBySideSurgery?.fixCue)){
         const _spSurgBox=div('spelling-clue-box is-surgery-feedback');
-        if(task.sideBySideSurgery?.original&&task.sideBySideSurgery?.upgraded){
-          _spSurgBox.append(el('p',`${task.sideBySideSurgery.original}  →  ${task.sideBySideSurgery.upgraded}`,'spelling-sentence-text'));
-        }
-        if(task.fixCue||task.sideBySideSurgery?.fixCue){
-          _spSurgBox.append(el('p',`Fix cue: ${task.fixCue||task.sideBySideSurgery?.fixCue}`,'hint'));
-        }
+        _spSurgBox.append(el('p',`Fix cue: ${task.fixCue||task.sideBySideSurgery?.fixCue}`,'hint'));
         box.append(_spSurgBox);
       }
       box.append(btn("Next Item (1st Attempt Saved)",
@@ -7605,7 +7598,7 @@ function renderTransferChallenge(){
       btn("🧩 I-R-E 3-Part Frame",()=>{if(!input.value.trim()){input.value='[Idea] ...\n[Reasoning] Because ...\n[Evidence] For instance, ...';j.transferDraft=input.value;save();notify("Inserted Idea → Reasoning → Evidence 3-slot frame");}},'btn ghost small-btn'),
       btn("🔊 Read My Draft Aloud",()=>{if(input.value.trim())speakEnglish(input.value.trim());else notify("Write 1–2 sentences first to listen back");},'btn ghost small-btn')
     );actions.unshift(renderDictationAssistButton(input,val=>{j.transferDraft=val;save();}));actions.push(btn("Submit Attempt",()=>submitTransfer(input.value),'btn primary'),btn('Skip',()=>advanceTransferTask({action:'skip'}),'btn'));const mwBar=renderMissionWordsBar(input,`transfer:${task.id}`);if(mwBar)prompt.append(mwBar);prompt.append(field(taskType==='writing'?"Writing Draft":taskType==='grammar'?"Grammar Rewrite":"Text support response",input),lines(...actions));if(j.transferPromptUsed&&task.hints?.length)prompt.append(p(`Hint: ${task.hints[0]}`,'hint'));
-  }else{const row=j.transferAttempts.at(-1);
+  }else{const row=[...(j.transferAttempts||[])].reverse().find(r=>r&&r.taskId===task.id)||j.transferAttempts.at(-1);
     const refExpr=row?.referenceAnswer||task.referenceAnswer||'';
     if(row?.firstAnswer&&refExpr){
       const diff=buildWordDiffHighlight(row.firstAnswer,refExpr,{accepted:task.acceptedAnswers||[]});
@@ -7621,6 +7614,11 @@ function renderTransferChallenge(){
       dCard.append(origLine,refLine,retryInp,retryBtn);
       prompt.append(dCard);
     }
+    try{
+      const _s7TrContrast=resolveContrastSurgeryForItem(task,{stage:'stage7',userAnswer:row?.retryAnswer||row?.firstAnswer||'',state:data});
+      const _s7TrCard=renderContrastSurgeryCard(_s7TrContrast);
+      if(_s7TrCard)prompt.append(_s7TrCard);
+    }catch{}
     const submittedRecIds=Array.isArray(row?.recordingIds)&&row.recordingIds.length?row.recordingIds:(j.transferRecordingIds?.[task.id]||[]);
     if(submittedRecIds.length){
       const recReceipt=div('submitted-recording-receipt is-attached');
@@ -8135,6 +8133,11 @@ function renderComplexImitationLab({ standalone = false } = {}) {
   displayBox.append(el('div', `${frame.pattern}${badgeTag}`, 'complex-frame-badge'));
   if (complexStage === 'imitate') {
     displayBox.append(renderComplexHighlightedText(drill.chunks || drill.sentence, frame.triggers || [], 'imitate'));
+    try {
+      const _cxContrast = resolveContrastSurgeryForItem(drill, { stage: 'stage7', state: data });
+      const _cxCard = renderContrastSurgeryCard(_cxContrast);
+      if (_cxCard) displayBox.append(_cxCard);
+    } catch {}
   } else if (complexStage === 'skeleton') {
     displayBox.append(renderComplexHighlightedText(drill.skeleton || drill.sentence, frame.triggers || [], 'skeleton'));
     const peekWrap = div('complex-peek-row');
@@ -9603,6 +9606,58 @@ function resetChunkContextDraft(task) {
   ccActiveBlankId = (task?.mode === 'micro_context' && task.blanks?.[0]?.id) ? task.blanks[0].id : '';
 }
 
+
+function renderContrastSurgeryCard(contrast) {
+  if (!contrast || (!contrast.original && !contrast.upgraded)) return null;
+  const card = div('yd-contrast-surgery is-surgery-feedback');
+  const head = div('yd-contrast-head');
+  head.append(el('span', `Stream A · ${contrast.dimensionLabel || 'Contrast Surgery'}`, 'yd-contrast-badge'));
+  if (contrast.atomicCode) {
+    head.append(el('span', contrast.atomicCode, 'yd-contrast-code'));
+  }
+  card.append(head);
+
+  const buildTokenLine = (tokens, fallbackText, mode) => {
+    const line = el('p', '', mode === 'char' ? 'yd-contrast-text is-char' : 'yd-contrast-text');
+    if (Array.isArray(tokens) && tokens.length) {
+      tokens.forEach((tk, idx) => {
+        if (tk.kind === 'del') {
+          line.append(el('span', tk.text, 'yd-contrast-tok is-del'));
+        } else if (tk.kind === 'add') {
+          line.append(el('span', tk.text, 'yd-contrast-tok is-add'));
+        } else {
+          line.append(document.createTextNode(tk.text));
+        }
+        if (mode !== 'char' && idx < tokens.length - 1) {
+          line.append(document.createTextNode(' '));
+        }
+      });
+    } else if (fallbackText) {
+      line.textContent = fallbackText;
+    }
+    return line;
+  };
+
+  const grid = div('yd-contrast-grid');
+  if (contrast.original) {
+    const colL = div('yd-contrast-col is-wrong');
+    colL.append(el('span', contrast.leftLabel || 'Before / Slip', 'yd-contrast-col-label'));
+    colL.append(buildTokenLine(contrast.leftTokens, contrast.original, contrast.mode));
+    grid.append(colL);
+  }
+  if (contrast.upgraded) {
+    const colR = div('yd-contrast-col is-right');
+    colR.append(el('span', contrast.rightLabel || 'Native / Upgraded', 'yd-contrast-col-label'));
+    colR.append(buildTokenLine(contrast.rightTokens, contrast.upgraded, contrast.mode));
+    grid.append(colR);
+  }
+  card.append(grid);
+  if (contrast.fixCue) {
+    card.append(el('div', `Fix: ${contrast.fixCue}`, 'yd-contrast-cue'));
+  }
+  return card;
+}
+
 function renderChunkContextArena() {
   const tasks = Array.isArray(data.dailyPack?.chunkContextTasks) ? data.dailyPack.chunkContextTasks : [];
   const j = journeyStage() === 'reading' ? data.dailyJourney : null;
@@ -9799,15 +9854,16 @@ function renderChunkContextArena() {
       h('h3', ccSubmittedResult.isCorrect ? '✓ Spot-on!' : '⚡ Surgery Upgrade'),
       p(task.mode === 'chunk_builder' ? task.targetSentence : task.fullTextEn, 'cc-target-sentence')
     );
-    if (task.sideBySideSurgery?.original) {
-      const sbs = div('cc-surgery-grid');
-      sbs.append(
-        div('cc-surgery-col is-orig', el('span', 'Original', 'tiny'), p(task.sideBySideSurgery.original)),
-        div('cc-surgery-col is-upg', el('span', 'Upgraded', 'tiny'), p(task.sideBySideSurgery.upgraded || task.targetSentence))
-      );
-      fb.append(sbs);
-    }
-    if (task.fixCue) fb.append(p(`Fix cue: ${task.fixCue}`, 'tiny cc-fix-cue'));
+    let _s3RenderedCue = '';
+    try {
+      const _s3Contrast = resolveContrastSurgeryForItem(task, { stage: 'stage3', isWrong: !ccSubmittedResult.isCorrect, state: data });
+      const _s3Card = renderContrastSurgeryCard(_s3Contrast);
+      if (_s3Card) {
+        fb.append(_s3Card);
+        _s3RenderedCue = String(_s3Contrast?.fixCue || '').trim();
+      }
+    } catch {}
+    if (task.fixCue && String(task.fixCue).trim() !== _s3RenderedCue) fb.append(p(`Fix cue: ${task.fixCue}`, 'tiny cc-fix-cue'));
     if (task.mode === 'micro_context' && Array.isArray(ccSubmittedResult.blankResults)) {
       for (const br of ccSubmittedResult.blankResults) {
         if (!br.isCorrect && br.fixCue) fb.append(p(`Blank (${br.answer}): ${br.fixCue}`, 'tiny cc-fix-cue'));
