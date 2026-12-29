@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v22.22.2';
+const CACHE='english-cultivation-static-v22.27.1';
 const AUDIO_CACHE='english-cultivation-audio-v1';
 const AUDIO_CACHE_MAX_ENTRIES=160;
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
@@ -6,6 +6,7 @@ const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './immersion.mjs',
   './mastery-os.mjs',
   './radio.mjs',
+  './audio-tasks.mjs',
   './radio-offline.mjs','./ux-100.mjs',
   './cross-link.mjs',
   './adaptive-companion.mjs',
@@ -46,9 +47,23 @@ self.addEventListener('fetch',event=>{
       if(!cached)return fetch(event.request);
       const blob=await cached.blob();
       const total=blob.size;
-      const m=/bytes=(\d*)-(\d*)/.exec(rangeHeader);
-      const start=m&&m[1]?Math.max(0,Number(m[1])):0;
-      const end=m&&m[2]?Math.min(total-1,Number(m[2])):total-1;
+      const m=/^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+      if(!m||(!m[1]&&!m[2])){
+        return new Response(null,{status: 416,statusText:'Range Not Satisfiable',headers:{'Content-Range':`bytes */${total}`}});
+      }
+      let start=0;
+      let end=total-1;
+      if(!m[1]&&m[2]){
+        const suffix=Number(m[2]);
+        if(!Number.isFinite(suffix)||suffix<=0){
+          return new Response(null,{status: 416,statusText:'Range Not Satisfiable',headers:{'Content-Range':`bytes */${total}`}});
+        }
+        start=Math.max(0,total-suffix);
+        end=total-1;
+      }else{
+        start=Math.max(0,Number(m[1]));
+        end=m[2]?Math.min(total-1,Number(m[2])):total-1;
+      }
       if(!Number.isFinite(start)||!Number.isFinite(end)||start>=total||start>end){
         return new Response(null,{status: 416,statusText:'Range Not Satisfiable',headers:{'Content-Range':`bytes */${total}`}});
       }

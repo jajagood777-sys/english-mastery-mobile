@@ -165,7 +165,7 @@ import { applyLockScreenMediaSessionMutex, applySafeMediaPositionState, renderCo
 import { compressJsonToGzipBlob, decodeBackupFileBytes, evaluateStorageQuotaPressure, evaluateSafeModeBoot, markSafeModeBootHealthy, executeSafeModeCacheReset, createMultiTabSyncGuard } from './p2-pwa-resilience-backup-engine.mjs';
 import { interleaveQueueAntiInterference, findConfusableRescueSibling, evaluateSessionFatigue, applyFatigueWindDown, evaluateHypercorrectionTrap } from './p2-interference-fatigue-engine.mjs';
 import { recordSrTrialOutcome, planIntraSessionRequeue, summarizeSrCalibration, formatSrCalibrationLabel } from './p2-sr-calibration-engine.mjs';
-import { createUncappedDebtState, recordUncappedGradedItem, summarizeUncappedDebtEvidence, formatUncappedDebtLabel, saveMidStageCheckpoint, computeBurstProgress } from './p2-uncapped-debt-engine.mjs';
+import { createUncappedDebtState, recordUncappedGradedItem, summarizeUncappedDebtEvidence, formatUncappedDebtLabel, saveMidStageCheckpoint, loadMidStageCheckpoint, computeBurstProgress } from './p2-uncapped-debt-engine.mjs';
 import {deterministicShuffleChunks,gradeChunkBuilderAttempt,gradeMicroContextAttempt,tokenizeMicroContextPassage} from './p2-chunk-context-arena.mjs';
 
 const STORE='central-english-mastery.v2';
@@ -2215,11 +2215,17 @@ function playUrlOnRadioAudio(url, rate, watchdogMs, myPlayToken, revokeAfter = f
     }
     let settled = false;
     let wd = null;
+    const prevLoadedMeta = audio.onloadedmetadata;
     const finish = (result) => {
       if (settled) return;
       settled = true;
       if (wd) { clearTimeout(wd); wd = null; }
-      try { audio.onended = null; audio.onerror = null; audio.onplaying = null; } catch {}
+      try {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onplaying = null;
+        audio.onloadedmetadata = prevLoadedMeta || null;
+      } catch {}
       if (revokeAfter) try { URL.revokeObjectURL(url); } catch {}
       resolve(result);
     };
@@ -2266,7 +2272,6 @@ function playUrlOnRadioAudio(url, rate, watchdogMs, myPlayToken, revokeAfter = f
     audio.src = url;
     audio.playbackRate = Math.max(0.7, Math.min(1.3, Number(rate) || 0.9));
     activeLocalAudio = audio;
-    const prevLoadedMeta = audio.onloadedmetadata;
     audio.onloadedmetadata = (...args) => {
       if (typeof prevLoadedMeta === "function") try { prevLoadedMeta(...args); } catch {}
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
@@ -3738,7 +3743,7 @@ function renderPocketRadioDrawer() {
 }
 
 let readingBlurMode = false;
-// v22.22.2 Native Gzip + SHA-256 Backup Envelope, Quota Gauge & Multi-Tab BFCache Revision Guard
+// v22.27.1 Native Gzip + SHA-256 Backup Envelope, Quota Gauge & Multi-Tab BFCache Revision Guard
 const pwaResilienceStats = { gzipExports: 0, gzipImports: 0, legacyJsonImports: 0, multiTabResyncs: 0, quotaPct: null };
 let localStateRevision = 0;
 const multiTabSyncGuard = createMultiTabSyncGuard({
@@ -3876,6 +3881,7 @@ function renderOfflineLexiconDrawer() {
   );
   const input = textInput(lexiconQuery, "Long-press a word on the page to tap 'AI Lookup', or type an English word/phrase…");
   input.setAttribute("aria-label", "English-to-English dictionary input");
+  input.enterKeyHint = "search";
   const aiOut = div("ai-tutor-output");
   aiOut.hidden = !aiDictReplyText && !aiDictLoading;
   const renderAiOut = () => {
@@ -3918,7 +3924,7 @@ function renderOfflineLexiconDrawer() {
       } else if (mode === 'writing') {
         reply = await askAiCritiqueOutput({ prompt: 'Quick Micro-Writing / Sentence Imitation', userAnswer: q });
       } else if (mode === 'speaking') {
-        reply = await askAiSpeakingDemoCoach({ prompt: 'IELTS Speaking / Kids English Demo Practice', userTranscript: q });
+        reply = await askAiSpeakingDemoCoach({ prompt: 'IELTS Speaking Practice', userTranscript: q });
       } else {
         const isSentenceQ = q.split(/\s+/).length >= 5;
         reply = isSentenceQ
@@ -3947,9 +3953,10 @@ function renderOfflineLexiconDrawer() {
   const actionRow = lines(
     modeBar,
     btn("🤖 AI English Lookup / Check", runAiLookup, "btn primary small-btn"),
-    btn("🔊 Pronounce Word", () => { if (input.value.trim()) speakWithGeminiOrFallback(input.value.trim()); }, "btn ghost small-btn")
+    btn("🔊 Pronounce Word", () => { if (input.value.trim()) speakWithGeminiOrFallback(input.value.trim()); }, "btn ghost small-btn"),
+    btn("Clear", () => { invalidateAiDictRequest(); lexiconQuery = ""; input.value = ""; aiDictReplyText = ""; renderAiOut(); input.dispatchEvent(new Event("input", { bubbles: true })); input.focus(); }, "btn ghost small-btn")
   );
-  input.addEventListener("keydown", e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Enter") { e.preventDefault(); runAiLookup(); } });
+  input.addEventListener("keydown", e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Enter") { e.preventDefault(); runAiLookup(); } else if (e.key === "Escape") { e.preventDefault(); invalidateAiDictRequest(); lexiconDrawerOpen = false; render(); } });
   if (aiDictAutoRunQuery && aiDictAutoRunQuery === lexiconQuery && !aiDictLoading) {
     aiDictAutoRunQuery = "";
     setTimeout(() => runAiLookup(), 0);
@@ -4571,11 +4578,11 @@ function ensureActiveStudyTimerForPage(targetPage){
   else if(targetPage==='transfer'&&j){if(!j.transferRunning){j.transferRunning=true;j.transferLastTick=now;}}
   else if(targetPage==='practice'&&data.activeSession){if(!data.activeSession.running&&!data.activeSession.userPaused){data.activeSession.running=true;data.activeSession.lastTick=now;}}
   else if(targetPage==='storyPractice'&&data.paperStoryPractice&&!data.paperStoryPractice.finishedAt){if(!data.paperStoryPractice.running){data.paperStoryPractice.running=true;data.paperStoryPractice.lastTick=now;}}
-  else if(['spelling','complexLab','companion'].includes(targetPage)){if(!generalStudyLastTick)generalStudyLastTick=now;}
+  else if(['spelling','complexLab','companion','flexible','comicTheater'].includes(targetPage)){if(!generalStudyLastTick)generalStudyLastTick=now;}
 }
 function accrueGeneralStudyPage(){
   if(typeof document!=='undefined'&&document.hidden)return;
-  if(!['spelling','complexLab','companion'].includes(page)){generalStudyLastTick=0;return;}
+  if(!['spelling','complexLab','companion','flexible','comicTheater'].includes(page)){generalStudyLastTick=0;return;}
   const now=Date.now();
   if(!generalStudyLastTick){generalStudyLastTick=now;return;}
   const delta=computeSafeTickDeltaMs(generalStudyLastTick,now,5000);
@@ -4592,9 +4599,19 @@ function accrueGeneralStudyPage(){
     j.complexLabActiveByDay=addBjtDailyStudyMs(j.complexLabActiveByDay,delta,new Date(now));
     return;
   }
+  if(j&&page==='flexible'){
+    j.flexibleMs=Math.max(0,Number(j.flexibleMs)||0)+delta;
+    j.flexibleActiveByDay=addBjtDailyStudyMs(j.flexibleActiveByDay,delta,new Date(now));
+    return;
+  }
+  if(j&&page==='comicTheater'){
+    j.comicTheaterMs=Math.max(0,Number(j.comicTheaterMs)||0)+delta;
+    j.comicTheaterActiveByDay=addBjtDailyStudyMs(j.comicTheaterActiveByDay,delta,new Date(now));
+    return;
+  }
   data.studyTimeByDay=addBjtDailyStudyMs(data.studyTimeByDay,delta,new Date(now));
 }
-function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(companionMicroTimerId){clearInterval(companionMicroTimerId);companionMicroTimerId=null;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.min(1800000,Math.max(0,Date.now()-radioPlayStartAt));radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';clearReadingPopoverGuard();if(_scrollSaveTimer){clearTimeout(_scrollSaveTimer);_scrollSaveTimer=null;}if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary')pauseJourneyVocabulary();if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech')pauseJourneySpeech();if(page==='transfer'&&which!=='transfer'&&data.dailyJourney?.transferRunning){accrueTransfer({allowHiddenFlush:true});data.dailyJourney.transferRunning=false;data.dailyJourney.transferLastTick=null;save();}if(page==='storyPractice'&&which!=='storyPractice'&&data.paperStoryPractice?.running){accruePaperStory({allowHiddenFlush:true});data.paperStoryPractice.running=false;data.paperStoryPractice.lastTick=null;save();}if(['spelling','complexLab','companion','flexible'].includes(page)&&which!==page){accrueGeneralStudyPage();}if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;if(['spelling','complexLab','companion','flexible'].includes(which))generalStudyLastTick=Date.now();else generalStudyLastTick=0;ensureActiveStudyTimerForPage(which);render();if(which==='reading'){readingScrollGuardUntil=Date.now()+800;}window.scrollTo({top:0,behavior:'instant'});}
+function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(companionMicroTimerId){clearInterval(companionMicroTimerId);companionMicroTimerId=null;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.min(1800000,Math.max(0,Date.now()-radioPlayStartAt));radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';clearReadingPopoverGuard();if(_scrollSaveTimer){clearTimeout(_scrollSaveTimer);_scrollSaveTimer=null;}if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary')pauseJourneyVocabulary();if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech')pauseJourneySpeech();if(page==='transfer'&&which!=='transfer'&&data.dailyJourney?.transferRunning){accrueTransfer({allowHiddenFlush:true});data.dailyJourney.transferRunning=false;data.dailyJourney.transferLastTick=null;save();}if(page==='storyPractice'&&which!=='storyPractice'&&data.paperStoryPractice?.running){accruePaperStory({allowHiddenFlush:true});data.paperStoryPractice.running=false;data.paperStoryPractice.lastTick=null;save();}if(page==='comicTheater'&&which!=='comicTheater'){clearComicPlanTimer();if(comicTheaterSession)comicTheaterSession.planningRunning=false;}if(['spelling','complexLab','companion','flexible','comicTheater'].includes(page)&&which!==page){accrueGeneralStudyPage();}if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;if(['spelling','complexLab','companion','flexible','comicTheater'].includes(which))generalStudyLastTick=Date.now();else generalStudyLastTick=0;ensureActiveStudyTimerForPage(which);render();if(which==='reading'){readingScrollGuardUntil=Date.now()+800;}window.scrollTo({top:0,behavior:'instant'});}
 function renderError(error){
   console.error('English Cultivation render failed:',error);
   const box=section('panel error-state');
@@ -5128,7 +5145,7 @@ function renderHome(){
   for(let k=0;k<3650;k++){const dk=dateKeyInTimeZone(new Date(todayBase.getTime()-k*86400000));if(_allDays.has(dk))_streak++;else if(k>0)break;}
   weekWrap.append(el('span',`${_totalDays} total days · ${_streak}-day streak · Last 7d ${_activeDays7Real}/7`,'tiny'),weekStrip);
   const _onRingAction=ringKey=>{
-    if(ringKey==='review'){if(data.dailyPack)startDailyJourney();else setPage('vocab');}
+    if(ringKey==='review'){if(data.dailyPack)startDailyJourney();else startSession('words',{scope:'due'});}
     else if(ringKey==='input'){if(data.readings?.length)setPage('reading');else if(data.dailyPack)startDailyJourney();else setPage('reading');}
     else if(ringKey==='output'){setPage('transferHub');}
   };
@@ -5136,6 +5153,14 @@ function renderHome(){
   hero.append(heroVisual,heroCopy,_ringsWidget||weekWrap,summary,heroActions);
   if(homeUx.draftPreview)hero.append(p(homeUx.draftPreview,'tiny subtle'));
   if(homeUx.lastLeaveReceipt)hero.append(p(`🧾 ${homeUx.lastLeaveReceipt}`,'tiny'));
+  try{
+    const _savedCp=loadMidStageCheckpoint();
+    const _curPackId=data.dailyPack?.packId||data.dailyPack?.pack_id||'';
+    if(_savedCp&&_savedCp.packId&&_savedCp.packId===_curPackId&&_savedCp.totalItems>0&&!data.dailyJourney?.finishedAt){
+      const _stgName=JOURNEY_LABELS[_savedCp.stage]||_savedCp.stage;
+      hero.append(p(`📌 Saved checkpoint: ${_stgName} · Item ${Math.min(_savedCp.totalItems,(_savedCp.itemIndex||0)+1)}/${_savedCp.totalItems} — tap Resume to continue`,'tiny subtle yd-home-checkpoint-receipt'));
+    }
+  }catch{}
   const envBar=div('home-env-bar');
   envBar.append(el('span',homeUx.envSummary,'tiny'),btn('🚇 Start Silent Parts',()=>{if(data.readings?.length)setPage('reading');else if(data.dailyPack)startDailyJourney();else{radioOpen=true;refreshRadioTracks();render();}},'btn secondary small-btn'));
   hero.append(envBar);
@@ -5612,8 +5637,11 @@ function beginJourneyStage(){
   if(stage==='transfer'){j.transferRunning=true;j.transferLastTick=Date.now();if(save())setPage('transfer');return;}
   if(stage==='reading'){
     const pending=journeyReadings().filter(article=>!j.readingDoneIds.includes(article.id));
-    if(!pending.length){j.completed.push({stage,status:'completed',count:j.readingDoneIds.length});j.index++;if(save())beginJourneyStage();return;}
-    selectedReadingId=pending[0].id;
+    const ccTasks=Array.isArray(data.dailyPack?.chunkContextTasks)?data.dailyPack.chunkContextTasks:[];
+    const hasPendingCc=ccTasks.length>0&&Number(j.chunkContextIndex||0)<ccTasks.length;
+    if(!pending.length&&!hasPendingCc){j.completed.push({stage,status:'completed',count:j.readingDoneIds.length+(j.chunkContextAttempts?.length||0)});j.index++;if(save())beginJourneyStage();return;}
+    if(pending.length)selectedReadingId=pending[0].id;
+    ccShowPaperReference=!hasPendingCc;
     j.readingRunning=true;j.readingLastTick=Date.now();
     if(save())setPage('reading');
     return;
@@ -5789,7 +5817,22 @@ function pauseSession(opts={}){accrue({allowHiddenFlush:true});const s=data.acti
 function resumeSession(){const s=data.activeSession;if(s){s.running=true;s.userPaused=false;s.lastTick=Date.now();if(save())render();}}
 function fmtTime(ms){const min=Math.floor(ms/60000),sec=Math.floor(ms%60000/1000);return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;}
 function practiceTop(s){const head=div('practice-top practice-top-compact');const info=div('practice-top-meta');const _curIt=currentItem();const isListenStage=s.journeyStage==='listening'||s.scope==='listening'||s.scope==='today-listening'||(s.journeyStage==='sentences'&&_curIt?.module==='listening');const stageName=s.journeyStage==='sentences'?(_curIt?.module==='listening'?"Listen & Sentences · Listening":"Listen & Sentences"):(isListenStage?"Listening":modeLabel(s.mode));info.append(el('strong',stageName,'practice-stage-title'),el('span',`${s.completed.length}/${s.queue.length}`,'tiny practice-count-pill'));const timer=h('div',fmtTime(s.journeyStage?journeyElapsedMs():s.activeMs),'timer');timer.id='timer';head.append(info,timer);return head;}
-function renderPractice(){const s=data.activeSession;if(!s){setPage('home');return;}const item=currentItem();if(s.journeyStage==='listening'&&!s.sentenceStyle)s.sentenceStyle='listening';if(s.journeyStage==='sentences'&&item){if(item.module==='listening'){if(s.sentenceStyle!=='listening'){s._prevSentenceStyle=s.sentenceStyle||'cloze';s.sentenceStyle='listening';}}else if(s._prevSentenceStyle&&s.sentenceStyle==='listening'){s.sentenceStyle=s._prevSentenceStyle;delete s._prevSentenceStyle;}}const outer=section();if(s.journeyStage)outer.append(renderJourneyFlowRibbon(s.journeyStage));if(item&&!s.step)triggerAutoPlayIfEnabled(`practice:${item.id}`,item.target||item.text,item.audioUrl);outer.append(practiceTop(s));const progress=div('bar-track');const fill=div('bar-fill');fill.id='timer-bar';fill.style.width=`${Math.min(100,(s.journeyStage?journeyElapsedMs():s.activeMs)/(s.dueGoal*60000)*100)}%`;progress.append(fill);outer.append(progress);try{const _pp=createPracticeProgressStrip(s);if(_pp)outer.append(_pp);}catch{}try{const _rem=Math.max(0,(s.queue||[]).length-Number(s.index||0));if(s.fatigueMeta?.isFatigued&&!s.fatigueWindDown&&_rem>5){const _cd=div('yd-cooldown-ribbon');_cd.setAttribute('role','status');const _cdText=div('yd-cooldown-text');_cdText.textContent='Focus pacing shifted · Cool-Down ready to protect retention';const _cdBtn=btn('Wind Down (5 left)',()=>{const _imap=new Map((data.items||[]).map(x=>[x.id,x]));const _wd=applyFatigueWindDown(s.queue,s.index,_imap,data.fsrsState||{},5);s.queue=_wd.nextQueue;s.fatigueWindDown=true;s.windDownDeferred=(s.windDownDeferred||0)+(_wd.deferredCount||0);if(save()){notify(`Cool-Down active: trimmed to 5 manageable items (${_wd.deferredCount} deferred).`);render();}},'btn secondary small-btn yd-cooldown-btn');_cd.append(_cdText,_cdBtn);outer.append(_cd);}}catch{}try{if(item&&item.kind==='word'&&typeof findConfusableRescueSibling==='function'){const _rescue=findConfusableRescueSibling(item,data.items||[],data.fsrsState||{});if(_rescue){if(!Array.isArray(s.rescueSeenIds))s.rescueSeenIds=[];if(!s.rescueSeenIds.includes(item.id)){s.rescueSeenIds.push(item.id);s.rescuePairsShown=(s.rescuePairsShown||0)+1;}const _rp=div('yd-rescue-pair-pill');const _badge=el('span','Rescue Pair','yd-rescue-badge');const _txt=el('span',`${_rescue.target} vs ${_rescue.sibling} · ${_rescue.cue}`,'yd-rescue-text');_rp.append(_badge,_txt);outer.append(_rp);}}}catch{}
+function renderPractice(){const s=data.activeSession;if(!s){setPage('home');return;}const item=currentItem();if(s.journeyStage==='listening'&&!s.sentenceStyle)s.sentenceStyle='listening';if(s.journeyStage==='sentences'&&item){if(item.module==='listening'){if(s.sentenceStyle!=='listening'){s._prevSentenceStyle=s.sentenceStyle||'cloze';s.sentenceStyle='listening';}}else if(s._prevSentenceStyle&&s.sentenceStyle==='listening'){s.sentenceStyle=s._prevSentenceStyle;delete s._prevSentenceStyle;}}const outer=section();if(s.journeyStage)outer.append(renderJourneyFlowRibbon(s.journeyStage));if(item&&!s.step)triggerAutoPlayIfEnabled(`practice:${item.id}`,item.target||item.text,item.audioUrl);outer.append(practiceTop(s));const progress=div('bar-track');const fill=div('bar-fill');fill.id='timer-bar';fill.style.width=`${Math.min(100,(s.journeyStage?journeyElapsedMs():s.activeMs)/(s.dueGoal*60000)*100)}%`;progress.append(fill);outer.append(progress);try{const _pp=createPracticeProgressStrip(s);if(_pp)outer.append(_pp);}catch{}
+if(s.journeyStage==='sentences'&&(s.queue||[]).length>10){
+  const _prBurst=computeBurstProgress(Number(s.index)||0,s.queue.length,10);
+  const _prStrip=div('yd-vocab-burst-strip yd-practice-burst-strip');
+  _prStrip.append(el('span',`🔥 ${_prBurst.label} · ${_prBurst.doneInBurst}/${_prBurst.burstSize} (${_prBurst.remainingTotal} left)`,'tiny subtle'));
+  _prStrip.append(btn('⏸ Pause & Save',()=>{
+    pauseSession({userInitiated:true});
+    try{
+      const cp=saveMidStageCheckpoint({packId:s.packId||data.dailyPack?.packId||'',stage:'sentences',itemIndex:Number(s.index)||0,completedCount:(s.completed||[]).length,totalItems:s.queue.length});
+      if(cp.saved&&data.uncappedDebtState)data.uncappedDebtState.checkpointSaves=(data.uncappedDebtState.checkpointSaves||0)+1;
+    }catch{}
+    notify(`Progress saved at item ${Math.min(s.queue.length,(Number(s.index)||0)+1)}/${s.queue.length}. Resume anytime.`);
+    setPage('home');
+  },'btn ghost small-btn'));
+  outer.append(_prStrip);
+}try{const _rem=Math.max(0,(s.queue||[]).length-Number(s.index||0));if(s.fatigueMeta?.isFatigued&&!s.fatigueWindDown&&_rem>5){const _cd=div('yd-cooldown-ribbon');_cd.setAttribute('role','status');const _cdText=div('yd-cooldown-text');_cdText.textContent='Focus pacing shifted · Cool-Down ready to protect retention';const _cdBtn=btn('Wind Down (5 left)',()=>{const _imap=new Map((data.items||[]).map(x=>[x.id,x]));const _wd=applyFatigueWindDown(s.queue,s.index,_imap,data.fsrsState||{},5);s.queue=_wd.nextQueue;s.fatigueWindDown=true;s.windDownDeferred=(s.windDownDeferred||0)+(_wd.deferredCount||0);if(save()){notify(`Cool-Down active: trimmed to 5 manageable items (${_wd.deferredCount} deferred).`);render();}},'btn secondary small-btn yd-cooldown-btn');_cd.append(_cdText,_cdBtn);outer.append(_cd);}}catch{}try{if(item&&item.kind==='word'&&typeof findConfusableRescueSibling==='function'){const _rescue=findConfusableRescueSibling(item,data.items||[],data.fsrsState||{});if(_rescue){if(!Array.isArray(s.rescueSeenIds))s.rescueSeenIds=[];if(!s.rescueSeenIds.includes(item.id)){s.rescueSeenIds.push(item.id);s.rescuePairsShown=(s.rescuePairsShown||0)+1;}const _rp=div('yd-rescue-pair-pill');const _badge=el('span','Rescue Pair','yd-rescue-badge');const _txt=el('span',`${_rescue.target} vs ${_rescue.sibling} · ${_rescue.cue}`,'yd-rescue-text');_rp.append(_badge,_txt);outer.append(_rp);}}}catch{}
 if(s.journeyStage==='sentences'&&s.index===0){
   const phBridge=div('p2-phonics-bridge-banner');
   phBridge.append(
@@ -5855,11 +5898,23 @@ function speechControls(text,segments=null,{useGemini=false,iconOnly=false,focus
   return lines(playBtn,btn('Pause',pauseSpeech,'btn ghost'),btn('Resume',resumeSpeech,'btn ghost'),btn('Stop Audio',stopSpeech,'btn ghost'));
 }
 function renderListeningStudio(item,{compact=false,onSourceViewed=null}={}){
-  const panel=section('listening-speaking-studio');const segments=splitStudioSegments(item.text);const text=el('div','', 'studio-source-text');text.hidden=true;text.textContent=item.text;
-  const actions=lines(btn('Show Script',()=>{text.hidden=!text.hidden;if(!text.hidden)onSourceViewed?.();actions.querySelector('button').textContent=text.hidden?"Show Text":"Hide Text";},'btn ghost'));
-    const segmentBox=div('studio-segments');segments.forEach((segment,index)=>segmentBox.append(btn(`Clip ${index+1} · Read Aloud`,()=>{if(data.activeSession){data.activeSession.replayCount=Number(data.activeSession.replayCount||0)+1;}const diagId=item.listeningDiagnostic?.id||`listening-ext:${item.id}`;const row=(data.listeningDiagnosticAttempts||[]).find(x=>(x.diagnosticId===diagId||x.id===`listening-diagnostic:${item.id}`)&&x.itemId===item.id);if(row){row.replayCount=Number(row.replayCount||0)+1;row.updatedAt=new Date().toISOString();}else{data.listeningDiagnosticAttempts=[...(data.listeningDiagnosticAttempts||[]),{id:`listening-diagnostic:${item.id}`,diagnosticId:diagId,itemId:item.id,packId:item.packId||data.dailyPack?.packId||null,replayCount:1,status:'replaying',updatedAt:new Date().toISOString()}];}save();speakEnglish(segment);},'btn secondary')));
+  const panel=section('listening-speaking-studio');const segments=splitStudioSegments(item.text);
   const decKey = item.id || 'studio';
   const curStep = listeningDecodeStepMap[decKey] || 'blind';
+  const text=el('div','', 'studio-source-text');text.hidden=(curStep !== 'shadow');text.textContent=item.text;
+  const scriptToggleBtn=btn(text.hidden?'Show Script':'Hide Script',()=>{text.hidden=!text.hidden;if(!text.hidden)onSourceViewed?.();scriptToggleBtn.textContent=text.hidden?'Show Script':'Hide Script';},'btn ghost');
+  const actions=lines(scriptToggleBtn);
+  const curRate=Math.max(0.75,Math.min(1.25,Number(data.settings?.speechRate)||1));
+  const speedRow=div('yd-listening-speed-row');
+  speedRow.append(el('span','Speed','tiny subtle yd-speed-label'));
+  [0.75,0.85,1.0,1.15].forEach(r=>{
+    const active=Math.abs(curRate-r)<0.03;
+    speedRow.append(btn(`${r===1?'1.0':r}×`,()=>{
+      data.settings={...(data.settings||{}),speechRate:r};
+      if(save()){notify(`Audio speed set to ${r===1?'1.0':r}×`);render();}
+    },active?'btn primary small-btn yd-speed-pill is-active':'btn ghost small-btn yd-speed-pill'));
+  });
+    const segmentBox=div('studio-segments');segments.forEach((segment,index)=>segmentBox.append(btn(`Clip ${index+1} · Read Aloud`,()=>{if(data.activeSession){data.activeSession.replayCount=Number(data.activeSession.replayCount||0)+1;}const diagId=item.listeningDiagnostic?.id||`listening-ext:${item.id}`;const row=(data.listeningDiagnosticAttempts||[]).find(x=>(x.diagnosticId===diagId||x.id===`listening-diagnostic:${item.id}`)&&x.itemId===item.id);if(row){row.replayCount=Number(row.replayCount||0)+1;row.updatedAt=new Date().toISOString();}else{data.listeningDiagnosticAttempts=[...(data.listeningDiagnosticAttempts||[]),{id:`listening-diagnostic:${item.id}`,diagnosticId:diagId,itemId:item.id,packId:item.packId||data.dailyPack?.packId||null,replayCount:1,status:'replaying',updatedAt:new Date().toISOString()}];}save();speakEnglish(segment);},'btn secondary')));
   const repInfo = clampShadowRepCount(listeningShadowRepsMap[decKey] || 0);
   const decodeBox = div('listening-decode-strip');
   const stepBtns = lines(
@@ -5899,7 +5954,7 @@ function renderListeningStudio(item,{compact=false,onSourceViewed=null}={}){
       }, repInfo.inSweetSpot ? 'btn secondary small-btn' : 'btn ghost small-btn')
     ));
   }
-  panel.append(el('div',"Listening & Speaking",'question-label'),decodeBox,segmentBox,actions,text);
+  panel.append(el('div',"Listening & Speaking",'question-label'),decodeBox,speedRow,segmentBox,actions,text);
   const diagnostic=item.listeningDiagnostic;
   if(diagnostic&&!compact){
     const attempt=(data.listeningDiagnosticAttempts||[]).find(row=>row.diagnosticId===diagnostic.id&&row.itemId===item.id)||{};
@@ -6909,6 +6964,21 @@ function renderVocabularyStage(){
     (()=>{const _vc=el('span',`Elapsed ${fmtTime(journeyElapsedMs())}`,'chip');_vc.id='yd-vocab-journey-timer';_vc.dataset.liveJourneyTimer="Elapsed ";return _vc;})()
   );
   const barTrack=div('bar-track');const barFill=div('bar-fill');barFill.style.width=`${progressPct}%`;barTrack.append(barFill);
+  let _burstStrip=null;
+  if(tasks.length>20&&typeof computeBurstProgress==='function'){
+    try{
+      const _bp=computeBurstProgress(j.vocabularyIndex||0,tasks.length,10);
+      _burstStrip=div('yd-vocab-burst-strip');
+      _burstStrip.append(
+        el('span',_bp.label,'yd-vocab-burst-label'),
+        btn('Pause & Save',()=>{
+          try{saveMidStageCheckpoint({packId:j.packId,stage:'vocabulary',itemIndex:j.vocabularyIndex||0,completedCount:(j.vocabularyAttempts||[]).length,totalItems:tasks.length,triageMode:data.uncappedDebtState?.triageMode||'protect',savedAt:new Date().toISOString()});}catch{}
+          pauseJourneyVocabulary();
+          if(save()){notify('Progress saved — resume anytime from Home.');setPage('home');}
+        },'btn ghost small-btn yd-vocab-burst-pause')
+      );
+    }catch{}
+  }
   const fastOn=Boolean(data.settings?.vocabFastFlow);
   const autoPronOn=isVocabAutoPronounceOn();
   const mistakeMap=new Map();
@@ -7036,6 +7106,7 @@ function renderVocabularyStage(){
   toolsBody.append(vocabMetaRow);
   toolsBody.append(triageBar, commuteBar);
   toolsDrawer.append(toolsSummary, toolsBody);
+  if(_burstStrip)topBar.append(_burstStrip);
   box.append(topBar, barTrack, toolsDrawer);
   if(vocabMistakeDrawerOpen&&allMistakes.length){
     const mBox=section('vocab-mistake-drawer');
@@ -7502,6 +7573,19 @@ function renderSpellingForge(){
   const _spTrack=String(task.knowledgeTrack||task.knowledge_track||'vocab').toLowerCase();
   const _spIsStreamA=_spTrack!=='vocab';
   box.append(h('h1',`Spelling · Item ${j.spellingIndex+1} / ${tasks.length}`));
+  if(tasks.length>15){
+    const spBurst=computeBurstProgress(j.spellingIndex||0,tasks.length,10);
+    const spStrip=div('yd-vocab-burst-strip yd-spelling-burst-strip');
+    spStrip.append(el('span',`🔥 ${spBurst.label} · ${spBurst.doneInBurst}/${spBurst.burstSize} (${spBurst.remainingTotal} left)`,'tiny subtle'));
+    spStrip.append(btn('⏸ Pause & Save',()=>{
+      try{
+        const cp=saveMidStageCheckpoint({packId:j.packId||data.dailyPack?.packId||'',stage:'spelling',itemIndex:j.spellingIndex||0,completedCount:(j.spellingAttempts||[]).length,totalItems:tasks.length});
+        if(cp.saved&&data.uncappedDebtState)data.uncappedDebtState.checkpointSaves=(data.uncappedDebtState.checkpointSaves||0)+1;
+      }catch{}
+      if(save()){notify(`Progress saved at item ${j.spellingIndex+1}/${tasks.length}. Resume anytime.`);setPage('home');}
+    },'btn ghost small-btn'));
+    box.append(spStrip);
+  }
   if(_spIsStreamA){
     const _spPillRow=div('vocab-kind-row');
     _spPillRow.append(el('span',`PRECISION FORGE · ${_spTrack.toUpperCase()}`,`vocab-kind-pill is-track-${_spTrack}`));
@@ -7553,9 +7637,9 @@ function renderSpellingForge(){
   };
   const audioOnlyOn=Boolean(data.settings?.spellingAudioOnly);
   if(clue.audioText){
-    const blindToggle=btn(audioOnlyOn?"🎧 Blind Dictation: On (tap to show text cue)":"🎧 Enable Blind Dictation (hide cue)",()=>{data.settings={...(data.settings||{}),spellingAudioOnly:!audioOnlyOn};if(save())render();},audioOnlyOn?'btn primary small-btn':'btn ghost small-btn');
+    const blindToggle=btn(audioOnlyOn?"🎧 Blind Dictation: On (tap card to peek)":"🎧 Enable Blind Dictation (hide cue)",()=>{data.settings={...(data.settings||{}),spellingAudioOnly:!audioOnlyOn};if(save())render();},audioOnlyOn?'btn primary small-btn':'btn ghost small-btn');
     box.append(lines(blindToggle));
-    if(audioOnlyOn){box.querySelectorAll('.spelling-clue-box,.spelling-sentence-card').forEach(node=>{node.classList.add('p1-blind-hidden');});}
+    if(audioOnlyOn&&!prior){box.querySelectorAll('.spelling-clue-box,.spelling-sentence-card').forEach(node=>{node.classList.add('p1-blind-hidden');node.addEventListener('click',()=>{node.classList.toggle('is-peeking');});});}
   }
   if(!prior){
     let currentSpellingHintUsed=false;
@@ -7757,17 +7841,30 @@ function renderTransferChallenge(){
   if(!task){if(transferIndexValue(j,tasks)>=tasks.length){advanceTransferTask({action:'boundary'});return;}return renderTransferRecovery("Current transfer item not found; no completion recorded.");}
   j.transferDraft=String(j.transferDraft||'');const taskType=task.taskType||'general_transfer';const inputMode=resolveTaskInputMode(task);j.transferLastTick=j.transferLastTick||Date.now();const box=section('transfer-challenge');
   box.append(renderJourneyFlowRibbon('transfer'),h('h1',taskType==='exit_ticket'?"Exit Ticket · End-of-Session Check":taskType==='writing'?'Writing Practice':taskType==='grammar'?'Grammar Transformation':taskType==='speaking'||taskType==='reading_to_speaking'?'IELTS Speaking Practice':"Transfer to a New Context"),p(`Item ${Number(j.transferIndex)+1} / ${transferTasks().length} · Active ${fmtTime(journeyElapsedMs())}`,'tiny'));
+  if(tasks.length>8){
+    const trBurst=computeBurstProgress(Number(j.transferIndex)||0,tasks.length,5);
+    const trStrip=div('yd-vocab-burst-strip yd-transfer-burst-strip');
+    trStrip.append(el('span',`🔥 ${trBurst.label} · ${trBurst.doneInBurst}/${trBurst.burstSize} (${trBurst.remainingTotal} left)`,'tiny subtle'));
+    trStrip.append(btn('⏸ Pause & Save',()=>{
+      try{
+        const cp=saveMidStageCheckpoint({packId:j.packId||data.dailyPack?.packId||'',stage:'transfer',itemIndex:Number(j.transferIndex)||0,completedCount:(j.transferAttempts||[]).length,totalItems:tasks.length});
+        if(cp.saved&&data.uncappedDebtState)data.uncappedDebtState.checkpointSaves=(data.uncappedDebtState.checkpointSaves||0)+1;
+      }catch{}
+      if(save()){notify(`Progress saved at item ${Number(j.transferIndex)+1}/${tasks.length}. Resume anytime.`);setPage('home');}
+    },'btn ghost small-btn'));
+    box.append(trStrip);
+  }
   const trace=sourcePanel(task);if(trace)box.append(trace);const prompt=section('panel');if(task.dialogueScenarioId)prompt.append(p(`Scenario dialogue · Round ${task.dialogueRound||j.transferIndex+1}`,'question-label'));prompt.append(h('h2',task.prompt));if(task.audioUrl)prompt.append(audioControls(task.audioUrl));if(task.practiceRole==='review'){const evidence=task.previousDate||task.previousReportId||task.previousAttemptId?`Prior date: ${task.previousDate||"Not recorded"} · Original: ${task.reviewOf||task.previousAttemptId||"Not recorded"} · Status: ${task.previousStatus||"Prior evidence pending verification"}`:"Prior evidence pending verification";prompt.append(p(`Re-test | ${evidence}`,'hint'),p(`Goal: ${task.reviewInstruction||"Retrieve independently in a fresh scenario with real evidence."}`,'subtle'));}
   if(j.transferState!=='revealed'){
     const input=textarea(j.transferDraft||'',taskType==='writing'?"Writing draft (optional 80–100 words)…":taskType==='grammar'?"Complete the grammar rewrite independently…":"Answer in English (text optional; record audio for speaking)…");input.classList.add('answer-input');focusForMobile(input);input.addEventListener('input',()=>{j.transferDraft=input.value;scheduleDraftSave();});
     if(inputMode==='speaking'||inputMode==='both'){try{const _cueCard=createThreeAnchorCueCard(getTransferThreeAnchorCue(task));if(_cueCard)prompt.append(_cueCard);}catch{}}
     try{attachLiveGrammarScanner(input,prompt);}catch{}
-    const sfText=formatTransferStarterFrame(task);if(sfText){const sfRow=el('div','','inline-actions');sfRow.append(el('span',`Starter frame: ${sfText}`,'tiny'),btn("💡 Insert Starter Frame",()=>{input.value=sfText;j.transferDraft=sfText;scheduleDraftSave();input.focus();},'btn ghost small-btn'));prompt.append(sfRow);}
+    const sfText=formatTransferStarterFrame(task);if(sfText){const sfRow=el('div','','inline-actions');sfRow.append(el('span',`Starter frame: ${sfText}`,'tiny'),btn("💡 Insert Starter Frame",()=>{input.value=sfText;j.transferDraft=sfText;input.dispatchEvent(new Event('input',{bubbles:true}));scheduleDraftSave();input.focus();},'btn ghost small-btn'));prompt.append(sfRow);}
     if(taskType==='writing'){const count=el('div',`Word count: ${j.transferDraft.trim()?j.transferDraft.trim().split(/\s+/).length:0} · Suggested 80–100 words`,'tiny');input.addEventListener('input',()=>count.textContent=`Word count: ${input.value.trim()?input.value.trim().split(/\s+/).length:0} · Suggested 80–100 words`);prompt.append(count);try{attachWritingGoalAndRegisterBar(input,prompt);}catch{}try{attachStreamABWritingSurgery(input,prompt,{onApply:(nextVal)=>{j.transferDraft=nextVal;scheduleDraftSave();}});}catch{}}
     const weakness=inferredWeaknesses().find(row=>row.id===`weakness:transfer:${task.id}`)||makeWeakness({id:`weakness:transfer:${task.id}`,...normalizeSourceMeta(task),taskType,targetExpression:task.targetExpression||'',contexts:task.contexts});if(inputMode==='speaking'||inputMode==='both')prompt.append(renderRecordingControls({weaknessId:weakness.id,taskId:task.id,attemptId:`journey:${j.id}:${task.id}`,role:'original',onSaved:row=>{j.transferRecordingIds={...(j.transferRecordingIds||{}),[task.id]:[...new Set([...(j.transferRecordingIds?.[task.id]||[]),row.id]) ]};save();}}));
     const actions=[btn(j.transferPromptUsed?'Show Hint Again':'Show Hint',()=>{j.transferPromptUsed=true;save();render();},'btn ghost')];if(inputMode==='speaking'||inputMode==='both'){actions.push(btn("Save Recording & Submit Attempt",()=>submitTransferRecordingOnly(), 'btn secondary'),btn("🌙 Speak Later",()=>{data.deferredSpeaking=[...(Array.isArray(data.deferredSpeaking)?data.deferredSpeaking:[]).filter(x=>x.taskId!==task.id),{id:`defer:${task.id}`,packId:j.packId,taskId:task.id,page:'transfer',title:task.prompt?.slice(0,36)||"Speaking Retell",estimatedMin:1,status:'deferred_speaking',createdAt:new Date().toISOString()}];save();notify("Saved as 'Speak Later' (not counted as a miss or completion). Resume from Home tonight.");advanceTransferTask({action:'skip'});},'btn ghost'));}if(taskType==='writing')actions.push(
       btn("Save Draft",()=>{j.transferDraft=input.value;if(save())notify("Writing draft saved.");},'btn secondary'),
-      btn("🧩 I-R-E 3-Part Frame",()=>{if(!input.value.trim()){input.value='[Idea] ...\n[Reasoning] Because ...\n[Evidence] For instance, ...';j.transferDraft=input.value;save();notify("Inserted Idea → Reasoning → Evidence 3-slot frame");}},'btn ghost small-btn'),
+      btn("🧩 I-R-E 3-Part Frame",()=>{if(!input.value.trim()){input.value='[Idea] ...\n[Reasoning] Because ...\n[Evidence] For instance, ...';j.transferDraft=input.value;input.dispatchEvent(new Event('input',{bubbles:true}));save();notify("Inserted Idea → Reasoning → Evidence 3-slot frame");}else{notify("Clear your current draft first to insert the 3-slot frame.");}},'btn ghost small-btn'),
       btn("🔊 Read My Draft Aloud",()=>{if(input.value.trim())speakEnglish(input.value.trim());else notify("Write 1–2 sentences first to listen back");},'btn ghost small-btn')
     );actions.unshift(renderDictationAssistButton(input,val=>{j.transferDraft=val;save();}));actions.push(btn("Submit Attempt",()=>submitTransfer(input.value),'btn primary'),btn('Skip',()=>advanceTransferTask({action:'skip'}),'btn'));const mwBar=renderMissionWordsBar(input,`transfer:${task.id}`);if(mwBar)prompt.append(mwBar);prompt.append(field(taskType==='writing'?"Writing Draft":taskType==='grammar'?"Grammar Rewrite":"Text support response",input),lines(...actions));if(j.transferPromptUsed&&task.hints?.length)prompt.append(p(`Hint: ${task.hints[0]}`,'hint'));
   }else{const row=[...(j.transferAttempts||[])].reverse().find(r=>r&&r.taskId===task.id)||j.transferAttempts.at(-1);
@@ -9772,11 +9869,13 @@ let ccActiveBlankId = '';
 let ccBlankSelections = {};
 let ccSubmittedResult = null;
 let ccShowPaperReference = false;
+let ccDraftTaskKey = '';
 
-function resetChunkContextDraft(task) {
+function resetChunkContextDraft(task, key = '') {
   ccSelectedChunks = [];
   ccBlankSelections = {};
   ccSubmittedResult = null;
+  ccDraftTaskKey = key;
   ccActiveBlankId = (task?.mode === 'micro_context' && task.blanks?.[0]?.id) ? task.blanks[0].id : '';
 }
 
@@ -9839,9 +9938,11 @@ function renderChunkContextArena() {
 
   const idx = j ? Math.max(0, Number(j.chunkContextIndex) || 0) : 0;
   const headerRow = div('cc-header-row');
+  const _unreadReadings = journeyReadings().filter(r => !(data.dailyJourney?.readingDoneIds || []).includes(r.id)).length;
+  const _storyBtnLabel = _unreadReadings > 0 ? `📖 Story Reading (${_unreadReadings})` : '📖 Story Reading';
   headerRow.append(
     h('h1', 'Chunk & Context Arena'),
-    (data.readings?.length ? btn('📄 Paper Reading', () => { ccShowPaperReference = true; render(); }, 'btn ghost small-btn') : el('span', ''))
+    (data.readings?.length ? btn(_storyBtnLabel, () => { ccShowPaperReference = true; render(); }, 'btn ghost small-btn') : el('span', ''))
   );
   app.append(headerRow);
 
@@ -9866,6 +9967,10 @@ function renderChunkContextArena() {
   }
 
   const task = tasks[idx];
+  const _ccKey = `${j?.packId || data.dailyPack?.packId || 'pack'}:${task.id}:${idx}`;
+  if (ccDraftTaskKey !== _ccKey) {
+    resetChunkContextDraft(task, _ccKey);
+  }
   if (task.mode === 'micro_context' && !ccActiveBlankId && task.blanks?.[0]?.id) {
     ccActiveBlankId = task.blanks[0].id;
   }
@@ -10001,6 +10106,7 @@ function renderChunkContextArena() {
       const filledCount = task.blanks.filter(b => Boolean(ccBlankSelections[b.id])).length;
       const allFilled = filledCount === task.blanks.length && task.blanks.length > 0;
       const actionRow = div('cc-action-row');
+      actionRow.append(btn('Clear', () => { ccBlankSelections = {}; ccActiveBlankId = task.blanks?.[0]?.id || ''; render(); }, 'btn ghost small-btn', filledCount === 0));
       actionRow.append(btn(allFilled ? 'Check All Blanks ✓' : `Check All Blanks (${filledCount}/${task.blanks.length})`, () => {
         const res = gradeMicroContextAttempt(task, ccBlankSelections);
         ccSubmittedResult = res;
@@ -10086,6 +10192,9 @@ function renderChunkContextArena() {
 
 function renderReading(){
   if ((data.dailyPack?.chunkContextTasks || []).length > 0 && !ccShowPaperReference) {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.remove('pure-book-mode', 'sentence-focus-mode', 'reading-night-surface');
+    }
     return renderChunkContextArena();
   }
   if(typeof data.settings?.readingPureBookMode==='boolean')readingPureBookMode=data.settings.readingPureBookMode;
@@ -11508,9 +11617,24 @@ function renderFlexibleSpotlightStage(){
     card.append(qcBox);
   }
 
+  if(mods.length>1){
+    const dots=div('yd-flex-dots');
+    mods.forEach((mItem,mIdx)=>{
+      const done=attempts.some(a=>a&&a.moduleId===mItem.id);
+      const dot=el('span','',`yd-flex-dot${mIdx===idx?' is-current':''}${done?' is-done':''}`);
+      dot.setAttribute('aria-label',`Spotlight ${mIdx+1}${done?' completed':''}`);
+      dots.append(dot);
+    });
+    card.append(dots);
+  }
   const actions=div('yd-flex-actions');
   const isLast=idx>=mods.length-1;
   const canAdvance=!mod.quickCheck||Boolean(existing);
+  if(idx>0){
+    actions.append(btn('← Previous',()=>{
+      if(j){j.flexibleIndex=idx-1;if(save())render();}
+    },'btn ghost'));
+  }
   const nextBtn=btn(isLast?'Finish Spotlight & Continue →':'Next Spotlight →',()=>{
     if(j){
       if(!existing){
@@ -11529,7 +11653,10 @@ function renderFlexibleSpotlightStage(){
       setPage('home');
     }
   },'btn primary');
-  if(!canAdvance)nextBtn.disabled=true;
+  if(!canAdvance){
+    nextBtn.disabled=true;
+    card.append(p('Answer the Quick Check above to continue.','tiny subtle yd-flex-lock-hint'));
+  }
   actions.append(nextBtn);
   if(mod.linkToCompanion){
     actions.append(btn('Open Full Companion Lab',()=>setPage('companion'),'btn ghost small-btn'));
@@ -12099,10 +12226,23 @@ function renderComicTheaterStage() {
   wrap.append(holder);
   app.append(wrap);
 
+  // Revoke stale ObjectURLs from previous packs to avoid memory leaks
+  Object.keys(comicTheaterImageUrlCache).forEach((k) => {
+    if (packId && !k.startsWith(`${packId}:`)) {
+      try { URL.revokeObjectURL(comicTheaterImageUrlCache[k]); } catch {}
+      delete comicTheaterImageUrlCache[k];
+    }
+  });
   // Lazy-load image blob from IndexedDB if not cached yet
   if (!imageUrl && prompt.imageFile && typeof getPackImageBlob === 'function') {
     getPackImageBlob(packId, prompt.imageFile).then((blob) => {
-      if (!blob) return;
+      if (!blob) {
+        const frameEl = holder.querySelector('.comic-theater-frame');
+        if (frameEl && !frameEl.querySelector('.comic-missing-fallback')) {
+          frameEl.append(p('Comic artwork is unavailable offline — you can still practice retelling with the word capsules below.', 'tiny subtle comic-missing-fallback'));
+        }
+        return;
+      }
       comicTheaterImageUrlCache[cacheKey] = URL.createObjectURL(blob);
       if (page === 'comicTheater') render();
     }).catch(() => {});

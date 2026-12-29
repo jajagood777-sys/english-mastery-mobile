@@ -1,11 +1,11 @@
-// v22.22.2 — Uncapped Debt-Clearing & Stop-Anytime Partial-Session Engine
+// v22.27.1 — Uncapped Debt-Clearing & Stop-Anytime Partial-Session Engine
 // Pure ESM, zero dependencies, 0 CJK, strict CSP-safe.
 // Supports paperless web-first uncapped review queues (500+ items), pure-R FSRS-6
 // energy triage (Descending R protect / Ascending R deep / Pack order),
 // 10-card rolling momentum bursts, QuotaExceededError-safe mid-stage checkpoints,
 // stop-anytime partial-session FSRS credit, and non-blocking scheduler.yield().
 
-export const UNCAPPED_ENGINE_VERSION = '22.22.2';
+export const UNCAPPED_ENGINE_VERSION = '22.27.1';
 export const DEFAULT_BURST_SIZE = 10;
 export const DEFAULT_FSRS6_W20 = 0.1542;
 export const CHECKPOINT_STORAGE_KEY = 'yandao_uncapped_midstage_checkpoint_v1';

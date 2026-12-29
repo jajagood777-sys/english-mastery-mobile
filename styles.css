@@ -8810,12 +8810,36 @@ html[data-theme="night"] .yd-undo-pill {
 .cc-surgery-col { padding: 8px 10px; border-radius: 10px; background: rgba(15, 23, 42, 0.04); font-size: 0.88rem; }
 .cc-surgery-col.is-upg { background: rgba(16, 185, 129, 0.1); }
 .cc-fix-cue { font-weight: 600; color: var(--text, #1e293b); margin: 0; }
-@media (prefers-color-scheme: dark) {
-  .cc-mode-badge.is-chunk_builder { color: #93c5fd; }
-  .cc-mode-badge.is-micro_context { color: #6ee7b7; }
-  .cc-chip.is-placed { color: #bfdbfe; }
-  .cc-blank-pill { color: #93c5fd; }
-}
+/* v22.27.1 Night Mode & Mobile 44px Touch Parity for Chunk & Context Arena + Cohesion Strip + Vocab Burst Strip */
+.cc-chip { min-height: 44px; touch-action: manipulation; }
+.cc-blank-pill { min-height: 36px; padding: 4px 12px; touch-action: manipulation; }
+.cc-switch-pill { min-height: 44px; touch-action: manipulation; }
+html[data-theme="night"] .cc-mode-badge.is-chunk_builder { background: rgba(96, 165, 250, 0.18); color: #93c5fd; }
+html[data-theme="night"] .cc-mode-badge.is-micro_context { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+html[data-theme="night"] .cc-tray { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.16); }
+html[data-theme="night"] .cc-tray-placeholder { color: #a8b0ad; }
+html[data-theme="night"] .cc-chip { background: #1a1f1d; border-color: rgba(255, 255, 255, 0.16); color: #f0f2f1; }
+html[data-theme="night"] .cc-chip.is-placed { background: rgba(96, 165, 250, 0.22); border-color: #60a5fa; color: #dbeafe; }
+html[data-theme="night"] .cc-passage { background: rgba(255, 255, 255, 0.04); color: #f0f2f1; }
+html[data-theme="night"] .cc-blank-pill { background: rgba(96, 165, 250, 0.18); border-color: #60a5fa; color: #bfdbfe; }
+html[data-theme="night"] .cc-blank-pill.is-active { box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.34); }
+html[data-theme="night"] .cc-blank-pill.is-correct { border-color: #34d399; background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+html[data-theme="night"] .cc-blank-pill.is-wrong { border-color: #f87171; background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+html[data-theme="night"] .cc-switch-pill { background: #1a1f1d; border-color: rgba(255, 255, 255, 0.16); color: #e2e8f0; }
+html[data-theme="night"] .cc-switch-pill.is-active { border-color: #34d399; background: rgba(52, 211, 153, 0.18); color: #a7f3d0; }
+html[data-theme="night"] .cc-switch-pill.is-filled { border-color: #34d399; }
+html[data-theme="night"] .cc-feedback-card { border-color: rgba(255, 255, 255, 0.16); }
+html[data-theme="night"] .cc-feedback-card.is-pass { background: rgba(16, 185, 129, 0.14); border-color: rgba(52, 211, 153, 0.45); }
+html[data-theme="night"] .cc-feedback-card.is-surgery-feedback { background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.45); }
+html[data-theme="night"] .cc-surgery-col { background: rgba(255, 255, 255, 0.05); color: #e5e7eb; }
+html[data-theme="night"] .cc-surgery-col.is-upg { background: rgba(16, 185, 129, 0.14); }
+html[data-theme="night"] .cc-fix-cue { color: #f3f4f6; }
+html[data-theme="night"] .yd-cohesion-strip { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.28); color: #e5e7eb; }
+.yd-vocab-burst-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: rgba(27, 94, 67, 0.07); border: 1px solid rgba(27, 94, 67, 0.18); }
+.yd-vocab-burst-label { font-size: 0.78rem; font-weight: 600; color: var(--theme-ink, #1e293b); }
+.yd-vocab-burst-pause { min-height: 36px; padding: 4px 10px; font-size: 0.78rem; }
+html[data-theme="night"] .yd-vocab-burst-strip { background: rgba(52, 211, 153, 0.11); border-color: rgba(52, 211, 153, 0.26); }
+html[data-theme="night"] .yd-vocab-burst-label { color: #d1fae5; }
 
 
 /* v22.12.0 Universal Stream A Side-by-Side Contrastive Surgery Card (Zero Strikethroughs) */
@@ -9279,7 +9303,7 @@ html[data-theme="night"] .yd-commute-eq-badge {
 }
 
 
-/* v22.22.2 Proactive Storage Quota Gauge */
+/* v22.27.1 Proactive Storage Quota Gauge */
 .yd-quota-gauge {
   padding: 6px 10px;
   border-radius: 10px;
@@ -9304,7 +9328,7 @@ html[data-theme="night"] .yd-quota-gauge[data-tier="critical"] {
   border-color: rgba(248, 113, 113, 0.6);
 }
 
-/* v22.22.2 Successive-Relearning Calibration Pill & A11y Hardening */
+/* v22.27.1 Successive-Relearning Calibration Pill & A11y Hardening */
 html {
   scroll-padding-bottom: 84px;
 }
@@ -9366,7 +9390,7 @@ html[data-theme="night"] .yd-sr-cal-pill[data-cal-state="under"] {
   }
 }
 
-/* v22.22.2 — Uncapped Debt-Clearing & Stop-Anytime Momentum Strip */
+/* v22.27.1 — Uncapped Debt-Clearing & Stop-Anytime Momentum Strip */
 .yd-uncapped-pill {
   display: inline-flex;
   align-items: center;
@@ -9417,7 +9441,7 @@ html[data-theme="night"] .yd-uncapped-hairline > span {
   }
 }
 
-/* === v22.22.2 Finale: A11y SR Live, View Transitions, Mode B Switcher, Spelling Phrase Clue, Bottom Safe Clearance & Cohesion Chain === */
+/* === v22.27.1 Finale: A11y SR Live, View Transitions, Mode B Switcher, Spelling Phrase Clue, Bottom Safe Clearance & Cohesion Chain === */
 .sr-only {
   position: absolute !important;
   width: 1px !important;
@@ -9499,3 +9523,72 @@ html[data-theme="night"] .spelling-phrase-clue {
   height: 36px;
   display: block;
 }
+
+
+/* === v22.27.1 Nightly R2: Listening Speed Strip, Mobile Blind Peek & Full html[data-theme="night"] Parity === */
+.yd-listening-speed-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 8px}
+.yd-speed-label{margin-right:2px;font-weight:600;letter-spacing:0.02em}
+.yd-speed-pill{min-height:40px;padding:6px 11px;touch-action:manipulation;font-variant-numeric:tabular-nums}
+.p1-blind-hidden.is-peeking{filter:none;opacity:1}
+
+/* Full manual html[data-theme="night"] parity for legacy prefers-color-scheme:dark & Radio/Reading controls */
+html[data-theme="night"] .p0-carryover-banner{background:rgba(245,158,11,0.12);border-left-color:#f59e0b}
+html[data-theme="night"] .p0-bridge-guard{background:rgba(16,185,129,0.2);color:#6ee7b7}
+html[data-theme="night"] .p0-bridge-track-pill{color:#cbd5e1;border-color:rgba(255,255,255,0.14);background:rgba(255,255,255,0.04)}
+html[data-theme="night"] .p0-bridge-track-pill.is-active{border-color:#2dd4bf;background:rgba(45,212,191,0.16);color:#5eead4}
+html[data-theme="night"] .p0-paper-badge{background:rgba(56,189,248,0.16);color:#7dd3fc}
+html[data-theme="night"] .p0-stream-a-btn.is-queued{border-color:#34d399;color:#6ee7b7;background:rgba(16,185,129,0.2)}
+html[data-theme="night"] .p0-radio-pause-host{background:rgba(45,212,191,0.12);border-color:rgba(45,212,191,0.3)}
+html[data-theme="night"] .p0-pause-label{color:#5eead4}
+html[data-theme="night"] .p0-pause-fill{background:#2dd4bf}
+html[data-theme="night"] .p0-handover-checklist{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.14)}
+html[data-theme="night"] .p0-check-head.is-ok{color:#6ee7b7}
+html[data-theme="night"] .p0-check-head.is-warn{color:#fbbf24}
+html[data-theme="night"] .p0-check-item.is-ok{color:#e2e8f0}
+html[data-theme="night"] .p0-check-item.is-warn{color:#fbbf24}
+html[data-theme="night"] .p0-check-item.is-info{color:#94a3b8}
+html[data-theme="night"] .p1-contrast-flashcard{background:rgba(45,212,191,0.08);border-color:rgba(255,255,255,0.14)}
+html[data-theme="night"] .p1-contrast-wrong{background:rgba(239,68,68,0.18);color:#fca5a5}
+html[data-theme="night"] .p1-contrast-right{background:rgba(16,185,129,0.2);color:#6ee7b7}
+html[data-theme="night"] .p1-hint-output{background:rgba(245,158,11,0.16);color:#fcd34d}
+html[data-theme="night"] .p1-word-family-card{background:rgba(45,212,191,0.08);border-color:rgba(255,255,255,0.14)}
+html[data-theme="night"] .p1-family-pill{background:rgba(45,212,191,0.18);color:#5eead4}
+html[data-theme="night"] .p1-fluency-432{background:rgba(56,189,248,0.09);border-color:rgba(255,255,255,0.14)}
+html[data-theme="night"] .p1-fluency-clock{color:#7dd3fc}
+html[data-theme="night"] .p1-fluency-fill{background:#38bdf8}
+html[data-theme="night"] .p1-pressure-card{background:rgba(245,158,11,0.12);border-left-color:#f59e0b}
+html[data-theme="night"] .p1-pressure-en{color:#f8fafc}
+html[data-theme="night"] .p1-reading-target-strip{background:rgba(45,212,191,0.08);border-color:rgba(255,255,255,0.14)}
+html[data-theme="night"] .p1-target-pill{background:rgba(45,212,191,0.16);border-color:rgba(45,212,191,0.34);color:#5eead4}
+html[data-theme="night"] .p1-youglish-link{color:#5eead4}
+html[data-theme="night"] .p1-skeleton-helper{background:rgba(45,212,191,0.06);border-color:rgba(255,255,255,0.16)}
+html[data-theme="night"] .radio-playlist-box,
+html[data-theme="night"] .radio-more-details,
+html[data-theme="night"] .radio-next-up-bar{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12);color:#e2e8f0}
+html[data-theme="night"] .radio-playlist-row{background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.1);color:#e2e8f0}
+html[data-theme="night"] .radio-playlist-row.is-active,
+html[data-theme="night"] .radio-playlist-row.is-playing{background:rgba(45,212,191,0.14);border-color:rgba(45,212,191,0.35);color:#f0fdfa}
+html[data-theme="night"] .radio-playlist-search{background:rgba(15,23,42,0.75);border-color:rgba(255,255,255,0.16);color:#f8fafc}
+html[data-theme="night"] .radio-view-tab{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.14);color:#cbd5e1}
+html[data-theme="night"] .radio-view-tab.is-active{background:rgba(45,212,191,0.18);border-color:#2dd4bf;color:#5eead4}
+html[data-theme="night"] .reading-progress-pill,
+html[data-theme="night"] .reading-top-fab,
+html[data-theme="night"] .journey-flow-pill,
+html[data-theme="night"] .cross-link-chip,
+html[data-theme="night"] .yd-undo-pill-btn{background:rgba(30,41,59,0.92);border-color:rgba(255,255,255,0.16);color:#e2e8f0}
+html[data-theme="night"] .vocab-lookalike-row{background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.28);color:#fde68a}
+
+
+/* === v22.27.1 Nightly R3: Focus Spotlight Dots & Lock Hint, Comic Fallback & Night Parity === */
+.yd-flex-dots{display:flex;align-items:center;gap:6px;margin:10px 0 4px}
+.yd-flex-dot{width:8px;height:8px;border-radius:999px;background:rgba(100,116,139,0.28);transition:width 0.18s ease,background 0.18s ease}
+.yd-flex-dot.is-done{background:#0f766e}
+.yd-flex-dot.is-current{width:22px;background:#0d9488}
+.yd-flex-lock-hint{margin:6px 0 2px}
+.yd-flex-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.yd-flex-actions .btn{min-height:44px;touch-action:manipulation}
+.comic-missing-fallback{padding:12px;text-align:center}
+html[data-theme="night"] .yd-flex-dot{background:rgba(148,163,184,0.28)}
+html[data-theme="night"] .yd-flex-dot.is-done{background:#14b8a6}
+html[data-theme="night"] .yd-flex-dot.is-current{background:#2dd4bf}
+html[data-theme="night"] .comic-missing-fallback{color:#cbd5e1}

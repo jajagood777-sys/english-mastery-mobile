@@ -147,12 +147,12 @@ test('v22.17.0: zero CJK, Day/Night CSS, content-visibility, sw.js precache & ve
 
   assert.equal(/[\u4e00-\u9fff]/.test(eng), false, 'p2-shadowing-microloop-engine.mjs must have 0 CJK');
   assert.equal(SHADOWING_MICROLOOP_VERSION, '22.17.0');
-  assert.equal(APP_VERSION, '22.22.2');
-  assert.equal(pkg.version, '22.22.2');
-  assert.ok(sw.includes('english-cultivation-static-v22.22.2'));
+  assert.equal(APP_VERSION, '22.27.1');
+  assert.equal(pkg.version, '22.27.1');
+  assert.ok(sw.includes('english-cultivation-static-v22.27.1'));
   assert.ok(sw.includes("'./p2-shadowing-microloop-engine.mjs'"));
   assert.ok(app.includes('./p2-shadowing-microloop-engine.mjs'));
-  assert.ok(app.includes('22.22.2'));
+  assert.ok(app.includes('22.27.1'));
   assert.ok(css.includes('.radio-sub-line.is-microlooping'));
   assert.ok(css.includes('html[data-theme="night"] .radio-sub-line.is-microlooping'));
   assert.ok(css.includes('.yd-prosody-canvas'));
