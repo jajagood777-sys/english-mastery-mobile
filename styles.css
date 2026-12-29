@@ -193,7 +193,7 @@ a:hover { text-decoration: underline; }
   border-bottom: 1px solid var(--theme-border);
 }
 html[data-theme="night"] .site-header {
-  background: #07080b;
+  background: var(--theme-bg);
 }
 
 .brand { display: flex; align-items: center; gap: 11px; }
@@ -9279,7 +9279,7 @@ html[data-theme="night"] .yd-commute-eq-badge {
 }
 
 
-/* v22.21.0 Proactive Storage Quota Gauge */
+/* v22.22.2 Proactive Storage Quota Gauge */
 .yd-quota-gauge {
   padding: 6px 10px;
   border-radius: 10px;
@@ -9304,7 +9304,7 @@ html[data-theme="night"] .yd-quota-gauge[data-tier="critical"] {
   border-color: rgba(248, 113, 113, 0.6);
 }
 
-/* v22.21.0 Successive-Relearning Calibration Pill & A11y Hardening */
+/* v22.22.2 Successive-Relearning Calibration Pill & A11y Hardening */
 html {
   scroll-padding-bottom: 84px;
 }
@@ -9366,7 +9366,7 @@ html[data-theme="night"] .yd-sr-cal-pill[data-cal-state="under"] {
   }
 }
 
-/* v22.21.0 — Uncapped Debt-Clearing & Stop-Anytime Momentum Strip */
+/* v22.22.2 — Uncapped Debt-Clearing & Stop-Anytime Momentum Strip */
 .yd-uncapped-pill {
   display: inline-flex;
   align-items: center;
@@ -9415,4 +9415,87 @@ html[data-theme="night"] .yd-uncapped-hairline > span {
     border: 1px solid CanvasText;
     color: CanvasText;
   }
+}
+
+/* === v22.22.2 Finale: A11y SR Live, View Transitions, Mode B Switcher, Spelling Phrase Clue, Bottom Safe Clearance & Cohesion Chain === */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.cc-blank-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+.cc-switch-pill {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--theme-border);
+  background: var(--theme-surface-2, rgba(128,128,128,0.08));
+  color: var(--theme-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cc-switch-pill.is-active {
+  border-color: var(--theme-accent, #1b5e43);
+  background: rgba(27, 94, 67, 0.12);
+}
+.cc-switch-pill.is-filled {
+  border-color: #2f7d5b;
+}
+.spelling-phrase-clue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  margin: 4px 0 8px;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, 0.10);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--theme-ink);
+}
+html[data-theme="night"] .spelling-phrase-clue {
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.30);
+}
+.cc-arena-card,
+.transfer-challenge,
+.spelling-card,
+.practice-card {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+}
+.yd-cohesion-strip {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--theme-border);
+  background: rgba(16, 185, 129, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.yd-cohesion-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+.yd-cohesion-svg {
+  width: 100%;
+  height: 36px;
+  display: block;
 }

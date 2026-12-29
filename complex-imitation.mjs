@@ -1,3 +1,4 @@
+import { matchTargetWordFamily } from './p2-output-cohesion-stance.mjs';
 // YanDao v20.1.0 — Spoken Complex Sentence Imitation Lab
 // SLA-backed 3-stage syntactic priming loop:
 //   Stage 1: Full Spoken Model + Thought-Group Slashes (/) + Highlighted Frame
@@ -599,12 +600,14 @@ export function evaluateComplexSwapOffline({ userSentence = '', frame = null, ta
     .filter(Boolean);
 
   const matchedWords = [];
+  const derivationalHits = [];
   for (const tw of cleanTargets) {
-    const stem = tw.toLowerCase().replace(/(ing|ed|es|s)$/i, '');
-    const escFull = tw.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const escStem = stem.length >= 4 ? stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : escFull;
-    if (new RegExp(`\\b${escFull}\\b`, 'i').test(lower) || new RegExp(`\\b${escStem}[a-z]{0,4}\\b`, 'i').test(lower)) {
+    const fam = matchTargetWordFamily(text, tw);
+    if (fam.matched) {
       matchedWords.push(tw);
+      if (fam.matchKind === 'derivational') {
+        derivationalHits.push({ target: tw, matchedForm: fam.matchedForm });
+      }
     }
   }
 
@@ -641,6 +644,7 @@ export function evaluateComplexSwapOffline({ userSentence = '', frame = null, ta
   return {
     wordCount,
     matchedWords,
+    derivationalHits,
     checks,
     levelLabel,
     summary: text

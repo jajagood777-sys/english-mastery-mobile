@@ -1,11 +1,11 @@
-// v22.21.0 — Uncapped Debt-Clearing & Stop-Anytime Partial-Session Engine
+// v22.22.2 — Uncapped Debt-Clearing & Stop-Anytime Partial-Session Engine
 // Pure ESM, zero dependencies, 0 CJK, strict CSP-safe.
 // Supports paperless web-first uncapped review queues (500+ items), pure-R FSRS-6
 // energy triage (Descending R protect / Ascending R deep / Pack order),
 // 10-card rolling momentum bursts, QuotaExceededError-safe mid-stage checkpoints,
 // stop-anytime partial-session FSRS credit, and non-blocking scheduler.yield().
 
-export const UNCAPPED_ENGINE_VERSION = '22.21.0';
+export const UNCAPPED_ENGINE_VERSION = '22.22.2';
 export const DEFAULT_BURST_SIZE = 10;
 export const DEFAULT_FSRS6_W20 = 0.1542;
 export const CHECKPOINT_STORAGE_KEY = 'yandao_uncapped_midstage_checkpoint_v1';
@@ -49,9 +49,15 @@ export function computeFsrs6Retrievability(elapsedDays, stabilityDays, w20 = DEF
   return Math.max(0, Math.min(1, r));
 }
 
+function isNumericInput(value) {
+  if (value === null || value === undefined || typeof value === 'boolean') return false;
+  if (typeof value === 'string' && value.trim() === '') return false;
+  return Number.isFinite(Number(value));
+}
+
 function resolveItemRetrievability(item, nowMs = Date.now(), w20 = DEFAULT_FSRS6_W20) {
   if (!item || typeof item !== 'object') return 0.5;
-  if (Number.isFinite(Number(item.retrievability))) {
+  if (isNumericInput(item.retrievability)) {
     return Math.max(0, Math.min(1, Number(item.retrievability)));
   }
   const s = Number(item.S ?? item.S_days ?? item.stability ?? item.fsrs?.S ?? item.fsrs?.stability ?? 0);
@@ -178,6 +184,10 @@ export function saveMidStageCheckpoint(snapshot, storage = null, key = CHECKPOIN
   if (!store || !snapshot || typeof snapshot !== 'object') {
     return { saved: false, reason: 'unavailable', quotaExceeded: false };
   }
+  const rawDt = snapshot.savedAt !== undefined && snapshot.savedAt !== null && snapshot.savedAt !== ''
+    ? new Date(snapshot.savedAt)
+    : new Date();
+  const safeDt = Number.isNaN(rawDt.getTime()) ? new Date() : rawDt;
   const payload = {
     version: UNCAPPED_ENGINE_VERSION,
     packId: String(snapshot.packId || ''),
@@ -186,8 +196,8 @@ export function saveMidStageCheckpoint(snapshot, storage = null, key = CHECKPOIN
     completedCount: Math.max(0, Math.floor(Number(snapshot.completedCount) || 0)),
     totalItems: Math.max(0, Math.floor(Number(snapshot.totalItems) || 0)),
     triageMode: TRIAGE_MODES.includes(snapshot.triageMode) ? snapshot.triageMode : 'protect',
-    bjtDate: formatBjtDateParts(snapshot.savedAt || new Date()),
-    savedAtIso: new Date(snapshot.savedAt || Date.now()).toISOString(),
+    bjtDate: formatBjtDateParts(safeDt),
+    savedAtIso: safeDt.toISOString(),
   };
   try {
     store.setItem(key, JSON.stringify(payload));
@@ -262,7 +272,7 @@ export function createUncappedDebtState({
 export function recordUncappedGradedItem(state, { retrievability = null } = {}) {
   const s = state && typeof state === 'object' ? state : createUncappedDebtState();
   s.gradedCount = Math.max(0, Number(s.gradedCount || 0)) + 1;
-  if (Number.isFinite(Number(retrievability))) {
+  if (isNumericInput(retrievability)) {
     const r = Math.max(0, Math.min(1, Number(retrievability)));
     s.rSumCleared = Number(s.rSumCleared || 0) + r;
     s.rSamplesCleared = Number(s.rSamplesCleared || 0) + 1;

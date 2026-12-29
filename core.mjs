@@ -12,6 +12,7 @@ import { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts } from './
 import { summarizeAdaptivePacingEvidence } from './p2-interference-fatigue-engine.mjs';
 import { summarizeSrCalibration, formatSrCalibrationLabel } from './p2-sr-calibration-engine.mjs';
 import { summarizeUncappedDebtEvidence, formatUncappedDebtLabel } from './p2-uncapped-debt-engine.mjs';
+import { summarizeCohesionStanceEvidence, formatCohesionStanceMarkdown } from './p2-output-cohesion-stance.mjs';
 import { summarizeReadingLensEvidence } from './p2-reading-chunk-lens.mjs';
 import { summarizeCafRadarEvidence } from './p2-output-caf-radar.mjs';
 import { summarizeBktSpotlightEvidence } from './p2-bkt-articulatory-spotlight.mjs';
@@ -19,7 +20,7 @@ import { summarizeShadowingMicroLoopEvidence } from './p2-shadowing-microloop-en
 import { summarizePocketRadioCommuteEvidence } from './p2-pocket-radio-commute-engine.mjs';
 import { summarizePwaResilienceEvidence } from './p2-pwa-resilience-backup-engine.mjs';
 export { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts };
-export const APP_VERSION = '22.21.0';
+export const APP_VERSION = '22.22.2';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1960,6 +1961,7 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     pwa_resilience_evidence: pwaResilienceStats ? summarizePwaResilienceEvidence(pwaResilienceStats) : null,
     sr_calibration_evidence: srCalibrationState ? summarizeSrCalibration(srCalibrationState) : null,
     uncapped_debt_evidence: uncappedDebtState ? summarizeUncappedDebtEvidence(uncappedDebtState) : null,
+    cohesion_stance_evidence: summarizeCohesionStanceEvidence(transferAttempts),
     caf_radar_evidence: summarizeCafRadarEvidence([
       ...(Array.isArray(cafRadarEntries) ? cafRadarEntries : []),
       ...(Array.isArray(transferAttempts) ? transferAttempts.map(t => t?.revisedAnswer || t?.firstAnswer || t?.response || '') : []),
@@ -2135,6 +2137,8 @@ export function battleReportMarkdown(report) {
       `- ${formatSrCalibrationLabel(srCalEv)} · Stabilizing: ${srCalEv.stabilizing} · Transfer-ready: ${srCalEv.transferReady}`
     );
   }
+  const csMd = formatCohesionStanceMarkdown(report.cohesion_stance_evidence);
+  if (csMd) lines.push('', csMd);
   const uncEv = report.uncapped_debt_evidence;
   if (uncEv && (uncEv.graded_count > 0 || uncEv.total_items > 0)) {
     lines.push(

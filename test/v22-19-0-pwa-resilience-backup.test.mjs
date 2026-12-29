@@ -19,7 +19,7 @@ import {
 } from '../p2-pwa-resilience-backup-engine.mjs';
 import { APP_VERSION, buildBattleReport, battleReportMarkdown } from '../core.mjs';
 
-test('v22.21.0: Gzip CompressionStream round-trip + SHA-256 digest + legacy plain-JSON fallback', async () => {
+test('v22.22.2: Gzip CompressionStream round-trip + SHA-256 digest + legacy plain-JSON fallback', async () => {
   const payload = JSON.stringify({
     version: 22,
     items: Array.from({ length: 40 }, (_, i) => ({
@@ -47,7 +47,7 @@ test('v22.21.0: Gzip CompressionStream round-trip + SHA-256 digest + legacy plai
   assert.equal(decJson.sha256, await computeSha256Hex(payload));
 });
 
-test('v22.21.0: Storage quota pressure tiers & Safe-Mode boot/reset recovery', async () => {
+test('v22.22.2: Storage quota pressure tiers & Safe-Mode boot/reset recovery', async () => {
   assert.equal(evaluateStorageQuotaPressure({ usage: 20_000_000, quota: 100_000_000 }).tier, 'healthy');
   assert.equal(evaluateStorageQuotaPressure({ usage: 75_000_000, quota: 100_000_000 }).tier, 'warn');
   assert.equal(evaluateStorageQuotaPressure({ usage: 90_000_000, quota: 100_000_000 }).tier, 'critical');
@@ -73,16 +73,16 @@ test('v22.21.0: Storage quota pressure tiers & Safe-Mode boot/reset recovery', a
   const res = await executeSafeModeCacheReset({
     nav: { serviceWorker: { getRegistrations: async () => [{ unregister: async () => true }] } },
     cachesObj: {
-      keys: async () => ['english-cultivation-static-v22.21.0', 'unrelated-cache'],
+      keys: async () => ['english-cultivation-static-v22.22.2', 'unrelated-cache'],
       delete: async (k) => { deleted.push(k); return true; }
     }
   });
   assert.equal(res.unregistered, 1);
   assert.equal(res.deletedCaches, 1);
-  assert.deepEqual(deleted, ['english-cultivation-static-v22.21.0']);
+  assert.deepEqual(deleted, ['english-cultivation-static-v22.22.2']);
 });
 
-test('v22.21.0: Multi-tab Web Locks + BroadcastChannel revision guard & BFCache close/resync', async () => {
+test('v22.22.2: Multi-tab Web Locks + BroadcastChannel revision guard & BFCache close/resync', async () => {
   let closed = false;
   let remoteEvents = 0;
   class FakeChannel {
@@ -107,7 +107,7 @@ test('v22.21.0: Multi-tab Web Locks + BroadcastChannel revision guard & BFCache 
   assert.equal(remoteEvents, 1);
 });
 
-test('v22.21.0: Battle Report & Markdown include PWA Resilience & Backup Integrity telemetry', () => {
+test('v22.22.2: Battle Report & Markdown include PWA Resilience & Backup Integrity telemetry', () => {
   const report = buildBattleReport({
     session: { id: 'sess_res_1', mode: 'journey', startedAt: '2026-12-29T07:00:00Z', endedAt: '2026-12-29T07:20:00Z', activeMs: 1200000 },
     attempts: [],
@@ -123,7 +123,7 @@ test('v22.21.0: Battle Report & Markdown include PWA Resilience & Backup Integri
   assert.equal(summarizePwaResilienceEvidence({}), null);
 });
 
-test('v22.21.0: 500-round seeded PRNG fuzz harness proves quota tiers & magic-byte sniffer never throw', () => {
+test('v22.22.2: 500-round seeded PRNG fuzz harness proves quota tiers & magic-byte sniffer never throw', () => {
   let seed = 2026122907;
   const nextRand = () => {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
@@ -141,7 +141,7 @@ test('v22.21.0: 500-round seeded PRNG fuzz harness proves quota tiers & magic-by
   }
 });
 
-test('v22.21.0: zero CJK, Day/Night CSS, sw.js precache & version lock', () => {
+test('v22.22.2: zero CJK, Day/Night CSS, sw.js precache & version lock', () => {
   const eng = fs.readFileSync(new URL('../p2-pwa-resilience-backup-engine.mjs', import.meta.url), 'utf8');
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
@@ -149,13 +149,13 @@ test('v22.21.0: zero CJK, Day/Night CSS, sw.js precache & version lock', () => {
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
   assert.equal(/[\u4e00-\u9fff]/.test(eng), false, 'p2-pwa-resilience-backup-engine.mjs must have 0 CJK');
-  assert.equal(PWA_RESILIENCE_VERSION, '22.21.0');
-  assert.equal(APP_VERSION, '22.21.0');
-  assert.equal(pkg.version, '22.21.0');
-  assert.ok(sw.includes('english-cultivation-static-v22.21.0'));
+  assert.equal(PWA_RESILIENCE_VERSION, '22.22.2');
+  assert.equal(APP_VERSION, '22.22.2');
+  assert.equal(pkg.version, '22.22.2');
+  assert.ok(sw.includes('english-cultivation-static-v22.22.2'));
   assert.ok(sw.includes("'./p2-pwa-resilience-backup-engine.mjs'"));
   assert.ok(app.includes('./p2-pwa-resilience-backup-engine.mjs'));
-  assert.ok(app.includes('22.21.0'));
+  assert.ok(app.includes('22.22.2'));
   assert.ok(css.includes('.yd-quota-gauge'));
   assert.ok(css.includes('html[data-theme="night"] .yd-quota-gauge'));
   assert.equal(css.includes('body[data-theme="night"]'), false);

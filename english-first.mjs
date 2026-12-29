@@ -49,9 +49,16 @@ export function englishSpellingCue(task={}){
   }
   if(mode==='sentence_cloze'){
     const cloze=maskSpellingTarget(task.example||task.example_en||task.exampleEn,target);
+    const rawGloss=clean(task.cueEn||task.cue_en||task.definitionEn||task.definition_en||task.fixCue||task.fix_cue||task.note)||contextualGloss(target,task.packId||task.pack_id);
+    const maskedGloss=rawGloss?(maskSpellingTarget(rawGloss,target)||rawGloss):'';
+    const targetWords=target.split(/\s+/).filter(Boolean);
+    const phraseClue=targetWords.length>1
+      ? `${targetWords.length}-word phrase (${targetWords.map(w=>w.length).join(' + ')} letters) · starts with: ${targetWords.map(w=>w[0]+'_'.repeat(Math.max(1,w.length-1))).join(' ')}`
+      : '';
+    const meaningClue=maskedGloss||phraseClue;
     return cloze
-      ? {prompt:cloze,audioLabel:'▶ Listen to the sentence',audioText:'Complete the missing word: '+cloze.replaceAll('_____','blank'),hasEnglishClue:true}
-      : {prompt:'Sentence clue unavailable. Skip this item if needed.',audioLabel:'',audioText:'',hasEnglishClue:false};
+      ? {prompt:cloze,meaningClue,sentenceCloze:cloze,phraseClue,audioLabel:'▶ Listen to the sentence',audioText:'Complete the missing '+((targetWords.length>1)?'phrase: ':'word: ')+cloze.replaceAll('_____','blank'),hasEnglishClue:true}
+      : {prompt:'Sentence clue unavailable. Skip this item if needed.',meaningClue,sentenceCloze:'',phraseClue,audioLabel:'',audioText:'',hasEnglishClue:false};
   }
   const gloss=clean(task.cueEn||task.cue_en||task.definitionEn||task.definition_en)||contextualGloss(target,task.packId||task.pack_id);
   const maskedExample=maskSpellingTarget(task.example||task.example_en||task.exampleEn,target);

@@ -139,6 +139,11 @@ export function normalizeChunkContextTask(raw, index = 0, { packId = null } = {}
   const fullTextEn = cleanText(
     raw.full_text_en || raw.fullTextEn ||
     blanks.reduce((acc, b, idx) => {
+      const escId = String(b.id || `b${idx + 1}`).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const curlyId = new RegExp(`\\{\\{\\s*${escId}\\s*\\}\\}`, 'gi');
+      if (curlyId.test(acc)) return acc.replace(curlyId, b.answer);
+      const curlyNum = new RegExp(`\\{\\{\\s*b?${idx + 1}\\s*\\}\\}`, 'gi');
+      if (curlyNum.test(acc)) return acc.replace(curlyNum, b.answer);
       const numbered = new RegExp(`___${idx + 1}___`, 'g');
       if (numbered.test(acc)) return acc.replace(numbered, b.answer);
       return acc.replace(/___+/, b.answer);
@@ -281,4 +286,38 @@ export function summarizeChunkContextAttempts(attempts = []) {
     micro_context_correct: microContextCorrect,
     missed_atomic_codes: [...missedSet],
   };
+}
+
+/**
+ * Tokenize a Mode B micro-context passage supporting {{b1}}, {{1}}, ___1___, and ___ placeholders.
+ */
+export function tokenizeMicroContextPassage(passageEn = '', blanks = []) {
+  const raw = String(passageEn || '');
+  const list = Array.isArray(blanks) ? blanks : [];
+  const parts = raw.split(/(\{\{\s*[^}]+\s*\}\}|___\d+___|___+)/g);
+  const out = [];
+  let cursor = 0;
+  for (const tok of parts) {
+    if (!tok) continue;
+    const curly = /^\{\{\s*([^}]+?)\s*\}\}$/.exec(tok);
+    const under = /^___(\d*)___$|^___+$/.exec(tok);
+    if (curly || under) {
+      let matched = null;
+      if (curly) {
+        const key = curly[1].trim().toLowerCase();
+        matched = list.find(b => String(b.id || '').toLowerCase() === key)
+          || list.find((b, idx) => `b${idx + 1}` === key || String(idx + 1) === key);
+      } else if (under && under[1]) {
+        const n = Number(under[1]) - 1;
+        if (n >= 0 && n < list.length) matched = list[n];
+      }
+      const blank = matched || list[cursor] || list[0] || null;
+      const blankNum = blank ? (Number.isInteger(blank.index) ? blank.index + 1 : cursor + 1) : (cursor + 1);
+      cursor += 1;
+      out.push({ type: 'blank', raw: tok, blank, blankNum });
+    } else {
+      out.push({ type: 'text', text: tok });
+    }
+  }
+  return out;
 }

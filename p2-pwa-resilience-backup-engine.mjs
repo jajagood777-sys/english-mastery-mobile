@@ -1,5 +1,5 @@
 /**
- * YanDao v22.21.0 — Native Gzip + SHA-256 Backup Envelope,
+ * YanDao v22.22.2 — Native Gzip + SHA-256 Backup Envelope,
  * Proactive Storage Quota Pressure Gauge, Multi-Tab Web Locks /
  * BFCache-Safe BroadcastChannel Revision Guard & Safe-Mode Recovery Engine
  *
@@ -13,7 +13,7 @@
  *   - ?safemode=1 & sessionStorage crash-loop recovery helper (SW unregister + CacheStorage wipe)
  */
 
-export const PWA_RESILIENCE_VERSION = '22.21.0';
+export const PWA_RESILIENCE_VERSION = '22.22.2';
 export const SAFE_MODE_COUNTER_KEY = 'yandao_boot_crash_count_v1';
 
 export function isGzipMagicBytes(input) {
@@ -167,7 +167,8 @@ export function markSafeModeBootHealthy(storage = null) {
 export async function executeSafeModeCacheReset({
   nav = typeof navigator !== 'undefined' ? navigator : null,
   cachesObj = typeof caches !== 'undefined' ? caches : null,
-  cachePrefix = 'english-cultivation-'
+  cachePrefix = 'english-cultivation-static-',
+  includeAudioCache = false
 } = {}) {
   let unregistered = 0;
   let deletedCaches = 0;
@@ -183,7 +184,10 @@ export async function executeSafeModeCacheReset({
     if (cachesObj?.keys && cachesObj?.delete) {
       const keys = await cachesObj.keys();
       for (const key of keys) {
-        if (!cachePrefix || String(key).startsWith(cachePrefix)) {
+        const k = String(key);
+        const matchStatic = !cachePrefix || k.startsWith(cachePrefix);
+        const matchAudio = includeAudioCache && k.startsWith('english-cultivation-audio-');
+        if (matchStatic || matchAudio) {
           if (await cachesObj.delete(key)) deletedCaches += 1;
         }
       }
