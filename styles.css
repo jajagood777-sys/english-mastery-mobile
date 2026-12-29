@@ -9279,7 +9279,7 @@ html[data-theme="night"] .yd-commute-eq-badge {
 }
 
 
-/* v22.19.1 Proactive Storage Quota Gauge */
+/* v22.21.0 Proactive Storage Quota Gauge */
 .yd-quota-gauge {
   padding: 6px 10px;
   border-radius: 10px;
@@ -9302,4 +9302,117 @@ html[data-theme="night"] .yd-quota-gauge[data-tier="warn"] {
 }
 html[data-theme="night"] .yd-quota-gauge[data-tier="critical"] {
   border-color: rgba(248, 113, 113, 0.6);
+}
+
+/* v22.21.0 Successive-Relearning Calibration Pill & A11y Hardening */
+html {
+  scroll-padding-bottom: 84px;
+}
+.yd-sr-cal-pill {
+  margin-top: 10px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--theme-border, rgba(15, 23, 42, 0.1));
+  background: var(--surface-elevated, rgba(241, 243, 247, 0.72));
+  color: var(--theme-muted, #475569);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+.yd-sr-cal-pill[data-cal-state="over"] {
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #92400e;
+  background: rgba(254, 243, 199, 0.55);
+}
+.yd-sr-cal-pill[data-cal-state="aligned"] {
+  border-color: rgba(13, 148, 136, 0.3);
+  color: #115e59;
+  background: rgba(204, 251, 241, 0.45);
+}
+.yd-sr-cal-pill[data-cal-state="under"] {
+  border-color: rgba(37, 99, 235, 0.3);
+  color: #1e40af;
+  background: rgba(219, 234, 254, 0.45);
+}
+html[data-theme="night"] .yd-sr-cal-pill {
+  border-color: rgba(248, 250, 252, 0.12);
+  background: rgba(30, 41, 59, 0.65);
+  color: #cbd5e1;
+}
+html[data-theme="night"] .yd-sr-cal-pill[data-cal-state="over"] {
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(120, 53, 15, 0.28);
+  color: #fde68a;
+}
+html[data-theme="night"] .yd-sr-cal-pill[data-cal-state="aligned"] {
+  border-color: rgba(45, 212, 191, 0.35);
+  background: rgba(19, 78, 74, 0.3);
+  color: #99f6e4;
+}
+html[data-theme="night"] .yd-sr-cal-pill[data-cal-state="under"] {
+  border-color: rgba(96, 165, 250, 0.35);
+  background: rgba(30, 58, 138, 0.3);
+  color: #bfdbfe;
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .yd-sr-cal-pill,
+  .card,
+  .btn {
+    border: 1px solid ButtonBorder;
+  }
+}
+
+/* v22.21.0 — Uncapped Debt-Clearing & Stop-Anytime Momentum Strip */
+.yd-uncapped-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.08);
+  border: 1px solid rgba(15, 118, 110, 0.24);
+  color: #115e59;
+  font-weight: 600;
+  line-height: 1.35;
+}
+html[data-theme="night"] .yd-uncapped-pill {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.32);
+  color: #99f6e4;
+}
+.yd-uncapped-hairline {
+  height: 2px;
+  width: 100%;
+  background: rgba(15, 118, 110, 0.14);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.yd-uncapped-hairline > span {
+  display: block;
+  height: 100%;
+  background: #0f766e;
+  transform-origin: left center;
+  transform: scaleX(var(--yd-burst-progress, 0));
+  transition: transform 120ms ease-out;
+}
+html[data-theme="night"] .yd-uncapped-hairline {
+  background: rgba(45, 212, 191, 0.18);
+}
+html[data-theme="night"] .yd-uncapped-hairline > span {
+  background: #2dd4bf;
+}
+.yd-list-virtual {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 96px;
+}
+@media (forced-colors: active) {
+  .yd-uncapped-pill {
+    border: 1px solid CanvasText;
+    color: CanvasText;
+  }
 }

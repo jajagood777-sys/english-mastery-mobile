@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { APP_VERSION } from '../core.mjs';
 
-test('v22.19.1: APP_VERSION is 22.19.1', () => {
-  assert.equal(APP_VERSION, '22.19.1');
+test('v22.21.0: APP_VERSION is 22.21.0', () => {
+  assert.equal(APP_VERSION, '22.21.0');
 });
 
-test('v22.19.1: Journey Flow Ribbon uses single-row clickable stage buttons and compact cockpit styling', () => {
+test('v22.21.0: Journey Flow Ribbon uses single-row clickable stage buttons and compact cockpit styling', () => {
   const appSrc = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(appSrc, /compact-cockpit-ribbon/);
@@ -17,7 +17,7 @@ test('v22.19.1: Journey Flow Ribbon uses single-row clickable stage buttons and 
   assert.match(cssSrc, /overflow-x:\s*auto\s*!important/);
 });
 
-test('v22.19.1: Vocab secondary triage and commute controls are collapsed inside study-tools-drawer', () => {
+test('v22.21.0: Vocab secondary triage and commute controls are collapsed inside study-tools-drawer', () => {
   const appSrc = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const cssSrc = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(appSrc, /toolsDrawer\.className\s*=\s*'study-tools-drawer'/);

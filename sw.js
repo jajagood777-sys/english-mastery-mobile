@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v22.19.1';
+const CACHE='english-cultivation-static-v22.21.0';
 const AUDIO_CACHE='english-cultivation-audio-v1';
 const AUDIO_CACHE_MAX_ENTRIES=160;
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
@@ -13,7 +13,7 @@ const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
   './handover.mjs',
   './motivation.mjs',
   './ai-tutor.mjs','./learning-engines.mjs','./skills-studio.mjs','./continuity-os.mjs','./index.html','./styles.css','./boot-guard.js','./app.js','./scroll-stability.mjs','./neural-tts.mjs','./speech-clips.mjs','./audio-leveler.mjs','./p2-stream-ab-fusion.mjs','./p2-chunk-context-arena.mjs',
-  './p2-stream-a-contrast.mjs','./p2-flexible-spotlight.mjs','./p2-interference-fatigue-engine.mjs','./p2-reading-chunk-lens.mjs','./p2-output-caf-radar.mjs','./p2-bkt-articulatory-spotlight.mjs','./p2-shadowing-microloop-engine.mjs','./p2-pocket-radio-commute-engine.mjs','./p2-pwa-resilience-backup-engine.mjs','./p2-active-retrieval.mjs','./release-safety.mjs','./core.mjs','./english-first.mjs','./recordings.mjs','./state-mirror.mjs','./fsrs-engine.mjs','./sla-enhancers.mjs','./p0-learning-enhancers.mjs','./p0-dual-channel-bridge.mjs','./p0-radio-storage-handover.mjs','./p1-mobile-ergonomics.mjs','./p1-perf-bounded-cache.mjs','./p1-spelling-fluency.mjs','./p1-reading-radio-complex.mjs','./p1-listening-progress-ergo.mjs','./p1-writing-reading-polish.mjs','./p1-reading-transfer-ux.mjs','./p1-vocab-speech-finish.mjs','./p1-immersion-companion-polish.mjs','./p1-offline-focus-polish.mjs','./p1-sentence-transfer-finish.mjs','./p1-review-schedule-mute.mjs','./p1-radio-lockscreen-cleanui.mjs',
+  './p2-stream-a-contrast.mjs','./p2-flexible-spotlight.mjs','./p2-interference-fatigue-engine.mjs','./p2-reading-chunk-lens.mjs','./p2-output-caf-radar.mjs','./p2-bkt-articulatory-spotlight.mjs','./p2-shadowing-microloop-engine.mjs','./p2-pocket-radio-commute-engine.mjs','./p2-pwa-resilience-backup-engine.mjs','./p2-sr-calibration-engine.mjs','./p2-uncapped-debt-engine.mjs','./p2-active-retrieval.mjs','./release-safety.mjs','./core.mjs','./english-first.mjs','./recordings.mjs','./state-mirror.mjs','./fsrs-engine.mjs','./sla-enhancers.mjs','./p0-learning-enhancers.mjs','./p0-dual-channel-bridge.mjs','./p0-radio-storage-handover.mjs','./p1-mobile-ergonomics.mjs','./p1-perf-bounded-cache.mjs','./p1-spelling-fluency.mjs','./p1-reading-radio-complex.mjs','./p1-listening-progress-ergo.mjs','./p1-writing-reading-polish.mjs','./p1-reading-transfer-ux.mjs','./p1-vocab-speech-finish.mjs','./p1-immersion-companion-polish.mjs','./p1-offline-focus-polish.mjs','./p1-sentence-transfer-finish.mjs','./p1-review-schedule-mute.mjs','./p1-radio-lockscreen-cleanui.mjs',
   './p1-music-player-engine.mjs',
   './p1-atomic-kvn-and-sleeptimer.mjs',
   './p1-ielts-writing-preflight.mjs',
