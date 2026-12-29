@@ -6,7 +6,7 @@ import { extractLearnedVocabPool } from '../complex-imitation.mjs';
 import { selectTodayMissionWords } from '../pipeline-mastery.mjs';
 import { buildRadioPlaylist } from '../radio.mjs';
 
-test('v22.11.1: whitelisted masteredVocabWords flow into Battle Report, Reading Cross-Link, Complex Lab, Mission Output, and Pocket Radio', () => {
+test('v22.19.1: whitelisted masteredVocabWords flow into Battle Report, Reading Cross-Link, Complex Lab, Mission Output, and Pocket Radio', () => {
   const mastered = ['permeate', 'propagate', 'amber'];
   const archive = [
     { id: 'arch:permeate', target: 'permeate', target_sense: 'spread through every part', example_en: 'Rainwater permeated the dry soil.' },

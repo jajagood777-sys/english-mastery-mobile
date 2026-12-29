@@ -8,7 +8,16 @@ export const VERSION = 4.3;
 import { computeReviewLadderBjt, sanitizeMutedWordsMap } from './p1-review-schedule-mute.mjs';
 import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
 import { normalizeChunkContextTask, summarizeChunkContextAttempts } from './p2-chunk-context-arena.mjs';
-export const APP_VERSION = '22.11.1';
+import { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts } from './p2-flexible-spotlight.mjs';
+import { summarizeAdaptivePacingEvidence } from './p2-interference-fatigue-engine.mjs';
+import { summarizeReadingLensEvidence } from './p2-reading-chunk-lens.mjs';
+import { summarizeCafRadarEvidence } from './p2-output-caf-radar.mjs';
+import { summarizeBktSpotlightEvidence } from './p2-bkt-articulatory-spotlight.mjs';
+import { summarizeShadowingMicroLoopEvidence } from './p2-shadowing-microloop-engine.mjs';
+import { summarizePocketRadioCommuteEvidence } from './p2-pocket-radio-commute-engine.mjs';
+import { summarizePwaResilienceEvidence } from './p2-pwa-resilience-backup-engine.mjs';
+export { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts };
+export const APP_VERSION = '22.19.1';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1033,8 +1042,9 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
   const hasVocabPayload=Array.isArray(value.vocabulary_practice||value.vocabularyPractice)&&(value.vocabulary_practice||value.vocabularyPractice).length>0;
   const hasMicroPayload=Array.isArray(value.micro_lessons||value.microLessons)&&(value.micro_lessons||value.microLessons).length>0;
   const hasComicPayload=Array.isArray(value.comic_theater||value.comicTheater)&&(value.comic_theater||value.comicTheater).length>0;
+  const hasFlexiblePayload=Array.isArray(value.flexible_modules||value.flexibleModules)&&(value.flexible_modules||value.flexibleModules).length>0;
   const hasChunkContextPayload=Array.isArray(value.chunk_context_tasks||value.chunkContextTasks)&&(value.chunk_context_tasks||value.chunkContextTasks).length>0;
-  if(!Array.isArray(value.items)&&!hasStoryPayload&&!hasSpeechPayload&&!hasVocabPayload&&!hasMicroPayload&&!hasComicPayload&&!hasChunkContextPayload) throw Error('Learning pack JSON is missing items or valid practice modules.');
+  if(!Array.isArray(value.items)&&!hasStoryPayload&&!hasSpeechPayload&&!hasVocabPayload&&!hasMicroPayload&&!hasComicPayload&&!hasChunkContextPayload&&!hasFlexiblePayload) throw Error('Learning pack JSON is missing items or valid practice modules.');
   const rawItems=Array.isArray(value.items)?value.items:[];
   if(rawItems.length>1000)throw Error('A single learning pack may contain at most 1000 cards.');
   if(value.readings!==undefined&&!Array.isArray(value.readings))throw Error('readings must be an array of articles.');
@@ -1128,8 +1138,9 @@ export function recordsFromLearningPack(value, {source='Central Immortal Apertur
   }
   const rawChunkContext = Array.isArray(value.chunk_context_tasks) ? value.chunk_context_tasks : (Array.isArray(value.chunkContextTasks) ? value.chunkContextTasks : []);
   const chunkContextTasks = rawChunkContext.map((raw, idx) => normalizeChunkContextTask(raw, idx, { packId })).filter(Boolean);
-  if(!unique.length&&!uniqueReadings.length&&!chunkContextTasks.length&&!storyPractice&&!transferTasks.length&&!spellingTasks.length&&!speeches.length&&!vocabularyPractice.length&&!microLessons.length&&!comicTheater.length)throw Error(`Learning pack contains no importable items. ${errors[0]||''}`);
-  return {items:unique,readings:uniqueReadings,chunkContextTasks,speeches,transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,errors,sourceType:'pack',sourceRows:rawItems.length+vocabularyPractice.length+chunkContextTasks.length,pack:{packId,title,createdAt:clean(value.created_at)||null,source:clean(value.source)||source,language:clean(value.language)||'en',recommendedMinutes,readingIds:uniqueReadings.map(x=>x.id),chunkContextTasks,speechIds:speeches.map(x=>x.id),listeningIds:unique.filter(x=>x.module==='listening').map(x=>x.id),transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,schemaVersion:clean(value.schema_version)||'1'}};
+  const flexibleModules = normalizeFlexibleModules(value.flexible_modules || value.flexibleModules || [], packId);
+  if(!unique.length&&!uniqueReadings.length&&!chunkContextTasks.length&&!storyPractice&&!transferTasks.length&&!spellingTasks.length&&!speeches.length&&!vocabularyPractice.length&&!microLessons.length&&!comicTheater.length&&!flexibleModules.length)throw Error(`Learning pack contains no importable items. ${errors[0]||''}`);
+  return {items:unique,readings:uniqueReadings,chunkContextTasks,speeches,transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,flexibleModules,errors,sourceType:'pack',sourceRows:rawItems.length+vocabularyPractice.length+chunkContextTasks.length+flexibleModules.length,pack:{packId,title,createdAt:clean(value.created_at)||null,source:clean(value.source)||source,language:clean(value.language)||'en',recommendedMinutes,readingIds:uniqueReadings.map(x=>x.id),chunkContextTasks,speechIds:speeches.map(x=>x.id),listeningIds:unique.filter(x=>x.module==='listening').map(x=>x.id),transferTasks,spellingTasks,vocabularyPractice,originalWordArchive:archiveWords,originalSpellingArchive:archiveSpellings,storyPractice,microLessons,dialogueScenarios,listeningDiagnostics,comicTheater,flexibleModules,schemaVersion:clean(value.schema_version)||'1'}};
 }
 
 export function normalizeAnswer(value) {
@@ -1716,7 +1727,7 @@ function sanitizeFsrsStateForReport(fsrsState, now = new Date()) {
   };
 }
 
-export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], readingPartialIds=[], readingMs=0, readingMsById=null, spellingAttempts=[], chunkContextAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}, fsrsState=null, vocabAuditLog=[], commuteAttempts=[], wakeupMeta=null}) {
+export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], readingPartialIds=[], readingMs=0, readingMsById=null, spellingAttempts=[], chunkContextAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}, fsrsState=null, vocabAuditLog=[], commuteAttempts=[], wakeupMeta=null, flexibleSpotlightAttempts=[], flexibleModules=[], adaptivePacingEvents=null, readingLensStats=null, cafRadarEntries=null, bktMastery=null, shadowingMicroLoopStats=null, pocketRadioCommuteStats=null, pwaResilienceStats=null}) {
   const itemMap = new Map((Array.isArray(items)?items:[]).map(item => [item.id, item]));
   const allowed = new Set((Array.isArray(allowedSessionIds)?allowedSessionIds:[session.id]).filter(Boolean));
   const seen = new Set(); const fingerprints = new Set();
@@ -1938,6 +1949,18 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
       };
     })(),
     companion_lab_evidence: companionEvidence && typeof companionEvidence === 'object' ? companionEvidence : null,
+    flexible_spotlight_evidence: (flexibleModules.length || flexibleSpotlightAttempts.length) ? summarizeFlexibleSpotlightAttempts(flexibleSpotlightAttempts, flexibleModules) : null,
+    adaptive_pacing_evidence: adaptivePacingEvents ? summarizeAdaptivePacingEvidence(adaptivePacingEvents) : null,
+    reading_lens_evidence: readingLensStats ? summarizeReadingLensEvidence(readingLensStats) : null,
+    bkt_spotlight_evidence: bktMastery ? summarizeBktSpotlightEvidence(bktMastery) : null,
+    shadowing_microloop_evidence: shadowingMicroLoopStats ? summarizeShadowingMicroLoopEvidence(shadowingMicroLoopStats) : null,
+    pocket_radio_commute_evidence: pocketRadioCommuteStats ? summarizePocketRadioCommuteEvidence(pocketRadioCommuteStats) : null,
+    pwa_resilience_evidence: pwaResilienceStats ? summarizePwaResilienceEvidence(pwaResilienceStats) : null,
+    caf_radar_evidence: summarizeCafRadarEvidence([
+      ...(Array.isArray(cafRadarEntries) ? cafRadarEntries : []),
+      ...(Array.isArray(transferAttempts) ? transferAttempts.map(t => t?.revisedAnswer || t?.firstAnswer || t?.response || '') : []),
+      ...(Array.isArray(readingRetellingAttempts) ? readingRetellingAttempts.map(r => r?.text || r?.retelling || '') : [])
+    ]),
     story_recycle_whitelist: (()=>{const list=[...new Set((Array.isArray(masteredVocabWords)?masteredVocabWords:[]).map(w=>clean(w).toLowerCase()).filter(Boolean))];return {count:list.length,mastered_vocab_words:list,policy:'skip_vocab_drill_reuse_in_stories_and_output'};})(),
     listening_diagnostics: Array.isArray(listeningDiagnostics)?listeningDiagnostics:[],
     data_quality: {actual_active_time:true, duplicate_attempts_checked:true, semantic_score:false, unrated_preserved:true, choice_recognition_never_counted_as_K:true},
@@ -2031,6 +2054,74 @@ export function battleReportMarkdown(report) {
     if (Array.isArray(ccSum.missed_atomic_codes) && ccSum.missed_atomic_codes.length) {
       lines.push(`- Missed Stream A codes routed for retry: ${ccSum.missed_atomic_codes.join(', ')}`);
     }
+  }
+  const apEv = report.adaptive_pacing_evidence;
+  if (apEv && (apEv.interleave_swaps || apEv.fatigue_triggers || apEv.hypercorrection_trap_count || apEv.rescue_pairs_shown)) {
+    lines.push(
+      '',
+      '## Adaptive Pacing & Anti-Interference',
+      `- Anti-Interference Swaps: ${apEv.interleave_swaps || 0} · Rescue Pairs Shown: ${apEv.rescue_pairs_shown || 0} · Hypercorrection Traps: ${apEv.hypercorrection_trap_count || 0}${apEv.wind_down_activated ? ` · Cool-Down Wind-Down: Active (${apEv.wind_down_deferred_items || 0} deferred)` : ''}`
+    );
+  }
+  const rlEv = report.reading_lens_evidence;
+  if (rlEv && (rlEv.chunksSpotted || rlEv.pivotsSpotted || rlEv.fadeToCleanTiers?.clean || rlEv.fadeToCleanTiers?.active || rlEv.fadeToCleanTiers?.peek)) {
+    lines.push(
+      '',
+      '## Reading Chunk & Discourse Lens',
+      `- Chunks spotted: ${rlEv.chunksSpotted || 0} · Discourse pivots: ${rlEv.pivotsSpotted || 0} (Contrast ${rlEv.byGroup?.contrast || 0}, Cause ${rlEv.byGroup?.cause || 0}, Elaborate ${rlEv.byGroup?.elaborate || 0})`,
+      `- Fade-to-Clean gloss tiers: Active ${rlEv.fadeToCleanTiers?.active || 0} · Peek ${rlEv.fadeToCleanTiers?.peek || 0} · Clean ${rlEv.fadeToCleanTiers?.clean || 0}`
+    );
+  }
+  const cafEv = report.caf_radar_evidence;
+  if (cafEv && cafEv.sampleCount > 0) {
+    lines.push(
+      '',
+      '## Active Output CAF & Cohesion Radar',
+      `- Samples: ${cafEv.sampleCount} (avg ${cafEv.avgWordCount}w) · Composite: ${cafEv.avgCompositeScore}/100 · MTLD: ${cafEv.avgMtld} · Subordination: ${cafEv.avgSubordinationRatio} · MLT: ${cafEv.avgMlt}w`,
+      `- Academic Connectors: ${cafEv.avgConnectorDensityPer100}/100w (Add ${cafEv.bucketsUsed?.additive || 0}, Contrast ${cafEv.bucketsUsed?.contrastive || 0}, Causal ${cafEv.bucketsUsed?.causal || 0}, Seq ${cafEv.bucketsUsed?.sequential || 0}) · Nominalization: ${cafEv.avgNominalizationPct}%`
+    );
+  }
+  const flEv = report.flexible_spotlight_evidence;
+  if (flEv && (flEv.totalModules > 0 || flEv.completedCount > 0)) {
+    lines.push('', '## Focus Spotlight (Flexible Module)', `- Completed: ${flEv.completedCount || 0}/${flEv.totalModules || 0}${flEv.quickCheckTotal ? ` · Quick Check: ${flEv.quickCheckCorrect || 0}/${flEv.quickCheckTotal}` : ''}`);
+    if (Array.isArray(flEv.missedAtomicCodes) && flEv.missedAtomicCodes.length) {
+      lines.push(`- Missed Spotlight Stream A codes: ${flEv.missedAtomicCodes.join(', ')}`);
+    }
+  }
+  const bktEv = report.bkt_spotlight_evidence;
+  if (bktEv && bktEv.trackedSkills > 0) {
+    lines.push(
+      '',
+      '## Focus Spotlight BKT Mastery',
+      `- Tracked skills: ${bktEv.trackedSkills} · Avg mastery: ${bktEv.avgMasteryPct}% · Remediation: ${bktEv.remediationCount} · 48h Cooldown: ${bktEv.cooldownCount} · Verified: ${bktEv.masteredCount}`
+    );
+    if (Array.isArray(bktEv.weakestSkills) && bktEv.weakestSkills.length) {
+      lines.push(`- Weakest skills: ${bktEv.weakestSkills.join(' · ')}`);
+    }
+  }
+  const shadEv = report.shadowing_microloop_evidence;
+  if (shadEv && (shadEv.microLoopCount > 0 || shadEv.voicedRatioPct !== null)) {
+    lines.push(
+      '',
+      '## Listening & Shadowing Micro-Loop',
+      `- 0.8x pitch-safe hold loops: ${shadEv.microLoopCount} (avg hold ${shadEv.avgHoldMs}ms)` + (shadEv.voicedRatioPct !== null ? ` · Voiced ratio: ${shadEv.voicedRatioPct}% · Avg RMS: ${shadEv.avgRmsDb} dB` : '')
+    );
+  }
+  const radioCommuteEv = report.pocket_radio_commute_evidence;
+  if (radioCommuteEv) {
+    lines.push(
+      '',
+      '## Pocket Radio Commute Audio',
+      `- Lock-screen mode: ${radioCommuteEv.lockScreenMode} (switches: ${radioCommuteEv.modeSwitches}) · Commute EQ: ${radioCommuteEv.commuteEqEnabled ? 'On' : 'Off'} (${radioCommuteEv.commuteEqRenders} renders) · Position clamps: ${radioCommuteEv.positionClamps}`
+    );
+  }
+  const pwaResEv = report.pwa_resilience_evidence;
+  if (pwaResEv) {
+    lines.push(
+      '',
+      '## PWA Resilience & Backup Integrity',
+      `- Gzip backups exported: ${pwaResEv.gzipExports} · Imported: ${pwaResEv.gzipImports} gzip / ${pwaResEv.legacyJsonImports} JSON · Multi-tab resyncs: ${pwaResEv.multiTabResyncs}` + (pwaResEv.quotaPct !== null ? ` · Storage quota: ${pwaResEv.quotaPct}%` : '')
+    );
   }
   const clEv = report.complex_imitation_evidence;
   if (clEv && (clEv.mastered_total > 0 || (Array.isArray(clEv.swap_entries) && clEv.swap_entries.length > 0))) {
