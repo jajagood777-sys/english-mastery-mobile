@@ -578,3 +578,77 @@ export function previewKvnFsrsIntervals(card, opts = {}) {
   }
   return out;
 }
+
+
+/**
+ * v22.22.0: Closed-form Workload-vs-Desired-Retention Pareto forecaster (zero-ML, O(N * K)).
+ */
+export function forecastWorkloadPareto(fsrsMap = {}, {
+  candidates = [0.80, 0.85, 0.88, 0.90, 0.93],
+  decay = FSRS_DEFAULTS.w[20]
+} = {}) {
+  const cards = Object.values(fsrsMap || {}).filter(c => c && Number(c.s) > 0);
+  const points = [];
+  for (const dr of candidates) {
+    const clampedDr = Math.max(0.75, Math.min(0.95, Number(dr) || 0.9));
+    let dailyReviews = 0;
+    let sumR = 0;
+    for (const c of cards) {
+      const s = Math.max(0.2, Number(c.s) || 0.4);
+      const ivl = Math.max(1, nextIntervalDays(s, clampedDr, decay));
+      dailyReviews += 1 / ivl;
+      sumR += clampedDr;
+    }
+    points.push({
+      desiredRetention: clampedDr,
+      expectedDailyReviews: Number(dailyReviews.toFixed(2)),
+      projectedKnowledgeSum: Number(sumR.toFixed(2))
+    });
+  }
+  for (let i = 0; i < points.length; i++) {
+    if (i === 0) {
+      points[i].marginalEfficiency = null;
+    } else {
+      const dR = points[i].projectedKnowledgeSum - points[i - 1].projectedKnowledgeSum;
+      const dRev = Math.max(0.01, points[i].expectedDailyReviews - points[i - 1].expectedDailyReviews);
+      points[i].marginalEfficiency = Number((dR / dRev).toFixed(3));
+    }
+  }
+  return { cardCount: cards.length, points };
+}
+
+/**
+ * v22.22.0: Measure empirical true retention vs desiredRetention from card reviewLogs.
+ */
+export function measureTrueRetentionDrift(fsrsMap = {}, {
+  desiredRetention = 0.90,
+  minSamples = 20
+} = {}) {
+  const targetR = Math.max(0.75, Math.min(0.95, Number(desiredRetention) || 0.90));
+  let samples = 0;
+  let passed = 0;
+  for (const c of Object.values(fsrsMap || {})) {
+    const log = Array.isArray(c?.reviewLog) ? c.reviewLog : [];
+    for (const ev of log) {
+      if (!ev || ev.isRetry) continue;
+      if (Number(ev.elapsedDays ?? 1) < 1) continue;
+      samples += 1;
+      if (Number(ev.rating || 0) >= 2) passed += 1;
+    }
+  }
+  if (samples < minSamples) {
+    return { trueR: null, targetR, delta: 0, samples, status: 'collecting', suggestedDr: targetR };
+  }
+  const trueR = Number((passed / samples).toFixed(4));
+  const delta = Number((trueR - targetR).toFixed(4));
+  let status = 'aligned';
+  let suggestedDr = targetR;
+  if (delta >= 0.04) {
+    status = 'over';
+    suggestedDr = Number(Math.max(0.80, targetR - 0.02).toFixed(2));
+  } else if (delta <= -0.04) {
+    status = 'under';
+    suggestedDr = Number(Math.min(0.93, targetR + 0.02).toFixed(2));
+  }
+  return { trueR, targetR, delta, samples, status, suggestedDr };
+}

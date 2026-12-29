@@ -144,6 +144,46 @@ export const BUILTIN_STREAM_A_CONTRAST_BANK = Object.freeze([
     original: 'pe-NE-trate / per-ME-ate',
     upgraded: 'PEN-e-trate / PER-me-ate (1st syllable); re-PA-tri-ate (2nd syllable)',
     fixCue: '3-syllable -ate verbs stress syllable 1; 4-syllable -ate verbs stress syllable 2.'
+  },
+  {
+    atomicCode: 'V_SPK_28A',
+    dimension: 'vocab',
+    keys: ['hull', 'scramble', 'stumble'],
+    original: 'The crew stumbled to patch the ship shell before sunset.',
+    upgraded: 'The crew scrambled to patch the ship hull before sunset.',
+    fixCue: '"hull" = main outer body of a ship/boat; "scramble" = move urgently/climb awkwardly, whereas "stumble" = trip.'
+  },
+  {
+    atomicCode: 'V_STUB_29A',
+    dimension: 'vocab',
+    keys: ['impend', 'impede'],
+    original: 'A severe storm was impeding over the valley and delaying traffic.',
+    upgraded: 'A severe storm was impending over the valley and impeding traffic.',
+    fixCue: '"impend" = loom/be about to happen; "impede" = actively block or slow down progress.'
+  },
+  {
+    atomicCode: 'V_STUB_29B',
+    dimension: 'vocab',
+    keys: ['parallel', 'benchmark', 'flute', 'stilt'],
+    original: 'Their results set a new parallel for the whole industry.',
+    upgraded: 'Their results set a new benchmark with no close parallel in the industry.',
+    fixCue: '"benchmark" = standard reference point for judging quality; "parallel" = close match or side-by-side line.'
+  },
+  {
+    atomicCode: 'P_DEC29_01',
+    dimension: 'pronunciation',
+    keys: ['lamb', 'vomit', 'mitigate', 'shovel'],
+    original: 'lam-b / WAH-mit / mi-TI-gate / SHOW-vel',
+    upgraded: 'LAM (silent b) / VAH-mit (/v/ teeth on lip) / MI-ti-gate (1st) / SHUH-vul (/ʌ/)',
+    fixCue: 'Drop final "b" in "lamb"; bite lower lip for /v/ in "vomit"; stress syllable 1 in "MI-ti-gate" and "SHUH-vul".'
+  },
+  {
+    atomicCode: 'V_DUE_28A',
+    dimension: 'vocab',
+    keys: ['deduction', 'sedate', 'prospect', 'sleeve'],
+    original: 'The calm deduction calmed the patient before surgery.',
+    upgraded: 'The mild sedative sedated the patient, improving the prospect of recovery.',
+    fixCue: '"deduction" = logical conclusion or subtraction; "sedate" = calm/tranquilize; "prospect" = future possibility.'
   }
 ]);
 
@@ -278,6 +318,54 @@ const LIVE_DRAFT_RULES = Object.freeze([
       return map[m.toLowerCase()] || m;
     },
     fixCue: 'Expand contractions (does not / cannot) in formal academic writing.'
+  },
+  {
+    id: 'W_RULE_CRAZY_ABOUT_HOW',
+    atomicCode: 'COL_DEC29_01',
+    dimension: 'collocation',
+    regex: /\bcrazy\s+about\s+how\b/i,
+    replace: () => 'crazy how',
+    fixCue: 'Drop "about" before a "how"-clause: say "crazy how fast..." (not "crazy about how").'
+  },
+  {
+    id: 'W_RULE_ON_THE_CHRISTMAS',
+    atomicCode: 'GRA_DEC29_02',
+    dimension: 'grammar',
+    regex: /\bon\s+the\s+Christmas\s+Day\b/i,
+    replace: () => 'on Christmas Day',
+    fixCue: 'Omit "the" before holiday names with Day: say "on Christmas Day".'
+  },
+  {
+    id: 'W_RULE_EVERY_TIME_WHEN',
+    atomicCode: 'GRA_DEC29_03',
+    dimension: 'grammar',
+    regex: /\bevery\s+time\s+when\b/i,
+    replace: () => 'every time',
+    fixCue: '"every time" already acts as a conjunction—drop redundant "when".'
+  },
+  {
+    id: 'W_RULE_EVERYTHING_WHAT',
+    atomicCode: 'GRA_DEC29_04',
+    dimension: 'grammar',
+    regex: /\beverything\s+what\s+happened\b/i,
+    replace: () => 'everything that happened',
+    fixCue: 'Use "that" after "everything" (never "everything what happened").'
+  },
+  {
+    id: 'W_RULE_PLURAL_SUBJ_SG_VERB',
+    atomicCode: 'GRA_DEC29_05',
+    dimension: 'grammar',
+    regex: /\b(things|pronouns)\s+(has|is)\b/i,
+    replace: (_m, subj, verb) => `${subj} ${verb.toLowerCase() === 'has' ? 'have' : 'are'}`,
+    fixCue: 'Plural subjects take plural verbs: "things have" / "pronouns are".'
+  },
+  {
+    id: 'W_RULE_SO_MANY_FAT',
+    atomicCode: 'GRA_DEC29_06',
+    dimension: 'grammar',
+    regex: /\b(?:so\s+many\s+fats?|so\s+much\s+fats)\b/i,
+    replace: () => 'so much fat',
+    fixCue: '"fat" is uncountable in general diet contexts: say "so much fat".'
   }
 ]);
 

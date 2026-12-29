@@ -17,6 +17,7 @@ const CASUAL_ACADEMIC_PATTERNS = [
 
 import { runIeltsBand75Preflight } from './p1-ielts-writing-preflight.mjs';
 import { analyzeOutputCaf, buildCafRadarSvg } from './p2-output-caf-radar.mjs';
+import { analyzeCohesionChain, buildCohesionChainSvg, analyzeEpistemicStance } from './p2-output-cohesion-stance.mjs';
 
 export function scanAcademicRegisterHints(rawText = '') {
   const text = String(rawText || '').trim();
@@ -101,8 +102,15 @@ export function attachWritingGoalAndRegisterBar(textareaEl, hostEl, { minWords =
       cafDetails.hidden = false;
       cafSummary.textContent = `📊 CAF Radar · ${caf.bandCue} · MTLD ${Math.round(caf.mtld)} · Subord ${caf.subordinationRatio} · Conn ${caf.connectorDensityPer100}/100w`;
       const b = caf.connectorBuckets;
+      const chain = analyzeCohesionChain(text);
+      const stance = analyzeEpistemicStance(text);
+      const chainSvg = buildCohesionChainSvg(chain);
+      const stanceNudges = (stance.nudges || []).map(n => `<div class="tiny yd-caf-tip">⚖️ ${n}</div>`).join('');
       const tipsHtml = caf.suggestions.map(s => `<div class="tiny yd-caf-tip">💡 ${s}</div>`).join('');
-      cafBody.innerHTML = `<div class="yd-caf-svg-wrap">${buildCafRadarSvg(caf)}</div><div class="yd-caf-buckets"><span class="yd-caf-pill">Add: ${b.additive}</span><span class="yd-caf-pill">Contrast: ${b.contrastive}</span><span class="yd-caf-pill">Causal: ${b.causal}</span><span class="yd-caf-pill">Seq: ${b.sequential}</span><span class="yd-caf-pill">MLT: ${caf.mlt}w</span><span class="yd-caf-pill">Nom: ${caf.nominalizationPct}%</span></div>${tipsHtml}`;
+      const cohesionHtml = chain.sentenceCount >= 2
+        ? `<div class="yd-cohesion-strip"><div class="tiny yd-cohesion-head">Flow: ${chain.bandCue} · Stance: ${stance.statusLabel} (Hedges ${stance.hedges} | Boosters ${stance.boosters})</div>${chainSvg}</div>`
+        : '';
+      cafBody.innerHTML = `<div class="yd-caf-svg-wrap">${buildCafRadarSvg(caf)}</div><div class="yd-caf-buckets"><span class="yd-caf-pill">Add: ${b.additive}</span><span class="yd-caf-pill">Contrast: ${b.contrastive}</span><span class="yd-caf-pill">Causal: ${b.causal}</span><span class="yd-caf-pill">Seq: ${b.sequential}</span><span class="yd-caf-pill">MLT: ${caf.mlt}w</span><span class="yd-caf-pill">Nom: ${caf.nominalizationPct}%</span></div>${cohesionHtml}${stanceNudges}${tipsHtml}`;
     }
   };
   textareaEl.addEventListener('input', refresh);

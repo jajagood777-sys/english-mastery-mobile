@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v22.21.0 Phase 2 gradual English immersion: stage labels, section headings & study-flow controls in English', () => {
+test('v22.22.2 Phase 2 gradual English immersion: stage labels, section headings & study-flow controls in English', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-  assert.equal(pkg.version, '22.21.0');
-  assert.match(sw, /english-cultivation-static-v22\.21\.0/);
+  assert.equal(pkg.version, '22.22.2');
+  assert.match(sw, /english-cultivation-static-v22\.22\.2/);
 
-  assert.match(app, /vocabulary:'Smart Vocab',words:'Words',spelling:'Spelling Forge',sentences:'Sentences',reading:'Reading',listening:'Listening',speech:'Speech',complexLab:'Complex Sentences',comicTheater:'Comic Theater',transfer:'Transfer Output'/);
+  assert.match(app, /vocabulary:'Smart Vocab',words:'Words',spelling:'Spelling Forge',sentences:'Listen & Sentences',reading:'Reading',listening:'Listening',speech:'Speech',complexLab:'Complex Sentences',comicTheater:'Comic Theater',transfer:'Transfer Output'/);
 
   for (const heading of [
     'Choose Study Mode', 'Recent Progress', 'Transfer Output Studio',

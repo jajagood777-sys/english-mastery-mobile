@@ -95,7 +95,11 @@ export function createLiveSpellingSlotBoard(target = '', { syllables = null, ini
   const sylParts = Array.isArray(syllables) && syllables.length ? syllables : splitWordSyllables(cleanTarget);
   const meta = document.createElement('span');
   meta.className = 'tiny yd-slot-meta';
-  meta.textContent = `${cleanTarget.length} letters · ${sylParts.filter(s => s.trim()).length} syllable chunk(s)`;
+  const words = cleanTarget.split(/\s+/).filter(Boolean);
+  const letterCount = cleanTarget.replace(/\s+/g, '').length;
+  meta.textContent = words.length > 1
+    ? `${words.length} words · ${letterCount} letters (${words.map(w => w.length).join(' + ')})`
+    : `${letterCount} letters · ${sylParts.filter(s => s.trim()).length} syllable chunk(s)`;
   const comboBadge = document.createElement('span');
   comboBadge.className = 'yd-combo-pill';
   comboBadge.hidden = true;

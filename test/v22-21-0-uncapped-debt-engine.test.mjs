@@ -26,9 +26,9 @@ function makeSeededRng(seed = 20261229) {
   };
 }
 
-test('v22.21.0 version lock and zero CJK in p2-uncapped-debt-engine.mjs', () => {
-  assert.equal(UNCAPPED_ENGINE_VERSION, '22.21.0');
-  assert.equal(APP_VERSION, '22.21.0');
+test('v22.22.2 version lock and zero CJK in p2-uncapped-debt-engine.mjs', () => {
+  assert.equal(UNCAPPED_ENGINE_VERSION, '22.22.2');
+  assert.equal(APP_VERSION, '22.22.2');
   const src = fs.readFileSync(new URL('../p2-uncapped-debt-engine.mjs', import.meta.url), 'utf8');
   assert.equal(/[\u4e00-\u9fff]/.test(src), false, 'Engine must contain zero CJK characters');
 });
@@ -185,9 +185,9 @@ test('500-round deterministic fuzz over uncapped triage, burst math, and partial
   }
 });
 
-test('CI E2E contract: .report-primary-actions remains 2 buttons, sw.js caches v22.21.0 engine', () => {
+test('CI E2E contract: .report-primary-actions remains 2 buttons, sw.js caches v22.22.2 engine', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /v22\.21\.0/);
+  assert.match(sw, /v22\.22\.2/);
   assert.match(sw, /p2-uncapped-debt-engine\.mjs/);
   const styles = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(styles, /\.yd-uncapped-pill/);
