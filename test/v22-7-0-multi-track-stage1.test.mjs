@@ -14,8 +14,8 @@ import {
 } from '../vocab.mjs';
 import { APP_VERSION, buildCentralLearningFeedback } from '../core.mjs';
 
-test('v22.11.1 exports 6 multi-track knowledge tracks and 6 new Stream A touch types', () => {
-  assert.equal(APP_VERSION, '22.11.1');
+test('v22.19.1 exports 6 multi-track knowledge tracks and 6 new Stream A touch types', () => {
+  assert.equal(APP_VERSION, '22.19.1');
   assert.deepEqual([...KNOWLEDGE_TRACKS], ['vocab', 'grammar', 'collocation', 'phonics', 'speaking', 'writing']);
   for (const track of KNOWLEDGE_TRACKS) {
     assert.ok(KNOWLEDGE_TRACK_META[track]?.label);
@@ -35,7 +35,7 @@ test('v22.11.1 exports 6 multi-track knowledge tracks and 6 new Stream A touch t
   }
 });
 
-test('v22.11.1 validates non-vocab Stream A cards, preserves sideBySideSurgery, and avoids false leak positives', () => {
+test('v22.19.1 validates non-vocab Stream A cards, preserves sideBySideSurgery, and avoids false leak positives', () => {
   const raw = {
     id: 'sa_vlog_02',
     atomic_code: 'VLOG_02',
@@ -70,7 +70,7 @@ test('v22.11.1 validates non-vocab Stream A cards, preserves sideBySideSurgery, 
   assert.equal(leak.shouldHideHeader, true);
 });
 
-test('v22.11.1 infers knowledgeTrack from atomic_code or type and summarizes byTrack + nonVocabMissedCodes in Battle Report', () => {
+test('v22.19.1 infers knowledgeTrack from atomic_code or type and summarizes byTrack + nonVocabMissedCodes in Battle Report', () => {
   const { tasks, errors } = normalizeVocabularyPractice([
     {
       id: 'v1',

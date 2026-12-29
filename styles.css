@@ -8818,7 +8818,7 @@ html[data-theme="night"] .yd-undo-pill {
 }
 
 
-/* v22.11.1 Universal Stream A Side-by-Side Contrastive Surgery Card (Zero Strikethroughs) */
+/* v22.12.0 Universal Stream A Side-by-Side Contrastive Surgery Card (Zero Strikethroughs) */
 .yd-contrast-surgery {
   margin-top: 10px;
   padding: 10px 12px;
@@ -8933,4 +8933,373 @@ html[data-theme="night"] .yd-contrast-cue {
 .yd-contrast-text.is-char .yd-contrast-tok {
   padding: 0 2px;
   border-radius: 3px;
+}
+
+/* v22.12.0 One-Door Unified Flow · Focus Spotlight */
+.yd-flex-spotlight { display: flex; flex-direction: column; gap: 14px; }
+.yd-flex-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.yd-flex-badge { background: rgba(91, 75, 255, 0.12); color: var(--accent, #5b4bff); font-weight: 700; }
+.yd-flex-examples { display: flex; flex-direction: column; gap: 8px; }
+.yd-flex-example-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-soft, rgba(15, 23, 42, 0.04)); }
+.yd-flex-example-text { display: flex; flex-direction: column; gap: 2px; }
+.yd-flex-quickcheck { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08)); }
+.yd-flex-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.yd-flex-opt { flex: 1 1 140px; text-align: left; }
+.yd-flex-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+html[data-theme="night"] .yd-flex-badge { background: rgba(139, 126, 255, 0.22); color: #c7c0ff; }
+html[data-theme="night"] .yd-flex-example-row { background: rgba(255, 255, 255, 0.06); }
+
+/* === v22.13.0 LECTOR Anti-Interference & Fatigue Cool-Down === */
+.yd-cooldown-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  color: #92400e;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+.yd-cooldown-text { flex: 1; min-width: 0; font-weight: 500; }
+.yd-cooldown-btn {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.yd-rescue-pair-pill {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.yd-rescue-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #065f46;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+.yd-rescue-text { color: inherit; flex: 1; min-width: 0; }
+html[data-theme="night"] .yd-cooldown-ribbon {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.34);
+  color: #fde68a;
+}
+html[data-theme="night"] .yd-rescue-pair-pill {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.30);
+  color: #d1fae5;
+}
+html[data-theme="night"] .yd-rescue-badge {
+  background: rgba(52, 211, 153, 0.22);
+  color: #a7f3d0;
+}
+
+
+/* v22.14.0 Zero-DOM-Mutation Reading Intelligence Engine + Scroll-Driven Progress + OKLCH Halation-Safe Tints */
+.reading-article h2,
+.reading-article h3 {
+  text-wrap: balance;
+}
+.reading-paragraph {
+  text-wrap: pretty;
+}
+::highlight(yd-mwe-chunk) {
+  background-color: rgba(14, 165, 233, 0.14);
+  background-color: oklch(0.84 0.06 230 / 0.24);
+  text-decoration: underline wavy oklch(0.58 0.11 230 / 0.55);
+  text-underline-offset: 3px;
+}
+::highlight(yd-discourse-contrast) {
+  background-color: rgba(245, 158, 11, 0.16);
+  background-color: oklch(0.86 0.08 75 / 0.28);
+}
+::highlight(yd-discourse-cause) {
+  background-color: rgba(16, 185, 129, 0.15);
+  background-color: oklch(0.85 0.07 160 / 0.25);
+}
+::highlight(yd-discourse-elaborate) {
+  background-color: rgba(139, 92, 246, 0.14);
+  background-color: oklch(0.85 0.06 290 / 0.24);
+}
+.theme-night ::highlight(yd-mwe-chunk),
+html[data-theme="night"] ::highlight(yd-mwe-chunk) {
+  background-color: oklch(0.38 0.05 230 / 0.36);
+}
+.theme-night ::highlight(yd-discourse-contrast),
+html[data-theme="night"] ::highlight(yd-discourse-contrast) {
+  background-color: oklch(0.40 0.06 75 / 0.36);
+}
+.theme-night ::highlight(yd-discourse-cause),
+html[data-theme="night"] ::highlight(yd-discourse-cause) {
+  background-color: oklch(0.39 0.05 160 / 0.34);
+}
+.theme-night ::highlight(yd-discourse-elaborate),
+html[data-theme="night"] ::highlight(yd-discourse-elaborate) {
+  background-color: oklch(0.39 0.05 290 / 0.34);
+}
+mark.reading-mark.reading-tier-clean {
+  background: transparent;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+}
+mark.reading-mark.reading-tier-peek .reading-inline-gloss.is-peek {
+  opacity: 0.52;
+  transition: opacity 0.18s ease;
+}
+mark.reading-mark.reading-tier-peek:hover .reading-inline-gloss.is-peek,
+mark.reading-mark.reading-tier-peek:focus-within .reading-inline-gloss.is-peek {
+  opacity: 1;
+}
+mark.reading-mark.reading-tier-capped {
+  border-bottom: 1px dotted rgba(14, 165, 233, 0.45);
+}
+@keyframes yd-scroll-progress-scale {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports (animation-timeline: scroll()) {
+  .reading-scroll-fill {
+    width: 100% !important;
+    transform-origin: left center;
+    animation: yd-scroll-progress-scale 1ms linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+
+/* v22.15.0 Active Output CAF & Cohesion Radar + WCAG 2.2 AA Layout Floor */
+html {
+  scroll-padding-bottom: calc(var(--yd-kb-inset, 0px) + 96px);
+}
+button,
+[role="button"] {
+  min-width: 24px;
+  min-height: 24px;
+}
+.yd-caf-radar-card {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(14, 165, 233, 0.24);
+  background: rgba(14, 165, 233, 0.05);
+  --yd-caf-stroke: #0284c7;
+  --yd-caf-fill: rgba(14, 165, 233, 0.20);
+  --yd-caf-grid: rgba(100, 116, 139, 0.28);
+  --yd-caf-label: #334155;
+}
+html[data-theme="night"] .yd-caf-radar-card {
+  border-color: rgba(56, 189, 248, 0.26);
+  background: rgba(15, 23, 42, 0.55);
+  --yd-caf-stroke: #38bdf8;
+  --yd-caf-fill: rgba(56, 189, 248, 0.22);
+  --yd-caf-grid: rgba(148, 163, 184, 0.28);
+  --yd-caf-label: #cbd5e1;
+}
+.yd-caf-radar-summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.yd-caf-radar-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.yd-caf-svg-wrap {
+  display: flex;
+  justify-content: center;
+}
+.yd-caf-radar-svg {
+  max-width: 100%;
+  height: auto;
+}
+.yd-caf-buckets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.yd-caf-pill {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.12);
+}
+html[data-theme="night"] .yd-caf-pill {
+  background: rgba(56, 189, 248, 0.16);
+}
+.yd-caf-tip {
+  opacity: 0.92;
+  line-height: 1.4;
+}
+
+
+/* v22.16.0 Focus Spotlight BKT Mastery Pill + Offline Articulatory SVG Drawer + Smooth Details */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+}
+.yd-bkt-pill.is-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+.yd-bkt-pill.is-good {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+}
+html[data-theme="night"] .yd-bkt-pill.is-warn {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fbbf24;
+}
+html[data-theme="night"] .yd-bkt-pill.is-good {
+  background: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+}
+.yd-artic-drawer {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(14, 165, 233, 0.24);
+  background: rgba(14, 165, 233, 0.05);
+  --yd-artic-accent: #0284c7;
+  --yd-artic-accent-fill: rgba(14, 165, 233, 0.18);
+  --yd-artic-tongue: #db2777;
+  --yd-artic-tongue-fill: rgba(236, 72, 153, 0.18);
+  --yd-artic-line: #475569;
+  --yd-artic-tooth: #f1f5f9;
+  --yd-artic-label: #0f172a;
+  --yd-artic-muted: #64748b;
+}
+html[data-theme="night"] .yd-artic-drawer {
+  border-color: rgba(56, 189, 248, 0.26);
+  background: rgba(15, 23, 42, 0.62);
+  --yd-artic-accent: #38bdf8;
+  --yd-artic-accent-fill: rgba(56, 189, 248, 0.22);
+  --yd-artic-tongue: #f472b6;
+  --yd-artic-tongue-fill: rgba(244, 114, 182, 0.22);
+  --yd-artic-line: #94a3b8;
+  --yd-artic-tooth: #334155;
+  --yd-artic-label: #e2e8f0;
+  --yd-artic-muted: #94a3b8;
+}
+.yd-artic-summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.yd-artic-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.yd-artic-svg-wrap {
+  display: flex;
+  justify-content: center;
+}
+.yd-artic-svg {
+  max-width: 100%;
+  height: auto;
+}
+.yd-artic-cue-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.yd-artic-cue-box {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.10);
+  line-height: 1.4;
+}
+html[data-theme="night"] .yd-artic-cue-box {
+  background: rgba(148, 163, 184, 0.14);
+}
+
+
+/* v22.17.0 Stage 6 Tap/Hold 0.8x Micro-Loop Glow + Stage 5 Prosody Canvas + CSS List Virtualization */
+.radio-sub-line,
+.daily-module-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+.radio-sub-line.is-microlooping {
+  outline: 2px solid #0284c7;
+  background: rgba(14, 165, 233, 0.14);
+  transform: scale(0.995);
+  transition: transform 120ms ease, background 120ms ease;
+}
+html[data-theme="night"] .radio-sub-line.is-microlooping {
+  outline: 2px solid #38bdf8;
+  background: rgba(56, 189, 248, 0.20);
+}
+.yd-prosody-canvas {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: 34px;
+  margin: 8px 0 4px;
+  border-radius: 8px;
+  background: rgba(14, 165, 233, 0.06);
+}
+html[data-theme="night"] .yd-prosody-canvas {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+
+/* v22.18.0 Pocket Radio Commute Voice-Clarity EQ Badge */
+.yd-commute-eq-badge {
+  border-color: rgba(2, 132, 199, 0.45);
+  box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.2);
+}
+html[data-theme="night"] .yd-commute-eq-badge {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+
+
+/* v22.19.1 Proactive Storage Quota Gauge */
+.yd-quota-gauge {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  margin: 6px 0 8px;
+}
+.yd-quota-gauge[data-tier="warn"] {
+  border-color: rgba(217, 119, 6, 0.45);
+}
+.yd-quota-gauge[data-tier="critical"] {
+  border-color: rgba(220, 38, 38, 0.55);
+}
+html[data-theme="night"] .yd-quota-gauge {
+  background: rgba(248, 250, 252, 0.05);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+html[data-theme="night"] .yd-quota-gauge[data-tier="warn"] {
+  border-color: rgba(251, 191, 36, 0.5);
+}
+html[data-theme="night"] .yd-quota-gauge[data-tier="critical"] {
+  border-color: rgba(248, 113, 113, 0.6);
 }

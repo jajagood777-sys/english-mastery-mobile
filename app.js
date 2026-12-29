@@ -1,4 +1,4 @@
-// v22.11.1 Universal Stream A Contrastive Surgery Engine (All-Stage Word/Char Diffs, Live Transfer Slip Detection & Zero-Strikethrough Highlighting) // prev v22.10.2 Stream A Synform Contrast Hooks & Dec 28 Weekly Writing Defense Slips Sync // prev v22.10.1 Wave 3 Track 9 Bounded LRU Shard Cache & Single-Slot Audio Prefetch + Track 10 Release Artifact Smoke Gate // prev v22.10.0 Multi-Track Stage 1 Smart Drill (Vocab + Stream A Grammar/Collocation/Phonics/Speaking/Writing Surgery) // prev v22.6.9 Wave 3 Track 5 Thumb-Zone Ergonomics & 3s Undo + Track 7 Warm Night-Ink APCA Readability // prev v22.6.8 Wave 3 Track 1 Persistent Audio Cache Separation & Track 10 Release Privacy Scan // prev v22.6.7 Dec 22-23 Writing/Audio Slips Radar + Backup Pre-Import Dry-Run Diff Preview // prev v22.6.6 Aurora Obsidian & Porcelain Modern Premium UI Overhaul // prev v22.6.5 Writing Pre-Flight Slips Sync + Backup Integrity & Pre-Import Atomic Rollback // prev v22.6.4 Unified Release: Pre-Script Weak-Form Micro-Cloze Listening (Zero Full Typing) + Side-by-Side Surgery Standard Speech Mode & Seekable Cloud Audio (Zero Reading Hijack) // prev v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
+// v22.13.0 LECTOR Anti-Interference Interleaver + Latency-Aware Fatigue Cool-Down Pacing + Hypercorrection Relapse Guard // prev v22.12.0 Universal Stream A Contrastive Surgery Engine (All-Stage Word/Char Diffs, Live Transfer Slip Detection & Zero-Strikethrough Highlighting) // prev v22.10.2 Stream A Synform Contrast Hooks & Dec 28 Weekly Writing Defense Slips Sync // prev v22.10.1 Wave 3 Track 9 Bounded LRU Shard Cache & Single-Slot Audio Prefetch + Track 10 Release Artifact Smoke Gate // prev v22.10.0 Multi-Track Stage 1 Smart Drill (Vocab + Stream A Grammar/Collocation/Phonics/Speaking/Writing Surgery) // prev v22.6.9 Wave 3 Track 5 Thumb-Zone Ergonomics & 3s Undo + Track 7 Warm Night-Ink APCA Readability // prev v22.6.8 Wave 3 Track 1 Persistent Audio Cache Separation & Track 10 Release Privacy Scan // prev v22.6.7 Dec 22-23 Writing/Audio Slips Radar + Backup Pre-Import Dry-Run Diff Preview // prev v22.6.6 Aurora Obsidian & Porcelain Modern Premium UI Overhaul // prev v22.6.5 Writing Pre-Flight Slips Sync + Backup Integrity & Pre-Import Atomic Rollback // prev v22.6.4 Unified Release: Pre-Script Weak-Form Micro-Cloze Listening (Zero Full Typing) + Side-by-Side Surgery Standard Speech Mode & Seekable Cloud Audio (Zero Reading Hijack) // prev v22.5.3 Unified Release: Synced Subtitles Spotlight + FSRS-6 Ribbon/Sublabels + Deep 3-Tier Quota Compaction & Tap-Vocab Unlock Guard // prev v22.5.1 Wave 2: FSRS-6 Min-Load Fuzz/Backlog/Leech-Park, Comic 2x2 Zoom/Hint-Ladder & Active Retrieval // prev v22.4.7 Phase 1 Full Input/Reading/Timers/Battle-Report Integration // prev v22.4.1 Vocab Stage, FSRS-6 Wiring, Anti-Overwrite & Battle Report Parity // prev v22.4.0 Official 21-Parameter FSRS-6 Engine (In-Place Zero-Bloat) // prev v22.3.1 In-Place Speech 1-to-1 Surgery (Zero Extra Stages) // prev v22.2.0 Flagship Activity Rings + 7d/14d Interactive Momentum Strip + Goal-Gradient Nudge // prev v22.1.0 Pure-English UI Release // v22.1.0 P0 Contract Passthrough + iOS MediaSession Seek/Sync + One-Hand x3 Shadowing Capsule // prev v21.3.3 Flagship Open-Source + Apple HIG + SLA Overhaul (Liquid Glass Nav, Swipe Bottom Sheets, Activity Rings, Split Heatmap + FSRS Curve, Datamuse/Tatoeba E-E Dict, Syllable Letter Slots + Tactile Synth, Reading Status HUD, Echo-Shadowing, Output Richness & Upgrade Diff) // prev v20.8.57: Reading Night Full-Surface Theme + Obvious Font Size Steps + Full-Width AI Sentence Breakdown Picker + Compact Retelling Reference Scroll + Speech Chamber Declutter + Slim Inline Longman/Cambridge Popover Links + Instant English-English Reading Dictionary + Local Cache + Combined Longman & Cambridge Direct Links + COBUILD/Longman AI Lexicon Context + Reading Popover Double-Tap & Navigation Guard + Reading Scroll Progress Backup Persistence + Reading Studio 2.0 (Editorial Paper Themes, Instant Offline Word Popover, Inline Saved-Word Gloss, Live Progress & Resume, Focus Auto-Advance) + Global Minimalist Practice UI & Zero-Instruction Declutter (All 6 Practice Screens + Vocab/Spelling/Listening/Reading/Transfer/Recorder) + Vocab Word-Type Pill Badge + Maximal Clean Redesign of Complex Imitation Lab + Fix Word->Meaning Delayed Retry Blank-Word Bug (Preserve Target Word & Header + Self-Heal Queued Retries) + Show Checkmark for Finished Stages with Skipped Tasks + Ribbon Multi-Stage Report Drawer & iOS Double-Tap Unmark Fix + Per-Stage Checkpoint Battle Report + 7-Day Phonics NotebookLM Sync Card in Companion Lab + Instant PWA Update + Sequential Wakeup Dialogue Audio
 import {shanghaiDateStamp,validRecordingBlob,isCurrentAiLookup,runtimeEntryMode} from './release-safety.mjs';
 const todayKey = () => shanghaiDateStamp();
 const nowIso = () => new Date().toISOString();
@@ -126,6 +126,7 @@ import {
 } from './continuity-os.mjs';
 import {captureStableViewport,restoreStableViewport} from './scroll-stability.mjs';
 import { createVocabStreamABWidget, attachStreamABWritingSurgery } from './p2-stream-ab-fusion.mjs';
+import { classifyReadingWordTier, extractCustomMwePhrases, applyReadingChunkHighlights, clearReadingChunkHighlights, MAX_ACTIVE_GLOSS_PER_PARAGRAPH } from './p2-reading-chunk-lens.mjs';
 import {VERSION,APP_VERSION,revealedReadingRecall,composeReadingRetellingSubmission,recordsFromCSV,sentencesFromText,recordsFromLearningPack,mergeItems,wordPrompt,sentenceCloze,sentenceClozeParts,autoSentenceClozeParts,buildSentenceChunks,dateKeyInTimeZone,addActiveInterval,summarizeSessionTime,readingQuestionProgress,transferTaskProgressState,compareAnswer,compareWordAnswer,scheduleReview,nextDue,isDue,buildQueue,migrateBackupPayload, PRE_IMPORT_ROLLBACK_KEY, buildBackupIntegrityEnvelope, verifyBackupIntegrityEnvelope, previewBackupImportDiff,buildBattleReport,battleReportMarkdown,makeCSV,normalized,homeSummary,persistState,mergeBackupState,readingSelectionContext,readingCardId,readingMarkId,mergeReadingMarks,collectSavedReadingWords,readingVocabularyHandoff,centralLearningHandoff,buildCentralLearningFeedback,mergeDailyPackItems,isFullBackup,safeSourceUrl,safeAudioUrl,isValidAudioLoop,clampSpeechSeek,normalizeSourceMeta,makeWeakness,mergeWeaknesses,mergeTransferAttempts,normalizeTransferAttempt,buildTransferAnalytics,transferEvidenceStatus,buildMasteryAnalytics,resolveTaskInputMode,compareReadingChoice,compareSpellingAnswer,buildSpellingSummary,findExistingSpellingAttempt,createSpellingFirstAttempt,spellingPassed,slimPackHistoryEntry,compactStateForStorage, recordDeferredSpeakingCheck, importDualChannelBridgePayload, replayFsrsShadowHistory } from './core.mjs';
 import {recordingCapability,recordingMetadata,putRecording,listRecordings,getRecording,deleteRecording} from './recordings.mjs';
 import {mirrorStateToIdb,readStateMirrorFromIdb,pickNewerStateSnapshot} from './state-mirror.mjs';
@@ -157,6 +158,12 @@ if(typeof window!=='undefined'){window.addEventListener('scroll',()=>notifyReadi
 import { STAGE_CHECKPOINT_LABELS, collectExportableStages, buildStageCheckpointReport, recordStageCheckpointExport, appendCheckpointHeaderToMarkdown, createStageCheckpointStrip } from './p1-stage-checkpoint-report.mjs';
 import {SESSION_PACING_MODES,LISTENING_DECODE_STEPS,selectTodayMissionWords,detectActivatedMissionWords,buildOpeningWarmupQueue,buildClosingExitTicket,clampShadowRepCount} from './pipeline-mastery.mjs';
 import { resolveContrastSurgeryForItem } from './p2-stream-a-contrast.mjs';
+import { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts, buildJourneyAudioRecapQueue } from './p2-flexible-spotlight.mjs';
+import { deriveSkillTag, recordBktSpotlightOutcome, formatBktPill, resolveArticulatoryProfile, buildArticulatoryCueSvg } from './p2-bkt-articulatory-spotlight.mjs';
+import { attachSubtitleHoldMicroLoop, renderProsodyContourToCanvas } from './p2-shadowing-microloop-engine.mjs';
+import { applyLockScreenMediaSessionMutex, applySafeMediaPositionState, renderCommuteClarityWavBlob } from './p2-pocket-radio-commute-engine.mjs';
+import { compressJsonToGzipBlob, decodeBackupFileBytes, evaluateStorageQuotaPressure, evaluateSafeModeBoot, markSafeModeBootHealthy, executeSafeModeCacheReset, createMultiTabSyncGuard } from './p2-pwa-resilience-backup-engine.mjs';
+import { interleaveQueueAntiInterference, findConfusableRescueSibling, evaluateSessionFatigue, applyFatigueWindDown, evaluateHypercorrectionTrap } from './p2-interference-fatigue-engine.mjs';
 import {deterministicShuffleChunks,gradeChunkBuilderAttempt,gradeMicroContextAttempt} from './p2-chunk-context-arena.mjs';
 
 const STORE='central-english-mastery.v2';
@@ -1409,6 +1416,12 @@ function syncRadioMediaSessionPosition(isPlayingOverride) {
       playbackRate: Number(radioAudioEl.playbackRate) || radioRate || 1,
       isPlaying: playingNow
     });
+    applySafeMediaPositionState({
+      duration: Number(radioAudioEl.duration),
+      position: Number(radioAudioEl.currentTime),
+      playbackRate: Number(radioAudioEl.playbackRate) || radioRate || 1,
+      stats: pocketRadioCommuteStats
+    });
   } catch {}
 }
 
@@ -2023,10 +2036,30 @@ async function playRadioPodcastAt(epIdx, { retryFresh = false, startAtSec = null
         playRadioPodcastAt(nextIdx);
       }
     });
+    const bindRadioLockScreenMutex = () => applyLockScreenMediaSessionMutex({
+      mode: radioLockScreenMode,
+      onPlay: () => resumePocketRadio(),
+      onPause: () => pausePocketRadio(),
+      onPrev: () => playRadioPodcastAt(radioEpisodeIndex - 1),
+      onNext: () => {
+        const nextIdx = radioPlaybackMode === "shuffle"
+          ? pickNextRadioIndex({ currentIndex: radioEpisodeIndex, total: radioEpisodes.length, mode: "shuffle" })
+          : radioEpisodeIndex + 1;
+        playRadioPodcastAt(nextIdx);
+      },
+      onSeekBack: () => rewindSentenceOrFiveSeconds(),
+      onSeekForward: () => { seekAudioElement(audio, 15); syncRadioMediaSessionPosition(true); },
+      onSeekTo: (details) => {
+        if (!details || !Number.isFinite(Number(details.seekTime)) || !audio || !Number.isFinite(audio.duration)) return;
+        const clamped = Math.max(0, Math.min(audio.duration, Number(details.seekTime)));
+        try { audio.currentTime = clamped; } catch {}
+        syncAudioScrubbers();
+        syncRadioMediaSessionPosition(!audio.paused);
+      }
+    });
+    bindRadioLockScreenMutex();
     try {
       if (typeof navigator !== "undefined" && navigator.mediaSession?.setActionHandler) {
-        navigator.mediaSession.setActionHandler("seekbackward", () => rewindSentenceOrFiveSeconds());
-        navigator.mediaSession.setActionHandler("seekforward", () => { seekAudioElement(audio, 15); syncRadioMediaSessionPosition(true); });
         navigator.mediaSession.setActionHandler("seekto", (details) => {
           if (!details || !Number.isFinite(Number(details.seekTime)) || !audio || !Number.isFinite(audio.duration)) return;
           const clamped = Math.max(0, Math.min(audio.duration, Number(details.seekTime)));
@@ -2036,6 +2069,7 @@ async function playRadioPodcastAt(epIdx, { retryFresh = false, startAtSec = null
         });
       }
     } catch {}
+    audio.addEventListener("playing", bindRadioLockScreenMutex);
     render();
     const watchdogMs = isOriginalAudio
       ? Math.max(600000, Math.round(((episode.durationSec || 600) + 120) * 1000))
@@ -3592,7 +3626,7 @@ function renderPocketRadioDrawer() {
   radioToolsNodes.unshift(quickBar);
 
   // Intensive listening panel (A-B loop, single-episode loop, blind listen)
-  const intensiveDetails = el("details", "", "radio-more-details");
+  const intensiveDetails = el("details", "", "radio-more-details"); intensiveDetails.setAttribute("name", "radio-drawer");
   intensiveDetails.append(el("summary", "🎯 Intensive Controls (A–B Loop / Episode Loop / Blind Mode)"));
   const abRow = div("radio-quick-bar");
   abRow.append(
@@ -3635,7 +3669,7 @@ function renderPocketRadioDrawer() {
   radioToolsNodes.push(intensiveDetails);
 
   // Advanced options collapsed by default
-  const moreDetails = el("details", "", "radio-more-details");
+  const moreDetails = el("details", "", "radio-more-details"); moreDetails.setAttribute("name", "radio-drawer");
   const usageNow = getDailyTtsUsage();
   moreDetails.append(el("summary", `More options · ${usageNow.count} cloud calls today`));
   const moreOpts = div("radio-quick-bar");
@@ -3661,6 +3695,20 @@ function renderPocketRadioDrawer() {
       notify(radioShuffle ? "Switched to shuffle playback." : "Switched to continuous playback.");
       render();
     }, radioShuffle ? "btn primary small-btn" : "btn secondary small-btn"),
+    btn(radioLockScreenMode === "seek" ? "🔒 Lock: Seek ±15s" : "🔒 Lock: Skip Track", () => {
+      radioLockScreenMode = radioLockScreenMode === "seek" ? "track" : "seek";
+      pocketRadioCommuteStats.lockScreenMode = radioLockScreenMode;
+      pocketRadioCommuteStats.modeSwitches += 1;
+      applyLockScreenMediaSessionMutex({ mode: radioLockScreenMode });
+      notify(radioLockScreenMode === "seek" ? "Lock-screen buttons set to Seek ±15s." : "Lock-screen buttons set to Skip Track.");
+      render();
+    }, radioLockScreenMode === "seek" ? "btn primary small-btn" : "btn secondary small-btn"),
+    btn(radioCommuteEqEnabled ? "🎙️ Commute EQ: On" : "🎙️ Commute EQ: Off", () => {
+      radioCommuteEqEnabled = !radioCommuteEqEnabled;
+      pocketRadioCommuteStats.commuteEqEnabled = radioCommuteEqEnabled;
+      notify(radioCommuteEqEnabled ? "Commute Voice Clarity EQ enabled (100Hz HP + 3kHz presence)." : "Commute Voice Clarity EQ disabled.");
+      render();
+    }, radioCommuteEqEnabled ? "btn primary small-btn yd-commute-eq-badge" : "btn ghost small-btn"),
     btn("🗑 Clear Cloud Cache", async () => {
       await clearPersistentTtsAudio();
       geminiAudioCache.clear();
@@ -3688,6 +3736,40 @@ function renderPocketRadioDrawer() {
 }
 
 let readingBlurMode = false;
+// v22.19.1 Native Gzip + SHA-256 Backup Envelope, Quota Gauge & Multi-Tab BFCache Revision Guard
+const pwaResilienceStats = { gzipExports: 0, gzipImports: 0, legacyJsonImports: 0, multiTabResyncs: 0, quotaPct: null };
+let localStateRevision = 0;
+const multiTabSyncGuard = createMultiTabSyncGuard({
+  getRev: () => localStateRevision,
+  onRemoteUpdate: () => {
+    pwaResilienceStats.multiTabResyncs += 1;
+    try {
+      const fresh = localStorage.getItem(STORAGE_KEY);
+      if (fresh) {
+        const parsed = JSON.parse(fresh);
+        if (parsed && Array.isArray(parsed.items)) { data = parsed; render(); }
+      }
+    } catch {}
+  }
+});
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => multiTabSyncGuard.handlePageHide());
+  window.addEventListener('pageshow', (ev) => multiTabSyncGuard.handlePageShow(ev));
+  try {
+    const smBoot = evaluateSafeModeBoot({ search: window.location?.search || '', storage: window.sessionStorage });
+    if (smBoot.triggered) {
+      console.warn('[YanDao Safe-Mode] Triggered via', smBoot.reason);
+    }
+    queueMicrotask(() => markSafeModeBootHealthy(window.sessionStorage));
+  } catch {}
+}
+// v22.18.0 Pocket Radio Lock-Screen MediaSession Dual-Mode Mutex & Commute Clarity EQ
+const pocketRadioCommuteStats = { lockScreenMode: 'track', commuteEqEnabled: false, modeSwitches: 0, commuteEqRenders: 0, positionClamps: 0 };
+let radioLockScreenMode = 'track';
+let radioCommuteEqEnabled = false;
+const shadowingMicroLoopSessionStats = { microLoopCount: 0, slowLoops08x: 0, totalHoldMs: 0, voicedRatioPct: null, avgRmsDb: null };
+let readingChunkLensMode = false;
+let readingLensSessionStats = { mweCount: 0, contrastCount: 0, causeCount: 0, elaborateCount: 0, cleanCount: 0, peekCount: 0, activeCount: 0, cappedCount: 0, usedHighlightApi: false };
 let retellingRefVisible = {};
 let swWaitingWorker = null;
 let zenFocusMode = false;
@@ -4238,6 +4320,7 @@ function renderJourneyFlowRibbon(activeStage = "") {
     pill.setAttribute("aria-selected", isCurrent ? "true" : "false");
     pills.append(pill);
   });
+  topRow.lastChild.insertBefore(btn('🎧 Recap', () => launchJourneyAudioRecap(), 'btn ghost small-btn cockpit-util-btn'), autoPlayBtn);
   bar.append(topRow, pills);
   if (stageReportDrawerOpen) {
     const drawer = div("ribbon-stage-report-drawer");
@@ -4494,7 +4577,7 @@ function accrueGeneralStudyPage(){
   }
   data.studyTimeByDay=addBjtDailyStudyMs(data.studyTimeByDay,delta,new Date(now));
 }
-function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(companionMicroTimerId){clearInterval(companionMicroTimerId);companionMicroTimerId=null;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.min(1800000,Math.max(0,Date.now()-radioPlayStartAt));radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';clearReadingPopoverGuard();if(_scrollSaveTimer){clearTimeout(_scrollSaveTimer);_scrollSaveTimer=null;}if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary')pauseJourneyVocabulary();if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech')pauseJourneySpeech();if(page==='transfer'&&which!=='transfer'&&data.dailyJourney?.transferRunning){accrueTransfer({allowHiddenFlush:true});data.dailyJourney.transferRunning=false;data.dailyJourney.transferLastTick=null;save();}if(page==='storyPractice'&&which!=='storyPractice'&&data.paperStoryPractice?.running){accruePaperStory({allowHiddenFlush:true});data.paperStoryPractice.running=false;data.paperStoryPractice.lastTick=null;save();}if(['spelling','complexLab','companion'].includes(page)&&which!==page){accrueGeneralStudyPage();}if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;if(['spelling','complexLab','companion'].includes(which))generalStudyLastTick=Date.now();else generalStudyLastTick=0;ensureActiveStudyTimerForPage(which);render();if(which==='reading'){readingScrollGuardUntil=Date.now()+800;}window.scrollTo({top:0,behavior:'instant'});}
+function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(companionMicroTimerId){clearInterval(companionMicroTimerId);companionMicroTimerId=null;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.min(1800000,Math.max(0,Date.now()-radioPlayStartAt));radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';clearReadingPopoverGuard();if(_scrollSaveTimer){clearTimeout(_scrollSaveTimer);_scrollSaveTimer=null;}if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary')pauseJourneyVocabulary();if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech')pauseJourneySpeech();if(page==='transfer'&&which!=='transfer'&&data.dailyJourney?.transferRunning){accrueTransfer({allowHiddenFlush:true});data.dailyJourney.transferRunning=false;data.dailyJourney.transferLastTick=null;save();}if(page==='storyPractice'&&which!=='storyPractice'&&data.paperStoryPractice?.running){accruePaperStory({allowHiddenFlush:true});data.paperStoryPractice.running=false;data.paperStoryPractice.lastTick=null;save();}if(['spelling','complexLab','companion','flexible'].includes(page)&&which!==page){accrueGeneralStudyPage();}if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;if(['spelling','complexLab','companion','flexible'].includes(which))generalStudyLastTick=Date.now();else generalStudyLastTick=0;ensureActiveStudyTimerForPage(which);render();if(which==='reading'){readingScrollGuardUntil=Date.now()+800;}window.scrollTo({top:0,behavior:'instant'});}
 function renderError(error){
   console.error('English Cultivation render failed:',error);
   const box=section('panel error-state');
@@ -4554,6 +4637,7 @@ function render(){if(typeof document!=='undefined'&&document.body&&page!=='readi
     if(page==='speech')return renderSpeechChamber();
 if(page==='complexLab')return renderComplexImitationPage();
     if(page==='comicTheater')return renderComicTheaterStage();
+    if(page==='flexible')return renderFlexibleSpotlightStage();
     if(page==='companion')return renderCompanionLab();
     if(page==='readingVocabulary')return renderReadingVocabulary();
     if(page==='storyPractice')return renderPaperStoryPractice();
@@ -4990,7 +5074,7 @@ function renderHome(){
   const summary=div('today-summary');
   summary.append(statistic('Due Review',s.due),statistic('New Items',s.newItems),statistic('Active Study',`${s.todayMinutes} min`));
   const homeUx=buildHomeResumeBanner(data);
-  const heroActions=lines(btn(homeUx.primaryLabel,()=>{if(data.dailyPack)startDailyJourney();else if(s.due)startSession('mixed',{scope:'due'});else if(s.newItems)startSession('mixed',{scope:'new'});else startSession('mixed');},'btn primary home-primary'),btn('🎧 Pocket Radio',()=>{radioOpen=true;refreshRadioTracks();render();},'btn secondary radio-launch-btn'),btn((resolveActiveCompanionModule(data)?.homeLabel||'📄 Paper Companion'),()=>{setPage('companion');},'btn secondary radio-launch-btn companion-launch-btn'),data.packItems?btn('Manage Packs',()=>setPage('library'),'btn ghost'):btn("Import Today's Pack",()=>setPage('library'),'btn ghost'));
+  const heroActions=lines(btn(homeUx.primaryLabel,()=>{if(data.dailyPack)startDailyJourney();else if(s.due)startSession('mixed',{scope:'due'});else if(s.newItems)startSession('mixed',{scope:'new'});else startSession('mixed');},'btn primary home-primary'),data.packItems?btn('Manage Packs',()=>setPage('library'),'btn ghost'):btn("Import Today's Pack",()=>setPage('library'),'btn ghost'));
   heroActions.classList.add('home-hero-actions');
   if(s.unallocatedActiveMs>0)summary.append(p("Some historical multi-day time lacks daily splits and won't be counted toward today.",'tiny'));
   const weekStrip=div('home-week-strip');
@@ -5228,7 +5312,12 @@ async function exportCentralHandover(includeRecordings=false){const report=repor
 
 function renderMore(){
   app.append(el('div',"ME · MORE",'eyebrow'),h('h1',"Materials & Settings"),p("Manage packs, Battle Reports, and preferences.",'lead'));
-  const grid=div('feature-grid more-grid');for(const [title,desc,pageName,icon] of [["Library","Import learning packs, CSV, TXT, and Markdown.",'library','▤'],["Saved Reading Words","View and copy words and sentences saved while reading.",'readingVocabulary','Aa'],["Battle Reports","View, copy, and download real session records.",'reports','▥'],["Progress","View real study minutes, trends, and K/V/N.",'progress','↗']]){const b=el('button','','mode-card feature-card');b.append(el('div',icon,'mode-icon'),h('strong',title),el('span',desc));b.addEventListener('click',()=>setPage(pageName));grid.append(b);}app.append(grid);
+  const grid=div('feature-grid more-grid');
+  for(const [title,desc,pageName,icon] of [["Library","Import learning packs, CSV, TXT, and Markdown.",'library','▤'],["Saved Reading Words","View and copy words and sentences saved while reading.",'readingVocabulary','Aa'],["Battle Reports","View, copy, and download real session records.",'reports','▥'],["Progress","View real study minutes, trends, and K/V/N.",'progress','↗']]){const b=el('button','','mode-card feature-card');b.append(el('div',icon,'mode-icon'),h('strong',title),el('span',desc));b.addEventListener('click',()=>setPage(pageName));grid.append(b);}
+  const radioTile=el('button','','mode-card feature-card');radioTile.append(el('div','🎧','mode-icon'),h('strong','🎧 Pocket Radio'),el('span','Audio Recap & passive ear-soak player (also built into Daily Journey finish).'));radioTile.addEventListener('click',()=>launchJourneyAudioRecap());grid.append(radioTile);
+  const compMod=resolveActiveCompanionModule(data);
+  const compTile=el('button','','mode-card feature-card');compTile.append(el('div','📄','mode-icon'),h('strong',compMod?.homeLabel||'📄 Paper Companion'),el('span','Standalone Phonics / HVPT & paper companion lab (also packable into Focus Spotlight).'));compTile.addEventListener('click',()=>setPage('companion'));grid.append(compTile);
+  app.append(grid);
   const handoff=section('settings-card');
   const handoffActions=div('handoff-actions-grid');
   handoffActions.append(btn("Copy Latest Study Evidence",copyCentralLearningHandoff,'btn primary'),btn('Download Markdown',exportCentralLearningHandoff,'btn secondary'),btn('Copy Feedback',copyCentralFeedback,'btn secondary'),btn('Export JSON',exportCentralFeedback,'btn ghost'));
@@ -5324,7 +5413,7 @@ async function copyStageCheckpointMarkdown(stageKey){
     else notify("Clipboard copy unavailable; use 'Export ZIP' instead.");
   }
 }
-const JOURNEY_LABELS={vocabulary:'Smart Vocab',words:'Words',spelling:'Spelling Forge',sentences:'Sentences',reading:'Reading',listening:'Listening',speech:'Speech',complexLab:'Complex Sentences',comicTheater:'Comic Theater',transfer:'Transfer Output'};
+const JOURNEY_LABELS={vocabulary:'Smart Vocab',words:'Words',spelling:'Spelling Forge',sentences:'Sentences',reading:'Reading',listening:'Listening',speech:'Speech',complexLab:'Complex Sentences',comicTheater:'Comic Theater',transfer:'Transfer Output',flexible:'Focus Spotlight'};
 function journeyComicTheaters(){return Array.isArray(data.dailyPack?.comicTheater)?data.dailyPack.comicTheater:[];}
 function moduleForItem(item){return item.module==='listening'?'listening':item.kind==='word'?'words':'sentences';}
 function journeyVocabularyTasks(){
@@ -5371,9 +5460,12 @@ function journeyStages(){
   const stages=[...(hasVocab?['vocabulary']:[]),'words','reading',...(data.dailyPack?.spellingTasks?.length?['spelling']:[]),'sentences','listening'].filter(stage=>stage==='vocabulary'?hasVocab:stage==='reading'?hasReading:stage==='spelling'?true:relevant.some(item=>moduleForItem(item)===stage));
   if(journeySpeeches().length){stages.push('speech');stages.push('complexLab');}
   if(journeyComicTheaters().length)stages.push('comicTheater');
+  if(journeyFlexibleModules().length)stages.push('flexible');
   if((data.dailyPack?.transferTasks||[]).length)stages.push('transfer');
   return stages;
 }
+function journeyFlexibleModules(){return Array.isArray(data.dailyPack?.flexibleModules)?data.dailyPack.flexibleModules:[];}
+function launchJourneyAudioRecap(){radioChannel='today_full';radioOpen=true;refreshRadioTracks();render();}
 function journeyReadings(){const ids=new Set(data.dailyPack?.readingIds||[]);return (data.readings||[]).filter(item=>ids.has(item.id));}
 function journeySpeeches(){const ids=new Set(data.dailyPack?.speechIds||[]);return (data.speeches||[]).filter(item=>ids.has(item.id));}
 function journeyStage(){const journey=data.dailyJourney;return journey&&!journey.finishedAt?journey.steps[journey.index]||null:null;}
@@ -5381,7 +5473,7 @@ function journeyElapsedMs(){
   const j=data.dailyJourney;if(!j)return 0;
   const ids=new Set(j.sessionIds||[]);
   const completed=(data.sessions||[]).filter(s=>ids.has(s.id)).reduce((sum,s)=>sum+Number(s.activeMs||0),0);
-  return completed+Number(j.vocabularyMs||0)+Number(j.readingMs||0)+Number(j.speechMs||0)+Number(j.transferMs||0)+Number(j.spellingMs||0)+Number(j.complexLabMs||0)+Number(j.comicTheaterMs||0)+(data.activeSession?.journeyId===j.id?Number(data.activeSession.activeMs||0):0);
+  return completed+Number(j.vocabularyMs||0)+Number(j.readingMs||0)+Number(j.speechMs||0)+Number(j.transferMs||0)+Number(j.spellingMs||0)+Number(j.complexLabMs||0)+Number(j.comicTheaterMs||0)+Number(j.flexibleMs||0)+(data.activeSession?.journeyId===j.id?Number(data.activeSession.activeMs||0):0);
 }
 function ensureVocabularyInActiveJourney(){
   const j=data.dailyJourney,pack=data.dailyPack;
@@ -5407,6 +5499,14 @@ function ensureVocabularyInActiveJourney(){
     j.steps.splice(insertPos,0,'comicTheater');
     if(j.index>=insertPos)j.index++;
   }
+  if(journeyFlexibleModules().length>0&&!j.steps.includes('flexible')&&!(j.completed||[]).some(c=>c.stage==='flexible')){
+    const transferIdx=j.steps.indexOf('transfer');
+    const insertPos=transferIdx>=0?transferIdx:j.steps.length;
+    j.steps.splice(insertPos,0,'flexible');
+    j.flexibleIndex=Number(j.flexibleIndex)||0;
+    j.flexibleAttempts=Array.isArray(j.flexibleAttempts)?j.flexibleAttempts:[];
+    if(j.index>=insertPos)j.index++;
+  }
 }
 function startDailyJourney(){
   const pack=data.dailyPack;if(!pack)return setPage('library');
@@ -5418,7 +5518,7 @@ function startDailyJourney(){
   const steps=journeyStages();
   if(!steps.length){if(pack.storyPractice){notify("Paper story practice imported; choose a Story / Section to begin.");return setPage('home');}notify("This pack has no usable modules. Check the imported file.");return setPage('library');}
   const id=`journey:${pack.packId}:${Date.now()}`;
-  data.dailyJourney={id,packId:pack.packId,startedAt:new Date().toISOString(),steps,index:0,completed:[],sessionIds:[],vocabularyMs:0,vocabularyRunning:false,vocabularyLastTick:null,vocabularyIndex:0,vocabularyAttempts:[],readingMs:0,speechMs:0,speechRunning:false,speechLastTick:null,speechDoneIds:[],speechAttempts:[],readingRunning:false,readingLastTick:null,readingDoneIds:[],readingPartialIds:[],readingRecallQueue:[],readingRecallIndex:0,readingRecallAttempts:[],readingRecallStep:null,readingRecallDraft:'',chunkContextIndex:0,chunkContextAttempts:[],spellingIndex:0,spellingAttempts:[],comicTheaterIndex:0,comicTheaterAttempts:[],comicTheaterRecordingIds:{},comicTheaterMs:0,comicTheaterActiveByDay:{},transferIndex:0,transferAttempts:[],transferRecordingIds:{},transferSkippedTaskIds:[],transferMs:0,transferRunning:false,transferLastTick:null,targetMinutes:Number(pack.recommendedMinutes||data.settings.duration)||40,finishedAt:null};
+  data.dailyJourney={id,packId:pack.packId,startedAt:new Date().toISOString(),steps,index:0,completed:[],sessionIds:[],vocabularyMs:0,vocabularyRunning:false,vocabularyLastTick:null,vocabularyIndex:0,vocabularyAttempts:[],readingMs:0,speechMs:0,speechRunning:false,speechLastTick:null,speechDoneIds:[],speechAttempts:[],readingRunning:false,readingLastTick:null,readingDoneIds:[],readingPartialIds:[],readingRecallQueue:[],readingRecallIndex:0,readingRecallAttempts:[],readingRecallStep:null,readingRecallDraft:'',chunkContextIndex:0,chunkContextAttempts:[],spellingIndex:0,spellingAttempts:[],comicTheaterIndex:0,comicTheaterAttempts:[],comicTheaterRecordingIds:{},comicTheaterMs:0,comicTheaterActiveByDay:{},flexibleIndex:0,flexibleAttempts:[],flexibleMs:0,flexibleActiveByDay:{},transferIndex:0,transferAttempts:[],transferRecordingIds:{},transferSkippedTaskIds:[],transferMs:0,transferRunning:false,transferLastTick:null,targetMinutes:Number(pack.recommendedMinutes||data.settings.duration)||40,finishedAt:null};
   if(!save())return;
   beginJourneyStage();
 }
@@ -5489,6 +5589,7 @@ function beginJourneyStage(){
   }
   if(stage==='complexLab'){if(save())setPage('complexLab');return;}
   if(stage==='comicTheater'){if(save())setPage('comicTheater');return;}
+  if(stage==='flexible'){if(save())setPage('flexible');return;}
   if(stage==='transfer'){j.transferRunning=true;j.transferLastTick=Date.now();if(save())setPage('transfer');return;}
   if(stage==='reading'){
     const pending=journeyReadings().filter(article=>!j.readingDoneIds.includes(article.id));
@@ -5571,19 +5672,19 @@ function finishDailyJourney(){
   const sessions=(data.sessions||[]).filter(session=>j.sessionIds.includes(session.id));
   const ids=[...new Set(j.sessionIds)];
   const attempts=data.attempts.filter(attempt=>ids.includes(attempt.sessionId));
-  const activeMs=sessions.reduce((sum,item)=>sum+Number(item.activeMs||0),0)+Number(j.vocabularyMs||0)+Number(j.readingMs||0)+Number(j.speechMs||0)+Number(j.spellingMs||0)+Number(j.complexLabMs||0)+Number(j.comicTheaterMs||0)+Number(j.transferMs||0);
+  const activeMs=sessions.reduce((sum,item)=>sum+Number(item.activeMs||0),0)+Number(j.vocabularyMs||0)+Number(j.readingMs||0)+Number(j.speechMs||0)+Number(j.spellingMs||0)+Number(j.complexLabMs||0)+Number(j.comicTheaterMs||0)+Number(j.flexibleMs||0)+Number(j.transferMs||0);
   const endedAt=new Date().toISOString();
   const session={id:j.id,startedAt:j.startedAt,endedAt,activeMs,mode:'journey',scope:'today',packId:j.packId};
   const readingIds=new Set(journeyReadings().map(reading=>reading.id));
   const journeyTransferAttempts=journeyTransferAttemptsForReport(j);
   const packListeningDiagnostics=(data.listeningDiagnosticAttempts||[]).filter(d=>!j.packId||!d.packId||d.packId===j.packId);
-  const report=buildBattleReport({session,attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],readingMs:Number(j.readingMs||0),readingMsById:j.readingMsById||{},readingPartialIds:j.readingPartialIds||[],spellingAttempts:j.spellingAttempts||[],chunkContextAttempts:j.chunkContextAttempts||[],listeningDiagnostics:packListeningDiagnostics,vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],timezone:'Asia/Shanghai',appVersion:APP_VERSION});
+  const report=buildBattleReport({session,attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],flexibleSpotlightAttempts:j.flexibleAttempts||[],flexibleModules:journeyFlexibleModules(),readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],readingMs:Number(j.readingMs||0),readingMsById:j.readingMsById||{},readingPartialIds:j.readingPartialIds||[],spellingAttempts:j.spellingAttempts||[],chunkContextAttempts:j.chunkContextAttempts||[],listeningDiagnostics:packListeningDiagnostics,vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],readingLensStats:readingLensSessionStats,bktMastery:data.bktMastery||null,shadowingMicroLoopStats:shadowingMicroLoopSessionStats,pocketRadioCommuteStats:pocketRadioCommuteStats,pwaResilienceStats:pwaResilienceStats,timezone:'Asia/Shanghai',appVersion:APP_VERSION});
   report.module_coverage=j.completed.map(x=>({...x,label:JOURNEY_LABELS[x.stage]||x.stage}));
   report.reading_completed=j.readingDoneIds.filter(id=>!(j.readingPartialIds||[]).includes(id)).length;
   report.reading_partial=j.readingPartialIds||[];
   report.reading_seconds=Math.round(Number(j.readingMs||0)/1000);
   report.speech_practice={source:'speech_chamber',audio_active_seconds:Math.round((j.speechMs||0)/1000),attempts:(j.speechAttempts||[]).map(row=>({...row,assessment:'USER_SELF_REPORT_NOT_PRONUNCIATION_SCORE'})),transfer_attempts:(data.speechTransferAttempts||[]).filter(row=>row.packId===j.packId)};
-  report.active_time_by_day={};for(const row of [...sessions,{activeByDay:j.vocabularyActiveByDay},{activeByDay:j.readingActiveByDay},{activeByDay:j.speechActiveByDay},{activeByDay:j.spellingActiveByDay},{activeByDay:j.complexLabActiveByDay},{activeByDay:j.comicTheaterActiveByDay},{activeByDay:j.transferActiveByDay}])for(const [day,ms] of Object.entries(row.activeByDay||{}))report.active_time_by_day[day]=(report.active_time_by_day[day]||0)+Number(ms||0);report.unallocated_active_ms=Math.max(0,activeMs-Object.values(report.active_time_by_day).reduce((a,b)=>a+b,0));
+  report.active_time_by_day={};for(const row of [...sessions,{activeByDay:j.vocabularyActiveByDay},{activeByDay:j.readingActiveByDay},{activeByDay:j.speechActiveByDay},{activeByDay:j.spellingActiveByDay},{activeByDay:j.complexLabActiveByDay},{activeByDay:j.comicTheaterActiveByDay},{activeByDay:j.flexibleActiveByDay},{activeByDay:j.transferActiveByDay}])for(const [day,ms] of Object.entries(row.activeByDay||{}))report.active_time_by_day[day]=(report.active_time_by_day[day]||0)+Number(ms||0);report.unallocated_active_ms=Math.max(0,activeMs-Object.values(report.active_time_by_day).reduce((a,b)=>a+b,0));
   report.target_minutes=j.targetMinutes;
   report.modules_completed=j.completed.filter(x=>x.status==='completed').length;
   report.modules_planned=j.steps.length;
@@ -5614,16 +5715,16 @@ function rebuildJourneyReport(){
   const activeMs=sessions.reduce((sum,item)=>sum+Number(item.activeMs||0),0)+totalStageMs;
   const session={id:j.id,startedAt:j.startedAt,endedAt:j.finishedAt,activeMs,mode:'journey',scope:'today',packId:j.packId};
   const packListeningDiagnostics=(data.listeningDiagnosticAttempts||[]).filter(d=>!j.packId||!d.packId||d.packId===j.packId);
-  const report=buildBattleReport({session,attempts:data.attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],readingMs:Number(j.readingMs||0),readingMsById:j.readingMsById||{},readingPartialIds:j.readingPartialIds||[],spellingAttempts:j.spellingAttempts||[],chunkContextAttempts:j.chunkContextAttempts||[],listeningDiagnostics:packListeningDiagnostics,vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],timezone:'Asia/Shanghai',appVersion:APP_VERSION});
+  const report=buildBattleReport({session,attempts:data.attempts,items:data.items,allowedSessionIds:ids,readingMarks:journeyReadingMarksForReport(j,readingIds),readings:journeyReadings(),readingChecks:(data.readingChecks||[]).filter(check=>readingIds.has(check.readingId)),readingRetellingAttempts:(data.readingRetellingAttempts||[]).filter(row=>readingIds.has(row.readingId)),weaknesses:inferredWeaknesses(),transferAttempts:journeyTransferAttempts,comicTheaterAttempts:j.comicTheaterAttempts||[],readingRecallAttempts:j.readingRecallAttempts||[],readingCompletedIds:j.readingDoneIds||[],readingMs:Number(j.readingMs||0),readingMsById:j.readingMsById||{},readingPartialIds:j.readingPartialIds||[],spellingAttempts:j.spellingAttempts||[],chunkContextAttempts:j.chunkContextAttempts||[],listeningDiagnostics:packListeningDiagnostics,vocabularyTasks:journeyVocabularyTasks(),vocabularyAttempts:j.vocabularyAttempts||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],radioLog:radioSessionLog,manualReviewMarks:data.manualReviewMarks||[],complexLabProgress:data.complexLabProgress||null,companionEvidence:summarizeCompanionEvidence(data),masteredVocabWords:data.masteredVocabWords||[],streamAQueue:getStreamAQueue(data),mutedWordsUntil:data.mutedWordsUntil||{},fsrsState:data.fsrsState||{},vocabAuditLog:data.vocabAuditLog||[],dualChannelBridge:data.dualChannelBridge||null,deferredSpeakingChecks:j?.deferredSpeakingChecks||[],readingLensStats:readingLensSessionStats,bktMastery:data.bktMastery||null,shadowingMicroLoopStats:shadowingMicroLoopSessionStats,pocketRadioCommuteStats:pocketRadioCommuteStats,pwaResilienceStats:pwaResilienceStats,timezone:'Asia/Shanghai',appVersion:APP_VERSION});
   report.report_id=`report:${j.id}:recovered`;report.recovered_from_report_id=`report:${j.id}`;report.recovery={source:'local raw attempts and stage sessions',verified:true};
   report.report_scope='full_journey';report.is_partial_journey=false;report.journey_id=j.id;report.prior_stage_checkpoints=Object.keys(j.stageCheckpoints||{});
-  report.module_coverage=(j.completed||[]).map(x=>({...x,label:JOURNEY_LABELS[x.stage]||x.stage}));report.reading_completed=(j.readingDoneIds||[]).filter(id=>!(j.readingPartialIds||[]).includes(id)).length;report.reading_partial=j.readingPartialIds||[];report.reading_seconds=Math.round(Number(j.readingMs||0)/1000);report.active_time_by_day={};for(const row of [...sessions,{activeByDay:j.vocabularyActiveByDay},{activeByDay:j.readingActiveByDay},{activeByDay:j.speechActiveByDay},{activeByDay:j.spellingActiveByDay},{activeByDay:j.complexLabActiveByDay},{activeByDay:j.comicTheaterActiveByDay},{activeByDay:j.transferActiveByDay}])for(const [day,ms] of Object.entries(row.activeByDay||{}))report.active_time_by_day[day]=(report.active_time_by_day[day]||0)+Number(ms||0);report.unallocated_active_ms=Math.max(0,Number(session.activeMs||0)-Object.values(report.active_time_by_day).reduce((a,b)=>a+b,0));report.speech_practice={source:'speech_chamber',audio_active_seconds:Math.round(Number(j.speechMs||0)/1000),attempts:(j.speechAttempts||[]).map(x=>({...x,assessment:'USER_SELF_REPORT_NOT_PRONUNCIATION_SCORE'})),transfer_attempts:(data.speechTransferAttempts||[]).filter(row=>row.packId===j.packId)};report.target_minutes=j.targetMinutes;report.modules_completed=(j.completed||[]).filter(x=>x.status==='completed').length;report.modules_planned=j.steps?.length||0;report.data_quality={...report.data_quality,recovered_without_overwriting_original:true,reading_completion_self_reported:true,goal_not_a_completion_rule:true};
+  report.module_coverage=(j.completed||[]).map(x=>({...x,label:JOURNEY_LABELS[x.stage]||x.stage}));report.reading_completed=(j.readingDoneIds||[]).filter(id=>!(j.readingPartialIds||[]).includes(id)).length;report.reading_partial=j.readingPartialIds||[];report.reading_seconds=Math.round(Number(j.readingMs||0)/1000);report.active_time_by_day={};for(const row of [...sessions,{activeByDay:j.vocabularyActiveByDay},{activeByDay:j.readingActiveByDay},{activeByDay:j.speechActiveByDay},{activeByDay:j.spellingActiveByDay},{activeByDay:j.complexLabActiveByDay},{activeByDay:j.comicTheaterActiveByDay},{activeByDay:j.flexibleActiveByDay},{activeByDay:j.transferActiveByDay}])for(const [day,ms] of Object.entries(row.activeByDay||{}))report.active_time_by_day[day]=(report.active_time_by_day[day]||0)+Number(ms||0);report.unallocated_active_ms=Math.max(0,Number(session.activeMs||0)-Object.values(report.active_time_by_day).reduce((a,b)=>a+b,0));report.speech_practice={source:'speech_chamber',audio_active_seconds:Math.round(Number(j.speechMs||0)/1000),attempts:(j.speechAttempts||[]).map(x=>({...x,assessment:'USER_SELF_REPORT_NOT_PRONUNCIATION_SCORE'})),transfer_attempts:(data.speechTransferAttempts||[]).filter(row=>row.packId===j.packId)};report.target_minutes=j.targetMinutes;report.modules_completed=(j.completed||[]).filter(x=>x.status==='completed').length;report.modules_planned=j.steps?.length||0;report.data_quality={...report.data_quality,recovered_without_overwriting_original:true,reading_completion_self_reported:true,goal_not_a_completion_rule:true};
   report.transfer_attempts=journeyTransferAttempts;report.transfer_summary={attempted:report.transfer_evidence?.counts.total||0,independent:report.transfer_evidence?.counts.independent||0,prompted:report.transfer_evidence?.counts.prompted||0,self_corrected:journeyTransferAttempts.filter(x=>x.retryAnswer).length,unassessed:journeyTransferAttempts.filter(x=>!x.rating).length};
   data.reports=[...(data.reports||[]).filter(item=>item.report_id!==report.report_id),report];if(!save())return null;lastSessionSummary=report;notify(`Rebuilt Battle Report from local records: ${report.total_rated_attempts} rated attempts.`);return report;
 }
 function transferTaskLabel(type){return ({speaking:'Speaking',writing:'Writing',grammar:'Grammar',reading_to_speaking:'Reading Retell',exit_ticket:'Exit Ticket',general_transfer:'Transfer Output'})[type]||'Transfer Output';}
 function dailyTaskProgress(task){return transferTaskProgressState({...task,packId:data.dailyPack?.packId},[...(data.transferAttempts||[]),...(data.dailyJourney?.transferAttempts||[])]);}
-function renderDailyOverview(){if(!data.dailyPack)return null;const pack=data.dailyPack,items=todayPackItems(),readings=journeyReadings(),questionProgress=readingQuestionProgress(readings,data.readingChecks||[]),questions=questionProgress.total,tasks=Array.isArray(pack.transferTasks)?pack.transferTasks:[];const vocabTasks=journeyVocabularyTasks();const vocabAttempts=[...(data.vocabularyAttempts||[]),...(data.dailyJourney?.vocabularyAttempts||[])].filter(r=>!r.packId||r.packId===pack.packId);const vocabSummary=summarizeVocabularyPractice(vocabTasks,vocabAttempts);const modules=[...(vocabTasks.length?[{key:'vocabulary',label:`Smart Vocab (${vocabTasks.length})`,count:vocabTasks.length,done:vocabSummary.answered,skipped:vocabSummary.skipped,unassessed:0,action:()=>startDailyJourney()}]:[]),{key:'words',label:'Vocabulary',count:items.filter(item=>item.kind==='word').length,done:items.filter(item=>item.kind==='word'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('words',{scope:'today'})},{key:'sentences',label:'Grammar & Sentences',count:items.filter(item=>item.kind==='sentence'&&item.module!=='listening').length,done:items.filter(item=>item.kind==='sentence'&&item.module!=='listening'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('sentences',{scope:'today'})},{key:'reading',label:'Reading',count:readings.length,done:data.dailyJourney?.readingDoneIds?.length||0,action:()=>setPage('reading')},{key:'comprehension',label:'Reading Check',count:questions,done:questionProgress.answered,skipped:questionProgress.skipped,unassessed:questionProgress.unassessed,action:()=>setPage('reading')},{key:'listening',label:'Listening & Dictation',count:items.filter(item=>item.module==='listening').length,done:items.filter(item=>item.module==='listening'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('sentences',{scope:'today-listening',sentenceStyle:'listening'})}];for(const type of ['speaking','writing','grammar','exit_ticket','general_transfer']){const selected=type==='speaking'?tasks.filter(task=>task.taskType==='speaking'||task.taskType==='reading_to_speaking'):tasks.filter(task=>task.taskType===type);if(selected.length)modules.push({key:type,label:transferTaskLabel(type),count:selected.length,done:selected.filter(task=>['COMPLETED','UNASSESSED'].includes(dailyTaskProgress(task))).length,skipped:selected.filter(task=>dailyTaskProgress(task)==='SKIPPED').length,unassessed:selected.filter(task=>dailyTaskProgress(task)==='UNASSESSED').length,action:()=>startDailyTransferTask(selected[0])});}if(journeySpeeches().length)modules.push({key:'speech',label:'Speech Shadowing',count:journeySpeeches().length,done:data.dailyJourney?.speechDoneIds?.length||0,action:()=>setPage('speech')});modules.push({key:'complexLab',label:'🧩 Complex Imitation Lab',count:3,done:Math.min(3,(data.complexLabProgress?.todayDate===todayKey()?Number(data.complexLabProgress?.todayCount||0):0)),action:()=>setPage('complexLab')});if(journeyComicTheaters().length)modules.push({key:'comicTheater',label:"🎬 Comic Theater",count:journeyComicTheaters().length,done:(data.dailyJourney?.comicTheaterAttempts||[]).length,action:()=>setPage('comicTheater')});const activeModules=modules.filter(m=>m.count>0);const totalDone=activeModules.reduce((a,m)=>a+Math.min(m.done,m.count),0);const totalAll=activeModules.reduce((a,m)=>a+m.count,0);const box=section('daily-overview');const head=div('daily-overview-head');head.append(el('div','DAILY OVERVIEW','eyebrow'),h('h2',pack.title||"Today's Study Pack"));const list=div('daily-module-list');activeModules.forEach(module=>{const row=el('button','','daily-module-row');const pct=Math.min(100,Math.round((module.done/Math.max(1,module.count))*100));const isDone=module.done>=module.count;const left=div('daily-module-left');const bar=div('daily-module-bar');const barFill=div('daily-module-bar-fill');barFill.style.width=`${pct}%`;bar.append(barFill);left.append(el('span',module.label,'daily-module-name'),bar);const right=div('daily-module-right');right.append(el('span',`${module.done}/${module.count}`,`daily-module-ratio${isDone?' is-done':''}`),el('span',isDone?'✓':'›','daily-module-chevron'));row.append(left,right);row.addEventListener('click',module.action);list.append(row);});const reviewCount=items.filter(item=>item.practiceRole==='review').length+tasks.filter(task=>task.practiceRole==='review').length;const newCount=items.filter(item=>item.practiceRole!=='review').length+tasks.filter(task=>task.practiceRole!=='review').length;box.append(head,list,p(`Total ${totalDone}/${totalAll} · New ${newCount} · Review ${reviewCount}`,'tiny'));
+function renderDailyOverview(){if(!data.dailyPack)return null;const pack=data.dailyPack,items=todayPackItems(),readings=journeyReadings(),questionProgress=readingQuestionProgress(readings,data.readingChecks||[]),questions=questionProgress.total,tasks=Array.isArray(pack.transferTasks)?pack.transferTasks:[];const vocabTasks=journeyVocabularyTasks();const vocabAttempts=[...(data.vocabularyAttempts||[]),...(data.dailyJourney?.vocabularyAttempts||[])].filter(r=>!r.packId||r.packId===pack.packId);const vocabSummary=summarizeVocabularyPractice(vocabTasks,vocabAttempts);const modules=[...(vocabTasks.length?[{key:'vocabulary',label:`Smart Vocab (${vocabTasks.length})`,count:vocabTasks.length,done:vocabSummary.answered,skipped:vocabSummary.skipped,unassessed:0,action:()=>startDailyJourney()}]:[]),{key:'words',label:'Vocabulary',count:items.filter(item=>item.kind==='word').length,done:items.filter(item=>item.kind==='word'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('words',{scope:'today'})},{key:'sentences',label:'Grammar & Sentences',count:items.filter(item=>item.kind==='sentence'&&item.module!=='listening').length,done:items.filter(item=>item.kind==='sentence'&&item.module!=='listening'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('sentences',{scope:'today'})},{key:'reading',label:'Reading',count:readings.length,done:data.dailyJourney?.readingDoneIds?.length||0,action:()=>setPage('reading')},{key:'comprehension',label:'Reading Check',count:questions,done:questionProgress.answered,skipped:questionProgress.skipped,unassessed:questionProgress.unassessed,action:()=>setPage('reading')},{key:'listening',label:'Listening & Dictation',count:items.filter(item=>item.module==='listening').length,done:items.filter(item=>item.module==='listening'&&data.attempts.some(attempt=>attempt.itemId===item.id)).length,action:()=>startSession('sentences',{scope:'today-listening',sentenceStyle:'listening'})}];for(const type of ['speaking','writing','grammar','exit_ticket','general_transfer']){const selected=type==='speaking'?tasks.filter(task=>task.taskType==='speaking'||task.taskType==='reading_to_speaking'):tasks.filter(task=>task.taskType===type);if(selected.length)modules.push({key:type,label:transferTaskLabel(type),count:selected.length,done:selected.filter(task=>['COMPLETED','UNASSESSED'].includes(dailyTaskProgress(task))).length,skipped:selected.filter(task=>dailyTaskProgress(task)==='SKIPPED').length,unassessed:selected.filter(task=>dailyTaskProgress(task)==='UNASSESSED').length,action:()=>startDailyTransferTask(selected[0])});}if(journeySpeeches().length)modules.push({key:'speech',label:'Speech Shadowing',count:journeySpeeches().length,done:data.dailyJourney?.speechDoneIds?.length||0,action:()=>setPage('speech')});modules.push({key:'complexLab',label:'🧩 Complex Imitation Lab',count:3,done:Math.min(3,(data.complexLabProgress?.todayDate===todayKey()?Number(data.complexLabProgress?.todayCount||0):0)),action:()=>setPage('complexLab')});if(journeyComicTheaters().length)modules.push({key:'comicTheater',label:"🎬 Comic Theater",count:journeyComicTheaters().length,done:(data.dailyJourney?.comicTheaterAttempts||[]).length,action:()=>setPage('comicTheater')});if(journeyFlexibleModules().length)modules.push({key:'flexible',label:"⚡ Focus Spotlight",count:journeyFlexibleModules().length,done:(data.dailyJourney?.flexibleAttempts||[]).length,action:()=>setPage('flexible')});const activeModules=modules.filter(m=>m.count>0);const totalDone=activeModules.reduce((a,m)=>a+Math.min(m.done,m.count),0);const totalAll=activeModules.reduce((a,m)=>a+m.count,0);const box=section('daily-overview');const head=div('daily-overview-head');head.append(el('div','DAILY OVERVIEW','eyebrow'),h('h2',pack.title||"Today's Study Pack"));const list=div('daily-module-list');activeModules.forEach(module=>{const row=el('button','','daily-module-row');const pct=Math.min(100,Math.round((module.done/Math.max(1,module.count))*100));const isDone=module.done>=module.count;const left=div('daily-module-left');const bar=div('daily-module-bar');const barFill=div('daily-module-bar-fill');barFill.style.width=`${pct}%`;bar.append(barFill);left.append(el('span',module.label,'daily-module-name'),bar);const right=div('daily-module-right');right.append(el('span',`${module.done}/${module.count}`,`daily-module-ratio${isDone?' is-done':''}`),el('span',isDone?'✓':'›','daily-module-chevron'));row.append(left,right);row.addEventListener('click',module.action);list.append(row);});const reviewCount=items.filter(item=>item.practiceRole==='review').length+tasks.filter(task=>task.practiceRole==='review').length;const newCount=items.filter(item=>item.practiceRole!=='review').length+tasks.filter(task=>task.practiceRole!=='review').length;box.append(head,list,p(`Total ${totalDone}/${totalAll} · New ${newCount} · Review ${reviewCount}`,'tiny'));
   if(data.dailyJourney&&!data.dailyJourney.finishedAt){
     const exportable=collectExportableStages(data,data.dailyJourney);
     const cpStrip=createStageCheckpointStrip({
@@ -5659,8 +5760,8 @@ function journeyPanel(){
 
 function activeItems(){return data.items.filter(item=>!item.archived&&!item.paused);}
 function itemsForScope(options={}){const available=activeItems();if(options.scope==='journey'){const ids=new Set(data.dailyPack?.itemIds||[]);return available.filter(item=>ids.has(item.id)&&((options.journeyStage==='words'&&item.kind==='word')||(options.journeyStage==='sentences'&&item.kind==='sentence'&&item.module!=='listening')||(options.journeyStage==='listening'&&item.module==='listening')));}if(options.scope==='listening')return available.filter(item=>item.module==='listening');if(options.scope==='today-listening'){const ids=new Set(todayPackItems().map(item=>item.id));return available.filter(item=>ids.has(item.id)&&item.module==='listening');}if(options.scope==='today'){const ids=new Set(todayPackItems().map(item=>item.id));return available.filter(item=>ids.has(item.id));}if(options.scope==='due'){return available.filter(item=>isDue(item));}if(options.scope==='new'){return available.filter(item=>item.learningStage==='new'||item.status==='UNTESTED');}if(options.scope==='difficult'){return available.filter(item=>item.status==='N'||item.status==='V'||Number(item.errorCount||0)>=2);}return available;}
-function limitedQueue(candidates,mode,scope){const ids=buildQueue(candidates,mode);let picked=ids;if(scope==='journey')return picked;if(scope==='new')picked=ids.slice(0,Math.max(1,Number(data.settings.newLimit)||10));else if(scope==='due'||scope==='difficult')picked=ids.slice(0,Math.max(1,Number(data.settings.reviewLimit)||20));else{const newIds=ids.filter(id=>{const item=data.items.find(x=>x.id===id);return item?.learningStage==='new'||item?.status==='UNTESTED';}).slice(0,Math.max(1,Number(data.settings.newLimit)||10));const reviewIds=ids.filter(id=>!newIds.includes(id)).slice(0,Math.max(1,Number(data.settings.reviewLimit)||20));picked=[...reviewIds,...newIds];}if(picked.length>1&&typeof selectFatigueAwareNextItem==='function'){try{const recentTypes=(data.attempts||[]).slice(-4).map(a=>a?.kind||a?.promptType).filter(Boolean);const pool=picked.map(id=>data.items.find(x=>x.id===id)).filter(Boolean);const pick=selectFatigueAwareNextItem(pool,recentTypes,3);if(pick?.fatigueSwitched&&pick.item?.id){picked=[pick.item.id,...picked.filter(id=>id!==pick.item.id)];}}catch{}}return picked;}
-function newSession(mode,options={}){const candidates=itemsForScope(options),queue=(Array.isArray(options.queue)&&options.queue.length)?options.queue.slice():limitedQueue(candidates,mode,options.scope||'all');const firstItem=data.items.find(x=>x.id===queue[0]);const recentExposure=firstItem&&typeof detectRecentExposure==='function'?detectRecentExposure(firstItem.target||firstItem.text||'',(data.attempts||[]).slice(-8)):null;return {id:`session-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,mode,scope:options.scope||'all',packId:options.packId||data.dailyPack?.packId||null,journeyId:options.journeyId||null,journeyStage:options.journeyStage||null,startedAt:new Date().toISOString(),activeMs:0,activeByDay:{},updatedAt:new Date().toISOString(),running:true,lastTick:Date.now(),queue,index:0,baseQueueLength:queue.length,correctionIds:[],correctionOf:{},completed:[],step:null,draft:'',referenceAnswer:null,hint:false,hintLevel:0,promptUsed:false,promptEvents:[],viewedChinese:false,skipped:false,retryCompleted:false,retryDraft:'',answerCheck:null,retryCheck:null,viewedAnswer:false,learningStageBefore:null,recordingIds:[],retryRecordingIds:[],replayCount:0,recentExposure,sentenceStyle:options.sentenceStyle||'cloze',dueGoal:Number(options.dueGoal||options.duration||data.settings.duration)||40};}
+function limitedQueue(candidates,mode,scope){const ids=buildQueue(candidates,mode);let picked=ids;if(scope==='journey')return picked;if(scope==='new')picked=ids.slice(0,Math.max(1,Number(data.settings.newLimit)||10));else if(scope==='due'||scope==='difficult')picked=ids.slice(0,Math.max(1,Number(data.settings.reviewLimit)||20));else{const newIds=ids.filter(id=>{const item=data.items.find(x=>x.id===id);return item?.learningStage==='new'||item?.status==='UNTESTED';}).slice(0,Math.max(1,Number(data.settings.newLimit)||10));const reviewIds=ids.filter(id=>!newIds.includes(id)).slice(0,Math.max(1,Number(data.settings.reviewLimit)||20));picked=[...reviewIds,...newIds];}if(picked.length>1&&typeof selectFatigueAwareNextItem==='function'){try{const recentTypes=(data.attempts||[]).slice(-4).map(a=>a?.kind||a?.promptType).filter(Boolean);const pool=picked.map(id=>data.items.find(x=>x.id===id)).filter(Boolean);const pick=selectFatigueAwareNextItem(pool,recentTypes,3);if(pick?.fatigueSwitched&&pick.item?.id){picked=[pick.item.id,...picked.filter(id=>id!==pick.item.id)];}}catch{}}if(picked.length>2&&typeof interleaveQueueAntiInterference==='function'){try{const _imap=new Map((data.items||[]).map(x=>[x.id,x]));const _recentTerms=(data.attempts||[]).slice(-5).map(a=>_imap.get(a?.itemId)?.target||'').filter(Boolean);const _il=interleaveQueueAntiInterference(picked,{itemMap:_imap,recentTerms:_recentTerms,coLapsePairs:data.coLapsePairs||{}});if(Array.isArray(_il?.orderedIds)&&_il.orderedIds.length===picked.length){picked=_il.orderedIds;globalThis.__ydLastInterleaveMeta={interleaveSwaps:_il.reorderedCount,separatedPairs:_il.separatedPairs};}}catch{}}return picked;}
+function newSession(mode,options={}){const candidates=itemsForScope(options),queue=(Array.isArray(options.queue)&&options.queue.length)?options.queue.slice():limitedQueue(candidates,mode,options.scope||'all');const firstItem=data.items.find(x=>x.id===queue[0]);const recentExposure=firstItem&&typeof detectRecentExposure==='function'?detectRecentExposure(firstItem.target||firstItem.text||'',(data.attempts||[]).slice(-8)):null;return {id:`session-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,mode,scope:options.scope||'all',packId:options.packId||data.dailyPack?.packId||null,journeyId:options.journeyId||null,journeyStage:options.journeyStage||null,startedAt:new Date().toISOString(),activeMs:0,activeByDay:{},updatedAt:new Date().toISOString(),running:true,lastTick:Date.now(),queue,index:0,baseQueueLength:queue.length,correctionIds:[],correctionOf:{},completed:[],step:null,draft:'',referenceAnswer:null,hint:false,hintLevel:0,promptUsed:false,promptEvents:[],viewedChinese:false,skipped:false,retryCompleted:false,retryDraft:'',answerCheck:null,retryCheck:null,viewedAnswer:false,learningStageBefore:null,recordingIds:[],retryRecordingIds:[],replayCount:0,recentExposure,sentenceStyle:options.sentenceStyle||'cloze',dueGoal:Number(options.dueGoal||options.duration||data.settings.duration)||40,cardStartedAt:Date.now(),latenciesMs:[],recentOutcomes:[],fatigueWindDown:false,windDownDeferred:0,fatigueTriggers:0,fatigueMeta:null,hypercorrectionTraps:[],rescuePairsShown:0,rescueSeenIds:[],interleaveMeta:globalThis.__ydLastInterleaveMeta||null};}
 function showModeSwitchDialog(mode,options={}){document.getElementById('mode-switch-dialog')?.remove();const backdrop=div('switch-backdrop');backdrop.id='mode-switch-dialog';const card=section('switch-dialog');card.append(el('div',"Switch Practice",'eyebrow'),h('h2',`You have an unfinished ${modeLabel(data.activeSession.mode)} session.`),p(`Selected: ${modeLabel(mode)}. How would you like to handle your current session?`,'subtle'));const actions=lines(btn(`Resume ${modeLabel(data.activeSession.mode)}`,()=>{backdrop.remove();page='practice';render();},'btn'),btn("Finish & save, then enter new mode",()=>{backdrop.remove();finishSession({mode,options});},'btn primary'),btn('Cancel',()=>backdrop.remove(),'btn ghost'));card.append(actions);backdrop.append(card);document.body.append(backdrop);}
 function startSession(mode,options={}){if(data.activeSession){const samePack=(options.scope!=='today'||data.activeSession.packId===data.dailyPack?.packId);if(data.activeSession.mode===mode&&(data.activeSession.scope||'all')===(options.scope||'all')&&samePack){page='practice';render();return;}showModeSwitchDialog(mode,options);return;}const q=(Array.isArray(options.queue)&&options.queue.length)?options.queue.slice():limitedQueue(itemsForScope(options),mode,options.scope||'all');if(!q.length){notify(options.scope==='today'?"No items of this type in today's learning pack.":options.scope==='due'?"No due review items right now.":options.scope==='new'?"No new items to learn right now.":options.scope==='difficult'?"No hard cards right now.":"Import study materials or load demo cards first.");setPage('library');return;}lastSessionSummary=null;data.activeSession=newSession(mode,options);if(!save())return;setPage('practice');}
 function currentItem(){const session=data.activeSession;if(!session)return null;let id=session.queue[session.index];return data.items.find(x=>x.id===id)||null;}
@@ -5669,7 +5770,7 @@ function pauseSession(opts={}){accrue({allowHiddenFlush:true});const s=data.acti
 function resumeSession(){const s=data.activeSession;if(s){s.running=true;s.userPaused=false;s.lastTick=Date.now();if(save())render();}}
 function fmtTime(ms){const min=Math.floor(ms/60000),sec=Math.floor(ms%60000/1000);return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;}
 function practiceTop(s){const head=div('practice-top practice-top-compact');const info=div('practice-top-meta');const isListenStage=s.journeyStage==='listening'||s.scope==='listening'||s.scope==='today-listening';const stageName=isListenStage?"Listening":modeLabel(s.mode);info.append(el('strong',stageName,'practice-stage-title'),el('span',`${s.completed.length}/${s.queue.length}`,'tiny practice-count-pill'));const timer=h('div',fmtTime(s.journeyStage?journeyElapsedMs():s.activeMs),'timer');timer.id='timer';head.append(info,timer);return head;}
-function renderPractice(){const s=data.activeSession;if(!s){setPage('home');return;}const item=currentItem();if(s.journeyStage==='listening'&&!s.sentenceStyle)s.sentenceStyle='listening';const outer=section();if(s.journeyStage)outer.append(renderJourneyFlowRibbon(s.journeyStage));if(item&&!s.step)triggerAutoPlayIfEnabled(`practice:${item.id}`,item.target||item.text,item.audioUrl);outer.append(practiceTop(s));const progress=div('bar-track');const fill=div('bar-fill');fill.id='timer-bar';fill.style.width=`${Math.min(100,(s.journeyStage?journeyElapsedMs():s.activeMs)/(s.dueGoal*60000)*100)}%`;progress.append(fill);outer.append(progress);try{const _pp=createPracticeProgressStrip(s);if(_pp)outer.append(_pp);}catch{}
+function renderPractice(){const s=data.activeSession;if(!s){setPage('home');return;}const item=currentItem();if(s.journeyStage==='listening'&&!s.sentenceStyle)s.sentenceStyle='listening';const outer=section();if(s.journeyStage)outer.append(renderJourneyFlowRibbon(s.journeyStage));if(item&&!s.step)triggerAutoPlayIfEnabled(`practice:${item.id}`,item.target||item.text,item.audioUrl);outer.append(practiceTop(s));const progress=div('bar-track');const fill=div('bar-fill');fill.id='timer-bar';fill.style.width=`${Math.min(100,(s.journeyStage?journeyElapsedMs():s.activeMs)/(s.dueGoal*60000)*100)}%`;progress.append(fill);outer.append(progress);try{const _pp=createPracticeProgressStrip(s);if(_pp)outer.append(_pp);}catch{}try{const _rem=Math.max(0,(s.queue||[]).length-Number(s.index||0));if(s.fatigueMeta?.isFatigued&&!s.fatigueWindDown&&_rem>5){const _cd=div('yd-cooldown-ribbon');_cd.setAttribute('role','status');const _cdText=div('yd-cooldown-text');_cdText.textContent='Focus pacing shifted · Cool-Down ready to protect retention';const _cdBtn=btn('Wind Down (5 left)',()=>{const _imap=new Map((data.items||[]).map(x=>[x.id,x]));const _wd=applyFatigueWindDown(s.queue,s.index,_imap,data.fsrsState||{},5);s.queue=_wd.nextQueue;s.fatigueWindDown=true;s.windDownDeferred=(s.windDownDeferred||0)+(_wd.deferredCount||0);if(save()){notify(`Cool-Down active: trimmed to 5 manageable items (${_wd.deferredCount} deferred).`);render();}},'btn secondary small-btn yd-cooldown-btn');_cd.append(_cdText,_cdBtn);outer.append(_cd);}}catch{}try{if(item&&item.kind==='word'&&typeof findConfusableRescueSibling==='function'){const _rescue=findConfusableRescueSibling(item,data.items||[],data.fsrsState||{});if(_rescue){if(!Array.isArray(s.rescueSeenIds))s.rescueSeenIds=[];if(!s.rescueSeenIds.includes(item.id)){s.rescueSeenIds.push(item.id);s.rescuePairsShown=(s.rescuePairsShown||0)+1;}const _rp=div('yd-rescue-pair-pill');const _badge=el('span','Rescue Pair','yd-rescue-badge');const _txt=el('span',`${_rescue.target} vs ${_rescue.sibling} · ${_rescue.cue}`,'yd-rescue-text');_rp.append(_badge,_txt);outer.append(_rp);}}}catch{}
 if(s.journeyStage==='sentences'&&s.index===0){
   const phBridge=div('p2-phonics-bridge-banner');
   phBridge.append(
@@ -5752,6 +5853,16 @@ function renderListeningStudio(item,{compact=false,onSourceViewed=null}={}){
   );
   const stepMeta = LISTENING_DECODE_STEPS.find(s => s.id === curStep) || LISTENING_DECODE_STEPS[0];
   decodeBox.append(stepBtns);
+  if (curStep === 'shadow') {
+    const prosodyCanvas = document.createElement('canvas');
+    prosodyCanvas.className = 'yd-prosody-canvas';
+    prosodyCanvas.width = 280;
+    prosodyCanvas.height = 34;
+    prosodyCanvas.setAttribute('aria-label', 'Shadowing stress and weak-form energy contour');
+    const isNight = document.documentElement?.getAttribute('data-theme') === 'night';
+    renderProsodyContourToCanvas(prosodyCanvas, null, { isNight });
+    decodeBox.append(prosodyCanvas);
+  }
   if (curStep === 'weakform') {
     const wfView = div('reading-prosody-line listening-weakform-box');
     appendProsodyPlainSegment(wfView, item.text || '');
@@ -6147,8 +6258,8 @@ if(item?.kind==='sentence'&&item?.text){
   }
 }
 let _fsrsPreviews=null;if(item?.kind==='word'&&item?.target){try{const _tk=String(item.target).toLowerCase().trim();const _card=data.fsrsState?.[_tk]||null;const _ribbon=computeStabilityRibbonToken(_card);if(container?.classList){container.classList.add('has-fsrs-stability-ribbon');container.dataset.stabilityTier=_ribbon.tier;container.style?.setProperty('--fsrs-ribbon-color',_ribbon.color);container.style?.setProperty('--fsrs-ribbon-pct',`${_ribbon.pct}%`);}_fsrsPreviews=previewKvnFsrsIntervals(_card,{...FSRS_SKILL_PRESETS.vocab,desiredRetention:data.settings?.desiredRetention??FSRS_SKILL_PRESETS.vocab.desiredRetention,nowMs:Date.now(),cardKey:_tk});}catch{}}const choices=div('actions');for(const [rating,label,cls] of [['K',"Know",'k'],['V',"Vague",'v'],['N',"Not yet",'n']]){const b=el('button','','self-btn '+cls);b.append(h('strong',rating),el('small',label));if(_fsrsPreviews?.[rating]?.label){b.append(el('span',_fsrsPreviews[rating].label,'fsrs-interval-sub'));}b.disabled=(retryNeeded(s))||(rating==='K'&&(!s.draft.trim()||['incorrect','minor_spelling'].includes(s.answerCheck?.status)||Boolean(s.retryCompleted)));b.addEventListener('click',()=>grade(item,rating));choices.append(b);}container.append(choices);}
-function grade(item,status){const s=data.activeSession;if(!s||s.step!=='revealed')return;if(retryNeeded(s)){notify("Complete the error retry first, or disable 'Immediate retry after miss' in Settings.");return;}const date=new Date().toISOString();const definition=item.kind==='word'?englishDefinitionFor(item,data.dailyPack?.packId):'';const promptMeta=item.kind==='word'?wordPrompt(item,{definitionEn:definition}):null;const reference=s.referenceAnswer||(item.kind==='word'?item.target:item.text);const initialCheck=s.answerCheck||(item.kind==='word'?compareWordAnswer(s.draft,item,{definitionEn:definition,confidence:promptMeta?.answerConfidence}):compareAnswer(s.draft,reference,{accepted:item.acceptedAnswers||[]}));if(status==='K'&&(s.skipped||['incorrect','minor_spelling'].includes(initialCheck?.status))){status='N';}const stageBefore=item.learningStage||'review';const schedule=scheduleReview(status,item,new Date(date));const eligibleCorrection=Boolean(s.journeyStage&&['words','sentences','listening'].includes(s.journeyStage)&&!s.correctionOf?.[item.id]&&!s.promptUsed&&!s.viewedAnswer&&!s.skipped&&['incorrect','minor_spelling'].includes(initialCheck.status));const promptType=item.kind==='word'?'cloze':(s.sentenceStyle==='cloze'?'missing_words':(s.sentenceStyle==='chunks'?'chunk_assembly':(s.sentenceStyle==='listening'?'listening':'recall')));const recordingIds=[...(s.recordingIds||[]),...(s.retryRecordingIds||[])].filter((id,index,array)=>array.indexOf(id)===index);const row={id:`a-${Date.now()}-${Math.random().toString(36).slice(2,5)}`,sessionId:s.id,itemId:item.id,kind:item.kind,status,answer:s.draft,correction_attempt:Boolean(s.correctionOf?.[item.id]),correction_of:s.correctionOf?.[item.id]||null,skipped:Boolean(s.skipped),promptType,referenceAnswer:reference,initial_check:initialCheck,answer_confidence:promptMeta?.answerConfidence||null,clue_source:promptMeta?.clueSource||null,retry_answer:s.retryDraft||'',retry_check:s.retryCheck||null,retried_after_error:Boolean(s.retryCompleted),recording_ids:recordingIds,recording_status:recordingIds.length?'saved_locally':'not_recorded',replay_count:Number(s.replayCount||0),prompt_used:Boolean(s.promptUsed),prompt_events:s.promptEvents||[],viewed_chinese:Boolean(s.viewedChinese),viewed_answer:Boolean(s.viewedAnswer),reference_viewed:Boolean(s.viewedAnswer),evidence_type:s.viewedAnswer?'viewed_answer':s.promptUsed?'prompted':'independent_retrieval',learning_stage_before:stageBefore,at:date};if(status!=='K'){try{row.error_cause=classifyErrorCause({expected:reference,actual:s.draft,explicitCause:s.skipped?'skipped':''});}catch{}}try{row.question_version=snapshotQuestionVersion({packId:s.packId||data.dailyPack?.packId||'',question:item});}catch{}try{const _v19=getV19State();_v19.confidenceLogs=Array.isArray(_v19.confidenceLogs)?_v19.confidenceLogs:[];_v19.confidenceLogs.push(recordConfidenceTag({attemptId:row.id,itemId:item.id,confidence:status==='K'?'high':status==='V'?'medium':'low',correct:status==='K'}));if(_v19.confidenceLogs.length>300)_v19.confidenceLogs=_v19.confidenceLogs.slice(-300);}catch{}if(item.kind==='sentence'&&reference&&typeof checkOneTargetSentence==='function'){try{const _known=[...new Set([...(Array.isArray(data.masteredVocabWords)?data.masteredVocabWords:Object.keys(data.masteredVocabWords||{})),...(data.items||[]).filter(x=>x.kind==='word'&&x.status==='K').map(x=>x.target)])];row.one_target_check=checkOneTargetSentence(reference,_known);}catch{}}data.attempts.push(row);if(eligibleCorrection){const max=Math.min(5,Math.max(1,Math.floor((s.baseQueueLength||s.queue.length)*.25)));if((s.correctionIds||[]).length<max){s.correctionIds=[...(s.correctionIds||[]),item.id];s.correctionOf={...(s.correctionOf||{}),[item.id]:row.id};s.queue.push(item.id);}}item.lastAt=date;if(!row.correction_attempt){item.attempts=(item.attempts||0)+1;if(s.promptUsed)item.promptCount=(item.promptCount||0)+1;if(s.viewedAnswer)item.viewedAnswerCount=(item.viewedAnswerCount||0)+1;item.status=status;item.dueAt=schedule.dueAt;item.intervalDays=schedule.intervalDays;item.successStreak=status==='K'?(item.successStreak||0)+1:0;item.errorCount=status==='N'?(item.errorCount||0)+1:(item.errorCount||0);item.learningStage=stageBefore==='new'||stageBefore==='learning'?(item.successStreak>=2?'long_term':'learning'):(item.successStreak>=2?'long_term':'review');if(item.kind==='word'&&item.target&&!s.skipped){const _tk=String(item.target).toLowerCase().trim();const _kvnRating=status==='K'?3:status==='V'?2:1;data.fsrsState=data.fsrsState||{};const _nowMs=Date.now();const _nextFsrs=scheduleFsrsReview(data.fsrsState[_tk],_kvnRating,{...FSRS_SKILL_PRESETS.vocab,desiredRetention:data.settings?.desiredRetention??FSRS_SKILL_PRESETS.vocab.desiredRetention,nowMs:_nowMs,cardKey:_tk});data.fsrsState[_tk]=_nextFsrs;}}row.learning_stage_after=item.learningStage;if(item?.id)listeningDecodeStepMap[item.id]='blind';s.completed.push(row.id);s.index++;s.step=null;s.draft='';s.chunkPickIds=[];s.chunkItemId=null;s.referenceAnswer=null;s.hint=false;s.hintLevel=0;s.skipped=false;s.retryCompleted=false;s.retryDraft='';s.answerCheck=null;s.retryCheck=null;s.recordingIds=[];s.retryRecordingIds=[];s.replayCount=0;s.promptUsed=false;s.promptEvents=[];s.viewedChinese=false;s.meaningShown=false;s.viewedAnswer=false;s.lastTick=Date.now();s.updatedAt=date;if(!save())return;render();if(s.index>=s.queue.length)notify("Card completed. Finish the session to save your Battle Report.");}
-function finishSession(next=null){accrue();stopSpeech();const s=data.activeSession;if(!s)return;const endedAt=new Date().toISOString();const attempts=data.attempts.filter(x=>x.sessionId===s.id);const sessionRecord={id:s.id,startedAt:s.startedAt,endedAt,activeMs:Math.round(s.activeMs),activeByDay:s.activeByDay||{},mode:s.mode,scope:s.scope||'all',packId:s.packId||null,count:attempts.length,words:attempts.filter(x=>x.kind==='word').length,sentences:attempts.filter(x=>x.kind==='sentence').length,K:attempts.filter(x=>x.status==='K').length,V:attempts.filter(x=>x.status==='V').length,N:attempts.filter(x=>x.status==='N').length};const _spId=s.packId||data.dailyPack?.packId||null;const report=buildBattleReport({session:sessionRecord,attempts,items:data.items,listeningDiagnostics:(data.listeningDiagnosticAttempts||[]).filter(d=>!_spId||!d.packId||d.packId===_spId),weaknesses:inferredWeaknesses(),streamAQueue:getStreamAQueue(data),fsrsState:data.fsrsState||{},mutedWordsUntil:data.mutedWordsUntil||{},radioLog:radioSessionLog,timezone:'Asia/Shanghai',appVersion:APP_VERSION});if(s.journeyStage)report.journey_stage=s.journeyStage;data.sessions.push(sessionRecord);if(!s.journeyStage){data.reports=(data.reports||[]).filter(x=>x.report_id!==report.report_id);data.reports.push(report);}data.activeSession=null;
+function grade(item,status){const s=data.activeSession;if(!s||s.step!=='revealed')return;if(retryNeeded(s)){notify("Complete the error retry first, or disable 'Immediate retry after miss' in Settings.");return;}const date=new Date().toISOString();const definition=item.kind==='word'?englishDefinitionFor(item,data.dailyPack?.packId):'';const promptMeta=item.kind==='word'?wordPrompt(item,{definitionEn:definition}):null;const reference=s.referenceAnswer||(item.kind==='word'?item.target:item.text);const initialCheck=s.answerCheck||(item.kind==='word'?compareWordAnswer(s.draft,item,{definitionEn:definition,confidence:promptMeta?.answerConfidence}):compareAnswer(s.draft,reference,{accepted:item.acceptedAnswers||[]}));if(status==='K'&&(s.skipped||['incorrect','minor_spelling'].includes(initialCheck?.status))){status='N';}const stageBefore=item.learningStage||'review';const schedule=scheduleReview(status,item,new Date(date));const eligibleCorrection=Boolean(s.journeyStage&&['words','sentences','listening'].includes(s.journeyStage)&&!s.correctionOf?.[item.id]&&!s.promptUsed&&!s.viewedAnswer&&!s.skipped&&['incorrect','minor_spelling'].includes(initialCheck.status));const promptType=item.kind==='word'?'cloze':(s.sentenceStyle==='cloze'?'missing_words':(s.sentenceStyle==='chunks'?'chunk_assembly':(s.sentenceStyle==='listening'?'listening':'recall')));const recordingIds=[...(s.recordingIds||[]),...(s.retryRecordingIds||[])].filter((id,index,array)=>array.indexOf(id)===index);const row={id:`a-${Date.now()}-${Math.random().toString(36).slice(2,5)}`,sessionId:s.id,itemId:item.id,kind:item.kind,status,answer:s.draft,correction_attempt:Boolean(s.correctionOf?.[item.id]),correction_of:s.correctionOf?.[item.id]||null,skipped:Boolean(s.skipped),promptType,referenceAnswer:reference,initial_check:initialCheck,answer_confidence:promptMeta?.answerConfidence||null,clue_source:promptMeta?.clueSource||null,retry_answer:s.retryDraft||'',retry_check:s.retryCheck||null,retried_after_error:Boolean(s.retryCompleted),recording_ids:recordingIds,recording_status:recordingIds.length?'saved_locally':'not_recorded',replay_count:Number(s.replayCount||0),prompt_used:Boolean(s.promptUsed),prompt_events:s.promptEvents||[],viewed_chinese:Boolean(s.viewedChinese),viewed_answer:Boolean(s.viewedAnswer),reference_viewed:Boolean(s.viewedAnswer),evidence_type:s.viewedAnswer?'viewed_answer':s.promptUsed?'prompted':'independent_retrieval',learning_stage_before:stageBefore,at:date};if(status!=='K'){try{row.error_cause=classifyErrorCause({expected:reference,actual:s.draft,explicitCause:s.skipped?'skipped':''});}catch{}}try{row.question_version=snapshotQuestionVersion({packId:s.packId||data.dailyPack?.packId||'',question:item});}catch{}try{const _v19=getV19State();_v19.confidenceLogs=Array.isArray(_v19.confidenceLogs)?_v19.confidenceLogs:[];_v19.confidenceLogs.push(recordConfidenceTag({attemptId:row.id,itemId:item.id,confidence:status==='K'?'high':status==='V'?'medium':'low',correct:status==='K'}));if(_v19.confidenceLogs.length>300)_v19.confidenceLogs=_v19.confidenceLogs.slice(-300);}catch{}if(item.kind==='sentence'&&reference&&typeof checkOneTargetSentence==='function'){try{const _known=[...new Set([...(Array.isArray(data.masteredVocabWords)?data.masteredVocabWords:Object.keys(data.masteredVocabWords||{})),...(data.items||[]).filter(x=>x.kind==='word'&&x.status==='K').map(x=>x.target)])];row.one_target_check=checkOneTargetSentence(reference,_known);}catch{}}data.attempts.push(row);if(eligibleCorrection){const max=Math.min(5,Math.max(1,Math.floor((s.baseQueueLength||s.queue.length)*.25)));if((s.correctionIds||[]).length<max){s.correctionIds=[...(s.correctionIds||[]),item.id];s.correctionOf={...(s.correctionOf||{}),[item.id]:row.id};s.queue.push(item.id);}}item.lastAt=date;if(!row.correction_attempt){item.attempts=(item.attempts||0)+1;if(s.promptUsed)item.promptCount=(item.promptCount||0)+1;if(s.viewedAnswer)item.viewedAnswerCount=(item.viewedAnswerCount||0)+1;item.status=status;item.dueAt=schedule.dueAt;item.intervalDays=schedule.intervalDays;item.successStreak=status==='K'?(item.successStreak||0)+1:0;item.errorCount=status==='N'?(item.errorCount||0)+1:(item.errorCount||0);item.learningStage=stageBefore==='new'||stageBefore==='learning'?(item.successStreak>=2?'long_term':'learning'):(item.successStreak>=2?'long_term':'review');if(item.kind==='word'&&item.target&&!s.skipped){const _tk=String(item.target).toLowerCase().trim();const _kvnRating=status==='K'?3:status==='V'?2:1;data.fsrsState=data.fsrsState||{};const _nowMs=Date.now();const _prevCard=data.fsrsState[_tk]||null;const _cardLat=Math.max(250,Math.min(60000,_nowMs-Number(s.cardStartedAt||s.lastTick||_nowMs)));const _nextFsrs=scheduleFsrsReview(_prevCard,_kvnRating,{...FSRS_SKILL_PRESETS.vocab,desiredRetention:s.fatigueWindDown?0.85:(data.settings?.desiredRetention??FSRS_SKILL_PRESETS.vocab.desiredRetention),nowMs:_nowMs,cardKey:_tk});try{if(status==='N'&&typeof evaluateHypercorrectionTrap==='function'){const _trap=evaluateHypercorrectionTrap({latencyMs:_cardLat,priorStability:Number(_prevCard?.stability||item.intervalDays||0),priorStreak:Number(item.successStreak||0),outcome:'N'});if(_trap?.isTrap){_nextFsrs.stability=Math.min(Number(_nextFsrs.stability||_trap.dampedStability),_trap.dampedStability);row.hypercorrection_trap=_trap;s.hypercorrectionTraps=[...(s.hypercorrectionTraps||[]),{word:_tk,latencyMs:_cardLat,reason:_trap.reason}].slice(-20);}}}catch{}data.fsrsState[_tk]=_nextFsrs;}}row.learning_stage_after=item.learningStage;if(item?.id)listeningDecodeStepMap[item.id]='blind';s.completed.push(row.id);s.index++;s.step=null;s.draft='';s.chunkPickIds=[];s.chunkItemId=null;s.referenceAnswer=null;s.hint=false;s.hintLevel=0;s.skipped=false;s.retryCompleted=false;s.retryDraft='';s.answerCheck=null;s.retryCheck=null;s.recordingIds=[];s.retryRecordingIds=[];s.replayCount=0;s.promptUsed=false;s.promptEvents=[];s.viewedChinese=false;s.meaningShown=false;s.viewedAnswer=false;try{const _lat=Math.max(250,Math.min(60000,Date.now()-Number(s.cardStartedAt||s.lastTick||Date.now())));s.latenciesMs=[...(s.latenciesMs||[]),_lat].slice(-24);s.recentOutcomes=[...(s.recentOutcomes||[]),status].slice(-12);if(status==='N'&&s.lastMissedTerm&&item?.target){const _a=String(s.lastMissedTerm).toLowerCase().trim(),_b=String(item.target).toLowerCase().trim();if(_a&&_b&&_a!==_b){const _pk=_a<=_b?`${_a}||${_b}`:`${_b}||${_a}`;data.coLapsePairs=data.coLapsePairs||{};data.coLapsePairs[_pk]=(data.coLapsePairs[_pk]||0)+1;}}if(status==='N'&&item?.target)s.lastMissedTerm=item.target;const _fm=evaluateSessionFatigue({latenciesMs:s.latenciesMs,outcomes:s.recentOutcomes,remainingCount:Math.max(0,(s.queue||[]).length-s.index)});if(_fm.isFatigued&&!s.fatigueMeta?.isFatigued)s.fatigueTriggers=(s.fatigueTriggers||0)+1;s.fatigueMeta=_fm;s.cardStartedAt=Date.now();}catch{}s.lastTick=Date.now();s.updatedAt=date;if(!save())return;render();if(s.index>=s.queue.length)notify("Card completed. Finish the session to save your Battle Report.");}
+function finishSession(next=null){accrue();stopSpeech();const s=data.activeSession;if(!s)return;const endedAt=new Date().toISOString();const attempts=data.attempts.filter(x=>x.sessionId===s.id);const sessionRecord={id:s.id,startedAt:s.startedAt,endedAt,activeMs:Math.round(s.activeMs),activeByDay:s.activeByDay||{},mode:s.mode,scope:s.scope||'all',packId:s.packId||null,count:attempts.length,words:attempts.filter(x=>x.kind==='word').length,sentences:attempts.filter(x=>x.kind==='sentence').length,K:attempts.filter(x=>x.status==='K').length,V:attempts.filter(x=>x.status==='V').length,N:attempts.filter(x=>x.status==='N').length};const _spId=s.packId||data.dailyPack?.packId||null;const report=buildBattleReport({session:sessionRecord,attempts,items:data.items,listeningDiagnostics:(data.listeningDiagnosticAttempts||[]).filter(d=>!_spId||!d.packId||d.packId===_spId),weaknesses:inferredWeaknesses(),streamAQueue:getStreamAQueue(data),fsrsState:data.fsrsState||{},mutedWordsUntil:data.mutedWordsUntil||{},radioLog:radioSessionLog,adaptivePacingEvents:{interleaveSwaps:s.interleaveMeta?.interleaveSwaps||0,separatedPairs:s.interleaveMeta?.separatedPairs||[],fatigueTriggers:s.fatigueTriggers||0,windDownActivated:Boolean(s.fatigueWindDown),windDownDeferred:s.windDownDeferred||0,hypercorrectionTraps:s.hypercorrectionTraps||[],rescuePairsShown:s.rescuePairsShown||0},timezone:'Asia/Shanghai',appVersion:APP_VERSION});if(s.journeyStage)report.journey_stage=s.journeyStage;data.sessions.push(sessionRecord);if(!s.journeyStage){data.reports=(data.reports||[]).filter(x=>x.report_id!==report.report_id);data.reports.push(report);}data.activeSession=null;
 const j=data.dailyJourney;
 if(s.journeyStage&&j&&!j.finishedAt&&j.id===s.journeyId&&j.steps[j.index]===s.journeyStage){
   j.sessionIds.push(s.id);
@@ -6293,14 +6404,18 @@ if(x.reading_analysis?.marks?.length){const marks=section('reading-marks-report'
 const handoff=section('report-handoff');
 handoff.append(h('h3',"Handoff Summary"),
   p("Download one ZIP containing your Battle Report, learning pack, structured feedback, and local recordings. Nothing is uploaded automatically.",'subtle'));
+const audioRecapInfo=buildJourneyAudioRecapQueue(data);
 const primary=lines(
   btn("Download Full Handoff ZIP",()=>exportCentralHandover(true),'btn primary'),
   btn('Back Home',()=>setPage('home'),'btn ghost'));
 primary.classList.add('report-primary-actions');
+const recapRow=lines(
+  btn(`🎧 Audio Recap (${audioRecapInfo.totalCount||'Radio'})`,()=>launchJourneyAudioRecap(),'btn secondary'));
+recapRow.classList.add('report-recap-actions');
 const p0Checklist=createHandoverChecklistPanel({report:x,data,expectedRecordingIds:reportRecordingIds(x),listRecordingsFn:()=>listRecordings()});
 if(p0Checklist)handoff.append(p0Checklist);
 try{const _hoPrev=createHandoverContentsPreview({report:x,streamACount:getStreamAQueue(data).length,recordingCount:reportRecordingIds(x).length,hasPack:Boolean(data.dailyPack)});if(_hoPrev)handoff.append(_hoPrev);}catch{}
-handoff.append(primary);
+handoff.append(primary,recapRow);
 if(lastHandoverExportStatus&&(!lastHandoverExportStatus.reportId||lastHandoverExportStatus.reportId===x.report_id)){
   handoff.append(p(`Last export (${lastHandoverExportStatus.fileCount} files): ${lastHandoverExportStatus.summaryText}${lastHandoverExportStatus.complete?'':" · Materials saved"}`,lastHandoverExportStatus.complete?'success tiny':'error tiny'));
 }
@@ -6381,6 +6496,37 @@ function exportBackup(){
   const snapshot=JSON.stringify({...data,activeSession:null,version:VERSION,backupIntegrity},null,2);
   download('english-mastery-backup-'+time.slice(0,10)+'.json',snapshot,'application/json');
   notify("JSON backup download started (integrity verified). Confirm in Files; recordings aren't included and must be exported separately.");
+}
+async function exportGzipBackup(){
+  const time=new Date().toISOString();
+  data.settings.lastBackupExportAttemptAt=time;
+  if(!save())return;
+  const backupIntegrity=buildBackupIntegrityEnvelope(data,time);
+  const snapshot=JSON.stringify({...data,activeSession:null,version:VERSION,backupIntegrity},null,2);
+  try{
+    const gz=await compressJsonToGzipBlob(snapshot);
+    pwaResilienceStats.gzipExports+=1;
+    const ext=gz.gzipped?'.json.gz':'.json';
+    const mime=gz.gzipped?'application/gzip':'application/json';
+    triggerIosSafeFileExport('english-mastery-backup-'+time.slice(0,10)+ext,gz.blob,mime);
+    notify(gz.gzipped?`Gzip backup ready (${gz.ratioPct}% smaller · SHA-256 ${gz.sha256.slice(0,10)}…).`:`JSON backup ready (SHA-256 ${gz.sha256.slice(0,10)}…).`);
+  }catch(e){
+    exportBackup();
+  }
+}
+function inputBackupFile(accept,onDecoded){
+  const x=el('input','','input');x.type='file';x.accept=accept;
+  x.addEventListener('change',async()=>{
+    const file=x.files?.[0];if(!file)return;
+    if(file.size>6_000_000){notify("File is too large. Choose a backup under 6 MB.");return;}
+    try{
+      const ab=await file.arrayBuffer();
+      const dec=await decodeBackupFileBytes(new Uint8Array(ab));
+      if(dec.format==='gzip')pwaResilienceStats.gzipImports+=1;else pwaResilienceStats.legacyJsonImports+=1;
+      await onDecoded(dec.text,file.name);
+    }catch(e){notify(`Failed to read backup file: ${e.message}`);}
+  });
+  return x;
 }
 function exportHistory(){if(!data.attempts.length){notify("No practice history to export yet.");return;}download(`english-mastery-history-${shanghaiDateStamp()}.csv`,makeCSV(data.attempts,['at','kind','itemId','status','answer','sessionId']),'text/csv;charset=utf-8');}
 function importBackup(raw){let parsed,restored;try{parsed=JSON.parse(raw);const integrity=verifyBackupIntegrityEnvelope(parsed);if(!integrity.ok){notify(`Backup not imported: ${integrity.reason}`);return;}restored=migrateBackupPayload(parsed);}catch(e){notify(`Backup not imported: ${e.message}`);return;}const diffPreview=previewBackupImportDiff(data,restored);if(!confirm(`Dry-run preview (${integrity.status}): ${diffPreview.summaryText}. Merge it? Existing cards and progress are kept.`))return;try{localStorage.setItem(PRE_IMPORT_ROLLBACK_KEY,JSON.stringify({savedAt:new Date().toISOString(),appVersion:APP_VERSION,state:data}));}catch{}const merged=mergeItems(data.items,restored.items);data=mergeBackupState(data,restored);if(!save())return;notify(`Backup merged: ${merged.added} new cards added, ${merged.skipped} duplicates skipped; pre-import rollback saved.`);render();}
@@ -8780,7 +8926,7 @@ function renderSpeechChamber(){
   const toggle=btn(masked?"👁️ Show Script":"🙈 Hide Script",()=>{
     applySpeechMaskState(!masked);
   },masked?'btn primary small-btn':'btn secondary small-btn');
-  subToolbar.append(el('span',"📜 Synced Subtitles · Tap any line to shadow",'tiny'),toggle);
+  subToolbar.append(el('span',"📜 Synced Subtitles · Tap to play · Hold 0.8x loop",'tiny'),toggle);
   const subList=div('radio-subtitle-list speech-subtitle-list');
   const scrollRowInsideSubList=(rowEl)=>{
     if(!rowEl||!subList)return;
@@ -8832,6 +8978,7 @@ function renderSpeechChamber(){
           if(audio.paused)audio.play().catch(()=>{});
           refreshSubtitleHighlights(idx);
         });
+        attachSubtitleHoldMicroLoop({rowEl:rowBtn,audioEl:audio,seg,stats:shadowingMicroLoopSessionStats});
         rowEls.push(rowBtn);
         subList.append(rowBtn);
       });
@@ -8864,6 +9011,7 @@ function renderSpeechChamber(){
         if(audio.paused)audio.play().catch(()=>{});
         refreshSubtitleHighlights(idx);
       });
+      attachSubtitleHoldMicroLoop({rowEl:rowBtn,audioEl:audio,seg,stats:shadowingMicroLoopSessionStats});
       rowEls.push(rowBtn);
       subList.append(rowBtn);
     });
@@ -10017,16 +10165,40 @@ if(readingSentenceFocusMode&&sentenceTracker.list.length>0){
   );
   article.append(focusBar);
 }
+let _lensCleanCount=0,_lensPeekCount=0,_lensActiveCount=0,_lensCappedCount=0;
 paraNodes.forEach(node=>{
   if(rPrefs.inlineGloss){
+    let _activeInPara=0;
     node.querySelectorAll('mark.reading-mark').forEach(mk=>{
       const w=String(mk.dataset?.word||mk.textContent||'').trim();
       if(w&&!mk.dataset.word)mk.dataset.word=w;
+      const tierInfo=classifyReadingWordTier(w,data.fsrsState||{},data.masteredVocabWords||[]);
+      if(tierInfo.tier==='clean'){
+        mk.classList.add('reading-tier-clean');
+        _lensCleanCount+=1;
+        return;
+      }
       const info=resolveInlineWordGloss(w,{marks,items:data.items||[],originalWordArchive:data.dailyPack?.originalWordArchive||[],vocabularyPractice:data.dailyPack?.vocabularyPractice||[]});
       const shortGloss=compactInlineGloss(info.gloss,32);
+      if(tierInfo.tier==='peek'){
+        mk.classList.add('reading-tier-peek');
+        _lensPeekCount+=1;
+        if(shortGloss){
+          const ruby=el('span',shortGloss,'reading-inline-gloss is-peek');
+          mk.append(ruby);
+        }
+        return;
+      }
+      if(_activeInPara>=MAX_ACTIVE_GLOSS_PER_PARAGRAPH){
+        mk.classList.add('reading-tier-capped');
+        _lensCappedCount+=1;
+        return;
+      }
       if(shortGloss){
         const ruby=el('span',shortGloss,'reading-inline-gloss');
         mk.append(ruby);
+        _activeInPara+=1;
+        _lensActiveCount+=1;
       }
     });
   }
@@ -10246,6 +10418,7 @@ moreTools.append(el('summary',pending?`More Tools · ${pending} unsaved`:"More R
 const moreGrid=div('reading-more-grid');
 moreGrid.append(
   btn(readingBlurMode?'👁️ Show Text':'🙈 Blur Text',()=>{readingBlurMode=!readingBlurMode;render();},'btn secondary small-btn'),
+  btn(readingChunkLensMode?'✨ Chunk Lens: On':'✨ Chunk Lens',()=>{readingChunkLensMode=!readingChunkLensMode;render();},readingChunkLensMode?'btn primary small-btn':'btn secondary small-btn'),
   btn(`🔤 Size: ${rfSize==='sm'?"S":rfSize==='lg'?"L":rfSize==='xl'?"XL":"M"}`,()=>{const order=['sm','md','lg','xl'];data.settings.readingFontSize=order[(order.indexOf(rfSize)+1)%order.length];if(save())render();},'btn secondary small-btn'),
   btn(`💾 Save Words (${pending})`,()=>saveMarkedReadingWords(reading),'btn primary small-btn',pending===0),
   btn("🗂 Save Card",()=>saveSelectedReadingText(reading,paragraphs),'btn secondary small-btn')
@@ -10268,7 +10441,16 @@ aiSentenceWrap.append(
   })
 );
 moreTools.append(moreGrid,aiSentenceWrap);
-if(geminiAudioEl||readingAudioStatus)toolbar.append(buildAudioScrubberBar('reading',geminiAudioEl,readingAudioStatus));toolbar.append(primaryDock,moreTools);list.append(article,toolbar);const harvestBridge=renderReadingWordHarvestBridge(reading,marks);if(harvestBridge)list.append(harvestBridge);if(readingJourney&&readingJourney.readingRecallQueue?.length)list.append(renderReadingRecall(readingJourney,reading));const check=renderReadingCheck(reading);if(check)list.append(check);list.append(renderReadingRetelling(reading));app.append(list);}
+if(geminiAudioEl||readingAudioStatus)toolbar.append(buildAudioScrubberBar('reading',geminiAudioEl,readingAudioStatus));toolbar.append(primaryDock,moreTools);list.append(article,toolbar);const harvestBridge=renderReadingWordHarvestBridge(reading,marks);if(harvestBridge)list.append(harvestBridge);if(readingJourney&&readingJourney.readingRecallQueue?.length)list.append(renderReadingRecall(readingJourney,reading));const check=renderReadingCheck(reading);if(check)list.append(check);list.append(renderReadingRetelling(reading));app.append(list);
+if(readingChunkLensMode){
+  const _customMwe=extractCustomMwePhrases(getStreamAQueue(data),marks);
+  const _hl=applyReadingChunkHighlights(article,{customPhrases:_customMwe,enabled:true});
+  readingLensSessionStats={..._hl,cleanCount:_lensCleanCount,peekCount:_lensPeekCount,activeCount:_lensActiveCount,cappedCount:_lensCappedCount};
+}else{
+  clearReadingChunkHighlights();
+  readingLensSessionStats={...readingLensSessionStats,cleanCount:_lensCleanCount,peekCount:_lensPeekCount,activeCount:_lensActiveCount,cappedCount:_lensCappedCount};
+}
+}
 function trendSummary(days){const endDay=dateKeyInTimeZone(new Date());const startDay=dateKeyInTimeZone(new Date(Date.now()-(Math.max(1,days)-1)*86400000));const sessions=data.sessions.filter(x=>{const day=dateKeyInTimeZone(x.endedAt);return day&&day>=startDay&&day<=endDay;});const time=summarizeSessionTime(data.sessions,startDay,endDay);return {minutes:Math.round(time.knownMs/60000),unallocatedMs:time.unknownMs,sessions:sessions.length,attempts:sessions.reduce((sum,x)=>sum+Number(x.count||0),0)};}
 /** Non-destructive local audit: IndexedDB recording metadata and StorageManager are read only. */
 function dataSafetyPanel(){
@@ -10308,7 +10490,7 @@ function dataSafetyPanel(){
   box.append(lines(check,btn("Export Local JSON Backup",exportBackup,'btn primary'),btn("🧹 Clear Old Pack Audio Cache",pruneHistoricalSpeechCache,'btn ghost')),disk);
   return box;
 }
-function buildSettingsPanel(){const dataBox=section('settings-card');dataBox.append(h('h2',"Study Parameters & Backups"),p("All data stays on this device—export backups regularly.",'subtle'),lines(btn("Export JSON Backup",exportBackup,'btn primary'),btn("Export Practice CSV",exportHistory,'btn')));dataBox.append(field("Restore JSON Backup (Preview & Merge)",inputFile('.json,application/json',importBackup)));const duration=el('input','','input');duration.type='number';duration.min='1';duration.max='180';duration.value=data.settings.duration||40;duration.addEventListener('change',()=>{data.settings.duration=Math.max(1,Math.min(180,Number(duration.value)||40));save();});dataBox.append(field("Target study minutes (count-up timer, no forced stop)",duration));
+function buildSettingsPanel(){const dataBox=section('settings-card');dataBox.append(h('h2',"Study Parameters & Backups"),p("All data stays on this device—export backups regularly.",'subtle'),lines(btn("Export Gzip Backup (.json.gz)",exportGzipBackup,'btn primary'),btn("Export JSON Backup",exportBackup,'btn secondary'),btn("Export Practice CSV",exportHistory,'btn')));dataBox.append(field("Restore JSON Backup (Preview & Merge)",inputBackupFile('.json,.gz,application/json,application/gzip',importBackup)));const quotaPill=div('yd-quota-gauge tiny subtle');quotaPill.textContent='Checking device storage quota…';dataBox.append(quotaPill);if(typeof navigator!=='undefined'&&navigator.storage?.estimate){navigator.storage.estimate().then(est=>{const q=evaluateStorageQuotaPressure(est||{});pwaResilienceStats.quotaPct=q.pct;quotaPill.textContent=`💾 ${q.label}`;quotaPill.dataset.tier=q.tier;}).catch(()=>{quotaPill.textContent='💾 Storage estimate unavailable';});}dataBox.append(lines(btn("🛟 Safe-Mode Cache Reset (Keeps Progress)",async()=>{if(!confirm("Reset cached app shell & Service Worker? Your study cards and progress stay untouched."))return;const r=await executeSafeModeCacheReset();notify(`Safe-Mode reset done (${r.unregistered} SW, ${r.deletedCaches} caches). Reloading…`);setTimeout(()=>location.reload(),600);},'btn ghost small-btn')));const duration=el('input','','input');duration.type='number';duration.min='1';duration.max='180';duration.value=data.settings.duration||40;duration.addEventListener('change',()=>{data.settings.duration=Math.max(1,Math.min(180,Number(duration.value)||40));save();});dataBox.append(field("Target study minutes (count-up timer, no forced stop)",duration));
 const presets=lines(...[30,40,60].map(minutes=>btn(`${minutes} min`,()=>{data.settings.duration=minutes;if(save()){duration.value=String(minutes);notify(`Target adjusted to ${minutes} min; timer keeps running.`);}},'btn ghost')));dataBox.append(presets);const speed=el('select','','select');for(const [rate,label] of [[.75,"Slower (0.75×)"],[.9,"Gentle (0.9×)"],[1,"Normal (1.0×)"],[1.1,"Slightly fast (1.10×)"],[1.25,"Fast (1.25×)"]]){const opt=el('option',label);opt.value=String(rate);speed.append(opt);}speed.value=String(data.settings.speechRate||.9);speed.addEventListener('change',()=>{data.settings.speechRate=Number(speed.value);save();});dataBox.append(field("English Speech Rate",speed));const theme=el('select','','select');for(const [value,label] of [['system',"Follow System"],['day',"Light Mode"],['night',"Dark Mode"]]){const opt=el('option',label);opt.value=value;theme.append(opt);}theme.value=data.settings.theme||'system';theme.addEventListener('change',()=>setTheme(theme.value));dataBox.append(field("Appearance Theme",theme));const hints=el('input');hints.type='checkbox';hints.checked=data.settings.chineseHints!==false;hints.addEventListener('change',()=>{data.settings.chineseHints=hints.checked;if(save())render();});const hintLabel=el('label');hintLabel.className='setup-options';hintLabel.append(hints,el('span',"Allow optional meaning hint (hidden by default on new cards)"));dataBox.append(hintLabel);const retry=el('input');retry.type='checkbox';retry.checked=data.settings.retryAfterError!==false;retry.addEventListener('change',()=>{data.settings.retryAfterError=retry.checked;if(save())render();});const retryLabel=el('label');retryLabel.className='setup-options';retryLabel.append(retry,el('span',"Immediate retry after miss"));dataBox.append(retryLabel);const newLimit=el('input','','input');newLimit.type='number';newLimit.min='1';newLimit.max='100';newLimit.value=data.settings.newLimit||10;newLimit.addEventListener('change',()=>{data.settings.newLimit=Math.max(1,Math.min(100,Number(newLimit.value)||10));save();});dataBox.append(field("Daily new card cap",newLimit));const reviewLimit=el('input','','input');reviewLimit.type='number';reviewLimit.min='1';reviewLimit.max='200';reviewLimit.value=data.settings.reviewLimit||20;reviewLimit.addEventListener('change',()=>{data.settings.reviewLimit=Math.max(1,Math.min(200,Number(reviewLimit.value)||20));save();});dataBox.append(field("Daily review cap",reviewLimit));return dataBox;}
 function voiceSettingsPanel(){
   const cfg=loadAiConfig(); const box=section('voice-settings');
@@ -10460,7 +10642,7 @@ let tickCount=0;setInterval(()=>{
     if(++tickCount%20===0)save();
   }
   if(data.paperStoryPractice?.running&&page==='storyPractice'){accruePaperStory();if(++tickCount%20===0)save();}
-  if(['spelling','complexLab','companion'].includes(page)){accrueGeneralStudyPage();if(++tickCount%20===0)save();}
+  if(['spelling','complexLab','companion','flexible'].includes(page)){accrueGeneralStudyPage();if(++tickCount%20===0)save();}
   const _liveClock=fmtTime(journeyElapsedMs());
   const liveChip=document.getElementById('yd-live-study-timer');
   if(liveChip)liveChip.textContent=`⏱ ${_liveClock}`;
@@ -11174,6 +11356,147 @@ function renderCompanionReviewSuite(active, prog, markStudied) {
   );
   foot.classList.add('companion-foot');
   card.append(foot);
+  app.append(card);
+}
+
+
+function renderFlexibleSpotlightStage(){
+  const j=data.dailyJourney;
+  const mods=journeyFlexibleModules();
+  app.append(renderJourneyFlowRibbon('flexible'));
+  if(!mods.length){
+    const empty=section('card yd-flex-spotlight');
+    empty.append(el('div','FOCUS SPOTLIGHT','eyebrow'),h('h1',"No Flexible Spotlight in Today's Pack"),p('When you want to add Phonics, pronunciation, or a custom topic on demand, it will appear right here inside your single daily flow.','subtle'),btn('Continue Journey →',()=>{if(j&&!j.finishedAt&&journeyStage()==='flexible'){j.completed.push({stage:'flexible',status:'completed',count:0});j.index++;if(save())beginJourneyStage();}else setPage('home');},'btn primary'));
+    app.append(empty);
+    return;
+  }
+  const idx=Math.max(0,Math.min(mods.length-1,Number(j?.flexibleIndex||0)));
+  const mod=mods[idx];
+  const attempts=Array.isArray(j?.flexibleAttempts)?j.flexibleAttempts:[];
+  const existing=attempts.find(a=>a&&a.moduleId===mod.id)||null;
+
+  const card=section('card yd-flex-spotlight');
+  const head=div('yd-flex-head');
+  head.append(el('span',`⚡ FOCUS SPOTLIGHT · ${idx+1} / ${mods.length}`,'eyebrow'),el('span',mod.badgeLabel||'SPOTLIGHT','chip tiny yd-flex-badge'));
+  if(mod.atomicCode)head.append(el('span',mod.atomicCode,'chip tiny'));
+  const bktTag=deriveSkillTag(mod);
+  const bktPill=formatBktPill(data.bktMastery?.[bktTag]||null);
+  head.append(el('span',bktPill.text,`chip tiny yd-bkt-pill is-${bktPill.tone}`));
+  card.append(head,h('h1',mod.title));
+  if(mod.cueEn)card.append(p(mod.cueEn,'lead'));
+  const articProf=resolveArticulatoryProfile(mod);
+  if(articProf){
+    const articDrawer=document.createElement('details');
+    articDrawer.className='yd-artic-drawer';
+    const articSum=document.createElement('summary');
+    articSum.className='tiny yd-artic-summary';
+    articSum.textContent=`👄 Articulatory Cue · ${articProf.title}`;
+    const articBody=div('yd-artic-body');
+    const svgWrap=div('yd-artic-svg-wrap');
+    svgWrap.innerHTML=buildArticulatoryCueSvg(articProf);
+    const cueGrid=div('yd-artic-cue-grid');
+    cueGrid.append(el('div',`Target: ${articProf.targetCue}`,'tiny yd-artic-cue-box'),el('div',`Contrast: ${articProf.contrastCue}`,'tiny yd-artic-cue-box'));
+    articBody.append(svgWrap,cueGrid);
+    articDrawer.append(articSum,articBody);
+    card.append(articDrawer);
+  }
+
+  if(mod.audioText){
+    card.append(lines(btn('🔊 Listen Model Audio',()=>speakWithGeminiOrFallback(mod.audioText,{silentFallback:true}),'btn secondary small-btn')));
+  }
+
+  if(mod.examples?.length){
+    const exBox=div('yd-flex-examples');
+    mod.examples.forEach(ex=>{
+      const row=div('yd-flex-example-row');
+      const txtWrap=div('yd-flex-example-text');
+      txtWrap.append(el('strong',ex.text));
+      if(ex.note)txtWrap.append(el('span',ex.note,'tiny subtle'));
+      row.append(txtWrap,btn('🔊',()=>speakWithGeminiOrFallback(ex.text,{silentFallback:true}),'btn ghost small-btn'));
+      exBox.append(row);
+    });
+    card.append(exBox);
+  }
+
+  if(mod.sideBySideSurgery&&(mod.sideBySideSurgery.original||mod.sideBySideSurgery.upgraded)){
+    const contrastCard=renderContrastSurgeryCard({
+      original:mod.sideBySideSurgery.original,
+      upgraded:mod.sideBySideSurgery.upgraded,
+      fixCue:mod.sideBySideSurgery.fixCue,
+      atomicCode:mod.atomicCode,
+      stageLabel:'FOCUS SPOTLIGHT · STREAM A CONTRAST'
+    });
+    if(contrastCard)card.append(contrastCard);
+  }
+
+  if(mod.quickCheck){
+    const qcBox=div('yd-flex-quickcheck');
+    qcBox.append(el('div','QUICK CHECK','eyebrow'),p(mod.quickCheck.prompt,'subtle'));
+    const optWrap=div('yd-flex-opts');
+    mod.quickCheck.options.forEach(opt=>{
+      const isChosen=existing&&existing.selectedAnswer===opt;
+      const isRight=existing&&opt.toLowerCase()===mod.quickCheck.answer.toLowerCase();
+      const cls='btn '+(existing?(isRight?'primary':(isChosen?'danger':'ghost')):'secondary')+' yd-flex-opt';
+      const b=btn(opt,()=>{
+        if(existing)return;
+        const ok=opt.trim().toLowerCase()===mod.quickCheck.answer.trim().toLowerCase();
+        const rec={moduleId:mod.id,title:mod.title,category:mod.category,atomicCode:mod.atomicCode||'',hasQuickCheck:true,quickCheckCorrect:ok,selectedAnswer:opt,expectedAnswer:mod.quickCheck.answer,fixCue:mod.quickCheck.fixCue||'',at:new Date().toISOString()};
+        if(j){
+          j.flexibleAttempts=[...(j.flexibleAttempts||[]).filter(a=>a.moduleId!==mod.id),rec];
+          data.bktMastery=recordBktSpotlightOutcome(data.bktMastery||{},bktTag,ok,Date.now());
+          if(!ok){
+            enqueueStreamAItem(data,{atomicCode:mod.atomicCode||`FLEX-${idx+1}`,word:mod.title,original:opt,upgraded:mod.quickCheck.answer,fixCue:mod.quickCheck.fixCue||mod.cueEn,source:'flexible_spotlight'});
+          }
+          save();
+        }
+        render();
+      },cls);
+      optWrap.append(b);
+    });
+    qcBox.append(optWrap);
+    if(existing){
+      qcBox.append(p(existing.quickCheckCorrect?`✓ Clean hit! ${mod.quickCheck.fixCue||''}`:`✗ Target: ${mod.quickCheck.answer}${mod.quickCheck.fixCue?` — ${mod.quickCheck.fixCue}`:''}`,existing.quickCheckCorrect?'tiny':'tiny danger-text'));
+      if(!existing.quickCheckCorrect){
+        const missContrast=renderContrastSurgeryCard({
+          original:existing.selectedAnswer,
+          upgraded:mod.quickCheck.answer,
+          fixCue:mod.quickCheck.fixCue||mod.cueEn,
+          atomicCode:mod.atomicCode,
+          stageLabel:'SPOTLIGHT MISS → STREAM A'
+        });
+        if(missContrast)qcBox.append(missContrast);
+      }
+    }
+    card.append(qcBox);
+  }
+
+  const actions=div('yd-flex-actions');
+  const isLast=idx>=mods.length-1;
+  const canAdvance=!mod.quickCheck||Boolean(existing);
+  const nextBtn=btn(isLast?'Finish Spotlight & Continue →':'Next Spotlight →',()=>{
+    if(j){
+      if(!existing){
+        j.flexibleAttempts=[...(j.flexibleAttempts||[]).filter(a=>a.moduleId!==mod.id),{moduleId:mod.id,title:mod.title,category:mod.category,atomicCode:mod.atomicCode||'',hasQuickCheck:false,quickCheckCorrect:true,at:new Date().toISOString()}];
+        data.bktMastery=recordBktSpotlightOutcome(data.bktMastery||{},bktTag,true,Date.now());
+      }
+      if(!isLast){
+        j.flexibleIndex=idx+1;
+        if(save())render();
+        return;
+      }
+      if(!j.completed.some(c=>c.stage==='flexible'))j.completed.push({stage:'flexible',status:'completed',count:mods.length});
+      if(journeyStage()==='flexible')j.index++;
+      if(save())beginJourneyStage();
+    }else{
+      setPage('home');
+    }
+  },'btn primary');
+  if(!canAdvance)nextBtn.disabled=true;
+  actions.append(nextBtn);
+  if(mod.linkToCompanion){
+    actions.append(btn('Open Full Companion Lab',()=>setPage('companion'),'btn ghost small-btn'));
+  }
+  card.append(actions);
   app.append(card);
 }
 

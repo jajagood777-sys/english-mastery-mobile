@@ -16,6 +16,7 @@ const CASUAL_ACADEMIC_PATTERNS = [
 ];
 
 import { runIeltsBand75Preflight } from './p1-ielts-writing-preflight.mjs';
+import { analyzeOutputCaf, buildCafRadarSvg } from './p2-output-caf-radar.mjs';
 
 export function scanAcademicRegisterHints(rawText = '') {
   const text = String(rawText || '').trim();
@@ -57,7 +58,15 @@ export function attachWritingGoalAndRegisterBar(textareaEl, hostEl, { minWords =
   status.className = 'tiny yd-writing-goal-status';
   const regBox = document.createElement('div');
   regBox.className = 'yd-register-guard';
-  wrap.append(track, status, regBox);
+  const cafDetails = document.createElement('details');
+  cafDetails.className = 'yd-caf-radar-card';
+  cafDetails.hidden = true;
+  const cafSummary = document.createElement('summary');
+  cafSummary.className = 'tiny yd-caf-radar-summary';
+  const cafBody = document.createElement('div');
+  cafBody.className = 'yd-caf-radar-body';
+  cafDetails.append(cafSummary, cafBody);
+  wrap.append(track, status, regBox, cafDetails);
 
   const refresh = () => {
     const text = String(textareaEl.value || '').trim();
@@ -83,6 +92,17 @@ export function attachWritingGoalAndRegisterBar(textareaEl, hostEl, { minWords =
         chip.textContent = `🎓 Register tip: ${tip}`;
         regBox.append(chip);
       });
+    }
+
+    const caf = analyzeOutputCaf(text);
+    if (caf.wordCount < 12) {
+      cafDetails.hidden = true;
+    } else {
+      cafDetails.hidden = false;
+      cafSummary.textContent = `📊 CAF Radar · ${caf.bandCue} · MTLD ${Math.round(caf.mtld)} · Subord ${caf.subordinationRatio} · Conn ${caf.connectorDensityPer100}/100w`;
+      const b = caf.connectorBuckets;
+      const tipsHtml = caf.suggestions.map(s => `<div class="tiny yd-caf-tip">💡 ${s}</div>`).join('');
+      cafBody.innerHTML = `<div class="yd-caf-svg-wrap">${buildCafRadarSvg(caf)}</div><div class="yd-caf-buckets"><span class="yd-caf-pill">Add: ${b.additive}</span><span class="yd-caf-pill">Contrast: ${b.contrastive}</span><span class="yd-caf-pill">Causal: ${b.causal}</span><span class="yd-caf-pill">Seq: ${b.sequential}</span><span class="yd-caf-pill">MLT: ${caf.mlt}w</span><span class="yd-caf-pill">Nom: ${caf.nominalizationPct}%</span></div>${tipsHtml}`;
     }
   };
   textareaEl.addEventListener('input', refresh);
