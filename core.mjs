@@ -10,6 +10,8 @@ import { sanitizeStudyTimeByDay } from './p1-study-timer-engine.mjs';
 import { normalizeChunkContextTask, summarizeChunkContextAttempts } from './p2-chunk-context-arena.mjs';
 import { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts } from './p2-flexible-spotlight.mjs';
 import { summarizeAdaptivePacingEvidence } from './p2-interference-fatigue-engine.mjs';
+import { summarizeSrCalibration, formatSrCalibrationLabel } from './p2-sr-calibration-engine.mjs';
+import { summarizeUncappedDebtEvidence, formatUncappedDebtLabel } from './p2-uncapped-debt-engine.mjs';
 import { summarizeReadingLensEvidence } from './p2-reading-chunk-lens.mjs';
 import { summarizeCafRadarEvidence } from './p2-output-caf-radar.mjs';
 import { summarizeBktSpotlightEvidence } from './p2-bkt-articulatory-spotlight.mjs';
@@ -17,7 +19,7 @@ import { summarizeShadowingMicroLoopEvidence } from './p2-shadowing-microloop-en
 import { summarizePocketRadioCommuteEvidence } from './p2-pocket-radio-commute-engine.mjs';
 import { summarizePwaResilienceEvidence } from './p2-pwa-resilience-backup-engine.mjs';
 export { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts };
-export const APP_VERSION = '22.19.1';
+export const APP_VERSION = '22.21.0';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1727,7 +1729,7 @@ function sanitizeFsrsStateForReport(fsrsState, now = new Date()) {
   };
 }
 
-export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], readingPartialIds=[], readingMs=0, readingMsById=null, spellingAttempts=[], chunkContextAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}, fsrsState=null, vocabAuditLog=[], commuteAttempts=[], wakeupMeta=null, flexibleSpotlightAttempts=[], flexibleModules=[], adaptivePacingEvents=null, readingLensStats=null, cafRadarEntries=null, bktMastery=null, shadowingMicroLoopStats=null, pocketRadioCommuteStats=null, pwaResilienceStats=null}) {
+export function buildBattleReport({session, attempts, items=[], allowedSessionIds=null, timezone='Asia/Shanghai', appVersion=APP_VERSION, now=new Date(), readingMarks=[], readings=[], readingChecks=[], weaknesses=[], transferAttempts=[], readingRecallAttempts=[], readingRetellingAttempts=[], readingCompletedIds=[], readingPartialIds=[], readingMs=0, readingMsById=null, spellingAttempts=[], chunkContextAttempts=[], listeningDiagnostics=[], vocabularyTasks=[], vocabularyAttempts=[], originalWordArchive=[], radioLog=null, manualReviewMarks=[], complexLabProgress=null, comicTheaterAttempts=[], companionEvidence=null, masteredVocabWords=[], deferredSpeakingChecks=null, dualChannelBridge=null, streamAQueue=[], mutedWordsUntil={}, fsrsState=null, vocabAuditLog=[], commuteAttempts=[], wakeupMeta=null, flexibleSpotlightAttempts=[], flexibleModules=[], adaptivePacingEvents=null, readingLensStats=null, cafRadarEntries=null, bktMastery=null, shadowingMicroLoopStats=null, pocketRadioCommuteStats=null, pwaResilienceStats=null, srCalibrationState=null, uncappedDebtState=null}) {
   const itemMap = new Map((Array.isArray(items)?items:[]).map(item => [item.id, item]));
   const allowed = new Set((Array.isArray(allowedSessionIds)?allowedSessionIds:[session.id]).filter(Boolean));
   const seen = new Set(); const fingerprints = new Set();
@@ -1956,6 +1958,8 @@ export function buildBattleReport({session, attempts, items=[], allowedSessionId
     shadowing_microloop_evidence: shadowingMicroLoopStats ? summarizeShadowingMicroLoopEvidence(shadowingMicroLoopStats) : null,
     pocket_radio_commute_evidence: pocketRadioCommuteStats ? summarizePocketRadioCommuteEvidence(pocketRadioCommuteStats) : null,
     pwa_resilience_evidence: pwaResilienceStats ? summarizePwaResilienceEvidence(pwaResilienceStats) : null,
+    sr_calibration_evidence: srCalibrationState ? summarizeSrCalibration(srCalibrationState) : null,
+    uncapped_debt_evidence: uncappedDebtState ? summarizeUncappedDebtEvidence(uncappedDebtState) : null,
     caf_radar_evidence: summarizeCafRadarEvidence([
       ...(Array.isArray(cafRadarEntries) ? cafRadarEntries : []),
       ...(Array.isArray(transferAttempts) ? transferAttempts.map(t => t?.revisedAnswer || t?.firstAnswer || t?.response || '') : []),
@@ -2121,6 +2125,22 @@ export function battleReportMarkdown(report) {
       '',
       '## PWA Resilience & Backup Integrity',
       `- Gzip backups exported: ${pwaResEv.gzipExports} · Imported: ${pwaResEv.gzipImports} gzip / ${pwaResEv.legacyJsonImports} JSON · Multi-tab resyncs: ${pwaResEv.multiTabResyncs}` + (pwaResEv.quotaPct !== null ? ` · Storage quota: ${pwaResEv.quotaPct}%` : '')
+    );
+  }
+  const srCalEv = report.sr_calibration_evidence;
+  if (srCalEv && (srCalEv.samples > 0 || srCalEv.trackedItems > 0)) {
+    lines.push(
+      '',
+      '## Successive Relearning & Calibration',
+      `- ${formatSrCalibrationLabel(srCalEv)} · Stabilizing: ${srCalEv.stabilizing} · Transfer-ready: ${srCalEv.transferReady}`
+    );
+  }
+  const uncEv = report.uncapped_debt_evidence;
+  if (uncEv && (uncEv.graded_count > 0 || uncEv.total_items > 0)) {
+    lines.push(
+      '',
+      '## Uncapped Debt-Clearing & Partial Checkout',
+      `- ${formatUncappedDebtLabel(uncEv)}`
     );
   }
   const clEv = report.complex_imitation_evidence;
