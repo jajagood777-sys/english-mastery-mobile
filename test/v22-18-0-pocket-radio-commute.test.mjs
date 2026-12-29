@@ -140,12 +140,12 @@ test('v22.18.0: zero CJK, Day/Night CSS, sw.js precache & version lock', () => {
 
   assert.equal(/[\u4e00-\u9fff]/.test(eng), false, 'p2-pocket-radio-commute-engine.mjs must have 0 CJK');
   assert.equal(POCKET_RADIO_COMMUTE_VERSION, '22.18.0');
-  assert.equal(APP_VERSION, '22.22.2');
-  assert.equal(pkg.version, '22.22.2');
-  assert.ok(sw.includes('english-cultivation-static-v22.22.2'));
+  assert.equal(APP_VERSION, '22.27.1');
+  assert.equal(pkg.version, '22.27.1');
+  assert.ok(sw.includes('english-cultivation-static-v22.27.1'));
   assert.ok(sw.includes("'./p2-pocket-radio-commute-engine.mjs'"));
   assert.ok(app.includes('./p2-pocket-radio-commute-engine.mjs'));
-  assert.ok(app.includes('22.22.2'));
+  assert.ok(app.includes('22.27.1'));
   assert.ok(css.includes('.yd-commute-eq-badge'));
   assert.ok(css.includes('html[data-theme="night"] .yd-commute-eq-badge'));
   assert.equal(css.includes('body[data-theme="night"]'), false);
