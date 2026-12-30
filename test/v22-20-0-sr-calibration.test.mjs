@@ -27,11 +27,11 @@ function mulberry32(seed) {
   };
 }
 
-test('v22.33.0: version constants, sw precache, and night-theme CSS contract align', () => {
-  assert.equal(APP_VERSION, '22.33.0');
-  assert.equal(SR_CALIBRATION_VERSION, '22.33.0');
+test('v22.38.0: version constants, sw precache, and night-theme CSS contract align', () => {
+  assert.equal(APP_VERSION, '22.38.0');
+  assert.equal(SR_CALIBRATION_VERSION, '22.38.0');
   const swSrc = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.ok(swSrc.includes('english-cultivation-static-v22.33.0'));
+  assert.ok(swSrc.includes('english-cultivation-static-v22.38.0'));
   assert.ok(swSrc.includes("'./p2-sr-calibration-engine.mjs'"));
   const cssSrc = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.ok(cssSrc.includes('html[data-theme="night"] .yd-sr-cal-pill'));
@@ -39,13 +39,13 @@ test('v22.33.0: version constants, sw precache, and night-theme CSS contract ali
   assert.ok(!cssSrc.includes('body[data-theme="night"] .yd-sr-cal-pill'));
 });
 
-test('v22.33.0: bjtDateKey uses Asia/Shanghai timezone across UTC midnight', () => {
+test('v22.38.0: bjtDateKey uses Asia/Shanghai timezone across UTC midnight', () => {
   // 2026-12-28T16:30:00Z is 2026-12-29T00:30:00+08:00
   const ts = Date.parse('2026-12-28T16:30:00Z');
   assert.equal(bjtDateKey(ts), '2026-12-29');
 });
 
-test('v22.33.0: implicit confidence excludes sub-350ms taps and clamps to [0.05, 0.95]', () => {
+test('v22.38.0: implicit confidence excludes sub-350ms taps and clamps to [0.05, 0.95]', () => {
   const cFast = computeImplicitConfidence({ status: 'K', latencyMs: 1000, medianLatencyMs: 2000 });
   const cSlow = computeImplicitConfidence({ status: 'K', latencyMs: 4000, medianLatencyMs: 2000 });
   assert.ok(cFast > cSlow);
@@ -57,7 +57,7 @@ test('v22.33.0: implicit confidence excludes sub-350ms taps and clamps to [0.05,
   assert.equal(resSkipTap.state.calBuf.length, 0);
 });
 
-test('v22.33.0: cross-day stabilization requires >=2 distinct BJT days and >=2 clean wins; lapse resets transfer tier', () => {
+test('v22.38.0: cross-day stabilization requires >=2 distinct BJT days and >=2 clean wins; lapse resets transfer tier', () => {
   let state = createEmptySrCalibrationState();
   const day1 = Date.parse('2026-12-28T10:00:00Z');
   const day2 = Date.parse('2026-12-29T10:00:00Z');
@@ -77,7 +77,7 @@ test('v22.33.0: cross-day stabilization requires >=2 distinct BJT days and >=2 c
   assert.equal(state.items.parallel.cs, 0);
 });
 
-test('v22.33.0: intra-session requeue enforces lag>=4, cap=2, and skips K ratings', () => {
+test('v22.38.0: intra-session requeue enforces lag>=4, cap=2, and skips K ratings', () => {
   const baseQ = ['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6'];
   const kRes = planIntraSessionRequeue({ queue: baseQ, currentIndex: 0, itemId: 'w0', status: 'K' });
   assert.equal(kRes.inserted, false);
@@ -95,7 +95,7 @@ test('v22.33.0: intra-session requeue enforces lag>=4, cap=2, and skips K rating
   assert.equal(r3.inserted, false, `must enforce max ${SR_MAX_REQUEUE_PER_ITEM} requeues`);
 });
 
-test('v22.33.0: battle report includes sr_calibration_evidence and markdown section without CJK', () => {
+test('v22.38.0: battle report includes sr_calibration_evidence and markdown section without CJK', () => {
   let state = createEmptySrCalibrationState();
   const baseMs = Date.parse('2026-12-29T01:00:00Z');
   for (let i = 0; i < SR_CALIBRATION_MIN_SAMPLES; i++) {
@@ -119,7 +119,7 @@ test('v22.33.0: battle report includes sr_calibration_evidence and markdown sect
   assert.equal(/[\u4e00-\u9fff]/.test(formatSrCalibrationLabel(report.sr_calibration_evidence)), false);
 });
 
-test('v22.33.0: 500-round deterministic fuzz verifies zero throws, idempotence, and 0 CJK labels', () => {
+test('v22.38.0: 500-round deterministic fuzz verifies zero throws, idempotence, and 0 CJK labels', () => {
   const rand = mulberry32(0x22200001);
   let state = createEmptySrCalibrationState();
   const statuses = ['K', 'V', 'N'];
@@ -146,7 +146,7 @@ test('v22.33.0: 500-round deterministic fuzz verifies zero throws, idempotence, 
   }
 });
 
-test('v22.33.0: E2E .report-primary-actions 2-button contract and zero CJK in engine remain intact', () => {
+test('v22.38.0: E2E .report-primary-actions 2-button contract and zero CJK in engine remain intact', () => {
   const appSrc = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(appSrc.includes('yd-sr-cal-pill'));
   assert.ok(appSrc.includes('report-recap-actions'));

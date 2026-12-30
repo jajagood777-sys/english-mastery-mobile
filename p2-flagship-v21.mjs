@@ -210,12 +210,16 @@ export function createFsrsRetrievabilityBar(item = {}, fsrsCard = null) {
 // 4. Apple Fitness 3-Ring Home Widget + 7-Day Conic Momentum Strip
 // ---------------------------------------------------------------------------
 
+function bjtDateKeyFallback(dt) {
+  return new Date(dt.getTime() + 8 * 3600000).toISOString().slice(0, 10);
+}
+
 // Real-time daily study check-in aggregator (counts ANY real study activity, NOT gated on exporting battle reports)
 export function collectDailyStudyActivityMap(data = {}, dateKeyFn = null) {
   const keyOf = d => {
     const dt = d instanceof Date ? d : new Date(d);
     if (Number.isNaN(dt.getTime())) return '';
-    return dateKeyFn ? dateKeyFn(dt) : dt.toISOString().slice(0, 10);
+    return dateKeyFn ? dateKeyFn(dt) : bjtDateKeyFallback(dt);
   };
   const map = new Map(); // dateKey -> { ms, events }
   const touch = (dk, ms = 0, events = 0) => {
@@ -287,11 +291,11 @@ export function collectDailyStudyActivityMap(data = {}, dateKeyFn = null) {
 }
 
 export function computeHomeRingMetrics(data = {}, summary = {}, dateKeyFn = null) {
-  const todayKey = dateKeyFn ? dateKeyFn(new Date()) : new Date().toISOString().slice(0, 10);
+  const todayKey = dateKeyFn ? dateKeyFn(new Date()) : bjtDateKeyFallback(new Date());
   const keyOf = ts => {
     if (!ts) return '';
     const dt = new Date(ts);
-    return Number.isNaN(dt.getTime()) ? '' : (dateKeyFn ? dateKeyFn(dt) : dt.toISOString().slice(0, 10));
+    return Number.isNaN(dt.getTime()) ? '' : (dateKeyFn ? dateKeyFn(dt) : bjtDateKeyFallback(dt));
   };
   const actMap = collectDailyStudyActivityMap(data, dateKeyFn);
   const todayAct = actMap.get(todayKey) || { ms: 0, events: 0 };
@@ -860,7 +864,7 @@ export function createHomeRingsWidget(metrics = {}, weekDays = [], { streak = 0,
 // ---------------------------------------------------------------------------
 export function buildPastFutureHeatmapCells(data = {}, dateKeyFn = null, { pastDays = 63, futureDays = 14 } = {}) {
   const today = new Date();
-  const keyOf = d => (dateKeyFn ? dateKeyFn(d) : d.toISOString().slice(0, 10));
+  const keyOf = d => (dateKeyFn ? dateKeyFn(d) : bjtDateKeyFallback(d));
   const todayKey = keyOf(today);
 
   const actMap = collectDailyStudyActivityMap(data, dateKeyFn);

@@ -216,10 +216,11 @@ export function summarizePhonics7Day(state) {
   };
 }
 
-export function createPhonics7DaySyncCard({ onNotify, storage } = {}) {
+export function createPhonics7DaySyncCard({ onNotify, onCopyFallback, storage } = {}) {
   const card = document.createElement('section');
   card.className = 'card phonics-7day-sync-card';
   const notifyFn = typeof onNotify === 'function' ? onNotify : () => {};
+  const copyFallbackFn = typeof onCopyFallback === 'function' ? onCopyFallback : null;
 
   const renderInner = () => {
     card.innerHTML = '';
@@ -274,11 +275,14 @@ export function createPhonics7DaySyncCard({ onNotify, storage } = {}) {
         if (navigator?.clipboard?.writeText) {
           await navigator.clipboard.writeText(sum.nextDay.blindQuizPrompt);
           notifyFn(`Copied Day ${sum.nextDay.day} Pure Phonics prompt — paste into NotebookLM Chat.`);
+        } else if (copyFallbackFn) {
+          copyFallbackFn(sum.nextDay.blindQuizPrompt);
         } else {
           notifyFn(sum.nextDay.blindQuizPrompt);
         }
       } catch {
-        notifyFn(sum.nextDay.blindQuizPrompt);
+        if (copyFallbackFn) copyFallbackFn(sum.nextDay.blindQuizPrompt);
+        else notifyFn(sum.nextDay.blindQuizPrompt);
       }
     });
 

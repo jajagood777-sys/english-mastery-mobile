@@ -20,7 +20,7 @@ import { summarizeShadowingMicroLoopEvidence } from './p2-shadowing-microloop-en
 import { summarizePocketRadioCommuteEvidence } from './p2-pocket-radio-commute-engine.mjs';
 import { summarizePwaResilienceEvidence } from './p2-pwa-resilience-backup-engine.mjs';
 export { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts };
-export const APP_VERSION = '22.33.0';
+export const APP_VERSION = '22.38.0';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {

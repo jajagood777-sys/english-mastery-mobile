@@ -273,9 +273,11 @@ export async function deletePersistentTtsAudio(key) {
     try {
       const tx = db.transaction(TTS_CACHE_STORE_NAME, 'readwrite');
       tx.objectStore(TTS_CACHE_STORE_NAME).delete(key);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
+      tx.oncomplete = () => { try { db.close(); } catch {} resolve(true); };
+      tx.onerror = () => { try { db.close(); } catch {} resolve(false); };
+      tx.onabort = () => { try { db.close(); } catch {} resolve(false); };
     } catch {
+      try { db.close(); } catch {}
       resolve(false);
     }
   });
@@ -312,8 +314,12 @@ export async function readPersistentTtsAudio(key) {
           resolve(null);
         }
       };
-      req.onerror = () => resolve(null);
+      req.onerror = () => { try { db.close(); } catch {} resolve(null); };
+      tx.oncomplete = () => { try { db.close(); } catch {} };
+      tx.onerror = () => { try { db.close(); } catch {} resolve(null); };
+      tx.onabort = () => { try { db.close(); } catch {} resolve(null); };
     } catch {
+      try { db.close(); } catch {}
       resolve(null);
     }
   });
@@ -362,9 +368,11 @@ export async function writePersistentTtsAudio(key, { blob, bytes = null, mimeTyp
           }
         }
       };
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
+      tx.oncomplete = () => { try { db.close(); } catch {} resolve(true); };
+      tx.onerror = () => { try { db.close(); } catch {} resolve(false); };
+      tx.onabort = () => { try { db.close(); } catch {} resolve(false); };
     } catch {
+      try { db.close(); } catch {}
       resolve(false);
     }
   });
@@ -378,9 +386,11 @@ export async function hasPersistentTtsAudio(key) {
     try {
       const tx = db.transaction(TTS_CACHE_STORE_NAME, 'readonly');
       const req = tx.objectStore(TTS_CACHE_STORE_NAME).count(key);
-      req.onsuccess = () => resolve((req.result || 0) > 0);
-      req.onerror = () => resolve(false);
+      req.onsuccess = () => { try { db.close(); } catch {} resolve((req.result || 0) > 0); };
+      req.onerror = () => { try { db.close(); } catch {} resolve(false); };
+      tx.onabort = () => { try { db.close(); } catch {} resolve(false); };
     } catch {
+      try { db.close(); } catch {}
       resolve(false);
     }
   });
@@ -393,9 +403,11 @@ export async function clearPersistentTtsAudio() {
     try {
       const tx = db.transaction(TTS_CACHE_STORE_NAME, 'readwrite');
       tx.objectStore(TTS_CACHE_STORE_NAME).clear();
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
+      tx.oncomplete = () => { try { db.close(); } catch {} resolve(true); };
+      tx.onerror = () => { try { db.close(); } catch {} resolve(false); };
+      tx.onabort = () => { try { db.close(); } catch {} resolve(false); };
     } catch {
+      try { db.close(); } catch {}
       resolve(false);
     }
   });
@@ -776,9 +788,11 @@ export async function countPersistentTtsAudio() {
     try {
       const tx = db.transaction(TTS_CACHE_STORE_NAME, 'readonly');
       const req = tx.objectStore(TTS_CACHE_STORE_NAME).count();
-      req.onsuccess = () => resolve(Number(req.result) || 0);
-      req.onerror = () => resolve(0);
+      req.onsuccess = () => { try { db.close(); } catch {} resolve(Number(req.result) || 0); };
+      req.onerror = () => { try { db.close(); } catch {} resolve(0); };
+      tx.onabort = () => { try { db.close(); } catch {} resolve(0); };
     } catch {
+      try { db.close(); } catch {}
       resolve(0);
     }
   });

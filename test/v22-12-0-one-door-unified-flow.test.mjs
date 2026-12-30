@@ -13,8 +13,8 @@ import {
   buildJourneyAudioRecapQueue
 } from '../p2-flexible-spotlight.mjs';
 
-test('v22.33.0 normalizeFlexibleModules & recordsFromLearningPack support on-demand flexible_modules', () => {
-  assert.equal(APP_VERSION, '22.33.0');
+test('v22.38.0 normalizeFlexibleModules & recordsFromLearningPack support on-demand flexible_modules', () => {
+  assert.equal(APP_VERSION, '22.38.0');
   const mods = normalizeFlexibleModules([
     {
       id: 'flex-phonics-1',
@@ -62,7 +62,7 @@ test('v22.33.0 normalizeFlexibleModules & recordsFromLearningPack support on-dem
   assert.equal(imported.pack.flexibleModules[0].category, 'pronunciation');
 });
 
-test('v22.33.0 summarizeFlexibleSpotlightAttempts, Battle Report & Markdown wire Spotlight misses cleanly', () => {
+test('v22.38.0 summarizeFlexibleSpotlightAttempts, Battle Report & Markdown wire Spotlight misses cleanly', () => {
   const mods = normalizeFlexibleModules([
     { id: 'f1', title: 'Dark L', category: 'phonics', atomic_code: 'P088', cue_en: 'Keep lips relaxed.' },
     { id: 'f2', title: 'Although vs But', category: 'grammar', atomic_code: 'G042', cue_en: 'Never pair although + but.' }
@@ -93,7 +93,7 @@ test('v22.33.0 summarizeFlexibleSpotlightAttempts, Battle Report & Markdown wire
   assert.match(md, /Missed Spotlight Stream A codes: G042/);
 });
 
-test('v22.33.0 buildJourneyAudioRecapQueue merges Spotlight, Stream A, and Pack Speech clips cleanly', () => {
+test('v22.38.0 buildJourneyAudioRecapQueue merges Spotlight, Stream A, and Pack Speech clips cleanly', () => {
   const recap = buildJourneyAudioRecapQueue({
     dailyPack: {
       flexibleModules: [
@@ -112,7 +112,7 @@ test('v22.33.0 buildJourneyAudioRecapQueue merges Spotlight, Stream A, and Pack 
   assert.match(recap.summaryLabel, /3 clips ready/);
 });
 
-test('v22.33.0 One-Door Home removes secondary radio/companion clutter while wiring Journey Spotlight & Audio Recap', () => {
+test('v22.38.0 One-Door Home removes secondary radio/companion clutter while wiring Journey Spotlight & Audio Recap', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
@@ -131,5 +131,5 @@ test('v22.33.0 One-Door Home removes secondary radio/companion clutter while wir
   assert.match(app, /flexible:'Focus Spotlight'/);
   assert.match(app, /🎧 Audio Recap/);
   assert.match(sw, /\.\/p2-flexible-spotlight\.mjs/);
-  assert.match(sw, /english-cultivation-static-v22\.33\.0/);
+  assert.match(sw, /english-cultivation-static-v22\.38\.0/);
 });
