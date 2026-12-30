@@ -3749,11 +3749,11 @@ function renderPocketRadioDrawer() {
   return overlay;
 }
 if (typeof document !== "undefined") {
-  document.addEventListener("keydown", e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Escape" && radioOpen) { e.preventDefault(); stopPocketRadio(false); } });
+  document.addEventListener("keydown", e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Escape" && radioOpen) { e.preventDefault(); stopPocketRadio(false); } else if (e.key === "Escape" && lexiconDrawerOpen) { e.preventDefault(); closeLexiconDrawer(); } });
 }
 
 let readingBlurMode = false;
-// v22.38.0 Native Gzip + SHA-256 Backup Envelope, Quota Gauge & Multi-Tab BFCache Revision Guard
+// v22.40.0 Native Gzip + SHA-256 Backup Envelope, Quota Gauge & Multi-Tab BFCache Revision Guard
 const pwaResilienceStats = { gzipExports: 0, gzipImports: 0, legacyJsonImports: 0, multiTabResyncs: 0, quotaPct: null };
 let localStateRevision = 0;
 const multiTabSyncGuard = createMultiTabSyncGuard({
@@ -3856,6 +3856,19 @@ function getCurrentContextLookupWords() {
   if (selectedText) push(selectedText);
   return words.slice(0, 6);
 }
+let lexiconDrawerDictTimer = null;
+let lexiconRecentQueries = [];
+function recordLexiconRecentQuery(q) {
+  const clean = String(q || "").trim();
+  if (!clean || clean.length > 40) return;
+  lexiconRecentQueries = [clean, ...lexiconRecentQueries.filter(x => x.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
+}
+function closeLexiconDrawer() {
+  if (lexiconDrawerDictTimer) { clearTimeout(lexiconDrawerDictTimer); lexiconDrawerDictTimer = null; }
+  invalidateAiDictRequest();
+  lexiconDrawerOpen = false;
+  render();
+}
 function openAiLexiconDrawer(explicitText = "") {
   const picked = String(explicitText || captureCurrentSelectionText() || selectedText || "").trim();
   lastCapturedSelectionText = "";
@@ -3880,14 +3893,17 @@ function renderOfflineLexiconDrawer() {
   if (!lexiconDrawerOpen) return el("span", "");
   const overlay = div("lexicon-drawer-backdrop");
   overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) { invalidateAiDictRequest(); lexiconDrawerOpen = false; render(); }
+    if (e.target === overlay) closeLexiconDrawer();
   });
   const panel = section("lexicon-drawer-panel yd-swipe-sheet");
-  bindSwipeToDismissSheet(panel, () => { invalidateAiDictRequest(); lexiconDrawerOpen = false; render(); });
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "English Dictionary and AI Coach");
+  bindSwipeToDismissSheet(panel, () => closeLexiconDrawer());
   const head = div("journey-flow-top");
   head.append(
     el("span", "🔍 English Dictionary & AI Coach", "eyebrow"),
-    btn("Close ✕", () => { invalidateAiDictRequest(); lexiconDrawerOpen = false; render(); }, "btn secondary small-btn")
+    btn("Close ✕", () => closeLexiconDrawer(), "btn secondary small-btn")
   );
   const input = textInput(lexiconQuery, "Long-press a word on the page to tap 'AI Lookup', or type an English word/phrase…");
   input.setAttribute("aria-label", "English-to-English dictionary input");
@@ -3917,6 +3933,7 @@ function renderOfflineLexiconDrawer() {
     const q = input.value.trim();
     lexiconQuery = q;
     if (!q) { notify("Enter an English word or question first."); return; }
+    recordLexiconRecentQuery(q);
     if (!isAiTutorReady()) {
       aiDictReplyText = "No Google AI API key configured yet. Tap below to go to Settings → AI Tutor and paste your key.";
       renderAiOut();
@@ -3975,7 +3992,6 @@ function renderOfflineLexiconDrawer() {
   const instantDictBox = div("lexicon-instant-dict-box");
   instantDictBox.hidden = true;
   let drawerDictSeq = 0;
-  let drawerDictTimer = null;
   const renderInstantDictEntry = (word, entry, loading = false) => {
     const cleanW = String(word || "").trim();
     if (!cleanW || !/^[a-zA-Z][a-zA-Z' -]{1,36}$/.test(cleanW) || cleanW.split(/\s+/).length > 2) {
@@ -4035,13 +4051,14 @@ function renderOfflineLexiconDrawer() {
     }
   };
   const triggerInstantDict = (rawQ) => {
-    clearTimeout(drawerDictTimer);
+    if (lexiconDrawerDictTimer) { clearTimeout(lexiconDrawerDictTimer); lexiconDrawerDictTimer = null; }
     const cleanW = String(rawQ || "").trim();
     if (!cleanW || !/^[a-zA-Z][a-zA-Z' -]{1,36}$/.test(cleanW) || cleanW.split(/\s+/).length > 2) {
       instantDictBox.hidden = true;
       instantDictBox.replaceChildren();
       return;
     }
+    recordLexiconRecentQuery(cleanW);
     const cached = readCachedEnglishDictionary(cleanW);
     if (cached && cached.definition) {
       renderInstantDictEntry(cleanW, cached, false);
@@ -4049,7 +4066,7 @@ function renderOfflineLexiconDrawer() {
     }
     renderInstantDictEntry(cleanW, null, true);
     const seq = ++drawerDictSeq;
-    drawerDictTimer = setTimeout(() => {
+    lexiconDrawerDictTimer = setTimeout(() => {
       void fetchEnglishDictionaryEntry(cleanW).then(entry => {
         if (seq !== drawerDictSeq || !lexiconDrawerOpen || !instantDictBox.isConnected) return;
         if (entry && entry.definition) renderInstantDictEntry(cleanW, entry, false);
@@ -4113,7 +4130,28 @@ function renderOfflineLexiconDrawer() {
   }
   const inputRow = div("lexicon-input-row");
   inputRow.append(input, btn("Clear", () => { input.value = ""; lexiconQuery = ""; aiDictReplyText = ""; renderAiOut(); updateList(""); input.focus(); }, "btn ghost small-btn"));
-  panel.append(head, quickWords.length ? quickStrip : el("span", ""), inputRow, actionRow, instantDictBox, aiOut, listBox);
+  const recentStrip = div("yd-lexicon-recent-strip");
+  if (lexiconRecentQueries.length) {
+    const recLabel = el("span", "Recent:", "tiny subtle yd-lexicon-recent-label");
+    recentStrip.append(recLabel);
+    for (const rq of lexiconRecentQueries) {
+      const rChip = el("button", rq, "yd-lexicon-recent-chip");
+      rChip.type = "button";
+      rChip.addEventListener("click", () => {
+        input.value = rq;
+        lexiconQuery = rq;
+        aiDictReplyText = "";
+        updateList(rq);
+        void runAiLookup();
+      });
+      recentStrip.append(rChip);
+    }
+    const clearRec = el("button", "Clear", "yd-lexicon-recent-clear");
+    clearRec.type = "button";
+    clearRec.addEventListener("click", () => { lexiconRecentQueries = []; render(); });
+    recentStrip.append(clearRec);
+  }
+  panel.append(head, quickWords.length ? quickStrip : el("span", ""), lexiconRecentQueries.length ? recentStrip : el("span", ""), inputRow, actionRow, instantDictBox, aiOut, listBox);
   updateList(lexiconQuery);
   overlay.append(panel);
   return overlay;
@@ -4420,6 +4458,14 @@ function renderDiscourseDiagnosticCard(userText, { referenceText = "", targetPhr
 let migrationNotice='';let selectedReadingId=null;let selectedSpeechId=null;let selectedText='';let selectedParagraphText='';let selectedParagraphIndex=0;let availableVoices=[];let speechVoicesBound=false;let speechQueue=[];let speechQueueIndex=0;let speechPaused=false;
 let data=load();
 applyTheme();
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  try {
+    const _sysThemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+    const _onSysThemeChange = () => { if ((data?.settings?.theme || 'system') === 'system') applyTheme(); };
+    if (typeof _sysThemeMq.addEventListener === 'function') _sysThemeMq.addEventListener('change', _onSysThemeChange);
+    else if (typeof _sysThemeMq.addListener === 'function') _sysThemeMq.addListener(_onSysThemeChange);
+  } catch {}
+}
 radioOfflineOnly = Boolean(data?.settings?.radioOfflineOnly);
 function applyRadioPlaybackMode(mode, { persist = true } = {}) {
   radioPlaybackMode = normalizeRadioPlaybackMode(mode);
@@ -5191,11 +5237,11 @@ function renderHome(){
   const head=div('section-head');head.append(h('h2','Choose Study Mode'),el('span','English-first practice','tiny'));modeDrawer.append(head);
   const modes=div('feature-grid');
   for(const [name,english,description,mode,icon] of [['Words & Phrases','Active Recall','Vocabulary, chunks, and active recall.','words','Aa'],['Sentences','Context Drills','Sentence cloze and full-sentence recall.','sentences','“ ”'],['Reading','Deep Reading','Read English passages and harvest expressions.','reading','📖'],['Listening','Dictation','Listen first, then write what you hear.','sentences','◖'],['Speech Chamber','Shadowing','Full-passage listening, shadowing, and blind recall.','speech','🎙'],['Complex Imitation','Speaking Frames','8 high-scoring speaking frames, 3-step recall & AI upgrades.','complexLab','🧩']]){
-    const b=el('button','','mode-card feature-card');b.append(el('div',icon,'mode-icon'),h('strong',name),el('span',english,'mode-english'),el('span',description));b.addEventListener('click',()=>mode==='speech'?setPage('speech'):mode==='complexLab'?setPage('complexLab'):mode==='reading'?setPage('reading'):startSession(mode==='sentences'?'sentences':'words',name==='Listening'?{scope:'listening',sentenceStyle:'listening'}:{sentenceStyle:'cloze'}));modes.append(b);
+    const b=el('button','','mode-card feature-card');b.type='button';b.append(el('div',icon,'mode-icon'),h('strong',name),el('span',english,'mode-english'),el('span',description));b.addEventListener('click',()=>mode==='speech'?setPage('speech'):mode==='complexLab'?setPage('complexLab'):mode==='reading'?setPage('reading'):startSession(mode==='sentences'?'sentences':'words',name==='Listening'?{scope:'listening',sentenceStyle:'listening'}:{sentenceStyle:'cloze'}));modes.append(b);
   }
-  const commute=el('button','','mode-card feature-card');commute.append(el('div','⚡','mode-icon'),h('strong','5-Min Commute Sprint'),el('span','Quick Drill','mode-english'),el('span','Drill your 5 most urgent words + 2 sentences on the go.'));commute.addEventListener('click',()=>{const q=buildCommuteSprintQueue(data.items||[]);if(!q.length){notify("No cards available for a quick sprint right now.");return;}startSession('mixed',{scope:'commute',queue:q,dueGoal:5});});modes.append(commute);
-  const mvdBtn=el('button','','mode-card feature-card');mvdBtn.append(el('div','🌿','mode-icon'),h('strong','Busy-Day 5-Word MVD'),el('span','Streak Saver','mode-english'),el('span','Protect your streak with 5 high-priority words.'));mvdBtn.addEventListener('click',()=>{const q=pickBusyDayMvdQueue(data.items||[],5,new Date());if(!q.length){notify("No cards available to practice right now.");return;}startSession('mixed',{scope:'commute',queue:q.map(x=>typeof x==='string'?x:x.id),dueGoal:5});});modes.append(mvdBtn);
-  const difficult=el('button','','mode-card feature-card');difficult.append(el('div','!','mode-icon'),h('strong','Weak Items'),el('span','Targeted Repair','mode-english'),el('span','Focus on cards marked fuzzy or missed.'));difficult.addEventListener('click',()=>startSession('words',{scope:'difficult'}));modes.append(difficult);modeDrawer.append(modes);app.append(modeDrawer);
+  const commute=el('button','','mode-card feature-card');commute.type='button';commute.append(el('div','⚡','mode-icon'),h('strong','5-Min Commute Sprint'),el('span','Quick Drill','mode-english'),el('span','Drill your 5 most urgent words + 2 sentences on the go.'));commute.addEventListener('click',()=>{const q=buildCommuteSprintQueue(data.items||[]);if(!q.length){notify("No cards available for a quick sprint right now.");return;}startSession('mixed',{scope:'commute',queue:q,dueGoal:5});});modes.append(commute);
+  const mvdBtn=el('button','','mode-card feature-card');mvdBtn.type='button';mvdBtn.append(el('div','🌿','mode-icon'),h('strong','Busy-Day 5-Word MVD'),el('span','Streak Saver','mode-english'),el('span','Protect your streak with 5 high-priority words.'));mvdBtn.addEventListener('click',()=>{const q=pickBusyDayMvdQueue(data.items||[],5,new Date());if(!q.length){notify("No cards available to practice right now.");return;}startSession('mixed',{scope:'commute',queue:q.map(x=>typeof x==='string'?x:x.id),dueGoal:5});});modes.append(mvdBtn);
+  const difficult=el('button','','mode-card feature-card');difficult.type='button';difficult.append(el('div','!','mode-icon'),h('strong','Weak Items'),el('span','Targeted Repair','mode-english'),el('span','Focus on cards marked fuzzy or missed.'));difficult.addEventListener('click',()=>startSession('words',{scope:'difficult'}));modes.append(difficult);modeDrawer.append(modes);app.append(modeDrawer);
   const homeSecondaryNodes=[];
   const backupCheck=evaluateBackupFreshness(data.settings||{},(data.items||[]).length,(data.attempts||[]).length,new Date());if(backupCheck.needsReminder){const bk=section('backup-freshness-strip');bk.append(el('span',`🛡️ ${backupCheck.message}`,'tiny'),btn('Export Backup',exportBackup,'btn secondary small-btn'));homeSecondaryNodes.push(bk);}
   const p0BridgePanel=createDualChannelBridgePanel(data,{onImportJson:payload=>{if(payload?.__parseError){notify(`Dual-channel JSON parse failed: ${payload.__parseError}`);return;}try{const res=importDualChannelBridgePayload(data,payload);if(save()){notify(`Dual-channel synced: ${res.added} added, ${res.updated} updated (${res.total} total; paper & web independent).`);render();}}catch(err){notify(`Dual-channel JSON validation failed: ${err.message}`);}},onCopyStreamA:async()=>{const md=formatStreamAQueueMarkdown(data);try{await navigator.clipboard.writeText(md);notify("Tonight's Stream A list copied.");}catch{showHandoffCopyFallback(md);}},onExportStreamA:()=>{const payload={exported_at:new Date().toISOString(),stream_a_queue:getStreamAQueue(data)};download(`yandao-stream-a-queue-${shanghaiDateStamp()}.json`,JSON.stringify(payload,null,2),'application/json');notify("Stream A queue JSON exported.");},onClearStreamA:()=>{clearStreamAQueue(data);if(save()){notify("Cleared tonight's Stream A queue.");render();}}});
@@ -5302,7 +5348,7 @@ function renderTransferPractice(){
     const row=(data.transferAttempts||[]).find(item=>item.id===state.attemptId)||data.transferAttempts?.at(-1);
     prompt.append(p(`1st attempt: ${row?.firstAnswer||"(Audio attempt, not transcribed)"}`,'small-block'),p(`Reference: ${context.referenceAnswer||"Not provided"}`,'small-block'));
     if(row?.recordingOnly)prompt.append(p("Recording saved; language quality not yet assessed.",'hint'));
-    if(row?.rating)prompt.append(p(`Evidence: ${row.evidenceType||transferEvidenceStatus(row)} · Next retest: ${weakness.nextReviewAt?new Date(weakness.nextReviewAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):"Not scheduled"}`,'success'));else{prompt.append(h('h3','Rate Your Recall'));const ratings=lines(...[['K',"Independent",'k'],['V',"Still vague",'v'],['N',"Needs relearning",'n']].map(([rating,label,cls])=>{const b=el('button','','self-btn '+cls);b.append(h('strong',rating),el('small',label));b.addEventListener('click',()=>rateWeaknessTransfer(active,rating));return b;}));prompt.append(ratings);}
+    if(row?.rating)prompt.append(p(`Evidence: ${row.evidenceType||transferEvidenceStatus(row)} · Next retest: ${weakness.nextReviewAt?new Date(weakness.nextReviewAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Shanghai'}):"Not scheduled"}`,'success'));else{prompt.append(h('h3','Rate Your Recall'));const ratings=lines(...[['K',"Independent",'k'],['V',"Still vague",'v'],['N',"Needs relearning",'n']].map(([rating,label,cls])=>{const b=el('button','','self-btn '+cls);b.append(h('strong',rating),el('small',label));b.addEventListener('click',()=>rateWeaknessTransfer(active,rating));return b;}));prompt.append(ratings);}
     if(row?.rating&&weakness.contexts.length>Number(state.contextIndex)+1)prompt.append(btn('Next Context Retest',()=>{state.contextIndex++;state.state='input';state.draft='';state.hintLevel=0;state.hintEvents=[];state.attemptId=null;save();render();},'btn primary'));else if(row?.rating)prompt.append(btn('Back to Weak List',()=>{data.activeTransfer=null;save();setPage('transferHub');},'btn primary'));
   }
   box.append(prompt,lines(btn('Pause & Weak List',()=>{save();setPage('transferHub');},'btn ghost')));app.append(box);
@@ -6552,7 +6598,7 @@ box.append(handoff);
 app.append(box);app.append(renderV19WeeklyEvidenceCard());
 }
 let reportsModeFilter='all',reportsVisibleLimit=20;
-function renderReports(){app.append(el('div',"BATTLE REPORT · ARCHIVE",'eyebrow'),h('h1','Study Reports'),p("Local Battle Report archive.",'lead'));try{const _rm=createReportsMilestoneStrip(data.reports||[]);if(_rm)app.append(_rm);}catch{}if(!data.reports?.length){const box=section();box.append(h('h2','No Reports Yet'),p("Complete a session to generate a structured Battle Report here.",'subtle'));app.append(box);return;}const _latestRep=data.reports.at(-1);const _latestDay=_latestRep?.created_at?new Date(_latestRep.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';app.append(p(`${data.reports.length} archived report${data.reports.length===1?'':'s'}${_latestDay?` · Latest: ${_latestDay} (${modeLabel(_latestRep.mode)})`:""}`,'tiny subtle yd-reports-summary'));const filterRow=div('yd-reports-filter-row');const modeOpts=[['all','All'],['daily_journey','Daily Journey'],['words','Words'],['sentences','Sentences'],['flexible','Flexible']];const listWrap=div();const paintReports=()=>{listWrap.replaceChildren();const allRev=data.reports.slice().reverse();const filtered=reportsModeFilter==='all'?allRev:allRev.filter(r=>String(r?.mode||'')===reportsModeFilter);const list=el('ul','','list');if(!filtered.length){list.append(el('li',"No reports match this mode filter.",'item-sub'));}else{filtered.slice(0,reportsVisibleLimit).forEach(report=>{const li=el('li');const info=div();info.append(el('div',new Date(report.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),'item-title'),el('div',`${modeLabel(report.mode)} · ${report.total_rated_attempts||0} rated · ${report.unrated_attempts||0} unrated · ${report.sync_status==='NOT_SUBMITTED'?"Saved locally":"Exported"}`,'item-sub'));const side=div('head-actions');side.append(btn("Open",()=>{lastSessionSummary=report;setPage('summary');},'btn ghost'),btn('JSON',()=>exportReportJSON(report),'btn ghost'));li.append(info,side);list.append(li);});}listWrap.append(list);if(filtered.length>reportsVisibleLimit){const rem=filtered.length-reportsVisibleLimit;const step=Math.min(20,rem);const pager=div('yd-lib-pager');pager.append(p(`Showing ${Math.min(reportsVisibleLimit,filtered.length)} of ${filtered.length} reports.`,'tiny'),btn(`Show ${step} More (${rem} left)`,()=>{reportsVisibleLimit+=20;paintReports();},'btn secondary yd-lib-load-more'));listWrap.append(pager);}};modeOpts.forEach(([val,lbl])=>{const b=btn(lbl,()=>{reportsModeFilter=val;reportsVisibleLimit=20;filterRow.querySelectorAll('button').forEach(x=>x.classList.toggle('is-active',x.dataset.mode===val));paintReports();},`chip yd-report-filter-chip${reportsModeFilter===val?' is-active':''}`);b.dataset.mode=val;filterRow.append(b);});paintReports();const box=section();box.append(filterRow,listWrap,lines(btn("Export Latest Markdown",()=>exportReportMarkdown(data.reports.at(-1)),'btn primary'),btn("Export Latest JSON",()=>exportReportJSON(data.reports.at(-1)),'btn'),btn("Export Full Handoff ZIP",()=>exportCentralHandover(false),'btn secondary'),btn("Handoff ZIP (With Audio)",()=>exportCentralHandover(true),'btn ghost'),btn("Next-Session Feedback JSON",copyCentralFeedback,'btn secondary'),btn('Export JSON',exportCentralFeedback,'btn ghost')));if(data.dailyJourney?.finishedAt)box.append(btn("Re-export Repaired Battle Report (Keeps Original)",rebuildJourneyReport,'btn secondary'));app.append(box);}
+function renderReports(){app.append(el('div',"BATTLE REPORT · ARCHIVE",'eyebrow'),h('h1','Study Reports'),p("Local Battle Report archive.",'lead'));try{const _rm=createReportsMilestoneStrip(data.reports||[]);if(_rm)app.append(_rm);}catch{}if(!data.reports?.length){const box=section();box.append(h('h2','No Reports Yet'),p("Complete a session to generate a structured Battle Report here.",'subtle'));app.append(box);return;}const _latestRep=data.reports.at(-1);const _latestDay=_latestRep?.created_at?new Date(_latestRep.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Shanghai'}):'';app.append(p(`${data.reports.length} archived report${data.reports.length===1?'':'s'}${_latestDay?` · Latest: ${_latestDay} (${modeLabel(_latestRep.mode)})`:""}`,'tiny subtle yd-reports-summary'));const filterRow=div('yd-reports-filter-row');const modeOpts=[['all','All'],['daily_journey','Daily Journey'],['words','Words'],['sentences','Sentences'],['flexible','Flexible']];const listWrap=div();const paintReports=()=>{listWrap.replaceChildren();const allRev=data.reports.slice().reverse();const filtered=reportsModeFilter==='all'?allRev:allRev.filter(r=>String(r?.mode||'')===reportsModeFilter);const list=el('ul','','list');if(!filtered.length){list.append(el('li',"No reports match this mode filter.",'item-sub'));}else{filtered.slice(0,reportsVisibleLimit).forEach(report=>{const li=el('li');const info=div();info.append(el('div',new Date(report.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Shanghai'}),'item-title'),el('div',`${modeLabel(report.mode)} · ${report.total_rated_attempts||0} rated · ${report.unrated_attempts||0} unrated · ${report.sync_status==='NOT_SUBMITTED'?"Saved locally":"Exported"}`,'item-sub'));const side=div('head-actions');side.append(btn("Open",()=>{lastSessionSummary=report;setPage('summary');},'btn ghost'),btn('JSON',()=>exportReportJSON(report),'btn ghost'));li.append(info,side);list.append(li);});}listWrap.append(list);if(filtered.length>reportsVisibleLimit){const rem=filtered.length-reportsVisibleLimit;const step=Math.min(20,rem);const pager=div('yd-lib-pager');pager.append(p(`Showing ${Math.min(reportsVisibleLimit,filtered.length)} of ${filtered.length} reports.`,'tiny'),btn(`Show ${step} More (${rem} left)`,()=>{reportsVisibleLimit+=20;paintReports();},'btn secondary yd-lib-load-more'));listWrap.append(pager);}};modeOpts.forEach(([val,lbl])=>{const b=btn(lbl,()=>{reportsModeFilter=val;reportsVisibleLimit=20;filterRow.querySelectorAll('button').forEach(x=>x.classList.toggle('is-active',x.dataset.mode===val));paintReports();},`chip yd-report-filter-chip${reportsModeFilter===val?' is-active':''}`);b.dataset.mode=val;filterRow.append(b);});paintReports();const box=section();box.append(filterRow,listWrap,lines(btn("Export Latest Markdown",()=>exportReportMarkdown(data.reports.at(-1)),'btn primary'),btn("Export Latest JSON",()=>exportReportJSON(data.reports.at(-1)),'btn'),btn("Export Full Handoff ZIP",()=>exportCentralHandover(false),'btn secondary'),btn("Handoff ZIP (With Audio)",()=>exportCentralHandover(true),'btn ghost'),btn("Next-Session Feedback JSON",copyCentralFeedback,'btn secondary'),btn('Export JSON',exportCentralFeedback,'btn ghost')));if(data.dailyJourney?.finishedAt)box.append(btn("Re-export Repaired Battle Report (Keeps Original)",rebuildJourneyReport,'btn secondary'));app.append(box);}
 let importRaw='',importFilename='';
 function preserveSourcePack(raw,parsed,filename){
   if(!isSupportedSourcePackSchema(parsed?.schema_version)||!String(parsed?.pack_id||'').trim())return {unavailableReason:"Raw JSON is not a schema_version 2.0 learning pack with pack_id."};
@@ -6563,7 +6609,7 @@ function preserveSourcePack(raw,parsed,filename){
 function inputStudyZip(){const x=el('input','','input');x.type='file';x.accept='.zip,application/zip';x.addEventListener('change',async()=>{const file=x.files?.[0];if(!file)return;if(file.size>100*1024*1024){notify("Audio learning pack is too large. Keep it under 100 MB.");x.value='';return;}try{const files=await unpackSpeechZip(file),packFile=files.find(item=>item.name==='learning-pack.json')||files.find(item=>/\.json$/i.test(item.name)&&!/^speech-manifest|^manifest|^package-info$/i.test(item.name.replace(/\.json$/i,'')));if(!packFile){const audioOnlyManifest=files.find(item=>item.name==='speech-manifest.json'||item.name==='manifest.json');if(audioOnlyManifest){await importOfflineRadioZipFile(file);return;}throw Error("No learning pack JSON found in ZIP.");}const packRaw=await packFile.text();let pack;try{pack=JSON.parse(packRaw);}catch{throw Error("Could not parse learning pack JSON.");}const infoFile=files.find(item=>item.name==='package-info.json');const manifestFile=files.find(item=>item.name==='speech-manifest.json'||item.name==='manifest.json');if(infoFile){const info=JSON.parse(await infoFile.text());if(info.schema_version&&!isSupportedSourcePackSchema(info.schema_version))throw Error("Unsupported ZIP learning pack schema_version.");if(info.pack_id&&String(info.pack_id)!==String(pack.pack_id||''))throw Error("ZIP package-info pack_id does not match the learning pack.");if(info.manifest_sha256&&manifestFile){const manifestHash=await sha256Hex(new Uint8Array(await manifestFile.arrayBuffer()));if(manifestHash!==info.manifest_sha256)throw Error("ZIP speech-manifest SHA-256 verification failed.");}}let audioSummary=null;const hasManifest=Boolean(manifestFile);if(hasManifest)audioSummary=await importSpeechClips(files);if(Array.isArray(pack.comic_theater||pack.comicTheater)&&(pack.comic_theater||pack.comicTheater).length&&typeof importPackImages==='function'){try{await importPackImages(files,pack.pack_id||'',pack.comic_theater||pack.comicTheater);}catch{}}await chooseImport(packRaw,packFile.name);if(draft&&draft.pack&&!draft.error){const confirmBtn=document.querySelector('#import-preview button.btn.primary');if(confirmBtn)confirmBtn.click();}if(audioSummary){notify(`ZIP pack imported and Today's Plan started; ${(audioSummary.imported||0)+(audioSummary.skipped||0)}/${audioSummary.total} natural voice clips ready${audioSummary.skipped?` (${audioSummary.skipped} cached)`:''}${audioSummary.missing?`, ${audioSummary.missing} missing`:''}.`);}else notify("ZIP learning pack imported and Today's Plan started; no natural voice manifest included, using device TTS.");}catch(error){notify(`Failed to read ZIP pack: ${error.message}`);}finally{x.value='';}});return x;}
 function inputFile(accept,fn){const x=el('input','','input');x.type='file';x.accept=accept;x.addEventListener('change',async()=>{const file=x.files?.[0];if(!file)return;if(file.size>3_000_000){notify("File is too large. Choose a file under 3 MB.");x.value='';return;}try{await fn(await file.text(),file.name);}catch(e){notify(`Failed to read file: ${e.message}`);}finally{x.value='';}});return x;}
 function bindModalDismiss(backdrop){const prevFocus=document.activeElement;backdrop.setAttribute('role','dialog');backdrop.setAttribute('aria-modal','true');const close=()=>{document.removeEventListener('keydown',onEsc);backdrop.remove();try{prevFocus?.focus?.();}catch{}};const onEsc=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){e.preventDefault();close();}};backdrop.addEventListener('click',e=>{if(e.target===backdrop)close();});document.addEventListener('keydown',onEsc);return close;}
-function showCardDialog(item){document.getElementById('card-dialog')?.remove();const backdrop=div('switch-backdrop');backdrop.id='card-dialog';const closeModal=bindModalDismiss(backdrop);const card=section('switch-dialog card-dialog');const history=data.attempts.filter(attempt=>attempt.itemId===item.id).slice(-8).reverse();card.append(el('div',"CARD DETAIL",'eyebrow'),h('h2',item.kind==='word'?item.target:item.text),p(`${item.status==='UNTESTED'?"Untested":item.status} · ${item.paused?"Review paused":"Active review"} · ${item.attempts||0} attempts`,'subtle'));if(item.example)card.append(p(item.example,'small-block'));if(item.context)card.append(p(`Source context: ${item.context}`,'hint'));if(item.meaningZh)card.append(p(`Meaning: ${item.meaningZh}`,'hint'));const list=el('ul','','list');if(history.length)history.forEach(row=>{const li=el('li');li.append(el('span',`${row.status||'?'} · ${row.answer||"Skipped"} · ${row.initial_check?.status||"Unchecked"}`,'item-sub'),el('span',new Date(row.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),'chip'));list.append(li);});else list.append(el('li',"No practice records yet.",'item-sub'));card.append(h('h3','Recent Practice'),list,lines(btn("Edit Card",()=>{closeModal();showEditDialog(item);},'btn primary'),btn('Close',closeModal,'btn ghost')));backdrop.append(card);document.body.append(backdrop);}
+function showCardDialog(item){document.getElementById('card-dialog')?.remove();const backdrop=div('switch-backdrop');backdrop.id='card-dialog';const closeModal=bindModalDismiss(backdrop);const card=section('switch-dialog card-dialog');const history=data.attempts.filter(attempt=>attempt.itemId===item.id).slice(-8).reverse();card.append(el('div',"CARD DETAIL",'eyebrow'),h('h2',item.kind==='word'?item.target:item.text),p(`${item.status==='UNTESTED'?"Untested":item.status} · ${item.paused?"Review paused":"Active review"} · ${item.attempts||0} attempts`,'subtle'));if(item.example)card.append(p(item.example,'small-block'));if(item.context)card.append(p(`Source context: ${item.context}`,'hint'));if(item.meaningZh)card.append(p(`Meaning: ${item.meaningZh}`,'hint'));const list=el('ul','','list');if(history.length)history.forEach(row=>{const li=el('li');li.append(el('span',`${row.status||'?'} · ${row.answer||"Skipped"} · ${row.initial_check?.status||"Unchecked"}`,'item-sub'),el('span',new Date(row.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Shanghai'}),'chip'));list.append(li);});else list.append(el('li',"No practice records yet.",'item-sub'));card.append(h('h3','Recent Practice'),list,lines(btn("Edit Card",()=>{closeModal();showEditDialog(item);},'btn primary'),btn('Close',closeModal,'btn ghost')));backdrop.append(card);document.body.append(backdrop);}
 function showEditDialog(item){document.getElementById('edit-dialog')?.remove();const backdrop=div('switch-backdrop');backdrop.id='edit-dialog';const closeModal=bindModalDismiss(backdrop);const card=section('switch-dialog card-dialog');const target=textInput(item.kind==='word'?item.target:item.text,"Target English expression");const example=textarea(item.kind==='word'?item.example:item.context||item.text,'English example or original sentence');const meaning=textInput(item.meaningZh||'',"Optional meaning note");const tags=textInput((item.tags||[]).join(', '),"Tags, comma-separated");card.append(el('div',"Edit Study Card",'eyebrow'),p("Editing card text preserves your K/V/N history, attempts, and review schedule.",'subtle'),field(item.kind==='word'?"Target Word or Chunk":"Original Sentence",target),field("English Example or Context",example),field("Meaning Note (Optional)",meaning),field("Tags (Optional)",tags),lines(btn("Save Changes",()=>{const nextTarget=target.value.trim(),nextExample=example.value.trim();if(!nextTarget||!nextExample){notify("Target English and example cannot be empty.");return;}if(item.kind==='word'){item.target=nextTarget;item.example=nextExample;}else{item.text=nextTarget;item.context=nextExample;}item.meaningZh=meaning.value.trim();item.tags=tags.value.split(/[、,;|]/).map(x=>x.trim()).filter(Boolean);if(!save())return;closeModal();notify("Card updated; history preserved.");render();},'btn primary'),btn('Cancel',closeModal,'btn ghost')));backdrop.append(card);document.body.append(backdrop);}
 function chooseImport(raw,filename){importRaw=raw;importFilename=filename;draft=null;try{if(filename.toLowerCase().endsWith('.json')){const parsed=JSON.parse(raw);if(isFullBackup(parsed))throw Error("This is a full backup file. Import it via Settings → Restore JSON Backup; this entry only accepts daily learning packs.");if(parsed.schema_version==='yandao_unified_dual_channel_v1.0'&&Array.isArray(parsed.active_web_bridge_items)){const res=importDualChannelBridgePayload(data,parsed);if(save())notify(`Dual-channel bridge imported: ${res.total} total (${res.added} added / ${res.updated} updated). Paper reviews never hide web items.`);render();return;}if(!Array.isArray(parsed.items)&&Array.isArray(parsed.weaknesses)){draft={items:[],readings:[],weaknesses:parsed.weaknesses,transferTasks:Array.isArray(parsed.transfer_tasks)?parsed.transfer_tasks:[],errors:[],sourceType:'weakness'};}else{draft=recordsFromLearningPack(parsed,{source:"YanDao English Library"});draft.sourcePack=preserveSourcePack(raw,parsed,filename);if(draft.sourcePack.unavailableReason)draft.sourcePackUnavailableReason=draft.sourcePack.unavailableReason;}}else draft=filename.toLowerCase().endsWith('.csv')?recordsFromCSV(raw,{includeExamples:true,source:filename}):sentencesFromText(raw,{source:filename});if(!draft.items.length&&!(draft.readings||[]).length&&!(draft.weaknesses||[]).length&&!draft.storyPractice&&!(draft.speeches||[]).length&&!(draft.vocabularyPractice||[]).length&&!(draft.comicTheater||[]).length)throw Error("No recognizable English materials found in this pack.");if(!filename.toLowerCase().endsWith('.csv')&&!filename.toLowerCase().endsWith('.json'))draft.reading={id:`reading:${Date.now()}`,title:filename,source:filename,text:raw,createdAt:new Date().toISOString()};notify(`Preview ready: ${draft.items.length} cards${draft.storyPractice?", including paper story practice":''}${draft.weaknesses?.length?`, ${draft.weaknesses.length} weaknesses`:''}.`);}catch(e){draft={error:e.message};notify(`Import preview failed: ${e.message}`);}render();}
 function renderLibrary(){app.append(el('div',"LIBRARY",'eyebrow'),h('h1','Library'),p("Import daily learning pack ZIP / JSON, CSV, and text files.",'lead'));
@@ -10821,7 +10867,7 @@ function renderProgress(){
     const list=el('ul','','list');
     data.sessions.slice(-10).reverse().forEach(x=>{
       const li=el('li');const left=div();
-      left.append(el('div',new Date(x.endedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),'item-title'),el('div',`${x.count} attempts · ${modeLabel(x.mode)} · K${x.K} / V${x.V} / N${x.N}`,'item-sub'));
+      left.append(el('div',new Date(x.endedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Shanghai'}),'item-title'),el('div',`${x.count} attempts · ${modeLabel(x.mode)} · K${x.K} / V${x.V} / N${x.N}`,'item-sub'));
       li.append(left,el('span',fmtTime(x.activeMs),'chip'));list.append(li);
     });
     accRecent.append(list);
