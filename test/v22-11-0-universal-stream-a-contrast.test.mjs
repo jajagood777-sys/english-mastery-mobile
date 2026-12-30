@@ -12,14 +12,14 @@ import { APP_VERSION, normalizeListeningDiagnostics } from '../core.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
-test('v22.31.0: APP_VERSION and Service Worker cache lock match 22.31.0', () => {
-  assert.equal(APP_VERSION, '22.31.0');
+test('v22.32.0: APP_VERSION and Service Worker cache lock match 22.32.0', () => {
+  assert.equal(APP_VERSION, '22.32.0');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.ok(sw.includes('english-cultivation-static-v22.31.0'));
+  assert.ok(sw.includes('english-cultivation-static-v22.32.0'));
   assert.ok(sw.includes('p2-stream-a-contrast.mjs'));
 });
 
-test('v22.31.0: computeContrastDiff computes char-level spelling diffs and word-level sentence diffs', () => {
+test('v22.32.0: computeContrastDiff computes char-level spelling diffs and word-level sentence diffs', () => {
   const charDiff = computeContrastDiff('copacity', 'capacity');
   assert.equal(charDiff.mode, 'char');
   assert.ok(charDiff.leftTokens.some((t) => t.kind === 'del' && t.text === 'o'));
@@ -34,7 +34,7 @@ test('v22.31.0: computeContrastDiff computes char-level spelling diffs and word-
   assert.ok(wordDiff.rightTokens.some((t) => t.kind === 'add' && t.text === 'conduct'));
 });
 
-test('v22.31.0: resolveContrastSurgeryForItem works across Stages 1, 2, 3, 5, and 7', () => {
+test('v22.32.0: resolveContrastSurgeryForItem works across Stages 1, 2, 3, 5, and 7', () => {
   // Stage 1: registry lookup by target word
   const s1 = resolveContrastSurgeryForItem({ target: 'parallel', knowledgeTrack: 'vocab' }, { stage: 'stage1' });
   assert.ok(s1 && s1.atomicCode === 'W008-A');
@@ -76,7 +76,7 @@ test('v22.31.0: resolveContrastSurgeryForItem works across Stages 1, 2, 3, 5, an
   assert.ok(s7.upgraded.includes('; however,'));
 });
 
-test('v22.31.0: detectLiveDraftContrast catches multiple recurring slips cleanly', () => {
+test('v22.32.0: detectLiveDraftContrast catches multiple recurring slips cleanly', () => {
   const hit1 = detectLiveDraftContrast('Even though they offered a deal, but he refused.');
   assert.ok(hit1 && hit1.atomicCode === 'VLOG_07');
   assert.equal(/\bbut\b/i.test(hit1.upgraded), false);
@@ -88,7 +88,7 @@ test('v22.31.0: detectLiveDraftContrast catches multiple recurring slips cleanly
   assert.equal(detectLiveDraftContrast('He made steady progress every day.'), null);
 });
 
-test('v22.31.0: core.mjs preserves sideBySideSurgery on listening diagnostics & CSS has zero strikethroughs', () => {
+test('v22.32.0: core.mjs preserves sideBySideSurgery on listening diagnostics & CSS has zero strikethroughs', () => {
   const rows = normalizeListeningDiagnostics([
     {
       id: 'ld-1',
