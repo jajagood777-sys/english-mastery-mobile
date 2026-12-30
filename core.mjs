@@ -20,7 +20,7 @@ import { summarizeShadowingMicroLoopEvidence } from './p2-shadowing-microloop-en
 import { summarizePocketRadioCommuteEvidence } from './p2-pocket-radio-commute-engine.mjs';
 import { summarizePwaResilienceEvidence } from './p2-pwa-resilience-backup-engine.mjs';
 export { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts };
-export const APP_VERSION = '22.27.1';
+export const APP_VERSION = '22.31.0';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -1688,7 +1688,7 @@ function sanitizeFsrsStateForReport(fsrsState, now = new Date()) {
       fsrs_state_summary: { totalCards: 0, leechCount: 0, suspendedCount: 0, lapsedTodayCount: 0, totalReviewLogEntries: 0 }
     };
   }
-  const todayKey = (now instanceof Date ? now : new Date(now)).toISOString().slice(0, 10);
+  const todayKey = dateKeyInTimeZone(now instanceof Date ? now : new Date(now));
   const sanitized = {};
   let totalCards = 0, leechCount = 0, suspendedCount = 0, lapsedTodayCount = 0, totalReviewLogEntries = 0;
   for (const [wordKey, raw] of Object.entries(fsrsState)) {

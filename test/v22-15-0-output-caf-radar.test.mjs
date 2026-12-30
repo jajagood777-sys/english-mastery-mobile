@@ -112,12 +112,12 @@ test('v22.15.0: zero CJK in p2-output-caf-radar.mjs, WCAG 2.2 AA layout floor, n
 
   assert.equal(/[\u4e00-\u9fff]/.test(eng), false, 'p2-output-caf-radar.mjs must have 0 CJK');
   assert.equal(CAF_RADAR_VERSION, '22.15.0');
-  assert.equal(APP_VERSION, '22.27.1');
-  assert.equal(pkg.version, '22.27.1');
+  assert.equal(APP_VERSION, '22.31.0');
+  assert.equal(pkg.version, '22.31.0');
   assert.ok(polish.includes('./p2-output-caf-radar.mjs'), 'p1-writing-reading-polish.mjs must wire CAF radar');
-  assert.ok(sw.includes('english-cultivation-static-v22.27.1'));
+  assert.ok(sw.includes('english-cultivation-static-v22.31.0'));
   assert.ok(sw.includes("'./p2-output-caf-radar.mjs'"));
-  assert.ok(app.includes('22.27.1'));
+  assert.ok(app.includes('22.31.0'));
   assert.ok(css.includes('.yd-caf-radar-card'));
   assert.ok(css.includes('html[data-theme="night"] .yd-caf-radar-card'));
   assert.ok(css.includes('scroll-padding-bottom'));
