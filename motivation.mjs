@@ -119,7 +119,8 @@ export function computeGritBadges({ items = [], sessions = [], vocabularyAttempt
 // v20.8.0 (Track 24): Anti-Burnout Flexible Streak with 2 Weekly Emergency Reserves & 48h Repair
 export function computeFlexibleStreakState(sessionDates = [], { todayStr = null, weeklyReserves = 2, repairWindowHours = 48 } = {}) {
   const uniq = [...new Set((sessionDates || []).map(d => String(d || '').slice(0, 10)).filter(Boolean))].sort();
-  const refDate = todayStr ? new Date(`${todayStr}T00:00:00Z`) : new Date();
+  const refYmd = todayStr ? String(todayStr).slice(0, 10) : new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  const refDate = new Date(`${refYmd}T00:00:00Z`);
   const dayMs = 86400000;
   const iso = (d) => d.toISOString().slice(0, 10);
   const set = new Set(uniq);

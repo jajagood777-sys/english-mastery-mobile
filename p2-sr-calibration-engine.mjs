@@ -1,5 +1,5 @@
 /**
- * YanDao v22.27.1 — Successive-Relearning Criterion Gate & Implicit Metacognitive Calibration Engine
+ * YanDao v22.31.0 — Successive-Relearning Criterion Gate & Implicit Metacognitive Calibration Engine
  *
  * Pure ESM, zero dependencies, zero CJK, strict-CSP safe, offline-first.
  * Grounded in 2025-2026 SLA & cognitive science research:
@@ -8,7 +8,7 @@
  * - Zhang (2026, Frontiers in Psychology): implicit fluency/latency calibration bias (JOL - actual) & Brier score
  */
 
-export const SR_CALIBRATION_VERSION = '22.27.1';
+export const SR_CALIBRATION_VERSION = '22.31.0';
 export const SR_MAX_REQUEUE_PER_ITEM = 2;
 export const SR_MIN_REQUEUE_LAG = 4;
 export const SR_CALIBRATION_WINDOW = 30;
