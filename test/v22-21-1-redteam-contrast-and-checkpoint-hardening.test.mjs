@@ -17,16 +17,16 @@ import {
   resolveContrastSurgeryForItem,
 } from '../p2-stream-a-contrast.mjs';
 
-test('v22.32.0 version lock and zero CJK in p2-uncapped-debt-engine.mjs & p2-stream-a-contrast.mjs', () => {
-  assert.equal(APP_VERSION, '22.32.0');
-  assert.equal(UNCAPPED_ENGINE_VERSION, '22.32.0');
+test('v22.33.0 version lock and zero CJK in p2-uncapped-debt-engine.mjs & p2-stream-a-contrast.mjs', () => {
+  assert.equal(APP_VERSION, '22.33.0');
+  assert.equal(UNCAPPED_ENGINE_VERSION, '22.33.0');
   const udSrc = fs.readFileSync(new URL('../p2-uncapped-debt-engine.mjs', import.meta.url), 'utf8');
   const scSrc = fs.readFileSync(new URL('../p2-stream-a-contrast.mjs', import.meta.url), 'utf8');
   assert.equal(/[\u4e00-\u9fff]/.test(udSrc), false, 'p2-uncapped-debt-engine.mjs must have 0 CJK');
   assert.equal(/[\u4e00-\u9fff]/.test(scSrc), false, 'p2-stream-a-contrast.mjs must have 0 CJK');
 });
 
-test('v22.32.0 Red-Team Fix #1: null/empty retrievability never coerces to R=0 or pollutes avgR', () => {
+test('v22.33.0 Red-Team Fix #1: null/empty retrievability never coerces to R=0 or pollutes avgR', () => {
   const items = [
     { id: 'empty_r', retrievability: '', S: 10, elapsedDays: 1 },
     { id: 'null_r', retrievability: null, S: 10, elapsedDays: 1 },
@@ -44,7 +44,7 @@ test('v22.32.0 Red-Team Fix #1: null/empty retrievability never coerces to R=0 o
   assert.equal(ev.avg_r_cleared, 0.8, 'null/empty retrievability must not inject fake 0.0 samples');
 });
 
-test('v22.32.0 Red-Team Fix #2: saveMidStageCheckpoint handles invalid savedAt without throwing RangeError', () => {
+test('v22.33.0 Red-Team Fix #2: saveMidStageCheckpoint handles invalid savedAt without throwing RangeError', () => {
   const mem = new Map();
   const storage = {
     setItem: (k, v) => mem.set(k, v),
@@ -63,7 +63,7 @@ test('v22.32.0 Red-Team Fix #2: saveMidStageCheckpoint handles invalid savedAt w
   assert.ok(!Number.isNaN(Date.parse(out.payload.savedAtIso)));
 });
 
-test('v22.32.0 Contrast & Live Draft Guard sync: Dec 28/29 speaking & writing slips', () => {
+test('v22.33.0 Contrast & Live Draft Guard sync: Dec 28/29 speaking & writing slips', () => {
   const bankKeys = new Set(BUILTIN_STREAM_A_CONTRAST_BANK.flatMap((c) => c.keys));
   for (const w of ['hull', 'scramble', 'impend', 'benchmark', 'lamb', 'vomit', 'mitigate', 'shovel', 'deduction']) {
     assert.ok(bankKeys.has(w), `Expected contrast bank key: ${w}`);

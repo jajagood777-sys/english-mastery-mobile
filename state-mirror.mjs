@@ -73,6 +73,7 @@ function openMirrorDb(indexedDBValue = globalThis.indexedDB) {
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error || new Error('Unable to open state mirror DB.'));
+    req.onblocked = () => reject(new Error('State mirror DB blocked by another tab.'));
   });
 }
 
@@ -90,6 +91,7 @@ export async function mirrorStateToIdb(key, serialized, stateObj = null, { index
     });
     tx.oncomplete = () => { database.close(); resolve(true); };
     tx.onerror = () => { database.close(); reject(tx.error || new Error('Failed to mirror state.')); };
+    tx.onabort = () => { database.close(); reject(tx.error || new Error('State mirror write aborted.')); };
   });
 }
 
@@ -101,5 +103,6 @@ export async function readStateMirrorFromIdb(key, { indexedDB: db = globalThis.i
     const req = tx.objectStore(STATE_MIRROR_STORE_NAME).get(String(key));
     req.onsuccess = () => { database.close(); resolve(req.result || null); };
     req.onerror = () => { database.close(); reject(req.error || new Error('Failed to read state mirror.')); };
+    tx.onabort = () => { database.close(); reject(tx.error || new Error('State mirror read aborted.')); };
   });
 }
