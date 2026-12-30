@@ -20,7 +20,7 @@ import { summarizeShadowingMicroLoopEvidence } from './p2-shadowing-microloop-en
 import { summarizePocketRadioCommuteEvidence } from './p2-pocket-radio-commute-engine.mjs';
 import { summarizePwaResilienceEvidence } from './p2-pwa-resilience-backup-engine.mjs';
 export { normalizeFlexibleModules, summarizeFlexibleSpotlightAttempts };
-export const APP_VERSION = '22.31.0';
+export const APP_VERSION = '22.32.0';
 export const REPORT_SCHEMA_VERSION = 1;
 export const REVIEW_DAYS = { K: 7, V: 3, N: 1 };
 export function revealedReadingRecall(row = {}) {
@@ -2245,7 +2245,7 @@ export function fsrsShadowStep(cardState = null, ratingKey = 'K', reviewedAt = n
   const nextInterval = st => Math.max(1, Math.min(36500, Math.round((st / factor) * (Math.pow(desiredRetention, 1 / decay) - 1))));
   const nowDate = reviewedAt instanceof Date ? reviewedAt : new Date(reviewedAt);
 
-  const todayKey = nowDate.toISOString().slice(0, 10);
+  const todayKey = dateKeyInTimeZone(nowDate);
   if (!cardState || !cardState.stability || !cardState.difficulty || !cardState.lastReviewAt) {
     const stability = initS(r);
     const difficulty = initD(r, true);
@@ -2266,7 +2266,7 @@ export function fsrsShadowStep(cardState = null, ratingKey = 'K', reviewedAt = n
   }
 
   const lastDate = new Date(cardState.lastReviewAt);
-  const lastKey = lastDate.toISOString().slice(0, 10);
+  const lastKey = dateKeyInTimeZone(lastDate);
   const elapsedDays = Math.max(0, Math.floor((nowDate.getTime() - lastDate.getTime()) / 86400000));
   const lapsedToday = (cardState.lapsedDate === todayKey) || (lastKey === todayKey && cardState.lastRating === 1);
   const retrievability = Math.pow(1 + (factor * elapsedDays) / cardState.stability, decay);
