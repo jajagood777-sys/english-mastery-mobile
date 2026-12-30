@@ -300,6 +300,8 @@ export function createVocabStreamABWidget(task = {}, options = {}) {
     inp.className = 'stream-ab-ctest-input';
     inp.placeholder = `Type "${ctest.prefix}..." or full word`;
     inp.autocomplete = 'off';
+    inp.autocorrect = 'off';
+    inp.setAttribute('autocorrect', 'off');
     inp.autocapitalize = 'none';
     inp.spellcheck = false;
 
@@ -321,7 +323,7 @@ export function createVocabStreamABWidget(task = {}, options = {}) {
     };
 
     checkBtn.addEventListener('click', runCheck);
-    inp.addEventListener('keydown', (e) => {
+    inp.addEventListener('keydown', (e) => { if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Enter') {
         e.preventDefault();
         runCheck();

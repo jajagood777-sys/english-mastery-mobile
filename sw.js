@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v22.38.0';
+const CACHE='english-cultivation-static-v22.40.0';
 const AUDIO_CACHE='english-cultivation-audio-v1';
 const AUDIO_CACHE_MAX_ENTRIES=160;
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
@@ -44,9 +44,12 @@ self.addEventListener('fetch',event=>{
       const rangeHeader=event.request.headers.get('range')||'';
       const audioCache=await caches.open(AUDIO_CACHE);
       const cached=(await audioCache.match(event.request.url))||(await caches.match(event.request.url));
-      if(!cached)return fetch(event.request);
+      if(!cached)return fetch(event.request).catch(()=>Response.error());
       const blob=await cached.blob();
       const total=blob.size;
+      if(total<=0){
+        return new Response(null,{status: 416,statusText:'Range Not Satisfiable',headers:{'Content-Range':`bytes */${total}`}});
+      }
       const m=/^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
       if(!m||(!m[1]&&!m[2])){
         return new Response(null,{status: 416,statusText:'Range Not Satisfiable',headers:{'Content-Range':`bytes */${total}`}});
@@ -87,7 +90,8 @@ self.addEventListener('fetch',event=>{
       const audioCache=await caches.open(AUDIO_CACHE);
       const cached=await audioCache.match(event.request);
       if(cached)return cached;
-      const response=await fetch(event.request);
+      let response;
+      try{response=await fetch(event.request);}catch{return Response.error();}
       if(response&&response.ok&&response.status===200){
         try{
           await audioCache.put(event.request,response.clone());
