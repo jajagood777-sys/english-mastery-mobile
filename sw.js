@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v22.45.0';
+const CACHE='english-cultivation-static-v22.48.0';
 const AUDIO_CACHE='english-cultivation-audio-v1';
 const AUDIO_CACHE_MAX_ENTRIES=160;
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',

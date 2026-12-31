@@ -11,13 +11,13 @@ const coreMjs = fs.readFileSync(path.join(root, 'core.mjs'), 'utf8');
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-test('v22.45.0: version bumped to 22.45.0 across package.json, core.mjs, and sw.js', () => {
-  assert.equal(pkg.version, '22.45.0');
-  assert.match(coreMjs, /APP_VERSION\s*=\s*['"]22\.45\.0['"]/);
-  assert.match(swJs, /22\.45\.0/);
+test('v22.48.0: version bumped to 22.48.0 across package.json, core.mjs, and sw.js', () => {
+  assert.equal(pkg.version, '22.48.0');
+  assert.match(coreMjs, /APP_VERSION\s*=\s*['"]22\.48\.0['"]/);
+  assert.match(swJs, /22\.48\.0/);
 });
 
-test('v22.45.0 Fix #1: FSRS daily load map & Companion Battle Report export use Beijing Time (shanghaiDateStamp)', () => {
+test('v22.48.0 Fix #1: FSRS daily load map & Companion Battle Report export use Beijing Time (shanghaiDateStamp)', () => {
   const loadMapBlock = appJs.match(/function buildFsrsDailyLoadMap\([\s\S]*?\n\}/);
   assert.ok(loadMapBlock, 'buildFsrsDailyLoadMap must exist');
   assert.match(loadMapBlock[0], /shanghaiDateStamp\(new Date\(Number\(c\.dueMs\)\)\)/);
@@ -29,7 +29,7 @@ test('v22.45.0 Fix #1: FSRS daily load map & Companion Battle Report export use 
   assert.doesNotMatch(compExportBlock[0], /exportedAt\.slice\(0,\s*10\)/);
 });
 
-test('v22.45.0 Fix #2: navActive() accurately maps all study, archive, and settings sub-pages to bottom nav tabs', () => {
+test('v22.48.0 Fix #2: navActive() accurately maps all study, archive, and settings sub-pages to bottom nav tabs', () => {
   const navBlock = appJs.match(/function navActive\(\)\{[^\n]+\}/);
   assert.ok(navBlock, 'navActive must exist');
   const nb = navBlock[0];
@@ -38,7 +38,7 @@ test('v22.45.0 Fix #2: navActive() accurately maps all study, archive, and setti
   }
 });
 
-test('v22.45.0 UX #3: all modals site-wide use bindModalDismiss for Escape & backdrop tap-to-dismiss', () => {
+test('v22.48.0 UX #3: all modals site-wide use bindModalDismiss for Escape & backdrop tap-to-dismiss', () => {
   const modalFns = [
     'showStaleConflictDraftDialog',
     'showVisualDialog',
@@ -55,7 +55,7 @@ test('v22.45.0 UX #3: all modals site-wide use bindModalDismiss for Escape & bac
   }
 });
 
-test('v22.45.0 UX #4: notify() supports tap-to-dismiss and scales duration for longer messages', () => {
+test('v22.48.0 UX #4: notify() supports tap-to-dismiss and scales duration for longer messages', () => {
   const notifyBlock = appJs.match(/function notify\([^\)]*\)\{[^\n]+\}/);
   assert.ok(notifyBlock, 'notify must exist');
   assert.match(notifyBlock[0], /n\.onclick=\(\)=>\{clearTimeout\(toastTimer\);n\.hidden=true;\}/);

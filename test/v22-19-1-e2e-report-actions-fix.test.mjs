@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('v22.45.0 E2E contract: .report-primary-actions has strictly 2 buttons and Audio Recap sits in .report-recap-actions', () => {
+test('v22.48.0 E2E contract: .report-primary-actions has strictly 2 buttons and Audio Recap sits in .report-recap-actions', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const primaryMatch = app.match(/const primary=lines\(([\s\S]*?)\);\s*primary\.classList\.add\('report-primary-actions'\);/);
   assert.ok(primaryMatch, 'Expected .report-primary-actions block in app.js');
@@ -12,7 +12,7 @@ test('v22.45.0 E2E contract: .report-primary-actions has strictly 2 buttons and 
   assert.match(app, /🎧 Audio Recap/);
 });
 
-test('v22.45.0 E2E contract: .report-export-options keeps strictly 7 fallback export buttons', () => {
+test('v22.48.0 E2E contract: .report-export-options keeps strictly 7 fallback export buttons', () => {
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const exportMatch = app.match(/more\.className='report-details report-export-options';([\s\S]*?)handoff\.append\(more\);/);
   assert.ok(exportMatch, 'Expected .report-export-options block in app.js');
