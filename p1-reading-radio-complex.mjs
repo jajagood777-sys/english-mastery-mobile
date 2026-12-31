@@ -226,11 +226,21 @@ export function mountComplexSkeletonHelper(textareaEl) {
   const subIn = document.createElement('input');
   subIn.type = 'text';
   subIn.className = 'input';
+  subIn.autocomplete = 'off';
+  subIn.autocorrect = 'off';
+  subIn.setAttribute('autocorrect', 'off');
+  subIn.autocapitalize = 'none';
+  subIn.spellcheck = false;
   subIn.placeholder = '2. Subordinate clause (e.g., the schedule is tight)';
 
   const mainIn = document.createElement('input');
   mainIn.type = 'text';
   mainIn.className = 'input';
+  mainIn.autocomplete = 'off';
+  mainIn.autocorrect = 'off';
+  mainIn.setAttribute('autocorrect', 'off');
+  mainIn.autocapitalize = 'none';
+  mainIn.spellcheck = false;
   mainIn.placeholder = '3. Main clause (e.g., I still keep daily study steady)';
 
   const applyBtn = document.createElement('button');
@@ -244,6 +254,8 @@ export function mountComplexSkeletonHelper(textareaEl) {
     textareaEl.dispatchEvent(new Event('input', { bubbles: true }));
     textareaEl.focus();
   });
+  subIn.addEventListener('keydown', (e) => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); mainIn.focus(); } });
+  mainIn.addEventListener('keydown', (e) => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); applyBtn.click(); } });
 
   grid.append(sel, subIn, mainIn, applyBtn);
   details.append(grid);

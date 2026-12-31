@@ -8,8 +8,8 @@ import {
 } from '../p2-stream-a-contrast.mjs';
 import { APP_VERSION, recordsFromLearningPack } from '../core.mjs';
 
-test('v22.40.0 APP_VERSION is 22.40.0 and app.js has zero duplicate discourse/core imports', () => {
-  assert.equal(APP_VERSION, '22.40.0');
+test('v22.42.0 APP_VERSION is 22.42.0 and app.js has zero duplicate discourse/core imports', () => {
+  assert.equal(APP_VERSION, '22.42.0');
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const discImports = app.match(/from\s+['"]\.\/discourse\.mjs['"]/g) || [];
   const coreImports = app.match(/from\s+['"]\.\/core\.mjs['"]/g) || [];
@@ -20,7 +20,7 @@ test('v22.40.0 APP_VERSION is 22.40.0 and app.js has zero duplicate discourse/co
   assert.ok(app.includes("r&&r.taskId===task.id"), 'Stage 7 transfer must match row by taskId first');
 });
 
-test('v22.40.0 Stage 7 recordsFromLearningPack preserves sideBySideSurgery, fixCue, and knowledgeTrack on transferTasks', () => {
+test('v22.42.0 Stage 7 recordsFromLearningPack preserves sideBySideSurgery, fixCue, and knowledgeTrack on transferTasks', () => {
   const pack = recordsFromLearningPack({
     id: 'pack-v22111',
     items: [],
@@ -45,7 +45,7 @@ test('v22.40.0 Stage 7 recordsFromLearningPack preserves sideBySideSurgery, fixC
   assert.equal(tr.sideBySideSurgery.upgraded, 'Despite the rain, we kept going.');
 });
 
-test('v22.40.0 buildStreamAContrastRegistry ingests state.streamAQueue and overrides generic builtins', () => {
+test('v22.42.0 buildStreamAContrastRegistry ingests state.streamAQueue and overrides generic builtins', () => {
   const state = {
     streamAQueue: [
       {
@@ -64,7 +64,7 @@ test('v22.40.0 buildStreamAContrastRegistry ingests state.streamAQueue and overr
   assert.equal(hit.fixCue, 'Personal cue for dwell on.');
 });
 
-test('v22.40.0 Stage 2 live spelling slip takes priority over static explicit surgery card', () => {
+test('v22.42.0 Stage 2 live spelling slip takes priority over static explicit surgery card', () => {
   const item = {
     target: 'capacity',
     sideBySideSurgery: {
@@ -86,7 +86,7 @@ test('v22.40.0 Stage 2 live spelling slip takes priority over static explicit su
   assert.equal(res.fixCue, 'Spell ca-pa-ci-ty.');
 });
 
-test('v22.40.0 word-boundary matching prevents false positives and expanded live draft rules catch IELTS slips', () => {
+test('v22.42.0 word-boundary matching prevents false positives and expanded live draft rules catch IELTS slips', () => {
   const noFalseHit = resolveContrastSurgeryForItem(
     { text: 'The cave dweller lit a fire.' },
     { stage: 'stage5', userAnswer: '', isWrong: false, state: {} }
