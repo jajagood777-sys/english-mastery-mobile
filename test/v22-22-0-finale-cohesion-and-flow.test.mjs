@@ -21,7 +21,7 @@ import { executeSafeModeCacheReset } from '../p2-pwa-resilience-backup-engine.mj
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
-test('v22.43.0 Mode B Micro-Context Sniper: {{b1}} and {{b2}} tokenize cleanly and expand fullTextEn', () => {
+test('v22.45.0 Mode B Micro-Context Sniper: {{b1}} and {{b2}} tokenize cleanly and expand fullTextEn', () => {
   const rawTask = {
     id: 'cc-c012',
     mode: 'micro_context',
@@ -46,7 +46,7 @@ test('v22.43.0 Mode B Micro-Context Sniper: {{b1}} and {{b2}} tokenize cleanly a
   assert.ok(!tokens.some(t => t.type === 'text' && t.text.includes('{{b')), 'No raw {{bN}} tokens may remain');
 });
 
-test('v22.43.0 Spelling Forge: multi-word sentence_cloze preserves meaningClue and emits phraseClue', () => {
+test('v22.45.0 Spelling Forge: multi-word sentence_cloze preserves meaningClue and emits phraseClue', () => {
   const task = {
     id: 'G007',
     promptMode: 'sentence_cloze',
@@ -62,7 +62,7 @@ test('v22.43.0 Spelling Forge: multi-word sentence_cloze preserves meaningClue a
   assert.ok(clue.phraseClue.includes('n__ o___ d__'), `Expected first-letter mask in phraseClue, got: ${clue.phraseClue}`);
 });
 
-test('v22.43.0 Stage 4+5 merge: app.js merges Sentences & Listening into Listen & Sentences while preserving listening-only fallback', () => {
+test('v22.45.0 Stage 4+5 merge: app.js merges Sentences & Listening into Listen & Sentences while preserving listening-only fallback', () => {
   const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert.ok(appJs.includes("sentences:'Listen & Sentences'"), 'JOURNEY_LABELS.sentences must be Listen & Sentences');
   assert.ok(appJs.includes("options.journeyStage==='sentences'&&(item.kind==='sentence'||item.module==='listening')"), 'itemsForScope must merge sentence and listening items into sentences stage');
@@ -70,7 +70,7 @@ test('v22.43.0 Stage 4+5 merge: app.js merges Sentences & Listening into Listen 
   assert.ok(!appJs.includes("div('cc-action-row', btn("), 'Buggy 2-arg div() call that hid Mode B submit button must be gone');
 });
 
-test('v22.43.0 Cohesion Chain, Epistemic Stance & Derivational Word-Family Matcher + 500-round fuzz', () => {
+test('v22.45.0 Cohesion Chain, Epistemic Stance & Derivational Word-Family Matcher + 500-round fuzz', () => {
   const text = [
     'Urban transit investment may improve regional productivity over time.',
     'Because this productivity gain reduces commute friction, local employers tend to expand hiring.',
@@ -109,7 +109,7 @@ test('v22.43.0 Cohesion Chain, Epistemic Stance & Derivational Word-Family Match
   }
 });
 
-test('v22.43.0 FSRS-6 Workload-vs-DR Pareto Forecaster & Empirical True Retention Drift', () => {
+test('v22.45.0 FSRS-6 Workload-vs-DR Pareto Forecaster & Empirical True Retention Drift', () => {
   const fsrsMap = {
     '1': { s: 12, d: 5, reps: 4, lapses: 0 },
     '2': { s: 4, d: 7, reps: 2, lapses: 1 },
@@ -134,7 +134,7 @@ test('v22.43.0 FSRS-6 Workload-vs-DR Pareto Forecaster & Empirical True Retentio
   assert.equal(drift.status, 'under');
 });
 
-test('v22.43.0 Safe-Mode Cache Reset preserves audio cache by default', async () => {
+test('v22.45.0 Safe-Mode Cache Reset preserves audio cache by default', async () => {
   const deleted = [];
   const mockCaches = {
     keys: async () => ['english-cultivation-static-v22.21.0', 'english-cultivation-audio-v1'],
