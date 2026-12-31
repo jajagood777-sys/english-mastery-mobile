@@ -14,8 +14,8 @@ import {
 } from '../p2-interference-fatigue-engine.mjs';
 import { APP_VERSION, buildBattleReport, battleReportMarkdown } from '../core.mjs';
 
-test('v22.40.0: lexical similarity & known confusable clusters detect high-risk pairs', () => {
-  assert.equal(APP_VERSION, '22.40.0');
+test('v22.42.0: lexical similarity & known confusable clusters detect high-risk pairs', () => {
+  assert.equal(APP_VERSION, '22.42.0');
   assert.equal(areKnownConfusables('parallel', 'benchmark'), true);
   assert.equal(areKnownConfusables('impend', 'impede'), true);
   assert.ok(computeLexicalSimilarity('parallel', 'benchmark') >= 0.78);
@@ -24,7 +24,7 @@ test('v22.40.0: lexical similarity & known confusable clusters detect high-risk 
   assert.ok(computeLexicalSimilarity('apple', 'quantum') < 0.25);
 });
 
-test('v22.40.0: LECTOR anti-interference interleaver separates confusable siblings in queue', () => {
+test('v22.42.0: LECTOR anti-interference interleaver separates confusable siblings in queue', () => {
   const items = [
     { id: 'w1', target: 'impend' },
     { id: 'w2', target: 'impede' },
@@ -45,7 +45,7 @@ test('v22.40.0: LECTOR anti-interference interleaver separates confusable siblin
   assert.ok(res.reorderedCount >= 1);
 });
 
-test('v22.40.0: leech rescue sibling detector fires for at-risk cards and skips stable cards', () => {
+test('v22.42.0: leech rescue sibling detector fires for at-risk cards and skips stable cards', () => {
   const stable = findConfusableRescueSibling(
     { id: 'w1', target: 'parallel', status: 'K', errorCount: 0 },
     [{ id: 'w2', target: 'benchmark' }],
@@ -63,7 +63,7 @@ test('v22.40.0: leech rescue sibling detector fires for at-risk cards and skips 
   assert.match(atRisk.cue, /parallel.*benchmark/i);
 });
 
-test('v22.40.0: latency-aware fatigue detector & wind-down trimmer protect focus', () => {
+test('v22.42.0: latency-aware fatigue detector & wind-down trimmer protect focus', () => {
   const steady = evaluateSessionFatigue({
     latenciesMs: [2200, 2600, 2400, 2800],
     outcomes: ['K', 'K', 'V', 'K'],
@@ -106,7 +106,7 @@ test('v22.40.0: latency-aware fatigue detector & wind-down trimmer protect focus
   assert.ok(!wd.nextQueue.includes('a') && !wd.nextQueue.includes('c'), 'Expected D>=8.0 cards deferred in wind-down');
 });
 
-test('v22.40.0: hypercorrection relapse guard damps fast confident misses and logs into Battle Report', () => {
+test('v22.42.0: hypercorrection relapse guard damps fast confident misses and logs into Battle Report', () => {
   const trap = evaluateHypercorrectionTrap({
     latencyMs: 1450,
     priorStability: 4.0,
@@ -147,12 +147,12 @@ test('v22.40.0: hypercorrection relapse guard damps fast confident misses and lo
   assert.match(md, /Cool-Down Wind-Down: Active \(7 deferred\)/);
 });
 
-test('v22.40.0: engine module has 0 CJK and is precached in sw.js', () => {
+test('v22.42.0: engine module has 0 CJK and is precached in sw.js', () => {
   const eng = fs.readFileSync(path.resolve('p2-interference-fatigue-engine.mjs'), 'utf8');
   assert.equal(/[\u4e00-\u9fff]/.test(eng), false, 'Engine module must have 0 CJK');
   const sw = fs.readFileSync(path.resolve('sw.js'), 'utf8');
   assert.match(sw, /p2-interference-fatigue-engine\.mjs/);
-  assert.match(sw, /english-cultivation-static-v22\.40\.0/);
+  assert.match(sw, /english-cultivation-static-v22\.42\.0/);
   const ev = summarizeAdaptivePacingEvidence({});
   assert.equal(ev.interleave_swaps, 0);
 });

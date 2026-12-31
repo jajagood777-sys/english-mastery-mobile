@@ -11,13 +11,13 @@ const coreMjs = fs.readFileSync(path.join(root, 'core.mjs'), 'utf8');
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-test('v22.40.0: version bumped to 22.40.0 across package.json, core.mjs, and sw.js', () => {
-  assert.equal(pkg.version, '22.40.0');
-  assert.match(coreMjs, /APP_VERSION\s*=\s*['"]22\.40\.0['"]/);
-  assert.match(swJs, /22\.40\.0/);
+test('v22.42.0: version bumped to 22.42.0 across package.json, core.mjs, and sw.js', () => {
+  assert.equal(pkg.version, '22.42.0');
+  assert.match(coreMjs, /APP_VERSION\s*=\s*['"]22\.42\.0['"]/);
+  assert.match(swJs, /22\.42\.0/);
 });
 
-test('v22.40.0 Fix #1: setPage and pagehide clean up speech, vocab fast-flow, companion micro, and stage-gate timers', () => {
+test('v22.42.0 Fix #1: setPage and pagehide clean up speech, vocab fast-flow, companion micro, and stage-gate timers', () => {
   const setPageBlock = appJs.match(/function setPage\([^\)]*\)\{[\s\S]*?\n\}/);
   assert.ok(setPageBlock, 'setPage must exist');
   const sp = setPageBlock[0];
@@ -35,7 +35,7 @@ test('v22.40.0 Fix #1: setPage and pagehide clean up speech, vocab fast-flow, co
   assert.match(pagehideLine[0], /companionMicroTimerRunning\s*=\s*false/);
 });
 
-test('v22.40.0 Fix #2: inputStudyZip resets x.value on oversized file and backups use shanghaiDateStamp()', () => {
+test('v22.42.0 Fix #2: inputStudyZip resets x.value on oversized file and backups use shanghaiDateStamp()', () => {
   const zipFn = appJs.match(/function inputStudyZip\(\)\{[^\n]+\}/);
   assert.ok(zipFn, 'inputStudyZip must exist');
   assert.match(zipFn[0], /Keep it under 100 MB\."\);x\.value='';return;/, 'inputStudyZip must clear x.value on oversized file');
@@ -49,7 +49,7 @@ test('v22.40.0 Fix #2: inputStudyZip resets x.value on oversized file and backup
   assert.match(exportGzipBlock[0], /english-mastery-backup-'\+shanghaiDateStamp\(\)\+ext/);
 });
 
-test('v22.40.0 Fix #3: night-mode parity for Pure Paper, Journey Flow Ribbon pills, Reading Dict Jump & Harvest Quiz', () => {
+test('v22.42.0 Fix #3: night-mode parity for Pure Paper, Journey Flow Ribbon pills, Reading Dict Jump & Harvest Quiz', () => {
   assert.match(stylesCss, /html\[data-theme="night"\]\s+body\.pure-book-mode\s+#reading-article\b/);
   assert.match(stylesCss, /html\[data-theme="night"\]\s+\.journey-flow-ribbon\.compact-cockpit-ribbon\s+\.journey-flow-pill\b/);
   assert.match(stylesCss, /html\[data-theme="night"\]\s+\.reading-dict-jump-group\b/);
@@ -57,7 +57,7 @@ test('v22.40.0 Fix #3: night-mode parity for Pure Paper, Journey Flow Ribbon pil
   assert.match(stylesCss, /html\[data-theme="night"\]\s+\.harvest-choice-btn\.is-wrong\b/);
 });
 
-test('v22.40.0 UX #4: bindModalDismiss supports Escape & backdrop tap-to-dismiss; Reports shows archive summary', () => {
+test('v22.42.0 UX #4: bindModalDismiss supports Escape & backdrop tap-to-dismiss; Reports shows archive summary', () => {
   assert.match(appJs, /function bindModalDismiss\(backdrop\)/);
   assert.match(appJs, /document\.removeEventListener\('keydown',onEsc\)/);
   assert.match(appJs, /e\.target===backdrop/);

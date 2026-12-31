@@ -65,6 +65,10 @@ export function startRetrievalPauseCountdown(durationMs) {
 
   const startedAt = Date.now();
   const update = () => {
+    if (!host.isConnected) {
+      clearRetrievalPauseCountdown();
+      return;
+    }
     const elapsed = Date.now() - startedAt;
     const left = Math.max(0, total - elapsed);
     const pct = Math.max(0, Math.min(100, (left / total) * 100));
