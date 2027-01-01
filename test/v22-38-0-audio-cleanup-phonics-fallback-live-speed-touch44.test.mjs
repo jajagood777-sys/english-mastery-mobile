@@ -11,14 +11,14 @@ const appJs = fs.readFileSync(path.join(rootDir, 'app.js'), 'utf8');
 const phonicsMjs = fs.readFileSync(path.join(rootDir, 'p1-phonics-7day-sync.mjs'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(rootDir, 'styles.css'), 'utf8');
 
-test('v22.48.0: stopActiveAudio detaches onended/onerror before clearing src and load()', () => {
+test('v22.52.0: stopActiveAudio detaches onended/onerror before clearing src and load()', () => {
   assert.match(
     appJs,
     /function stopActiveAudio\(\)\{if\(activeAudio\)\{activeAudio\.onended=null;activeAudio\.onerror=null;activeAudio\.pause\(\);activeAudio\.removeAttribute\('src'\);activeAudio\.load\(\);activeAudio=null;\}/
   );
 });
 
-test('v22.48.0: speakCompanionAudio and Comic Theater modelAudio route completion/errors through stop helpers', () => {
+test('v22.52.0: speakCompanionAudio and Comic Theater modelAudio route completion/errors through stop helpers', () => {
   assert.match(
     appJs,
     /a\.onended = \(\) => \{ if \(companionAudioEl === a\) stopCompanionAudio\(\); \};/
@@ -33,7 +33,7 @@ test('v22.48.0: speakCompanionAudio and Comic Theater modelAudio route completio
   );
 });
 
-test('v22.48.0: createPhonics7DaySyncCard supports onCopyFallback for iOS Safari clipboard blocks', () => {
+test('v22.52.0: createPhonics7DaySyncCard supports onCopyFallback for iOS Safari clipboard blocks', () => {
   assert.match(
     phonicsMjs,
     /export function createPhonics7DaySyncCard\(\{ onNotify, onCopyFallback, storage \} = \{\}\)/
@@ -48,7 +48,7 @@ test('v22.48.0: createPhonics7DaySyncCard supports onCopyFallback for iOS Safari
   );
 });
 
-test('v22.48.0: renderListeningStudio syncs active playbackRate live and exposes aria-pressed on speed & step pills', () => {
+test('v22.52.0: renderListeningStudio syncs active playbackRate live and exposes aria-pressed on speed & step pills', () => {
   assert.match(
     appJs,
     /if\(activeAudio\)\{activeAudio\.playbackRate=r;if\('preservesPitch' in activeAudio\)activeAudio\.preservesPitch=true;\}/
@@ -67,7 +67,7 @@ test('v22.48.0: renderListeningStudio syncs active playbackRate live and exposes
   );
 });
 
-test('v22.48.0: core study & audio controls meet Apple HIG 44px touch targets', () => {
+test('v22.52.0: core study & audio controls meet Apple HIG 44px touch targets', () => {
   assert.match(stylesCss, /\.audio-skip-btn\s*\{[^}]*min-height:\s*44px\s*!important;[^}]*min-width:\s*44px;/);
   assert.match(stylesCss, /\.yd-music-dock-btn\s*\{[^}]*min-height:\s*44px;/);
   assert.match(stylesCss, /\.vocab-word-actions\s+\.small-btn\s*\{[^}]*min-height:\s*44px\s*!important;/);

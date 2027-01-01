@@ -13,12 +13,12 @@ const coreJs = fs.readFileSync(path.join(root, 'core.mjs'), 'utf8');
 const motivationJs = fs.readFileSync(path.join(root, 'motivation.mjs'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 
-test('v22.48.0 version lock across runtime and core', () => {
-  assert.equal(APP_VERSION, '22.48.0');
+test('v22.52.0 version lock across runtime and core', () => {
+  assert.equal(APP_VERSION, '22.52.0');
   assert.match(appJs, /APP_VERSION/);
 });
 
-test('v22.48.0 BJT alignment in core sanitizeFsrsStateForReport and motivation streak', () => {
+test('v22.52.0 BJT alignment in core sanitizeFsrsStateForReport and motivation streak', () => {
   assert.match(coreJs, /const todayKey = dateKeyInTimeZone\(now instanceof Date \? now : new Date\(now\)\);/);
   assert.match(motivationJs, /Date\.now\(\) \+ 8 \* 3600 \* 1000/);
 
@@ -54,7 +54,7 @@ test('v22.48.0 BJT alignment in core sanitizeFsrsStateForReport and motivation s
   assert.equal(streak.repairEligible, false);
 });
 
-test('v22.48.0 Pocket Radio Escape-to-close, dialog ARIA, and search enterKeyHint', () => {
+test('v22.52.0 Pocket Radio Escape-to-close, dialog ARIA, and search enterKeyHint', () => {
   assert.match(appJs, /panel\.setAttribute\("role", "dialog"\)/);
   assert.match(appJs, /panel\.setAttribute\("aria-modal", "true"\)/);
   assert.match(appJs, /searchInp\.enterKeyHint = "search"/);
@@ -62,14 +62,14 @@ test('v22.48.0 Pocket Radio Escape-to-close, dialog ARIA, and search enterKeyHin
   assert.match(appJs, /document\.addEventListener\("keydown", e => \{ if \(e\.isComposing \|\| e\.keyCode === 229\) return; if \(e\.key === "Escape" && radioOpen\)/);
 });
 
-test('v22.48.0 Saved Reading Words search enterKeyHint, 1-tap Clear Filters, and export toast', () => {
+test('v22.52.0 Saved Reading Words search enterKeyHint, 1-tap Clear Filters, and export toast', () => {
   assert.match(appJs, /query\.enterKeyHint='search'/);
   assert.match(appJs, /const clearFilters=btn\("Clear Filters"/);
   assert.match(appJs, /clearFilters\.disabled=!hasFilter;clearFilters\.hidden=!hasFilter;/);
   assert.match(appJs, /notify\("Downloaded "\+rows\.length\+" saved reading word\(s\) \(\.txt\)\."\)/);
 });
 
-test('v22.48.0 Night-mode high-contrast parity for Pocket Radio banners and Settings entry notice', () => {
+test('v22.52.0 Night-mode high-contrast parity for Pocket Radio banners and Settings entry notice', () => {
   assert.match(stylesCss, /html\[data-theme="night"\] \.radio-unclear-banner/);
   assert.match(stylesCss, /html\[data-theme="night"\] \.radio-scrubber-undo-bar/);
   assert.match(stylesCss, /html\[data-theme="night"\] \.radio-interrupt-banner/);

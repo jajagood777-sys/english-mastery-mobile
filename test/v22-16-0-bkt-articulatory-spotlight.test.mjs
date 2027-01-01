@@ -122,12 +122,12 @@ test('v22.16.0: zero CJK, Day/Night CSS parity, interpolate-size, sw.js precache
 
   assert.equal(/[\u4e00-\u9fff]/.test(eng), false, 'p2-bkt-articulatory-spotlight.mjs must have 0 CJK');
   assert.equal(BKT_SPOTLIGHT_VERSION, '22.16.0');
-  assert.equal(APP_VERSION, '22.48.0');
-  assert.equal(pkg.version, '22.48.0');
-  assert.ok(sw.includes('english-cultivation-static-v22.48.0'));
+  assert.equal(APP_VERSION, '22.52.0');
+  assert.equal(pkg.version, '22.52.0');
+  assert.ok(sw.includes('english-cultivation-static-v22.52.0'));
   assert.ok(sw.includes("'./p2-bkt-articulatory-spotlight.mjs'"));
   assert.ok(app.includes('./p2-bkt-articulatory-spotlight.mjs'));
-  assert.ok(app.includes('22.48.0'));
+  assert.ok(app.includes('22.52.0'));
   assert.ok(css.includes('.yd-artic-drawer'));
   assert.ok(css.includes('html[data-theme="night"] .yd-artic-drawer'));
   assert.ok(css.includes('interpolate-size: allow-keywords'));
