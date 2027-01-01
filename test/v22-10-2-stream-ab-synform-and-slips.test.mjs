@@ -5,8 +5,8 @@ import { APP_VERSION } from '../core.mjs';
 import { buildStreamAMemoryHook, SYNFORM_CONTRAST_HOOKS, analyzeThreeRedLights } from '../p2-stream-ab-fusion.mjs';
 import { runIeltsBand75Preflight } from '../p1-ielts-writing-preflight.mjs';
 
-test('v22.48.0: buildStreamAMemoryHook surfaces curated Synform Contrast hooks for high-risk interference pairs', () => {
-  assert.equal(APP_VERSION, '22.48.0');
+test('v22.52.0: buildStreamAMemoryHook surfaces curated Synform Contrast hooks for high-risk interference pairs', () => {
+  assert.equal(APP_VERSION, '22.52.0');
   assert.ok(Object.keys(SYNFORM_CONTRAST_HOOKS).length >= 25);
 
   const parallelHook = buildStreamAMemoryHook({ target: 'parallel' });
@@ -23,7 +23,7 @@ test('v22.48.0: buildStreamAMemoryHook surfaces curated Synform Contrast hooks f
   assert.equal(explicitHook.text, 'Custom pack hook');
 });
 
-test('v22.48.0: Writing Pre-Flight & 3-Red-Light Surgery catch Dec 28 weekly defense real slips', () => {
+test('v22.52.0: Writing Pre-Flight & 3-Red-Light Surgery catch Dec 28 weekly defense real slips', () => {
   const sample = 'On the Christmas Day, it was crazy about how fast things has changed. Every time when I catch a flu, my copacity drops and pronouns is mixed up while everything happened to me feels heavy with so many fat.';
   const res = runIeltsBand75Preflight(sample);
   const ids = new Set(res.issues.map(i => i.ruleId));
@@ -46,11 +46,11 @@ test('v22.48.0: Writing Pre-Flight & 3-Red-Light Surgery catch Dec 28 weekly def
   assert.ok(lights.surgeries.some(s => /capacity/i.test(s.fixed)));
 });
 
-test('v22.48.0: version parity across package.json, sw.js, core.mjs, and zero CJK in p2-stream-ab-fusion.mjs', () => {
+test('v22.52.0: version parity across package.json, sw.js, core.mjs, and zero CJK in p2-stream-ab-fusion.mjs', () => {
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const sab = fs.readFileSync(new URL('../p2-stream-ab-fusion.mjs', import.meta.url), 'utf8');
-  assert.equal(pkg.version, '22.48.0');
-  assert.ok(sw.includes('english-cultivation-static-v22.48.0'));
+  assert.equal(pkg.version, '22.52.0');
+  assert.ok(sw.includes('english-cultivation-static-v22.52.0'));
   assert.equal(/[\u4e00-\u9fff]/.test(sab), false, 'p2-stream-ab-fusion.mjs must remain pure English');
 });

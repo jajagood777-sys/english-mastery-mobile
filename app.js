@@ -1116,8 +1116,10 @@ function triggerSubtitlePickerForTrack(track) {
   input.type = "file";
   input.accept = ".srt,.vtt,text/vtt,application/x-subrip,text/plain";
   input.addEventListener("change", async () => {
-    const f = input.files?.[0];
-    if (f) await attachSubtitleToTrack(track, f);
+    try {
+      const f = input.files?.[0];
+      if (f) await attachSubtitleToTrack(track, f);
+    } finally { input.value = ""; }
   });
   input.click();
 }
@@ -1292,12 +1294,14 @@ function triggerOfflineRadioZipPicker() {
   input.multiple = true;
   input.accept = ".zip,.mp3,.m4a,.aac,.wav,.srt,.vtt,audio/*,application/zip,text/vtt,application/x-subrip";
   input.addEventListener("change", async () => {
-    const picked = Array.from(input.files || []);
-    if (!picked.length) return;
-    const zips = picked.filter(f => /\.zip$/i.test(f.name || ""));
-    const mediaAndSubs = picked.filter(f => /\.(mp3|m4a|aac|wav|srt|vtt)$/i.test(f.name || ""));
-    for (const z of zips) await importOfflineRadioZipFile(z);
-    if (mediaAndSubs.length) await importRawAudioFiles(mediaAndSubs);
+    try {
+      const picked = Array.from(input.files || []);
+      if (!picked.length) return;
+      const zips = picked.filter(f => /\.zip$/i.test(f.name || ""));
+      const mediaAndSubs = picked.filter(f => /\.(mp3|m4a|aac|wav|srt|vtt)$/i.test(f.name || ""));
+      for (const z of zips) await importOfflineRadioZipFile(z);
+      if (mediaAndSubs.length) await importRawAudioFiles(mediaAndSubs);
+    } finally { input.value = ""; }
   });
   input.click();
 }
@@ -3749,11 +3753,11 @@ function renderPocketRadioDrawer() {
   return overlay;
 }
 if (typeof document !== "undefined") {
-  document.addEventListener("keydown", e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Escape" && radioOpen) { e.preventDefault(); stopPocketRadio(false); } else if (radioOpen && !/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable && (e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); if (e.key === " ") { if (radioPlaying && !radioPaused) pausePocketRadio(); else resumePocketRadio(); } else if (e.key === "ArrowLeft") { rewindSentenceOrFiveSeconds(); } else if (e.key === "ArrowRight") { if (radioMode === "podcast" && radioEpisodes.length) playRadioPodcastAt((radioEpisodeIndex + 1) % radioEpisodes.length); else if (radioTracks.length) playRadioTrackAt((radioIndex + 1) % radioTracks.length); } } else if (e.key === "Escape" && lexiconDrawerOpen) { e.preventDefault(); closeLexiconDrawer(); } else if (e.key === "Escape" && readingPopoverState) { e.preventDefault(); readingPopoverLookupSeq++; readingPopoverState = null; render(); } else if (e.key === "Backspace" && readingPopoverState?.lookupStack?.length && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { e.preventDefault(); const prevItem = readingPopoverState.lookupStack[readingPopoverState.lookupStack.length - 1]; const nextStack = readingPopoverState.lookupStack.slice(0, -1); openWordPopover({ word: prevItem.word, position: prevItem.position, existingMarkId: prevItem.markId }, prevItem.paragraphIndex, { pushStack: false, overrideStack: nextStack }); } else if ((e.key === "r" || e.key === "R") && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && (page === "vocab" || page === "spelling" || page === "practice" || page === "study") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { const audioBtn = Array.from(document.querySelectorAll("#app button")).find(b => !b.disabled && /^🔊/.test((b.textContent || "").trim())); if (audioBtn) { e.preventDefault(); audioBtn.click(); } } else if (/^[1-4]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && page === "vocab" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { const opts = document.querySelectorAll("#app .vocab-option-btn:not(:disabled)"); const targetOpt = opts[Number(e.key) - 1]; if (targetOpt) { e.preventDefault(); targetOpt.click(); } } });
+  document.addEventListener("keydown", e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Escape" && radioOpen) { e.preventDefault(); stopPocketRadio(false); } else if (radioOpen && !/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable && (e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); if (e.key === " ") { if (radioPlaying && !radioPaused) pausePocketRadio(); else resumePocketRadio(); } else if (e.key === "ArrowLeft") { rewindSentenceOrFiveSeconds(); } else if (e.key === "ArrowRight") { if (radioMode === "podcast" && radioEpisodes.length) playRadioPodcastAt((radioEpisodeIndex + 1) % radioEpisodes.length); else if (radioTracks.length) playRadioTrackAt((radioIndex + 1) % radioTracks.length); } } else if (e.key === "Escape" && lexiconDrawerOpen) { e.preventDefault(); closeLexiconDrawer(); } else if (e.key === "Escape" && readingPopoverState) { e.preventDefault(); readingPopoverLookupSeq++; readingPopoverState = null; render(); } else if (e.key === "Backspace" && readingPopoverState?.lookupStack?.length && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { e.preventDefault(); const prevItem = readingPopoverState.lookupStack[readingPopoverState.lookupStack.length - 1]; const nextStack = readingPopoverState.lookupStack.slice(0, -1); openWordPopover({ word: prevItem.word, position: prevItem.position, existingMarkId: prevItem.markId }, prevItem.paragraphIndex, { pushStack: false, overrideStack: nextStack }); } else if ((e.key === "r" || e.key === "R") && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && (page === "vocab" || page === "spelling" || page === "practice" || page === "study" || page === "flexible") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { const audioBtn = Array.from(document.querySelectorAll("#app button")).find(b => !b.disabled && /^🔊/.test((b.textContent || "").trim())); if (audioBtn) { e.preventDefault(); audioBtn.click(); } } else if (/^[1-4]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && page === "vocab" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { const opts = document.querySelectorAll("#app .vocab-option-btn:not(:disabled)"); const targetOpt = opts[Number(e.key) - 1]; if (targetOpt) { e.preventDefault(); targetOpt.click(); } } else if (e.key === "Enter" && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && page === "vocab" && !/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable && document.querySelectorAll("#app .vocab-option-btn:not(:disabled)").length === 0) { const nextPrimary = document.querySelector("#app .btn.primary:not(:disabled)"); if (nextPrimary) { e.preventDefault(); nextPrimary.click(); } } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && (page === "complexLab" || page === "reading") && !/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { const navSel = page === "complexLab" ? (e.key === "ArrowLeft" ? '#app .complex-nav-arrow[aria-label="Previous sentence"]:not(:disabled)' : '#app .complex-nav-arrow[aria-label="Next sentence"]:not(:disabled)') : (e.key === "ArrowLeft" ? '#app .focus-nav-btn[aria-label="Previous focus sentence"]:not(:disabled)' : '#app .focus-nav-btn[aria-label="Next focus sentence"]:not(:disabled)'); const navBtn = document.querySelector(navSel); if (navBtn) { e.preventDefault(); navBtn.click(); } } else if (/^[1-4]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && page === "flexible" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { const flexOpts = document.querySelectorAll("#app .yd-flex-opt:not(:disabled)"); const targetFlex = flexOpts[Number(e.key) - 1]; if (targetFlex) { e.preventDefault(); targetFlex.click(); } } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && page === "flexible" && !/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { const flexSel = e.key === "ArrowLeft" ? "#app .yd-flex-actions .btn.ghost:not(:disabled)" : "#app .yd-flex-actions .btn.primary:not(:disabled)"; const flexBtn = document.querySelector(flexSel); if (flexBtn) { e.preventDefault(); flexBtn.click(); } } else if ((e.key === "r" || e.key === "R") && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && page === "complexLab" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { const cxPlay = document.querySelector("#app .complex-play-main:not(:disabled)"); if (cxPlay) { e.preventDefault(); cxPlay.click(); } } else if (/^[kvnKVN]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && !radioOpen && !lexiconDrawerOpen && !readingPopoverState && page === "complexLab" && !/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { const kvnCls = e.key.toLowerCase(); const cxBtn = document.querySelector(`#app .complex-kvn-btn.is-${kvnCls}:not(:disabled)`); if (cxBtn) { e.preventDefault(); cxBtn.click(); } } });
 }
 
 let readingBlurMode = false;
-// v22.48.0 Native Gzip + SHA-256 Backup Envelope, Quota Gauge & Multi-Tab BFCache Revision Guard
+// v22.52.0 Native Gzip + SHA-256 Backup Envelope, Quota Gauge & Multi-Tab BFCache Revision Guard
 const pwaResilienceStats = { gzipExports: 0, gzipImports: 0, legacyJsonImports: 0, multiTabResyncs: 0, quotaPct: null };
 let localStateRevision = 0;
 const multiTabSyncGuard = createMultiTabSyncGuard({
@@ -3772,7 +3776,7 @@ const multiTabSyncGuard = createMultiTabSyncGuard({
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', () => {
   multiTabSyncGuard.handlePageHide();
-  try { stopLocalAudio(); stopSpeech(); if (speechObjectUrl) { URL.revokeObjectURL(speechObjectUrl); speechObjectUrl = null; } clearGeminiAudioCache(); revokeComicTheaterImageUrls(); clearAllStageTimers(); if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; } } catch {}
+  try { stopActiveRecording({ renderAfter: false }); stopLocalAudio(); stopSpeech(); if (speechObjectUrl) { URL.revokeObjectURL(speechObjectUrl); speechObjectUrl = null; } clearGeminiAudioCache(); revokeComicTheaterImageUrls(); clearAllStageTimers(); if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; } } catch {}
   try {
     const st = data.activeSession || null;
     const stg = typeof journeyStage === 'function' ? journeyStage() : (st?.stage || '');
@@ -4668,8 +4672,8 @@ function accrueGeneralStudyPage(){
   }
   data.studyTimeByDay=addBjtDailyStudyMs(data.studyTimeByDay,delta,new Date(now));
 }
-function clearAllStageTimers(){if(speech432Timer){clearInterval(speech432Timer);speech432Timer=null;}speech432Running=false;if(speechPlanTimer){clearInterval(speechPlanTimer);speechPlanTimer=null;}speechPlanActive=false;if(stageGateRestTimer){clearInterval(stageGateRestTimer);stageGateRestTimer=null;}clearAllStageTimers();if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(companionMicroTimerId){clearInterval(companionMicroTimerId);companionMicroTimerId=null;companionMicroTimerRunning=false;}}
-function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}clearRetrievalPauseCountdown();clearRadioSilenceConsolidation();if(lexiconDrawerOpen){if(lexiconDrawerDictTimer){clearTimeout(lexiconDrawerDictTimer);lexiconDrawerDictTimer=null;}invalidateAiDictRequest();lexiconDrawerOpen=false;}if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(companionMicroTimerId){clearInterval(companionMicroTimerId);companionMicroTimerId=null;companionMicroTimerRunning=false;}if(stageGateRestTimer){clearInterval(stageGateRestTimer);stageGateRestTimer=null;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.min(1800000,Math.max(0,Date.now()-radioPlayStartAt));radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';clearReadingPopoverGuard();if(readingPopoverState){readingPopoverLookupSeq++;readingPopoverState=null;}if(_scrollSaveTimer){clearTimeout(_scrollSaveTimer);_scrollSaveTimer=null;}if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary'){clearVocabFastAdvance();pauseJourneyVocabulary();}if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech'){stopSpeech432Countdown();if(speechPlanTimer){clearInterval(speechPlanTimer);speechPlanTimer=null;}speechPlanActive=false;pauseJourneySpeech();}if(page==='transfer'&&which!=='transfer'&&data.dailyJourney?.transferRunning){accrueTransfer({allowHiddenFlush:true});data.dailyJourney.transferRunning=false;data.dailyJourney.transferLastTick=null;save();}if(page==='storyPractice'&&which!=='storyPractice'&&data.paperStoryPractice?.running){accruePaperStory({allowHiddenFlush:true});data.paperStoryPractice.running=false;data.paperStoryPractice.lastTick=null;save();}if(page==='comicTheater'&&which!=='comicTheater'){clearComicPlanTimer();if(comicTheaterSession)comicTheaterSession.planningRunning=false;}if(['spelling','complexLab','companion','flexible','comicTheater'].includes(page)&&which!==page){accrueGeneralStudyPage();}if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;if(['spelling','complexLab','companion','flexible','comicTheater'].includes(which))generalStudyLastTick=Date.now();else generalStudyLastTick=0;ensureActiveStudyTimerForPage(which);render();if(which==='reading'){readingScrollGuardUntil=Date.now()+800;}window.scrollTo({top:0,behavior:'instant'});}
+function clearAllStageTimers(){if(speech432Timer){clearInterval(speech432Timer);speech432Timer=null;}speech432Running=false;if(speechPlanTimer){clearInterval(speechPlanTimer);speechPlanTimer=null;}speechPlanActive=false;if(stageGateRestTimer){clearInterval(stageGateRestTimer);stageGateRestTimer=null;}clearComicPlanTimer();if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(companionMicroTimerId){clearInterval(companionMicroTimerId);companionMicroTimerId=null;companionMicroTimerRunning=false;}}
+function setPage(which){if(radioTimer){clearTimeout(radioTimer);radioTimer=null;}clearRetrievalPauseCountdown();clearRadioSilenceConsolidation();if(lexiconDrawerOpen){if(lexiconDrawerDictTimer){clearTimeout(lexiconDrawerDictTimer);lexiconDrawerDictTimer=null;}invalidateAiDictRequest();lexiconDrawerOpen=false;}clearAllStageTimers();stopActiveRecording({renderAfter:false});if(companionTimerId){clearInterval(companionTimerId);companionTimerId=null;companionTimerRunning=false;}if(companionMicroTimerId){clearInterval(companionMicroTimerId);companionMicroTimerId=null;companionMicroTimerRunning=false;}if(stageGateRestTimer){clearInterval(stageGateRestTimer);stageGateRestTimer=null;}if(radioPlaying){if(radioPlayStartAt){radioSessionLog.activeMs+=Math.min(1800000,Math.max(0,Date.now()-radioPlayStartAt));radioPlayStartAt=0;}radioPlaying=false;}radioPaused=false;radioAudioStatus='';readingAudioStatus='';activeReadingBookmarkId='';clearReadingPopoverGuard();if(readingPopoverState){readingPopoverLookupSeq++;readingPopoverState=null;}if(_scrollSaveTimer){clearTimeout(_scrollSaveTimer);_scrollSaveTimer=null;}if(page==='reading'&&which!=='reading'&&window.__ydReadScroll){window.removeEventListener('scroll',window.__ydReadScroll);window.__ydReadScroll=null;}if(page==='vocabulary'&&which!=='vocabulary'){clearVocabFastAdvance();pauseJourneyVocabulary();}if(page==='reading'&&which!=='reading')pauseJourneyReading();if(page==='speech'&&which!=='speech'){stopSpeech432Countdown();if(speechPlanTimer){clearInterval(speechPlanTimer);speechPlanTimer=null;}speechPlanActive=false;pauseJourneySpeech();}if(page==='transfer'&&which!=='transfer'&&data.dailyJourney?.transferRunning){accrueTransfer({allowHiddenFlush:true});data.dailyJourney.transferRunning=false;data.dailyJourney.transferLastTick=null;save();}if(page==='storyPractice'&&which!=='storyPractice'&&data.paperStoryPractice?.running){accruePaperStory({allowHiddenFlush:true});data.paperStoryPractice.running=false;data.paperStoryPractice.lastTick=null;save();}if(page==='comicTheater'&&which!=='comicTheater'){clearComicPlanTimer();if(comicTheaterSession)comicTheaterSession.planningRunning=false;}if(['spelling','complexLab','companion','flexible','comicTheater'].includes(page)&&which!==page){accrueGeneralStudyPage();}if(data.activeSession&&which!=='practice'&&page==='practice') pauseSession();stopSpeech();stopActiveAudio();stopLocalAudio();page=which;if(['spelling','complexLab','companion','flexible','comicTheater'].includes(which))generalStudyLastTick=Date.now();else generalStudyLastTick=0;ensureActiveStudyTimerForPage(which);render();if(which==='reading'){readingScrollGuardUntil=Date.now()+800;}window.scrollTo({top:0,behavior:'instant'});}
 function renderError(error){
   console.error('English Cultivation render failed:',error);
   const box=section('panel error-state');
@@ -8441,10 +8445,11 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     el('span', `${sourceTag} · ${displayIdx + 1}/${totalPoolCount}${ratedBadgeText}`, 'complex-clean-sub')
   );
   const headRight = div('complex-clean-actions');
-  headRight.append(
-    btn('‹', () => advanceToNextLine(-1), 'btn ghost small-btn complex-nav-arrow'),
-    btn('›', () => advanceToNextLine(1), 'btn ghost small-btn complex-nav-arrow')
-  );
+  const cxPrevBtn = btn('‹', () => advanceToNextLine(-1), 'btn ghost small-btn complex-nav-arrow');
+  cxPrevBtn.setAttribute('aria-label', 'Previous sentence');
+  const cxNextBtn = btn('›', () => advanceToNextLine(1), 'btn ghost small-btn complex-nav-arrow');
+  cxNextBtn.setAttribute('aria-label', 'Next sentence');
+  headRight.append(cxPrevBtn, cxNextBtn);
   if (!standalone) headRight.append(btn("↗ Expand", () => setPage('complexLab'), 'btn ghost small-btn'));
   headTop.append(headLeft, headRight);
   card.append(headTop);
@@ -8536,6 +8541,7 @@ function renderComplexImitationLab({ standalone = false } = {}) {
     const swapInput = el('textarea', '', 'textarea complex-swap-input');
     swapInput.rows = 2;
     swapInput.placeholder = "Plug your vocabulary into the frame above—type or dictate below…";
+    swapInput.setAttribute('autocorrect', 'off'); swapInput.setAttribute('autocapitalize', 'off'); swapInput.setAttribute('spellcheck', 'false'); swapInput.autocomplete = 'off';
     swapInput.value = complexSwapDraft;
 
     const liveOfflineBar = div('tiny complex-offline-eval');
@@ -9432,7 +9438,7 @@ function renderSpeechTransfer(speech){
 }
 function renderReadingRetelling(reading){
  const prior=(data.readingRetellingAttempts||[]).filter(x=>x.readingId===reading.id),last=prior.at(-1)||null;const box=section('reading-retelling-panel');box.append(h('h3','English Retelling'));
- const draft=el('textarea','','textarea');draft.placeholder='Describe the main idea, two key details, and one application in English…';draft.rows=5;draft.value=last?.firstAnswer||'';draft.classList.add('answer-input');
+ const draft=el('textarea','','textarea');draft.placeholder='Describe the main idea, two key details, and one application in English…';draft.rows=5;draft.value=last?.firstAnswer||'';draft.classList.add('answer-input');draft.setAttribute('autocorrect','off');draft.setAttribute('autocapitalize','off');draft.setAttribute('spellcheck','false');draft.autocomplete='off';
  const latestRetelling=()=>(data.readingRetellingAttempts||[]).filter(x=>x.readingId===reading.id).at(-1)||null;
  const submit=()=>{
    const at=composeReadingRetellingSubmission({reading,packId:data.dailyPack?.packId||null,current:latestRetelling(),answer:draft.value});
@@ -9748,6 +9754,7 @@ function renderReadingWordHarvestBridge(reading, marks) {
       const noteInput = el('input', '', 'input');
       noteInput.type = 'text';
       noteInput.placeholder = 'e.g. goods carried on a ship / cargo ferry';
+      noteInput.setAttribute('autocorrect', 'off'); noteInput.setAttribute('autocapitalize', 'off'); noteInput.setAttribute('spellcheck', 'false'); noteInput.autocomplete = 'off'; noteInput.enterKeyHint = 'done';
       const saveNoteBtn = btn("Save Gloss", () => {
         const val = noteInput.value.trim();
         if (!val) return;
@@ -9755,6 +9762,7 @@ function renderReadingWordHarvestBridge(reading, marks) {
         save();
         render();
       }, 'btn secondary small-btn');
+      noteInput.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); saveNoteBtn.click(); } });
       noteRow.append(noteInput, saveNoteBtn);
       meaningBox.append(noteRow);
     }
@@ -10401,10 +10409,10 @@ if(readingSentenceFocusMode&&sentenceTracker.list.length>0){
   const curSentRaw=sentenceTracker.rawList[sentenceTracker.activeIdx]||curSentText;
   focusBar.append(
     el('span',`🎯 ${sentenceTracker.activeIdx+1}/${sentenceTracker.list.length}`,'tiny focus-counter-pill'),
-    btn('◀',()=>{stopSpeech();readingFocusSentenceIdx=Math.max(0,readingFocusSentenceIdx-1);render();},'btn ghost small-btn',sentenceTracker.activeIdx<=0),
+    Object.assign(btn('◀',()=>{stopSpeech();readingFocusSentenceIdx=Math.max(0,readingFocusSentenceIdx-1);render();},'btn ghost small-btn focus-nav-btn',sentenceTracker.activeIdx<=0),{ariaLabel:'Previous focus sentence'}),
     btn('🔊 Play',()=>{if(curSentRaw)void speakNaturalOrDevice(curSentText,[curSentRaw],{silentMissing:true});},'btn secondary small-btn'),
     btn("⏭ Read & Next",()=>{stopSpeech();const nextIdx=Math.min(sentenceTracker.list.length-1,readingFocusSentenceIdx+1);readingFocusSentenceIdx=nextIdx;const nextTxt=sentenceTracker.list[nextIdx]||'';const nextRaw=sentenceTracker.rawList[nextIdx]||nextTxt;render();if(nextRaw)void speakNaturalOrDevice(nextTxt,[nextRaw],{silentMissing:true});},'btn primary small-btn',sentenceTracker.activeIdx>=sentenceTracker.list.length-1),
-    btn('▶',()=>{stopSpeech();readingFocusSentenceIdx=Math.min(sentenceTracker.list.length-1,readingFocusSentenceIdx+1);render();},'btn ghost small-btn',sentenceTracker.activeIdx>=sentenceTracker.list.length-1)
+    Object.assign(btn('▶',()=>{stopSpeech();readingFocusSentenceIdx=Math.min(sentenceTracker.list.length-1,readingFocusSentenceIdx+1);render();},'btn ghost small-btn focus-nav-btn',sentenceTracker.activeIdx>=sentenceTracker.list.length-1),{ariaLabel:'Next focus sentence'})
   );
   article.append(focusBar);
 }
@@ -10544,7 +10552,7 @@ if(readingPopoverState&&readingPopoverState.readingId===reading.id){
     }
     titleWrap.append(miniLinks);
   }
-  head.append(titleWrap,btn('✕',()=>{readingPopoverLookupSeq++;readingPopoverState=null;render();},'btn ghost small-btn reading-popover-close'));
+  const popCloseBtn=btn('✕',()=>{readingPopoverLookupSeq++;readingPopoverState=null;render();},'btn ghost small-btn reading-popover-close');popCloseBtn.setAttribute('aria-label','Close word definition');head.append(titleWrap,popCloseBtn);
   const bodyBox=div('reading-popover-body');
   const senses=readingPopoverState.dictEntry?.senses||[];
   if(senses.length){

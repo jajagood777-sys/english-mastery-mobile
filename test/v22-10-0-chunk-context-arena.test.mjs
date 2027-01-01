@@ -10,12 +10,12 @@ import {
   summarizeChunkContextAttempts,
 } from '../p2-chunk-context-arena.mjs';
 
-test('v22.48.0 version parity across core.mjs, package.json, sw.js, app.js, and styles.css', () => {
-  assert.equal(APP_VERSION, '22.48.0');
+test('v22.52.0 version parity across core.mjs, package.json, sw.js, app.js, and styles.css', () => {
+  assert.equal(APP_VERSION, '22.52.0');
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '22.48.0');
+  assert.equal(pkg.version, '22.52.0');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /english-cultivation-static-v22\.48\.0/);
+  assert.match(sw, /english-cultivation-static-v22\.52\.0/);
   assert.match(sw, /p2-chunk-context-arena\.mjs/);
   const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.match(app, /renderChunkContextArena/);
@@ -25,7 +25,7 @@ test('v22.48.0 version parity across core.mjs, package.json, sw.js, app.js, and 
   assert.match(css, /\.cc-blank-pill/);
 });
 
-test('v22.48.0 Mode A (chunk_builder) deterministic shuffle & grading', () => {
+test('v22.52.0 Mode A (chunk_builder) deterministic shuffle & grading', () => {
   const task = normalizeChunkContextTask({
     id: 'CC-A1',
     mode: 'chunk_builder',
@@ -49,7 +49,7 @@ test('v22.48.0 Mode A (chunk_builder) deterministic shuffle & grading', () => {
   assert.deepEqual(failRes.missedCodes, ['G007']);
 });
 
-test('v22.48.0 Mode B (micro_context) multi-blank normalization & grading', () => {
+test('v22.52.0 Mode B (micro_context) multi-blank normalization & grading', () => {
   const task = normalizeChunkContextTask({
     id: 'CC-B1',
     mode: 'micro_context',
@@ -76,7 +76,7 @@ test('v22.48.0 Mode B (micro_context) multi-blank normalization & grading', () =
   assert.equal(full.missedCodes.length, 0);
 });
 
-test('v22.48.0 recordsFromLearningPack accepts chunk_context_tasks even with readings: [] and wires Battle Report + Stream A Ladder', () => {
+test('v22.52.0 recordsFromLearningPack accepts chunk_context_tasks even with readings: [] and wires Battle Report + Stream A Ladder', () => {
   const parsed = recordsFromLearningPack({
     schema_version: '2.0',
     pack_id: 'TEST-V2210-CC',
