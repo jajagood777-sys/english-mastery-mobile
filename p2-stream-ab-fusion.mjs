@@ -40,6 +40,13 @@ export const SYNFORM_CONTRAST_HOOKS = Object.freeze({
   flute: 'Contrast: flute (woodwind instrument, long /uː/) vs flu (influenza: catch the flu).',
   stilt: 'Contrast: stilt (tall support pole raising a house/walker) vs tilt (lean/slant at an angle).',
   cable: 'Contrast: cable (thick wire/rope or TV line) vs capable (having the skill to do something).',
+  clasped: 'Contrast: clasped (held tightly with fingers or fastened a buckle) vs collapsed (fell down) vs clapped (applauded).',
+  thud: 'Contrast: thud (dull, heavy landing sound) vs thump (heavy rhythmic beat or blow).',
+  crept: 'Contrast: crept (irregular past of creep: moved quietly/low, never *creeped) vs kept/slept.',
+  initiative: 'Contrast: initiative (proactive first step: take the initiative) vs initial (adjective: at the very beginning).',
+  counteract: 'Contrast: counteract (act against to reduce harm: counteract fatigue) vs interact (communicate/act together).',
+  intermittent: 'Contrast: intermittent (stopping and starting at intervals) vs continuous/permanent (unbroken).',
+  capacity: 'Contrast: capacity (maximum volume or ability, spell ca-pa-ci-ty, never *copacity) vs capability (specific skill).',
 });
 
 /**

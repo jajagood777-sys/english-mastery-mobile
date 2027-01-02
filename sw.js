@@ -1,4 +1,4 @@
-const CACHE='english-cultivation-static-v22.52.0';
+const CACHE='english-cultivation-static-v22.59.2';
 const AUDIO_CACHE='english-cultivation-audio-v1';
 const AUDIO_CACHE_MAX_ENTRIES=160;
 const ASSETS=['./','./vocab.mjs','./cdtl.mjs',
@@ -25,6 +25,12 @@ async function pruneAudioCacheLru(cache){
   if(keys.length<=AUDIO_CACHE_MAX_ENTRIES)return;
   const excess=keys.length-AUDIO_CACHE_MAX_ENTRIES;
   await Promise.all(keys.slice(0,excess).map(k=>cache.delete(k)));
+}
+async function forceEvictOldestAudio(cache){
+  const keys=await cache.keys();
+  if(!keys.length)return;
+  const evictCount=Math.min(keys.length,Math.max(4,Math.ceil(keys.length*0.25)));
+  await Promise.all(keys.slice(0,evictCount).map(k=>cache.delete(k)));
 }
 
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'}))))));
@@ -98,7 +104,10 @@ self.addEventListener('fetch',event=>{
           await pruneAudioCacheLru(audioCache);
         }catch(err){
           if(err&&err.name==='QuotaExceededError'){
-            try{await pruneAudioCacheLru(audioCache);}catch{}
+            try{
+              await forceEvictOldestAudio(audioCache);
+              await audioCache.put(event.request,response.clone());
+            }catch{}
           }
         }
       }
@@ -110,7 +119,7 @@ self.addEventListener('fetch',event=>{
   if(event.request.mode==='navigate'||url.pathname.endsWith('/index.html')){
     event.respondWith(
       fetch(event.request,{cache:'no-cache'}).then(response=>{
-        if(response.ok){const copy=response.clone();caches.open(CACHE).then(c=>c.put(event.request,copy));}
+        if(response.ok){const copy=response.clone();caches.open(CACHE).then(c=>c.put(event.request,copy)).catch(()=>{});}
         return response;
       }).catch(()=>caches.match(event.request).then(cached=>cached||caches.match('./index.html')))
     );
@@ -120,7 +129,7 @@ self.addEventListener('fetch',event=>{
   if(/\.(?:m?js|css)$/.test(url.pathname)){
     event.respondWith(
       fetch(event.request,{cache:'no-cache'}).then(response=>{
-        if(response.ok){const copy=response.clone();caches.open(CACHE).then(c=>c.put(event.request,copy));}
+        if(response.ok){const copy=response.clone();caches.open(CACHE).then(c=>c.put(event.request,copy)).catch(()=>{});}
         return response;
       }).catch(()=>caches.match(event.request).then(cached=>cached||Response.error()))
     );
@@ -130,7 +139,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith(
     caches.match(event.request).then(cached=>{
       const networkFetch=fetch(event.request).then(response=>{
-        if(response.ok){const copy=response.clone();caches.open(CACHE).then(c=>c.put(event.request,copy));}
+        if(response.ok){const copy=response.clone();caches.open(CACHE).then(c=>c.put(event.request,copy)).catch(()=>{});}
         return response;
       }).catch(()=>cached||Response.error());
       return cached||networkFetch;

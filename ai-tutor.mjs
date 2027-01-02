@@ -256,7 +256,7 @@ function openTtsCacheDb() {
           db.createObjectStore(TTS_CACHE_STORE_NAME, { keyPath: 'key' });
         }
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => { const d = req.result; if (d) d.onversionchange = () => { try { d.close(); } catch {} }; resolve(d); };
       req.onerror = () => resolve(null);
       req.onblocked = () => resolve(null);
     } catch {

@@ -8812,7 +8812,7 @@ html[data-theme="night"] .yd-undo-pill {
 .cc-surgery-col { padding: 8px 10px; border-radius: 10px; background: rgba(15, 23, 42, 0.04); font-size: 0.88rem; }
 .cc-surgery-col.is-upg { background: rgba(16, 185, 129, 0.1); }
 .cc-fix-cue { font-weight: 600; color: var(--text, #1e293b); margin: 0; }
-/* v22.52.0 Night Mode & Mobile 44px Touch Parity for Chunk & Context Arena + Cohesion Strip + Vocab Burst Strip */
+/* v22.59.2 Night Mode & Mobile 44px Touch Parity for Chunk & Context Arena + Cohesion Strip + Vocab Burst Strip */
 .cc-chip { min-height: 44px; touch-action: manipulation; }
 .cc-blank-pill { min-height: 44px; padding: 6px 12px; touch-action: manipulation; }
 .cc-switch-pill { min-height: 44px; touch-action: manipulation; }
@@ -9305,7 +9305,7 @@ html[data-theme="night"] .yd-commute-eq-badge {
 }
 
 
-/* v22.52.0 Proactive Storage Quota Gauge */
+/* v22.59.2 Proactive Storage Quota Gauge */
 .yd-quota-gauge {
   padding: 6px 10px;
   border-radius: 10px;
@@ -9330,7 +9330,7 @@ html[data-theme="night"] .yd-quota-gauge[data-tier="critical"] {
   border-color: rgba(248, 113, 113, 0.6);
 }
 
-/* v22.52.0 Successive-Relearning Calibration Pill & A11y Hardening */
+/* v22.59.2 Successive-Relearning Calibration Pill & A11y Hardening */
 html {
   scroll-padding-bottom: 84px;
 }
@@ -9392,7 +9392,7 @@ html[data-theme="night"] .yd-sr-cal-pill[data-cal-state="under"] {
   }
 }
 
-/* v22.52.0 — Uncapped Debt-Clearing & Stop-Anytime Momentum Strip */
+/* v22.59.2 — Uncapped Debt-Clearing & Stop-Anytime Momentum Strip */
 .yd-uncapped-pill {
   display: inline-flex;
   align-items: center;
@@ -9443,7 +9443,7 @@ html[data-theme="night"] .yd-uncapped-hairline > span {
   }
 }
 
-/* === v22.52.0 Finale: A11y SR Live, View Transitions, Mode B Switcher, Spelling Phrase Clue, Bottom Safe Clearance & Cohesion Chain === */
+/* === v22.59.2 Finale: A11y SR Live, View Transitions, Mode B Switcher, Spelling Phrase Clue, Bottom Safe Clearance & Cohesion Chain === */
 .sr-only {
   position: absolute !important;
   width: 1px !important;
@@ -9527,7 +9527,7 @@ html[data-theme="night"] .spelling-phrase-clue {
 }
 
 
-/* === v22.52.0 Nightly R2: Listening Speed Strip, Mobile Blind Peek & Full html[data-theme="night"] Parity === */
+/* === v22.59.2 Nightly R2: Listening Speed Strip, Mobile Blind Peek & Full html[data-theme="night"] Parity === */
 .yd-listening-speed-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 8px}
 .yd-speed-label{margin-right:2px;font-weight:600;letter-spacing:0.02em}
 .yd-speed-pill{min-height:40px;padding:6px 11px;touch-action:manipulation;font-variant-numeric:tabular-nums}
@@ -9581,7 +9581,7 @@ html[data-theme="night"] .yd-undo-pill-btn{background:rgba(30,41,59,0.92);border
 html[data-theme="night"] .vocab-lookalike-row{background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.28);color:#fde68a}
 
 
-/* === v22.52.0 Nightly R3: Focus Spotlight Dots & Lock Hint, Comic Fallback & Night Parity === */
+/* === v22.59.2 Nightly R3: Focus Spotlight Dots & Lock Hint, Comic Fallback & Night Parity === */
 .yd-flex-dots{display:flex;align-items:center;gap:6px;margin:10px 0 4px}
 .yd-flex-dot{width:8px;height:8px;border-radius:999px;background:rgba(100,116,139,0.28);transition:width 0.18s ease,background 0.18s ease}
 .yd-flex-dot.is-done{background:#0f766e}
@@ -9594,11 +9594,11 @@ html[data-theme="night"] .yd-flex-dot{background:rgba(148,163,184,0.28)}
 html[data-theme="night"] .yd-flex-dot.is-done{background:#14b8a6}
 html[data-theme="night"] .yd-flex-dot.is-current{background:#2dd4bf}
 html[data-theme="night"] .comic-missing-fallback{color:#cbd5e1}
-/* v22.52.0 Library pagination footer */
+/* v22.59.2 Library pagination footer */
 .yd-lib-pager{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border,rgba(0,0,0,.08))}
 .yd-lib-load-more{min-height:44px;padding:10px 16px}
 html[data-theme="night"] .yd-lib-pager{border-top-color:rgba(255,255,255,.12)}
-/* v22.52.0 Night-mode parity: Pure Paper, Journey Flow Ribbon pills, Reading Dict Jump & Harvest Quiz */
+/* v22.59.2 Night-mode parity: Pure Paper, Journey Flow Ribbon pills, Reading Dict Jump & Harvest Quiz */
 html[data-theme="night"] body.pure-book-mode #reading-article{background:#16181c !important;border-color:#2c313a !important;box-shadow:0 6px 24px rgba(0,0,0,0.45)}
 html[data-theme="night"] body.pure-book-mode #reading-article p.reading-paragraph{color:#e6e2d8}
 html[data-theme="night"] body.pure-book-mode strong.story-target-word{border-bottom-color:rgba(94,234,212,0.42)}
@@ -9610,11 +9610,11 @@ html[data-theme="night"] .reading-dict-jump-label,html[data-theme="night"] .read
 html[data-theme="night"] .harvest-choice-btn.is-correct{background:rgba(16,185,129,0.22) !important;color:#a7f3d0 !important;border-color:rgba(52,211,153,0.45) !important}
 html[data-theme="night"] .harvest-choice-btn.is-wrong{background:rgba(239,68,68,0.22) !important;color:#fecaca !important;border-color:rgba(248,113,113,0.45) !important}
 .yd-reports-summary{margin:-4px 0 10px}
-/* v22.52.0 Tap-to-dismiss interactive notice toast */
+/* v22.59.2 Tap-to-dismiss interactive notice toast */
 .notice{cursor:pointer;touch-action:manipulation;user-select:none}
 .notice:active{transform:translateX(-50%) scale(0.98)}
 
-/* v22.52.0 Night-mode high-contrast parity for Pocket Radio banners & entry notice */
+/* v22.59.2 Night-mode high-contrast parity for Pocket Radio banners & entry notice */
 html[data-theme="night"] .radio-unclear-banner,
 html[data-theme="night"] .radio-scrubber-undo-bar {
   background: rgba(20, 83, 45, 0.34);
@@ -9633,7 +9633,7 @@ html[data-theme="night"] .runtime-entry-notice {
 }
 
 /* ==========================================================================
-   v22.52.0 Designer-Grade Full-Site Visual Overhaul
+   v22.59.2 Designer-Grade Full-Site Visual Overhaul
    5-Pillar Architecture: Editorial Taste × Vercel Web Design Guidelines ×
    Awesome Design System Tokens × Studio Surface Fidelity × Accessibility Gate
    ========================================================================== */
@@ -9909,7 +9909,7 @@ html[data-theme="night"] .yd-report-filter-chip.is-active {
   }
 }
 
-/* v22.52.0 Transfer writing live word-count target pill */
+/* v22.59.2 Transfer writing live word-count target pill */
 .yd-word-count-pill {
   display: inline-flex;
   align-items: center;
@@ -9940,7 +9940,7 @@ html[data-theme="night"] .yd-word-count-pill.is-in-range {
   color: var(--accent);
 }
 
-/* v22.52.0 Reading Scroll-to-Top FAB: 44x44px Apple HIG touch target & Editorial Day/Night parity */
+/* v22.59.2 Reading Scroll-to-Top FAB: 44x44px Apple HIG touch target & Editorial Day/Night parity */
 .reading-top-fab {
   width: 44px;
   height: 44px;
@@ -9958,7 +9958,7 @@ html[data-theme="night"] .reading-top-fab {
   color: var(--accent) !important;
 }
 
-/* v22.52.0 Apple HIG 44x44px touch targets for Pocket Radio top bar & footer controls */
+/* v22.59.2 Apple HIG 44x44px touch targets for Pocket Radio top bar & footer controls */
 .yd-apple-top-icon {
   width: 44px;
   height: 44px;
@@ -9975,7 +9975,7 @@ html[data-theme="night"] .reading-top-fab {
   justify-content: center;
 }
 
-/* === v22.52.0 Me Page Local Vault Status Strip (Day & Night Parity) === */
+/* === v22.59.2 Me Page Local Vault Status Strip (Day & Night Parity) === */
 .yd-vault-status-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -10033,7 +10033,7 @@ html[data-theme="night"] .yd-vault-stat.is-warn .yd-vault-stat-val {
   color: #fcd34d;
 }
 
-/* v22.52.0 Lexicon Drawer Recent Lookups Strip (Day + Night) */
+/* v22.59.2 Lexicon Drawer Recent Lookups Strip (Day + Night) */
 .yd-lexicon-recent-strip {
   display: flex;
   flex-wrap: wrap;
@@ -10084,7 +10084,7 @@ html[data-theme="night"] .yd-lexicon-recent-clear {
   color: var(--theme-muted);
 }
 
-/* v22.52.0 Apple HIG 44px touch targets for Lexicon Drawer recent lookups & clear */
+/* v22.59.2 Apple HIG 44px touch targets for Lexicon Drawer recent lookups & clear */
 .yd-lexicon-recent-chip,
 .yd-lexicon-recent-clear {
   min-height: 44px;
@@ -10093,7 +10093,7 @@ html[data-theme="night"] .yd-lexicon-recent-clear {
   justify-content: center;
 }
 
-/* v22.52.0 Apple HIG 44px touch targets for Harvest, Cross-Link, Popover Dict & Chunk Builder chips */
+/* v22.59.2 Apple HIG 44px touch targets for Harvest, Cross-Link, Popover Dict & Chunk Builder chips */
 .harvest-chip,
 .cross-link-chip,
 .reading-dict-mini-link,
@@ -10104,7 +10104,7 @@ html[data-theme="night"] .yd-lexicon-recent-clear {
   justify-content: center;
 }
 
-/* v22.52.0 Night Mode WCAG AA contrast overrides (scoped strictly to html[data-theme="night"]) */
+/* v22.59.2 Night Mode WCAG AA contrast overrides (scoped strictly to html[data-theme="night"]) */
 html[data-theme="night"] .reading-word-popover {
   background: var(--theme-surface-strong, #182334);
   border-color: rgba(94, 234, 212, 0.28);
@@ -10145,7 +10145,7 @@ html[data-theme="night"] .stream-ab-ctest-status.is-miss {
   color: #fca5a5;
 }
 
-/* v22.52.0 Apple HIG 44px touch targets for Comic Theater panel pills, hint ladder & re-echo toggle */
+/* v22.59.2 Apple HIG 44px touch targets for Comic Theater panel pills, hint ladder & re-echo toggle */
 .comic-panel-pill,
 .comic-ladder-btn,
 .comic-reecho-btn {
@@ -10156,7 +10156,7 @@ html[data-theme="night"] .stream-ab-ctest-status.is-miss {
   justify-content: center;
 }
 
-/* v22.52.0 Night Mode WCAG AA contrast sweep across Reading Popover, Diff/Spelling, Vocab/HUD, Complex & Radio badges */
+/* v22.59.2 Night Mode WCAG AA contrast sweep across Reading Popover, Diff/Spelling, Vocab/HUD, Complex & Radio badges */
 html[data-theme="night"] .reading-popover-ipa,
 html[data-theme="night"] .reading-popover-deck-note,
 html[data-theme="night"] .cross-link-title,
@@ -10199,7 +10199,7 @@ html[data-theme="night"] .paper-mark-count-pill {
   border-color: rgba(251, 191, 36, 0.36) !important;
 }
 
-/* v22.52.0 Apple HIG 44px touch targets for Pocket Radio subtitle lookup & 7-day phonics video pills */
+/* v22.59.2 Apple HIG 44px touch targets for Pocket Radio subtitle lookup & 7-day phonics video pills */
 .radio-sub-lookup-btn,
 .phonics-7day-video-pill {
   min-height: 44px;
@@ -10208,7 +10208,7 @@ html[data-theme="night"] .paper-mark-count-pill {
   justify-content: center;
 }
 
-/* v22.52.0 Sticky-header safe scroll-margin-top for paragraphs, cards & report sections */
+/* v22.59.2 Sticky-header safe scroll-margin-top for paragraphs, cards & report sections */
 .reading-para,
 .card,
 .stage-card,
@@ -10218,7 +10218,7 @@ html[data-theme="night"] .paper-mark-count-pill {
   scroll-margin-top: calc(78px + env(safe-area-inset-top));
 }
 
-/* v22.52.0 Dual-theme :focus-visible keyboard focus rings on interactive study chips & pills */
+/* v22.59.2 Dual-theme :focus-visible keyboard focus rings on interactive study chips & pills */
 .harvest-chip:focus-visible,
 .cross-link-chip:focus-visible,
 .cc-chip:focus-visible,
@@ -10241,7 +10241,7 @@ html[data-theme="night"] .reading-dict-mini-link:focus-visible {
   outline-color: #5eead4;
 }
 
-/* v22.52.0 YouGlish link 44px touch target & Night Mode contrast for YouGlish/Skeleton helper */
+/* v22.59.2 YouGlish link 44px touch target & Night Mode contrast for YouGlish/Skeleton helper */
 .p1-youglish-link {
   min-height: 44px;
   display: inline-flex;
@@ -10255,7 +10255,7 @@ html[data-theme="night"] .p1-skeleton-helper {
   border-color: rgba(94, 234, 212, 0.28);
 }
 
-/* v22.52.0 Prevent background scroll bleed & accidental pull-to-refresh inside floating drawers/popovers */
+/* v22.59.2 Prevent background scroll bleed & accidental pull-to-refresh inside floating drawers/popovers */
 .pocket-radio-panel,
 .lexicon-drawer-panel,
 .reading-word-popover,
@@ -10264,7 +10264,7 @@ html[data-theme="night"] .p1-skeleton-helper {
   -webkit-overflow-scrolling: touch;
 }
 
-/* v22.52.0 Apple HIG 44px touch targets for Reading Popover close, Complex nav arrows & Focus sentence steppers */
+/* v22.59.2 Apple HIG 44px touch targets for Reading Popover close, Complex nav arrows & Focus sentence steppers */
 .reading-popover-close,
 .complex-nav-arrow,
 .focus-nav-btn {
@@ -10279,10 +10279,10 @@ html[data-theme="night"] .focus-counter-pill {
   background: rgba(94, 234, 212, 0.14);
   border-color: rgba(94, 234, 212, 0.32);
 }
-/* v22.52.0: 44px Apple HIG touch targets for Reading toolbar, Micro-Cloze bank, Listening speed & Leech cooldown */
+/* v22.59.2: 44px Apple HIG touch targets for Reading toolbar, Micro-Cloze bank, Listening speed & Leech cooldown */
 .reading-icon-btn { min-width: 44px; min-height: 44px; }
 .yd-cloze-chip, .yd-speed-pill, .yd-cooldown-btn { min-height: 44px; }
-/* v22.52.0: 44px Apple HIG touch targets for nav/cockpit/radio pills & Night Mode indicator contrast */
+/* v22.59.2: 44px Apple HIG touch targets for nav/cockpit/radio pills & Night Mode indicator contrast */
 .icon-circle-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px !important; }
 .radio-ep-pill, .cockpit-util-btn, .journey-flow-pill { min-height: 44px !important; }
 html[data-theme="night"] .yd-tier-bar .is-new,
@@ -10291,7 +10291,105 @@ html[data-theme="night"] .yd-fsrs-r-fill[data-zone="due"] { background: #fbbf24;
 html[data-theme="night"] .yd-flex-dot { background: rgba(148, 163, 184, 0.35); border-color: rgba(148, 163, 184, 0.5); }
 html[data-theme="night"] .yd-flex-dot.is-current { background: #5eead4; border-color: #5eead4; }
 html[data-theme="night"] .yd-flex-dot.is-done { background: #34d399; border-color: #34d399; }
-/* v22.52.0: Final 44px Apple HIG sweep (.option-btn, .yd-range-btn, footer .theme-toggle) & Night Mode dock/grabber contrast */
+/* v22.59.2: Final 44px Apple HIG sweep (.option-btn, .yd-range-btn, footer .theme-toggle) & Night Mode dock/grabber contrast */
 .option-btn, .yd-range-btn, .footer .theme-toggle { min-height: 44px; }
 html[data-theme="night"] .yd-apple-grabber { background: rgba(226, 232, 240, 0.36); }
 html[data-theme="night"] .yd-music-dock-btn { background: rgba(255, 255, 255, 0.08); color: #f1f5f9; border-color: rgba(255, 255, 255, 0.16); }
+
+/* === v22.59.2 Flexible Training & Vocab Next 44px Touch Targets + Night Mode Contrast === */
+.yd-flex-opt,
+.vocab-next-btn {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+html[data-theme="night"] .yd-flex-opt {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f1f5f9;
+}
+html[data-theme="night"] .yd-flex-opt:hover:not(:disabled) {
+  background: rgba(51, 65, 85, 0.92);
+  border-color: rgba(94, 234, 212, 0.55);
+}
+html[data-theme="night"] .yd-flex-opt:focus-visible,
+html[data-theme="night"] .vocab-next-btn:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+
+/* === v22.59.2 Reading Audio Icon Bar Night Mode Contrast & Focus Ring === */
+html[data-theme="night"] .reading-icon-btn.secondary {
+  background: rgba(30, 41, 59, 0.88);
+  border-color: rgba(148, 163, 184, 0.32);
+  color: #f1f5f9;
+}
+html[data-theme="night"] .reading-icon-btn:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+
+/* === v22.59.2 Modal Dialog Night Mode Surface & Touch Ergonomics === */
+.switch-dialog .btn {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+html[data-theme="night"] .switch-backdrop {
+  background: rgba(2, 6, 23, 0.78);
+}
+html[data-theme="night"] .switch-dialog {
+  background: #141923;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #f1f5f9;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* === v22.59.2 Global Night Mode Offline Lexicon Drawer Surface & Input === */
+html[data-theme="night"] .lexicon-drawer-backdrop {
+  background: rgba(2, 6, 23, 0.78);
+}
+html[data-theme="night"] .lexicon-drawer-panel {
+  background: #141923;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #f1f5f9;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+html[data-theme="night"] .lexicon-drawer-panel input {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.32);
+  color: #f8fafc;
+}
+
+/* === v22.59.2 Comic Theater 44px Pills & Spelling Clue Box Night Mode Contrast === */
+[data-comic-panel-pill],
+[data-comic-word-tap],
+[data-comic-hint-ladder],
+[data-comic-zoom] {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+html[data-theme="night"] .spelling-clue-box {
+  background: rgba(30, 41, 59, 0.84);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f1f5f9;
+}
+
+/* v22.59.2: Night Mode high-contrast cards & 44px mobile touch targets */
+.studio-segments .btn,
+.recording-panel .btn,
+.yd-cloze-chip,
+.yd-cloze-blank {
+  min-height: 44px;
+}
+html[data-theme="night"] .progress-strip,
+html[data-theme="night"] .recording-panel,
+html[data-theme="night"] .studio-segments,
+html[data-theme="night"] .settings-card,
+html[data-theme="night"] .retry-box {
+  background: rgba(24, 29, 39, 0.92);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: var(--ink, #e5ebf5);
+}
+html[data-theme="night"] .retry-box {
+  background: rgba(38, 28, 24, 0.88);
+  border-color: rgba(248, 113, 113, 0.32);
+}

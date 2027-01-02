@@ -133,11 +133,11 @@ test('v22.14.0: zero CJK in p2-reading-chunk-lens.mjs, CSS night-mode & scroll-d
 
   assert.equal(/[\u4e00-\u9fff]/.test(eng), false, 'p2-reading-chunk-lens.mjs must have 0 CJK');
   assert.equal(READING_LENS_VERSION, '22.14.0');
-  assert.equal(APP_VERSION, '22.52.0');
-  assert.equal(pkg.version, '22.52.0');
-  assert.ok(sw.includes('english-cultivation-static-v22.52.0'));
+  assert.equal(APP_VERSION, '22.59.2');
+  assert.equal(pkg.version, '22.59.2');
+  assert.ok(sw.includes('english-cultivation-static-v22.59.2'));
   assert.ok(sw.includes("'./p2-reading-chunk-lens.mjs'"));
-  assert.ok(app.includes('22.52.0'));
+  assert.ok(app.includes('22.59.2'));
   assert.ok(css.includes('::highlight(yd-mwe-chunk)'));
   assert.ok(css.includes('html[data-theme="night"] ::highlight(yd-mwe-chunk)'));
   assert.ok(css.includes('@supports (animation-timeline: scroll())'));

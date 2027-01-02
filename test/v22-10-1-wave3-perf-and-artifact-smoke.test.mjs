@@ -12,7 +12,7 @@ import { runReleaseArtifactSmoke } from '../scripts/release-artifact-smoke.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 
-test('v22.52.0 Wave 3 Track 9: bounded LRU shard cache, single-slot preload="none" & controlled 1-ahead prefetcher', async () => {
+test('v22.59.2 Wave 3 Track 9: bounded LRU shard cache, single-slot preload="none" & controlled 1-ahead prefetcher', async () => {
   const cache = createBoundedShardCache(2);
   cache.set('s1', { count: 1 });
   cache.set('s2', { count: 2 });
@@ -49,7 +49,7 @@ test('v22.52.0 Wave 3 Track 9: bounded LRU shard cache, single-slot preload="non
   assert.equal(prefetcher.stats().cachedCount, 0);
 });
 
-test('v22.52.0 Wave 3 Track 10: automated release artifact smoke gate passes CSP, Audio SW 206 & Backup round-trip', async () => {
+test('v22.59.2 Wave 3 Track 10: automated release artifact smoke gate passes CSP, Audio SW 206 & Backup round-trip', async () => {
   const result = await runReleaseArtifactSmoke(repoRoot);
   assert.equal(result.passed, true, `Smoke gate failed: ${JSON.stringify(result.failures)}`);
   assert.equal(result.checks.csp, true);

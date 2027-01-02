@@ -4,6 +4,7 @@
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(async () => {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      if (document.readyState !== 'complete') return;
       const appEl = document.getElementById('app');
       if (!appEl || appEl.children.length > 0) return;
       try {
@@ -21,6 +22,6 @@
         }
       } catch {}
       try { window.location.reload(); } catch {}
-    }, 3500);
+    }, 6000);
   });
 })();

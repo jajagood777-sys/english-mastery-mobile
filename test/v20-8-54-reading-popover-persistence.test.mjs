@@ -8,8 +8,8 @@ import {
   migrateBackupPayload
 } from '../core.mjs';
 
-test('v22.52.0: sanitizeReadingScrollProgress clamps 0..100 and ignores invalid entries', () => {
-  assert.equal(APP_VERSION, '22.52.0');
+test('v22.59.2: sanitizeReadingScrollProgress clamps 0..100 and ignores invalid entries', () => {
+  assert.equal(APP_VERSION, '22.59.2');
   assert.deepEqual(sanitizeReadingScrollProgress(null), {});
   assert.deepEqual(sanitizeReadingScrollProgress(['bad']), {});
   assert.deepEqual(
@@ -18,7 +18,7 @@ test('v22.52.0: sanitizeReadingScrollProgress clamps 0..100 and ignores invalid 
   );
 });
 
-test('v22.52.0: mergeBackupState & migrateBackupPayload preserve readingScrollProgress', () => {
+test('v22.59.2: mergeBackupState & migrateBackupPayload preserve readingScrollProgress', () => {
   const merged = mergeBackupState(
     { items: [], attempts: [], sessions: [], readings: [], readingMarks: [], readingScrollProgress: { r1: 35, r2: 80 } },
     { items: [], attempts: [], sessions: [], readings: [], readingMarks: [], readingScrollProgress: { r1: 65, r3: 22 } }
@@ -37,7 +37,7 @@ test('v22.52.0: mergeBackupState & migrateBackupPayload preserve readingScrollPr
   assert.deepEqual(migrated.readingScrollProgress, { r1: 74, rBad: 100 });
 });
 
-test('v22.52.0: app.js clears reading popover & pending tap timer on double-tap, page switch, and article change', () => {
+test('v22.59.2: app.js clears reading popover & pending tap timer on double-tap, page switch, and article change', () => {
   const src = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   assert.ok(src.includes('let readingTapLookupTimer=null;'), 'hoisted readingTapLookupTimer');
   assert.ok(src.includes("Read English Material"), 'preserves E2E reading heading for real-app CI');
