@@ -1,5 +1,5 @@
 /**
- * YanDao v22.52.0 — Native Gzip + SHA-256 Backup Envelope,
+ * YanDao v22.59.2 — Native Gzip + SHA-256 Backup Envelope,
  * Proactive Storage Quota Pressure Gauge, Multi-Tab Web Locks /
  * BFCache-Safe BroadcastChannel Revision Guard & Safe-Mode Recovery Engine
  *
@@ -13,7 +13,7 @@
  *   - ?safemode=1 & sessionStorage crash-loop recovery helper (SW unregister + CacheStorage wipe)
  */
 
-export const PWA_RESILIENCE_VERSION = '22.52.0';
+export const PWA_RESILIENCE_VERSION = '22.59.2';
 export const SAFE_MODE_COUNTER_KEY = 'yandao_boot_crash_count_v1';
 
 export function isGzipMagicBytes(input) {

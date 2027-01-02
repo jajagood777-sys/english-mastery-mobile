@@ -184,6 +184,38 @@ export const BUILTIN_STREAM_A_CONTRAST_BANK = Object.freeze([
     original: 'The calm deduction calmed the patient before surgery.',
     upgraded: 'The mild sedative sedated the patient, improving the prospect of recovery.',
     fixCue: '"deduction" = logical conclusion or subtraction; "sedate" = calm/tranquilize; "prospect" = future possibility.'
+  },
+  {
+    atomicCode: 'V046',
+    dimension: 'vocab',
+    keys: ['clasped', 'clasp', 'thud'],
+    original: 'She clapped the iron rail tightly as the heavy bag landed with a loud ring.',
+    upgraded: 'She clasped the iron rail tightly as the heavy bag landed with a dull thud.',
+    fixCue: '"clasped" = gripped tightly with fingers; "thud" = dull, heavy drop sound (never metallic ring).'
+  },
+  {
+    atomicCode: 'R026',
+    dimension: 'grammar',
+    keys: ['crept', 'creeped', 'creep'],
+    original: 'Cold mist creeped quietly across the valley before sunrise.',
+    upgraded: 'Cold mist crept quietly across the valley before sunrise.',
+    fixCue: 'Irregular past tense of "creep" is "crept" (like keep->kept, sleep->slept), never "*creeped".'
+  },
+  {
+    atomicCode: 'T0_INITIATIVE',
+    dimension: 'collocation',
+    keys: ['initiative', 'prospective', 'take the initiative'],
+    original: 'The teacher made an initial to welcome perspective families to the school.',
+    upgraded: 'The teacher took the initiative to welcome prospective families to the school.',
+    fixCue: 'Use "take the initiative" (proactive step) and "prospective" (future/potential, vs. perspective = viewpoint).'
+  },
+  {
+    atomicCode: 'T0_COUNTERACT',
+    dimension: 'vocab',
+    keys: ['counteract', 'intermittent'],
+    original: 'The awning helped interact the damage from continuous-stop rain.',
+    upgraded: 'The awning helped counteract the damage from intermittent rain.',
+    fixCue: '"counteract" = offset/reduce a bad effect; "intermittent" = starting and stopping at intervals.'
   }
 ]);
 

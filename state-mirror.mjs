@@ -45,11 +45,15 @@ export function pickNewerStateSnapshot(localObj = null, idbObj = null) {
   const idbScore = computeStateProgressScore(idbObj);
   const localJourneyId = String(localObj.dailyJourney?.id || '').trim();
   const idbJourneyId = String(idbObj.dailyJourney?.id || '').trim();
-  const localPackId = String(localObj.dailyPack?.packId || '').trim();
+  const localPackId = String(localObj.dailyPack?.pack_id || localObj.dailyPack?.packId || '').trim();
+  const idbPackId = String(idbObj.dailyPack?.pack_id || idbObj.dailyPack?.packId || '').trim();
 
   // Protect intentional distinct sessions (legacy Safari recovery, manual backup import, or new pack switch):
   // Never overwrite localStorage if it already holds a non-empty, different dailyJourney.id.
   if (localJourneyId && idbJourneyId && localJourneyId !== idbJourneyId) {
+    return 'local';
+  }
+  if (localPackId && localPackId !== idbPackId) {
     return 'local';
   }
   // If localStorage is completely wiped (no progress, no active journey, no pack) while IDB has real data -> recover.
@@ -71,7 +75,7 @@ function openMirrorDb(indexedDBValue = globalThis.indexedDB) {
         req.result.createObjectStore(STATE_MIRROR_STORE_NAME, { keyPath: 'id' });
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => { const db = req.result; if (db) db.onversionchange = () => { try { db.close(); } catch {} }; resolve(db); };
     req.onerror = () => reject(req.error || new Error('Unable to open state mirror DB.'));
     req.onblocked = () => reject(new Error('State mirror DB blocked by another tab.'));
   });
@@ -81,7 +85,7 @@ export async function mirrorStateToIdb(key, serialized, stateObj = null, { index
   if (!key || typeof serialized !== 'string' || !serialized) return false;
   const database = await openMirrorDb(db);
   return new Promise((resolve, reject) => {
-    const tx = database.transaction(STATE_MIRROR_STORE_NAME, 'readwrite');
+    let tx; try { tx = database.transaction(STATE_MIRROR_STORE_NAME, 'readwrite'); } catch (err) { try { database.close(); } catch {} reject(err); return; }
     tx.objectStore(STATE_MIRROR_STORE_NAME).put({
       id: String(key),
       serialized,
@@ -99,7 +103,7 @@ export async function readStateMirrorFromIdb(key, { indexedDB: db = globalThis.i
   if (!key) return null;
   const database = await openMirrorDb(db);
   return new Promise((resolve, reject) => {
-    const tx = database.transaction(STATE_MIRROR_STORE_NAME, 'readonly');
+    let tx; try { tx = database.transaction(STATE_MIRROR_STORE_NAME, 'readonly'); } catch (err) { try { database.close(); } catch {} reject(err); return; }
     const req = tx.objectStore(STATE_MIRROR_STORE_NAME).get(String(key));
     req.onsuccess = () => { database.close(); resolve(req.result || null); };
     req.onerror = () => { database.close(); reject(req.error || new Error('Failed to read state mirror.')); };
